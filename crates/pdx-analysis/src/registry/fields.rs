@@ -53,6 +53,20 @@ enum KeyMatch {
     Known,
 }
 
+// Before expansion, "key $OP$ value" parses as three bare nodes.
+fn has_parameterized_operator(key: &SyntaxNode) -> bool {
+    let Some(op) = key.next_sibling().filter(|op| op.kind() == Kind::Scalar) else {
+        return false;
+    };
+    let text = op.to_string();
+    text.strip_prefix('$')
+        .and_then(|s| s.strip_suffix('$'))
+        .is_some_and(|name| !name.is_empty() && !name.contains('$'))
+        && op
+            .next_sibling()
+            .is_some_and(|value| matches!(value.kind(), Kind::Scalar | Kind::Block))
+}
+
 struct Field<'a> {
     rule: &'a Rule,
     alternatives: Vec<&'a Rule>,
@@ -442,6 +456,21 @@ impl<'r> Checker<'r> {
         for child in node.children() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 dynamic = true;
+                continue;
+            }
+            if child.kind() == Kind::Scalar {
+                if has_parameterized_operator(&child) {
+                    let name = plain::text(&child);
+                    for field in &mut fields {
+                        if field
+                            .rule
+                            .literal_key()
+                            .is_some_and(|key| key.eq_ignore_ascii_case(&name))
+                        {
+                            field.possible += 1;
+                        }
+                    }
+                }
                 continue;
             }
             let Some(entry) = Entry::cast(child) else {

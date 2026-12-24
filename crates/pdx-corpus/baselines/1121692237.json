@@ -1018,18 +1018,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_effects/giga_combat_effects.txt",
-      "line": 44,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "value"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/scripted_effects/giga_frameworld_general_effects.txt",
       "line": 1118,
       "code": "invalid-value",

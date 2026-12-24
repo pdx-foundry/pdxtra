@@ -488,3 +488,17 @@ fn mixed_effect_blocks_defer_scope_links_but_check_known_modifiers() {
         [Argument::ExpectedForm("value_field".into())]
     );
 }
+
+#[test]
+fn parameterized_operator_can_supply_a_required_field() {
+    let fields = "value $RELATION$ $FINAL_VALUE$";
+    for incomplete in ["value", "value $OP$", "value wrong 2"] {
+        assert_eq!(
+            custom("value == int", incomplete)[0].code,
+            Code::MissingField
+        );
+    }
+    let errors = custom("value == int\nother = int", fields);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::FieldName("other".into())]);
+}
