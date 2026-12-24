@@ -77,3 +77,25 @@ fn technology_edits_and_undo_match_fresh_analysis() {
 fn stale_parse_is_detected_on_rename() {
     compare_edits(&[RESONANCE, ECHO], Some(2));
 }
+
+#[test]
+fn switching_revisions_and_back_matches_fresh_analysis() {
+    let mut db = Database::default();
+    let (incremental, _) = project(&db, RESONANCE);
+    for rules in [
+        pdx_rules::bundled(),
+        Default::default(),
+        pdx_rules::bundled(),
+    ] {
+        incremental.set_rules(&mut db).to(rules.clone());
+        let fresh = Database::default();
+        let file = File::new(&fresh, ENTRY.into(), RESONANCE.into());
+        let baseline = Project::new(&fresh, ENTRY.into(), vec![file], rules);
+        assert_eq!(diagnostics(&db, incremental), diagnostics(&fresh, baseline));
+        assert_eq!(definitions(&db, incremental), definitions(&fresh, baseline));
+        assert_eq!(
+            checked_mod(&db, incremental).is_some(),
+            checked_mod(&fresh, baseline).is_some()
+        );
+    }
+}

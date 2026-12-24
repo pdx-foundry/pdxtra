@@ -15,7 +15,7 @@ pub enum Operator {
 
 #[derive(Debug)]
 pub struct Rule {
-    pub file: &'static str,
+    pub file: std::sync::Arc<str>,
     pub line: usize,
     pub span: pdxscript::Span,
     pub cardinality: crate::Bounds,
@@ -75,7 +75,7 @@ pub(crate) fn parse(source: &str, file: &str) -> cwt::Document {
 }
 
 pub(crate) struct Reader<'a> {
-    pub file: &'static str,
+    pub file: std::sync::Arc<str>,
     pub source: &'a str,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -171,7 +171,7 @@ impl Reader<'_> {
             spelling,
             cardinality,
             span: node.span,
-            file: self.file,
+            file: self.file.clone(),
             line: node.span.line,
             key,
             operator,
@@ -193,7 +193,7 @@ outer = { a==bool b # comment
     let doc = parse(source, file);
     let mut reader = Reader {
         source,
-        file,
+        file: file.into(),
         diagnostics: doc.diagnostics,
     };
     let root = reader.read(doc.nodes.into_iter().next().unwrap());
@@ -201,7 +201,7 @@ outer = { a==bool b # comment
     assert_eq!(root.documentation, ["Header !="]);
     assert_eq!(root.options, [RuleOption::Primary]);
     assert_eq!(
-        (root.file, root.line, root.operator),
+        (root.file.as_ref(), root.line, root.operator),
         (file, 3, Some(Operator::Assign))
     );
     let RuleValue::Block(nodes) = root.value else {

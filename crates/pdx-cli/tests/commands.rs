@@ -16,6 +16,7 @@ fn fixture(source: impl AsRef<[u8]>) -> TempDir {
 fn run(cwd: &Path, args: &[&str], status: i32) -> Value {
     let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
         .current_dir(cwd)
+        .env("PDX_RULES_DIR", "store")
         .args(args)
         .arg("--json")
         .output()
@@ -131,4 +132,148 @@ fn readable_diagnostic_includes_path_range_and_suggestion() {
     );
     assert!(stderr.contains("error[unknown-kind]"));
     assert!(stderr.contains("Did you mean 'technology'?"));
+}
+
+const PIN: &str = "998b1ee43ad6e3601e5589b78045d7ef79e8f870";
+
+fn pinned(root: &Path) -> std::path::PathBuf {
+    fs::write(
+        root.join("pdx.toml"),
+        format!("[rules]\nrevision = \"{PIN}\"\n"),
+    )
+    .unwrap();
+    root.join("store").join(PIN)
+}
+
+#[test]
+fn pin_changes_registry_and_uses_highest_stable_version() {
+    let project = fixture("x: custom = {}");
+    let root = project.path();
+    assert_eq!(run(root, &["check"], 1)[0]["code"], "unknown-kind");
+    let dir = pinned(root);
+    fs::create_dir_all(dir.join("config/nested")).unwrap();
+    fs::write(
+        dir.join("config/nested/test.cwt"),
+        "types = { type[custom] = { path = game/common/custom } }",
+    )
+    .unwrap();
+    let warnings = run(root, &["check"], 0);
+    assert_eq!(warnings[0]["code"], "rules-version");
+    for version in ["v4.9.0", "v4.10.0", "v5.0.0 beta"] {
+        fs::create_dir_all(dir.join("script-docs").join(version)).unwrap();
+    }
+    fs::write(
+        root.join("descriptor.mod"),
+        "supported_version = \"4.10.*\"",
+    )
+    .unwrap();
+    assert_eq!(run(root, &["check"], 0), json!([]));
+    assert!(!root.join("out").exists());
+}
+
+#[test]
+fn missing_and_rejected_pins_stop_before_output() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let dir = pinned(root);
+    for command in ["check", "build"] {
+        let errors = run(root, &[command], 2);
+        assert_eq!(errors.as_array().unwrap().len(), 1);
+        let d = &errors[0];
+        assert_eq!(d["path"], "pdx.toml");
+        assert_eq!(d["range"], json!({"start":19,"end":61}));
+        assert_eq!(d["line"], 2);
+        let message = d["message"].as_str().unwrap();
+        assert!(message.contains(PIN) && message.contains("pdx install rules"));
+        assert!(!root.join("out").exists());
+        assert!(!root.join("store").exists());
+    }
+    fs::create_dir_all(dir.join("config")).unwrap();
+    fs::write(
+        dir.join("config/bad.cwt"),
+        "\nunknown = {}\nother_unknown = {}",
+    )
+    .unwrap();
+    let errors = run(root, &["build"], 2);
+    assert_eq!(errors.as_array().unwrap().len(), 2);
+    for (index, d) in errors.as_array().unwrap().iter().enumerate() {
+        assert!(Path::new(d["path"].as_str().unwrap()).ends_with("config/bad.cwt"));
+        assert_eq!(d["line"], index + 2);
+        assert!(d["message"].as_str().unwrap().contains("earlier revision"));
+    }
+    assert!(!root.join("out").exists());
+}
+
+#[test]
+fn bundled_version_ignores_patches_and_warns_without_blocking_build() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    fs::write(root.join("pdx.toml"), "[future]\nx = 1").unwrap();
+    for target in ["4.6.*", "4.6.1", "4.5.*"] {
+        fs::write(
+            root.join("descriptor.mod"),
+            format!("\"supported_version\" = \"{target}\" # comment"),
+        )
+        .unwrap();
+        let diagnostics = run(root, &["check"], 0);
+        assert!(!root.join("out").exists());
+        if target == "4.5.*" {
+            assert_eq!(diagnostics.as_array().unwrap().len(), 1);
+            assert_eq!(diagnostics[0]["severity"], "warning");
+            assert_eq!(run(root, &["build"], 0), diagnostics);
+            assert!(root.join("out/common/technology/mod.txt").exists());
+        } else {
+            assert_eq!(diagnostics, json!([]));
+        }
+    }
+}
+
+#[test]
+fn invalid_rule_settings_are_configuration_errors() {
+    let project = fixture(TECHNOLOGY);
+    for setting in [
+        "unknown = true",
+        "revision = '../bad'",
+        "revision = 42",
+        "revision =",
+    ] {
+        fs::write(
+            project.path().join("pdx.toml"),
+            format!("[rules]\n{setting}"),
+        )
+        .unwrap();
+        assert_eq!(
+            run(project.path(), &["build"], 2)[0]["code"],
+            "invalid-rules"
+        );
+        assert!(!project.path().join("out").exists());
+    }
+}
+
+#[test]
+fn unsafe_registry_paths_stop_before_output() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let dir = pinned(root).join("config");
+    fs::create_dir_all(&dir).unwrap();
+    for path in ["game/../outside", "/absolute", "game/C:/outside"] {
+        fs::write(
+            dir.join("paths.cwt"),
+            format!("types = {{ type[technology] = {{\n path = {path} }} }}"),
+        )
+        .unwrap();
+        for command in ["check", "build"] {
+            let errors = run(root, &[command], 2);
+            assert_eq!(errors[0]["line"], 2);
+            assert!(
+                errors[0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("invalid-path"),
+                "{errors}"
+            );
+            assert!(!root.join("out").exists());
+            assert!(!root.join("outside").exists());
+        }
+    }
 }
