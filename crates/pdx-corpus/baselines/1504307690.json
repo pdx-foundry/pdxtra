@@ -84,6 +84,18 @@
       ],
       "class": null,
       "link": null
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 99,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "effect"
+        }
+      ],
+      "class": null,
+      "link": null
     }
   ]
 }

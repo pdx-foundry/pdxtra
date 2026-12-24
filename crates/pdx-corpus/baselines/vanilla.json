@@ -34,6 +34,90 @@
       "link": "https://linear.app/yeager-j/issue/PDX-65"
     },
     {
+      "path": "common/ai_budget/02_exotic_gases_budget.txt",
+      "line": 129,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_exotic_gases_budget.txt",
+      "line": 329,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_rare_crystals_budget.txt",
+      "line": 143,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_rare_crystals_budget.txt",
+      "line": 183,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_rare_crystals_budget.txt",
+      "line": 353,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_volatile_motes_budget.txt",
+      "line": 125,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ai_budget/02_volatile_motes_budget.txt",
+      "line": 261,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/ai_espionage/spynetworks/00_base_strategies.txt",
       "line": 44,
       "code": "duplicate-field",
@@ -238,12 +322,108 @@
       "link": null
     },
     {
+      "path": "common/ascension_perks/00_ascension_paths.txt",
+      "line": 489,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 58,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/ascension_perks/00_ascension_perks.txt",
       "line": 115,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "custom_tooltip"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 158,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 1655,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 1656,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 1709,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/00_ascension_perks.txt",
+      "line": 1710,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/astral_actions/astral_planes_actions.txt",
+      "line": 514,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -346,6 +526,66 @@
       "link": null
     },
     {
+      "path": "common/casus_belli/00_casus_belli.txt",
+      "line": 73,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/casus_belli/00_casus_belli.txt",
+      "line": 80,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/casus_belli/00_casus_belli.txt",
+      "line": 91,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/casus_belli/03_megacorp_casus_belli.txt",
+      "line": 64,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/casus_belli/03_megacorp_casus_belli.txt",
+      "line": 71,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/colony_automation_exceptions/00_crisis_exceptions.txt",
       "line": 56,
       "code": "duplicate-field",
@@ -370,6 +610,150 @@
       "link": null
     },
     {
+      "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
+      "line": 120,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
+      "line": 833,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 275,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 276,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 277,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 278,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 279,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 280,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 281,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 282,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 283,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/01_political_decisions.txt",
+      "line": 284,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/decisions/02_special_decisions.txt",
       "line": 942,
       "code": "invalid-value",
@@ -388,6 +772,102 @@
       "arguments": [
         {
           "expected-form": "int_value_field"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/08_paragon_decisions.txt",
+      "line": 151,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/08_paragon_decisions.txt",
+      "line": 173,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/08_paragon_decisions.txt",
+      "line": 250,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/08_paragon_decisions.txt",
+      "line": 273,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/12_machine_age_decisions.txt",
+      "line": 48,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/15_nomads_dlc_decisions.txt",
+      "line": 205,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/deposits/02_event_planetary_deposits.txt",
+      "line": 2363,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "drop_weight"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/deposits/07_federations_deposits.txt",
+      "line": 759,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight"
         }
       ],
       "class": null,
@@ -431,11 +911,395 @@
     },
     {
       "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 771,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 907,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1186,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1343,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1530,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1830,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1922,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1930,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1963,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1967,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1975,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1979,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 1987,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 2061,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 2332,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 2560,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 2731,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 2989,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 3156,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 3332,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 3583,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 3926,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 4415,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 4569,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 4723,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 4841,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 4939,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 5110,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
       "line": 5129,
       "code": "unknown-field",
       "arguments": [
         {
           "field-name": "action_stack"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 5647,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 5915,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 7090,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/diplomatic_actions/00_actions.txt",
+      "line": 7257,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
         }
       ],
       "class": null,
@@ -527,11 +1391,71 @@
     },
     {
       "path": "common/espionage_operation_types/operations.txt",
+      "line": 711,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/espionage_operation_types/operations.txt",
+      "line": 715,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/espionage_operation_types/operations.txt",
       "line": 1284,
       "code": "missing-field",
       "arguments": [
         {
           "field-name": "on_create"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ethics/00_ethics.txt",
+      "line": 1458,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "custom_tooltip"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ethics/00_ethics.txt",
+      "line": 2188,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ethics/00_ethics.txt",
+      "line": 2347,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -562,6 +1486,150 @@
       "link": null
     },
     {
+      "path": "common/federation_laws/01_centralization.txt",
+      "line": 199,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/01_centralization.txt",
+      "line": 402,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/01_centralization.txt",
+      "line": 612,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/01_centralization.txt",
+      "line": 811,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/04_succession_term.txt",
+      "line": 392,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/06_allow_subjects_to_join.txt",
+      "line": 48,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/06_allow_subjects_to_join.txt",
+      "line": 95,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/08_declare_war_vote.txt",
+      "line": 212,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/09_invite_members_vote.txt",
+      "line": 96,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/09_invite_members_vote.txt",
+      "line": 154,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/10_kick_members_vote.txt",
+      "line": 96,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_laws/10_kick_members_vote.txt",
+      "line": 149,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/federation_laws/16_commercial_pact.txt",
       "line": 53,
       "code": "unknown-field",
@@ -580,6 +1648,78 @@
       "arguments": [
         {
           "field-name": "modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_perks/00_perks.txt",
+      "line": 49,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "waystation_pact"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_perks/00_perks.txt",
+      "line": 67,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "research_agreement"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/federation_perks/00_perks.txt",
+      "line": 73,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "research_agreement"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/game_rules/00_rules.txt",
+      "line": 1564,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/game_rules/00_rules.txt",
+      "line": 1565,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/game_rules/00_rules.txt",
+      "line": 3929,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -646,6 +1786,18 @@
       "link": null
     },
     {
+      "path": "common/governments/civics/00_civics.txt",
+      "line": 4367,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "value"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/governments/civics/01_special_civics.txt",
       "line": 581,
       "code": "duplicate-field",
@@ -670,11 +1822,71 @@
       "link": null
     },
     {
+      "path": "common/megastructures/05_gateways.txt",
+      "line": 120,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/14_hyper_relay.txt",
+      "line": 154,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/16_cosmogenesis_world.txt",
+      "line": 158,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/20_grand_archive.txt",
+      "line": 79,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/named_colors/01_trait_colors.txt",
       "line": 65,
       "code": "operator-less-entry",
       "arguments": [],
       "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/opinion_modifiers/00_opinion_modifiers_nemesis.txt",
+      "line": 459,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
       "link": null
     },
     {
@@ -1159,11 +2371,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 63,
-      "code": "unknown-field",
+      "line": 681,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1171,11 +2383,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 188,
-      "code": "unknown-field",
+      "line": 888,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1183,11 +2395,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 337,
-      "code": "unknown-field",
+      "line": 936,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1195,11 +2407,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 406,
-      "code": "unknown-field",
+      "line": 961,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1207,191 +2419,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 449,
-      "code": "unknown-field",
+      "line": 986,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 507,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 584,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 721,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 813,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 837,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 857,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 877,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 901,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 925,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 950,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 975,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1001,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1025,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1055,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1087,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1411,35 +2443,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 1205,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
       "line": 1317,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "option"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1343,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
         }
       ],
       "class": null,
@@ -1459,11 +2467,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 1426,
-      "code": "unknown-field",
+      "line": 1523,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "ai_weight"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -1483,18 +2491,6 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 1560,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
       "line": 1629,
       "code": "invalid-value",
       "arguments": [
@@ -1507,1139 +2503,11 @@
     },
     {
       "path": "common/policies/00_policies.txt",
-      "line": 1670,
-      "code": "unknown-field",
+      "line": 2044,
+      "code": "invalid-value",
       "arguments": [
         {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1744,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1783,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1838,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1865,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1895,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1931,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1959,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1978,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 1997,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2021,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2047,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2090,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2173,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2230,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2313,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2396,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2453,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2537,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2575,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2614,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2656,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2687,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2759,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2800,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2844,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2904,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2947,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2969,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 2992,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3037,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3061,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3077,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3165,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3204,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3237,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3271,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3303,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3371,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3415,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3425,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3441,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3461,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3471,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3484,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3505,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3518,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3531,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3544,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3563,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3576,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3589,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3602,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3615,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3634,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3647,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3660,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3673,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3686,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3722,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3752,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3773,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3797,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3807,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3837,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3876,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3908,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3946,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3973,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 3999,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4027,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4054,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4107,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4125,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4138,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4151,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4168,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4181,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4194,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4247,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4292,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4357,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4428,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4470,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4520,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4551,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4584,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4616,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4684,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4731,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4763,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4782,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4845,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4861,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4911,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
+          "expected-form": "float"
         }
       ],
       "class": null,
@@ -2652,822 +2520,6 @@
       "arguments": [
         {
           "field-name": "modifier"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 4981,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5090,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5161,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5224,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5262,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5326,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5397,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5487,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5513,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/00_policies.txt",
-      "line": 5528,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 27,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 36,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 62,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 85,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 108,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 141,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 152,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 163,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 180,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/03_policies_biogenesis.txt",
-      "line": 197,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 21,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 41,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 61,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 82,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 103,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/04_policies_shroud.txt",
-      "line": 126,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 79,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 162,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 239,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 301,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 363,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 476,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 509,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 529,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 549,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 569,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 603,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 624,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 642,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 674,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 695,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 722,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 754,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 776,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 795,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 821,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 838,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 859,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 891,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 913,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 932,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 961,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 981,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1001,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1021,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1052,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1073,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1091,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1111,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1132,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1162,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1191,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/06_policies_fleets_and_starbases.txt",
-      "line": 1210,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/07_policies_forceofwill.txt",
-      "line": 26,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/07_policies_forceofwill.txt",
-      "line": 50,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/07_policies_forceofwill.txt",
-      "line": 70,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/policies/07_policies_forceofwill.txt",
-      "line": 90,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "ai_weight"
         }
       ],
       "class": null,
@@ -3835,6 +2887,42 @@
     },
     {
       "path": "common/resolutions/00_resolutions.txt",
+      "line": 5667,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/00_resolutions.txt",
+      "line": 5716,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/00_resolutions.txt",
+      "line": 5755,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/00_resolutions.txt",
       "line": 13542,
       "code": "unknown-field",
       "arguments": [
@@ -3858,12 +2946,144 @@
       "link": null
     },
     {
+      "path": "common/resolutions/01_resolutions_nemesis.txt",
+      "line": 5581,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/01_resolutions_nemesis.txt",
+      "line": 5620,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/resolutions/03_resolutions_first_contact_dlc.txt",
       "line": 531,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/05_resolutions_nomads.txt",
+      "line": 732,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "enum[weight_or_base]"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/05_resolutions_nomads.txt",
+      "line": 3156,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "enum[weight_or_base]"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/05_resolutions_nomads.txt",
+      "line": 3181,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "enum[weight_or_base]"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 153,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/script_values/07_script_values_shroud.txt",
+      "line": 649,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/script_values/07_script_values_shroud.txt",
+      "line": 653,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/script_values/07_script_values_shroud.txt",
+      "line": 657,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/script_values/07_script_values_shroud.txt",
+      "line": 661,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/script_values/07_script_values_shroud.txt",
+      "line": 665,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -3930,11 +3150,719 @@
       "link": null
     },
     {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7773,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7774,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7791,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7792,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7804,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7805,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 9211,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 9274,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/archaeology_event_effects.txt",
+      "line": 85,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/archaeology_event_effects.txt",
+      "line": 90,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/archaeology_event_effects.txt",
+      "line": 107,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/archaeology_event_effects.txt",
+      "line": 108,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/astral_rift_effects.txt",
+      "line": 85,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/astral_rift_effects.txt",
+      "line": 90,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/astral_rift_effects.txt",
+      "line": 95,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/astral_rift_effects.txt",
+      "line": 101,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2375,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2380,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2386,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2387,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2884,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2889,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2895,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/espionage_event_effects.txt",
+      "line": 2896,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 80,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 146,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 1255,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "nomadic"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 1519,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "nomadic"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
       "line": 1887,
       "code": "operator-less-entry",
       "arguments": [],
       "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 2259,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "tier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 2261,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "custom_description"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 2262,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "randomize_traits"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 2777,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "which"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 2778,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "variable"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/galactic_community_effects.txt",
+      "line": 860,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/galactic_community_effects.txt",
+      "line": 889,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 446,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 499,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 513,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 604,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 906,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "ship_designs"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 1841,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 4127,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "bool"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 5027,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "bool"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 7032,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 508,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 520,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 533,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 544,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 557,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/overlord_effects.txt",
+      "line": 562,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3364,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3806,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "set_pre_ftl"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3824,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "set_pre_ftl"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3845,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "set_pre_ftl"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3864,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "set_pre_ftl"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
+      "line": 3885,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "set_pre_ftl"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 768,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 1135,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 4421,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
       "link": null
     },
     {
@@ -3950,12 +3878,288 @@
       "link": null
     },
     {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 527,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "enum[dlc]"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 4156,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 4160,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5019,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5748,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5772,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5773,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5774,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5775,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5776,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5777,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5778,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5779,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/02_scripted_triggers_archaeology.txt",
+      "line": 6,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
+      "line": 120,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
+      "line": 124,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/07_scripted_triggers_ships.txt",
+      "line": 1036,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/07_scripted_triggers_ships.txt",
+      "line": 1082,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/07_scripted_triggers_ships.txt",
+      "line": 1133,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/09_scripted_triggers_nomads.txt",
+      "line": 103,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/09_scripted_triggers_nomads.txt",
+      "line": 1409,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 79,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/section_templates/leviathans.txt",
       "line": 1034,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "icon"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/section_templates/other.txt",
+      "line": 289,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "AND"
         }
       ],
       "class": null,
@@ -4088,6 +4292,78 @@
       "arguments": [
         {
           "field-name": "use_ai_design_role_from"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_ship_sizes.txt",
+      "line": 1584,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_ship_sizes.txt",
+      "line": 1585,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_ship_sizes.txt",
+      "line": 1586,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_starbases.txt",
+      "line": 1084,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_starbases.txt",
+      "line": 1085,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/00_starbases.txt",
+      "line": 1086,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -5426,6 +5702,414 @@
       "link": null
     },
     {
+      "path": "common/solar_system_initializers/astral_planes_initializers.txt",
+      "line": 328,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "max"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/fallen_empire_initializers.txt",
+      "line": 2311,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "flags"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/fallen_empire_initializers.txt",
+      "line": 2333,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "orbit_distance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 127,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 128,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 158,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "max"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 181,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 182,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 197,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 198,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 215,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 216,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 237,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/shroud_initializers.txt",
+      "line": 238,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/sol_initializers.txt",
+      "line": 4403,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/sol_initializers.txt",
+      "line": 4404,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2828,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2829,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2835,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2836,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2851,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2852,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2957,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 2958,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 3037,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 3038,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 3053,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/special_system_initializers.txt",
+      "line": 3054,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unique_system_initializers.txt",
+      "line": 22,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "primitive_system"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unique_system_initializers.txt",
+      "line": 263,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "change_orbit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unique_system_initializers.txt",
+      "line": 452,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "change_orbit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unique_system_initializers.txt",
+      "line": 1264,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "change_orbit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unique_system_initializers.txt",
+      "line": 1338,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "change_orbit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/unplugged_initializers.txt",
+      "line": 73,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "has_ring"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/special_projects/00_projects_1.txt",
       "line": 3307,
       "code": "invalid-operator",
@@ -5642,12 +6326,348 @@
       "link": null
     },
     {
+      "path": "common/species_classes/00_species_classes.txt",
+      "line": 257,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "has_machine_age_dlc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/species_classes/00_species_classes.txt",
+      "line": 267,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "has_machine_age_dlc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 199,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 348,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 531,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 608,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 679,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 729,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 783,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 849,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 934,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1019,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1104,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1613,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1678,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1735,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1792,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1858,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1944,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 1945,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2013,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2090,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2149,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2214,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2255,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2523,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 2596,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/starbase_buildings/00_starbase_buildings.txt",
       "line": 3085,
       "code": "unknown-field",
       "arguments": [
         {
           "field-name": "name"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/00_starbase_buildings.txt",
+      "line": 3102,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -5672,6 +6692,126 @@
       "arguments": [
         {
           "field-name": "starbase_limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 20,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 203,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 221,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 341,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 511,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 883,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 995,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 1136,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 1363,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_types/00_starbase_types.txt",
+      "line": 1762,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -5858,6 +6998,54 @@
       "link": null
     },
     {
+      "path": "common/tradition_categories/00_fortification.txt",
+      "line": 55,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/tradition_categories/00_fortification.txt",
+      "line": 56,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traditions/00_unyielding.txt",
+      "line": 143,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traditions/00_unyielding.txt",
+      "line": 144,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/traits/00_general_traits.txt",
       "line": 832,
       "code": "duplicate-field",
@@ -6014,6 +7202,42 @@
       "link": null
     },
     {
+      "path": "common/traits/04_species_traits.txt",
+      "line": 2198,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traits/04_species_traits.txt",
+      "line": 2306,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traits/04_species_traits.txt",
+      "line": 2317,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/traits/05_species_traits_robotic.txt",
       "line": 239,
       "code": "duplicate-field",
@@ -6032,6 +7256,18 @@
       "arguments": [
         {
           "field-name": "opposites"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traits/09_ascension_traits.txt",
+      "line": 552,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
         }
       ],
       "class": null,
@@ -6164,6 +7400,18 @@
       "arguments": [
         {
           "field-name": "opposites"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/traits/17_shroud_leader_traits.txt",
+      "line": 417,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "custom_tooltip"
         }
       ],
       "class": null,
@@ -6344,6 +7592,18 @@
       "arguments": [
         {
           "field-name": "defeat_nomad_on_all_arkships_lost"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/war_goals/00_war_goals.txt",
+      "line": 2288,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -6687,6 +7947,78 @@
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4085,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4086,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4125,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4126,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4147,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 4148,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
       "line": 4654,
       "code": "duplicate-field",
       "arguments": [
@@ -6734,6 +8066,30 @@
       "link": null
     },
     {
+      "path": "events/ancient_relics_arcsite_events_2.txt",
+      "line": 8597,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_2.txt",
+      "line": 8598,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/ancient_relics_random_site_events.txt",
       "line": 789,
       "code": "duplicate-field",
@@ -6764,6 +8120,66 @@
       "arguments": [
         {
           "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/anomaly_events_1.txt",
+      "line": 5397,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/anomaly_events_1.txt",
+      "line": 5574,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/apocalypse_events.txt",
+      "line": 682,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/apocalypse_events.txt",
+      "line": 694,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/astral_planes_events.txt",
+      "line": 5350,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "background_ethic"
         }
       ],
       "class": null,
@@ -7466,6 +8882,18 @@
       "link": null
     },
     {
+      "path": "events/cosmic_storms_events_1.txt",
+      "line": 819,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/cosmic_storms_tutorial_events.txt",
       "line": 4,
       "code": "missing-field",
@@ -7478,12 +8906,132 @@
       "link": null
     },
     {
+      "path": "events/crisis_events_1.txt",
+      "line": 1641,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_1.txt",
+      "line": 1642,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 46,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 62,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 78,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 94,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1466,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1467,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/crisis_events_3.txt",
       "line": 3569,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "trigger"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 3985,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 3986,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -7562,12 +9110,204 @@
       "link": null
     },
     {
+      "path": "events/distant_stars_events_2.txt",
+      "line": 775,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/distant_stars_events_2.txt",
+      "line": 776,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/distant_stars_events_2.txt",
+      "line": 5787,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/distant_stars_events_2.txt",
+      "line": 5817,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/distant_stars_events_3.txt",
       "line": 1167,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 179,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 186,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 334,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 387,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1014,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1021,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1028,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1035,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1149,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1163,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1232,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/envoy_events.txt",
+      "line": 1239,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -7622,12 +9362,120 @@
       "link": null
     },
     {
+      "path": "events/federations_events_2.txt",
+      "line": 1178,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/federations_events_2.txt",
+      "line": 1192,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/federations_events_2.txt",
+      "line": 1232,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/federations_events_2.txt",
+      "line": 1239,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/federations_events_2.txt",
+      "line": 2618,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/federations_events_2.txt",
+      "line": 2632,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/first_contact_dlc_events.txt",
       "line": 2506,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "trigger"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 6511,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 6512,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 6548,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -7874,12 +9722,288 @@
       "link": null
     },
     {
+      "path": "events/forceofwill_events.txt",
+      "line": 45,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 425,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 2243,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 5926,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 5952,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 6012,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "onclick"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/galactic_features_events.txt",
       "line": 445,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "is_triggered_only"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 971,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1018,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1131,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1234,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1441,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1588,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1799,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1927,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 1967,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 2026,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 2266,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 2326,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 2899,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 3147,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/galactic_features_events.txt",
+      "line": 4324,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/game_start.txt",
+      "line": 2216,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 922,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "appear_state"
         }
       ],
       "class": null,
@@ -8150,6 +10274,90 @@
       "link": null
     },
     {
+      "path": "events/infernals_1_events.txt",
+      "line": 4685,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5540,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 325,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 647,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 658,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 672,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 683,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/infernals_crisis_events.txt",
       "line": 987,
       "code": "duplicate-field",
@@ -8168,6 +10376,18 @@
       "arguments": [
         {
           "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 1249,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -9578,6 +11798,18 @@
       "link": null
     },
     {
+      "path": "events/machine_age_crisis_events.txt",
+      "line": 2085,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "int"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/machine_age_events_2.txt",
       "line": 14,
       "code": "duplicate-field",
@@ -9746,6 +11978,30 @@
       "link": null
     },
     {
+      "path": "events/marauder_events.txt",
+      "line": 6701,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/marauder_events.txt",
+      "line": 6770,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/megastructure_events_1.txt",
       "line": 3811,
       "code": "duplicate-field",
@@ -9788,6 +12044,186 @@
       "arguments": [
         {
           "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/namarian_events.txt",
+      "line": 28,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_crisis_events.txt",
+      "line": 531,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_emperor_events.txt",
+      "line": 1203,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_emperor_events.txt",
+      "line": 1299,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_emperor_events.txt",
+      "line": 2144,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_emperor_events.txt",
+      "line": 2194,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 1665,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 1694,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 1737,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 1766,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 3508,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 3524,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 3539,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 3669,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 3689,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -9938,6 +12374,30 @@
       "link": null
     },
     {
+      "path": "events/nomads_events_1.txt",
+      "line": 10514,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 10948,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/on_action_events_1.txt",
       "line": 7125,
       "code": "duplicate-field",
@@ -10016,6 +12476,30 @@
       "arguments": [
         {
           "field-name": "title"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/origin_events_3.txt",
+      "line": 2379,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/origin_events_3.txt",
+      "line": 2390,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -10220,6 +12704,30 @@
       "arguments": [
         {
           "field-name": "is_triggered_only"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/origin_events_forceofwill.txt",
+      "line": 3278,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "tier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/origin_events_forceofwill.txt",
+      "line": 3281,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "randomize_traits"
         }
       ],
       "class": null,
@@ -12098,12 +14606,516 @@
       "link": null
     },
     {
+      "path": "events/overlord_subject_events.txt",
+      "line": 378,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 379,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 390,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 391,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 402,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 403,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 429,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 430,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 441,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 442,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 453,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 454,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 470,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 471,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 485,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 486,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 500,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 501,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 534,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 535,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 539,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 540,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 544,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 545,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 557,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 558,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 562,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 563,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 567,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/overlord_subject_events.txt",
+      "line": 568,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/paragon_events.txt",
       "line": 724,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2001,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2002,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2003,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2004,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2005,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2006,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2007,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2008,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2009,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2010,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2011,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/paragon_events.txt",
+      "line": 2012,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -13899,6 +16911,78 @@
     },
     {
       "path": "events/shroud_events.txt",
+      "line": 12106,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "order_by"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 12106,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "position"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 12113,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "order_by"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 12113,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "position"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 12123,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "order_by"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 12123,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "position"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/shroud_events.txt",
       "line": 14054,
       "code": "missing-field",
       "arguments": [
@@ -15171,6 +18255,66 @@
     },
     {
       "path": "events/situation_events.txt",
+      "line": 2945,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 3108,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 3867,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 3929,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 3993,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
       "line": 4577,
       "code": "duplicate-field",
       "arguments": [
@@ -15236,6 +18380,18 @@
       "arguments": [
         {
           "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/synthetic_dawn_events.txt",
+      "line": 1855,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -17042,6 +20198,42 @@
       "link": null
     },
     {
+      "path": "events/unrest_events.txt",
+      "line": 1857,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/unrest_events.txt",
+      "line": 1867,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/unrest_events.txt",
+      "line": 1932,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/uplifting_events.txt",
       "line": 404,
       "code": "duplicate-field",
@@ -17066,912 +20258,48 @@
       "link": null
     },
     {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 2,
-      "code": "unknown-field",
+      "path": "events/utopia_shroud_events.txt",
+      "line": 8478,
+      "code": "missing-field",
       "arguments": [
         {
-          "field-name": "name"
+          "field-name": "target"
         }
       ],
       "class": null,
       "link": null
     },
     {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 3,
-      "code": "unknown-field",
+      "path": "events/war_in_heaven_events.txt",
+      "line": 1346,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "priority"
+          "expected-form": "="
         }
       ],
       "class": null,
       "link": null
     },
     {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 6,
-      "code": "unknown-field",
+      "path": "events/war_in_heaven_events.txt",
+      "line": 1389,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "num_empires"
+          "expected-form": "="
         }
       ],
       "class": null,
       "link": null
     },
     {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 7,
-      "code": "unknown-field",
+      "path": "events/war_in_heaven_events.txt",
+      "line": 1448,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "num_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 8,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 9,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 10,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 11,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 12,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 13,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 14,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "advanced_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 15,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "colonizable_planet_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 16,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "primitive_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 17,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/huge.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "extra_crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 2,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "name"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 3,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "priority"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 6,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empires"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 7,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 8,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 9,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 10,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 11,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 12,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 13,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 14,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "advanced_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 15,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "colonizable_planet_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 16,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "primitive_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 17,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/large.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "extra_crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 2,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "name"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 3,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "priority"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 4,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 7,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empires"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 8,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 9,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 10,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 11,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 12,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 13,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 14,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 15,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "advanced_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 16,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "colonizable_planet_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 17,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "primitive_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/medium.txt",
-      "line": 19,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "extra_crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 2,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "name"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 3,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "priority"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 6,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empires"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 7,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 8,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 9,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 10,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 11,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 12,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 13,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 14,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "advanced_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 15,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "colonizable_planet_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 16,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "primitive_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 17,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/small.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "extra_crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 2,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "name"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 3,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "priority"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 6,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empires"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 7,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "num_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 8,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 9,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "fallen_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 10,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 11,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "marauder_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 12,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 13,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "nomad_empire_max"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 14,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "advanced_empire_default"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 15,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "colonizable_planet_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 16,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "primitive_odds"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 17,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "crisis_strength"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "map/setup_scenarios/tiny.txt",
-      "line": 18,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "extra_crisis_strength"
+          "expected-form": "="
         }
       ],
       "class": null,

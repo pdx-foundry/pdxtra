@@ -5,6 +5,7 @@ use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
 
 pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diagnostic>) {
+    let computed = computed_aliases(rules);
     for (kind, ids) in &definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
@@ -13,6 +14,7 @@ pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diag
             let node = item.syntax();
             let mut checker = Checker {
                 item,
+                computed: &computed,
                 out,
                 rules,
                 definitions,
@@ -23,11 +25,11 @@ pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diag
                     .unwrap_or(Severity::Error),
             };
             for body in bodies {
-                if let RuleValue::Block(children) = &body.value {
+                if matches!(body.value, RuleValue::Block(_)) {
                     if let Some(entry) = Entry::cast(node.clone()) {
-                        checker.entry(&entry, children);
+                        checker.entry(&entry, body);
                     } else {
-                        checker.block(&node, children, 0..0);
+                        checker.block(&node, body, 0..0);
                     }
                 }
             }
@@ -80,7 +82,39 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
     fields
 }
 
+type ComputedAliases<'a> = std::collections::BTreeMap<&'a str, Vec<(&'a Expression, &'a Rule)>>;
+
+fn computed_aliases(rules: &Rules) -> ComputedAliases<'_> {
+    let mut index = ComputedAliases::new();
+    for (category, names) in &rules.aliases {
+        for rule in names.values().flatten() {
+            if let Some(Expression::Alias { key, .. }) = &rule.key
+                && !matches!(**key, Expression::Literal(_))
+            {
+                index.entry(category).or_default().push((key, rule));
+            }
+        }
+    }
+    index
+}
+
+// Only chains that consume no syntax can cycle. Block recursion descends
+// into a child entry, so it starts a fresh chain.
+fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
+    for _ in 0..rules.single_aliases.len() {
+        let RuleValue::Scalar(Expression::SingleAliasRight(name)) = &rule.value else {
+            break;
+        };
+        let Some(next) = rules.single_aliases.get(name) else {
+            break;
+        };
+        rule = next;
+    }
+    rule
+}
+
 struct Checker<'a> {
+    computed: &'a ComputedAliases<'a>,
     item: &'a Item,
     rules: &'a Rules,
     definitions: &'a Definitions,
@@ -90,7 +124,7 @@ struct Checker<'a> {
 
 type Span = std::ops::Range<usize>;
 
-impl Checker<'_> {
+impl<'r> Checker<'r> {
     fn severity(&self, rule: &Rule, soft: bool) -> Severity {
         rule.options
             .iter()
@@ -149,6 +183,9 @@ impl Checker<'_> {
                 Some(if known { Known } else { Shape })
             }
             Expression::Scalar
+            | Expression::Parameter
+            | Expression::LocalisationParameter
+            | Expression::ScopeField
             | Expression::Localisation
             | Expression::Value(_)
             | Expression::ValueSet(_)
@@ -177,8 +214,15 @@ impl Checker<'_> {
 
     // Try each alternative in isolation. Prefer a valid block, then the
     // fewest errors and warnings, with declaration order breaking ties.
-    fn check_forms(&mut self, field: &Field, entry: &Entry, span: Span, name: &str) {
-        let mut forms = field.alternatives.clone();
+    fn check_forms(
+        &mut self,
+        mut forms: Vec<&Rule>,
+        occurrence: Option<&Field>,
+        entry: &Entry,
+        span: Span,
+        name: &str,
+    ) {
+        let first = forms[0];
         if let Some(op) = entry.operator()
             && matches!(op.syntax().text(), ">" | "<" | ">=" | "<=" | "!=")
         {
@@ -186,7 +230,7 @@ impl Checker<'_> {
             if forms.is_empty() {
                 self.out.push(Diagnostic {
                     code: Code::InvalidOperator,
-                    severity: self.severity(field.rule, false),
+                    severity: self.severity(first, false),
                     location: self.location(op.syntax().text_range().into()),
                     arguments: vec![Argument::ExpectedForm("=".into())],
                     related: vec![],
@@ -198,12 +242,22 @@ impl Checker<'_> {
             let matching: Vec<_> = forms
                 .iter()
                 .copied()
-                .filter(|rule| values::accepts(self.rules, &rule.value, &value))
+                .filter(|rule| {
+                    values::accepts(self.rules, &resolve(self.rules, rule).value, &value)
+                })
                 .collect();
             if matching.is_empty() {
                 let mut arguments = Vec::new();
                 for rule in &forms {
-                    let form = Argument::ExpectedForm(rule.value_form.clone());
+                    let resolved = resolve(self.rules, rule);
+                    let form = Argument::ExpectedForm(match resolved.value {
+                        RuleValue::Scalar(
+                            Expression::Scope(_)
+                            | Expression::ScopeGroup(_)
+                            | Expression::ScopeField,
+                        ) => "scalar".into(),
+                        _ => resolved.value_form.clone(),
+                    });
                     if !arguments.contains(&form) {
                         arguments.push(form);
                     }
@@ -223,7 +277,9 @@ impl Checker<'_> {
         let start = self.out.len();
         let mut best = None;
         for rule in &forms {
-            if rule.cardinality.max.is_some_and(|max| field.count > max) {
+            if let Some(field) = occurrence
+                && rule.cardinality.max.is_some_and(|max| field.count > max)
+            {
                 self.out.push(Diagnostic {
                     code: Code::DuplicateField,
                     severity: self.severity(rule, rule.cardinality.soft_max),
@@ -235,8 +291,9 @@ impl Checker<'_> {
                         .collect(),
                 });
             }
+            let rule = resolve(self.rules, rule);
             if matches!(rule.value, RuleValue::Block(_)) {
-                self.entry(entry, rule.children());
+                self.entry(entry, rule);
             }
             if forms.len() == 1 || self.out.len() == start {
                 return;
@@ -266,22 +323,92 @@ impl Checker<'_> {
         }
     }
 
-    fn entry(&mut self, entry: &Entry, children: &[Rule]) {
+    fn entry(&mut self, entry: &Entry, rule: &Rule) {
         if let Some(block) = entry.value().and_then(plain::block)
             && let Some(key) = entry.key()
         {
-            self.block(block.syntax(), children, key.syntax().text_range().into());
+            self.block(block.syntax(), rule, key.syntax().text_range().into());
         }
     }
 
-    fn block(&mut self, node: &SyntaxNode, children: &[Rule], owner: Span) {
-        let mut rules = self.item.applicable_rules(children);
-        if rules
+    fn check_computed_alias(&mut self, categories: &[&str], entry: &Entry, span: Span, name: &str) {
+        // Scripted calls and scope links cannot be distinguished yet.
+        if categories
             .iter()
-            .any(|r| matches!(r.key, Some(Expression::AliasName(_))))
+            .any(|c| matches!(*c, "trigger" | "effect"))
         {
             return;
         }
+        let mut forms = Vec::new();
+        let mut open = false;
+        for category in categories {
+            if let Some(aliases) = self.computed.get(*category) {
+                open = true;
+                for (key, rule) in aliases {
+                    if self.computed(key, name).is_some() {
+                        forms.push(*rule);
+                    }
+                }
+            }
+        }
+        if !forms.is_empty() {
+            self.check_forms(forms, None, entry, span, name);
+            return;
+        }
+        if open {
+            return;
+        }
+        self.out.push(Diagnostic {
+            code: Code::UnknownField,
+            severity: self.default,
+            location: self.location(span),
+            arguments: vec![Argument::FieldName(name.into())],
+            related: vec![],
+        });
+    }
+
+    fn block_fields<'a>(
+        &self,
+        rule: &'a Rule,
+        mut rules: Vec<&'a Rule>,
+    ) -> (Vec<Field<'a>>, Vec<&'a str>)
+    where
+        'r: 'a,
+    {
+        // Shared fields participate in the same counts and alias lookup.
+        for option in &rule.options {
+            if let RuleOption::Inject(path) = option
+                && let Some((file, body)) = path.split_once('@')
+                && let Some(name) = body.strip_suffix("/*")
+                && let Some(bodies) = self.rules.bodies.get(name)
+            {
+                for base in bodies
+                    .iter()
+                    .filter(|base| std::path::Path::new(base.file.as_ref()).ends_with(file))
+                {
+                    rules.extend(self.item.applicable_rules(base.children()));
+                }
+            }
+        }
+        let mut categories = Vec::new();
+        rules.retain(|rule| {
+            if let (
+                Some(Expression::AliasName(left)),
+                RuleValue::Scalar(Expression::AliasMatchLeft(right)),
+            ) = (&rule.key, &rule.value)
+                && left == right
+            {
+                categories.push(left.as_str());
+                return false;
+            }
+            true
+        });
+        (fields(rules), categories)
+    }
+
+    fn block(&mut self, node: &SyntaxNode, rule: &Rule, owner: Span) {
+        let children = rule.children();
+        let mut rules = self.item.applicable_rules(children);
         // For an empty definition, report unconditional requirements
         // first. A supplied field may change which subtype applies.
         if self.item.subtypes.is_empty()
@@ -296,7 +423,7 @@ impl Checker<'_> {
                 .filter(|r| !matches!(r.key, Some(Expression::Subtype(_))))
                 .collect();
         }
-        let mut fields = fields(rules);
+        let (mut fields, categories) = self.block_fields(rule, rules);
         let mut dynamic = false;
         for child in node.children() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
@@ -308,19 +435,41 @@ impl Checker<'_> {
             };
             let Some(key) = entry.key() else { continue };
             let name = plain::text(key.syntax());
+            let span: Span = key.syntax().text_range().into();
             if name == "inline_script" {
+                if let Some(forms) = self.rules.macros.get(&name) {
+                    self.check_forms(forms.iter().collect(), None, &entry, span, &name);
+                }
                 dynamic = true;
                 continue;
             }
-            if name.starts_with('@') {
+            if values::deferred(&name) {
                 continue;
             }
-            let span: Span = key.syntax().text_range().into();
-            let index = if let Some(i) = fields
+            let mut exact: Vec<_> = categories
                 .iter()
-                .position(|f| f.rule.literal_key() == Some(&name))
-            {
-                Some(i)
+                .filter_map(|category| self.rules.aliases.get(*category)?.get(&name))
+                .flatten()
+                .collect();
+            let literal = fields.iter().position(|f| {
+                f.rule
+                    .literal_key()
+                    .is_some_and(|literal| literal.eq_ignore_ascii_case(&name))
+            });
+            let index = if literal.is_some() {
+                literal
+            } else if !exact.is_empty() {
+                // An exact alias can also satisfy a required enum field,
+                // e.g. modifier_rule:base and enum[weight_or_base].
+                for field in &mut fields {
+                    if self.computed(field.rule.key.as_ref().unwrap(), &name)
+                        == Some(KeyMatch::Known)
+                    {
+                        field.possible += 1;
+                    }
+                }
+                self.check_forms(exact, None, &entry, span, &name);
+                continue;
             } else {
                 match self.candidates(&fields, &name).as_slice() {
                     [] => None,
@@ -336,13 +485,7 @@ impl Checker<'_> {
                 }
             };
             let Some(i) = index else {
-                self.out.push(Diagnostic {
-                    code: Code::UnknownField,
-                    severity: self.default,
-                    location: self.location(span),
-                    arguments: vec![Argument::FieldName(name)],
-                    related: vec![],
-                });
+                self.check_computed_alias(&categories, &entry, span, &name);
                 continue;
             };
             let field = &mut fields[i];
@@ -350,7 +493,8 @@ impl Checker<'_> {
                 field.first = span.clone();
             }
             field.count += 1;
-            self.check_forms(field, &entry, span, &name);
+            exact.extend_from_slice(&field.alternatives);
+            self.check_forms(exact, Some(field), &entry, span, &name);
         }
         if !dynamic {
             for Field {

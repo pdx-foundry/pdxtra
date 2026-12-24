@@ -3,11 +3,47 @@
   "rows": [
     {
       "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
+      "line": 84,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
+      "line": 85,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
       "line": 110,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "custom_tooltip"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
+      "line": 165,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -176,6 +212,18 @@
       "arguments": [
         {
           "field-name": "ship_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 755,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
         }
       ],
       "class": null,
@@ -590,6 +638,30 @@
       "link": null
     },
     {
+      "path": "common/game_rules/giga_rules.txt",
+      "line": 8,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/game_rules/giga_rules.txt",
+      "line": 9,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
       "line": 20,
       "code": "invalid-value",
@@ -626,6 +698,30 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_b_gateway.txt",
+      "line": 106,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_b_hyper_relay.txt",
+      "line": 128,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_c_asteroid_manufactory.txt",
       "line": 21,
       "code": "unknown-field",
@@ -638,11 +734,71 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_c_grand_archive.txt",
+      "line": 75,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
+      "line": 302,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "limit"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
       "line": 459,
       "code": "invalid-token",
       "arguments": [],
       "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_stellar_systemcraft.txt",
+      "line": 526,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_stellar_systemcraft.txt",
+      "line": 539,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_p_blokkat_shield_killer.txt",
+      "line": 49,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
       "link": null
     },
     {
@@ -862,12 +1018,336 @@
       "link": null
     },
     {
+      "path": "common/scripted_effects/giga_combat_effects.txt",
+      "line": 44,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "value"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_frameworld_general_effects.txt",
+      "line": 1118,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3036,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3039,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3042,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3046,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3075,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3078,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3081,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3084,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3087,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3090,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3093,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3096,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3100,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3103,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3106,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3109,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3146,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 3149,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
+      "line": 174,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
+      "line": 175,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
+      "line": 187,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
+      "line": 188,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/giga_new_ehof_triggers.txt",
+      "line": 729,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_triggers/giga_vat_triggers.txt",
+      "line": 53,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "scalar"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/ship_sizes/giga_hypersiphon_ships.txt",
       "line": 236,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "is_space_station"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/solar_system_initializers/giga_aeternum_initializers.txt",
+      "line": 40,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "id"
         }
       ],
       "class": null,
@@ -5134,6 +5614,306 @@
       "link": null
     },
     {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 18,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 19,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 20,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 21,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 22,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 65,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 66,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 67,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 68,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 69,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 110,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 111,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 112,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 113,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 114,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 167,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 168,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 169,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 170,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 171,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 275,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 276,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 277,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 278,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 279,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/technology/giga_01_physics.txt",
       "line": 883,
       "code": "duplicate-field",
@@ -5182,12 +5962,96 @@
       "link": null
     },
     {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7187,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7202,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7210,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7249,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7257,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 7399,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/giga_014_corrona_rebels.txt",
       "line": 2082,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "show_sound"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_014_corrona_rebels.txt",
+      "line": 11728,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "trigger"
         }
       ],
       "class": null,
@@ -5218,12 +6082,84 @@
       "link": null
     },
     {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 943,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 944,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "events/giga_034_eawaf_events.txt",
       "line": 617,
       "code": "duplicate-field",
       "arguments": [
         {
           "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_107_reality_code.txt",
+      "line": 1363,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_107_reality_code.txt",
+      "line": 1364,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_107_reality_code.txt",
+      "line": 1381,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_107_reality_code.txt",
+      "line": 1382,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
         }
       ],
       "class": null,
