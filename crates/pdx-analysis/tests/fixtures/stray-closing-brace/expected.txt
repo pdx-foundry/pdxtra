@@ -1,0 +1,1 @@
+stray-closing-brace 7..8

@@ -1,0 +1,2 @@
+tests/fixtures/*/*.txt -text
+tests/fixtures/stray-closing-brace/*.txt whitespace=cr-at-eol

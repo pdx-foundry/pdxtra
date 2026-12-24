@@ -1,0 +1,3 @@
+tech_probe = {
+    cost = 2000
+}
