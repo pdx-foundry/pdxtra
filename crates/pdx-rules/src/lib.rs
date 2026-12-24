@@ -9,7 +9,7 @@ pub use reader::{Operator, Rule, RuleValue};
 
 mod model;
 mod resolve;
-pub use model::{KeyFilter, RegistryKind, Rules, Subtype};
+pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
 use std::sync::LazyLock;
 
 pub const REVISION: &str = env!("RULE_REVISION");
@@ -17,7 +17,8 @@ const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
 /// Loads the embedded revision once per process.
 pub fn bundled() -> &'static Rules {
-    static RULES: LazyLock<Rules> = LazyLock::new(|| Rules::load(FILES));
+    // PDX-68: switch to strict loading once the upstream corrections are pinned.
+    static RULES: LazyLock<Rules> = LazyLock::new(|| Rules::inspect(FILES));
     &RULES
 }
 
@@ -157,7 +158,7 @@ mod tests {
 
     #[test]
     fn resolves_forward_references_and_rejects_only_bad_rules() {
-        let rules = Rules::load(&[
+        let rules = Rules::inspect(&[
             (
                 "rules/body.cwt",
                 r#"item = {
@@ -202,13 +203,42 @@ mod tests {
 
     #[test]
     fn rejected_aliases_cannot_satisfy_other_references() {
-        let rules = Rules::load(&[(
+        let rules = Rules::inspect(&[(
             "test.cwt",
             "alias[test:key] = single_alias_right[a]\nsingle_alias[a] = enum[missing]\nalias[other:key] = alias_name[test]",
         )]);
         assert!(rules.aliases.is_empty());
         assert!(rules.single_aliases.is_empty());
         assert_eq!(rules.diagnostics.len(), 3);
+    }
+
+    #[test]
+    fn rejects_revision_with_one_unknown_form() {
+        let errors = Rules::load(&[
+            ("rules/types.cwt", "types = { type[item] = {} }"),
+            (
+                "rules/body.cwt",
+                "item = {\n good = int\n bad = sceop[fleet]\n}",
+            ),
+        ])
+        .unwrap_err();
+        assert_eq!(errors.len(), 1);
+        let (file, diagnostic) = &errors[0];
+        assert_eq!(file, "rules/body.cwt");
+        assert_eq!(diagnostic.span.line, 3);
+        assert_eq!(diagnostic.message, "sceop[fleet]");
+    }
+
+    #[test]
+    fn resolves_targets_inside_value_pairs() {
+        let source = "alias[test:key] = value[gui]:<sprite>";
+        let errors = Rules::load(&[("test.cwt", source)]).unwrap_err();
+        assert_eq!(errors[0].1.message, "<sprite>");
+        Rules::load(&[
+            ("test.cwt", source),
+            ("types.cwt", "types = { type[sprite] = {} }"),
+        ])
+        .unwrap();
     }
 
     #[test]
@@ -266,7 +296,7 @@ mod tests {
                             .any(|(file, d)| file == n.file && d.span.line == n.line))
             })
             .count();
-        assert_eq!(rejected, 15);
+        assert_eq!(rejected, 14);
         let retained = bundled()
             .aliases
             .values()

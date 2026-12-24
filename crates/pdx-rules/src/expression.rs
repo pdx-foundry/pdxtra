@@ -9,6 +9,12 @@ pub enum Expression {
     Scalar,
     PercentageField,
     Localisation,
+    LocalisationParameter,
+    /// A value name and a typed target separated by a colon.
+    ValuePair {
+        name: String,
+        target: Box<Expression>,
+    },
     LocalisationSynced,
     LocalisationInline,
     Filepath(Option<String>),
@@ -67,14 +73,15 @@ pub struct Condition {
     pub negated: bool,
 }
 
-/// Inclusive bounds. None denotes an unbounded end.
+/// The upper bound is inclusive. None denotes an unbounded end.
 #[derive(Debug, PartialEq)]
 pub struct Range<T> {
     pub min: Option<T>,
+    pub min_exclusive: bool,
     pub max: Option<T>,
 }
 
-fn range<T: std::str::FromStr + PartialOrd>(s: &str) -> Option<Range<T>> {
+fn range<T: std::str::FromStr + PartialOrd>(s: &str, min_exclusive: bool) -> Option<Range<T>> {
     let (lo, hi) = s.split_once("..")?;
     if lo.ends_with('.') || hi.starts_with('.') || s.chars().any(|c| !"-0123456789.inf".contains(c))
     {
@@ -90,10 +97,14 @@ fn range<T: std::str::FromStr + PartialOrd>(s: &str) -> Option<Range<T>> {
     } else {
         Some(hi.parse().ok()?)
     };
-    if matches!((&min,&max),(Some(a),Some(b)) if a>b) {
+    if matches!((&min,&max),(Some(a),Some(b)) if a>b || (min_exclusive && a==b)) {
         return None;
     }
-    Some(Range { min, max })
+    Some(Range {
+        min,
+        min_exclusive,
+        max,
+    })
 }
 
 fn condition(s: &str) -> Option<Condition> {
@@ -174,10 +185,10 @@ fn bracketed(head: &str, rest: &str, key: bool) -> Option<Expression> {
     }
     let name = arg.to_owned();
     Some(match head {
-        "int" => Int(Some(range(arg)?)),
-        "float" => Float(Some(range(arg)?)),
-        "value_field" => ValueField(Some(range(arg)?)),
-        "int_value_field" => IntValueField(Some(range(arg)?)),
+        "int" => Int(Some(range(arg, false)?)),
+        "float" => Float(Some(range(arg, false)?)),
+        "value_field" => ValueField(Some(range(arg, false)?)),
+        "int_value_field" => IntValueField(Some(range(arg, false)?)),
         "filepath" => Filepath(Some(name)),
         "filename" => Filename(name),
         "icon" => Icon(name),
@@ -205,6 +216,25 @@ pub(crate) fn expression(s: &str, key: bool) -> Option<Expression> {
     if let Some(body) = s.strip_prefix("alias[").and_then(|v| v.strip_suffix(']')) {
         return if key { alias(body) } else { None };
     }
+    if let Some((name, target)) = s.strip_prefix("value[").and_then(|v| v.split_once("]:")) {
+        if name.is_empty() || name.contains(['[', ']', '<', '>']) {
+            return None;
+        }
+        let target = match target {
+            "localisation" => Localisation,
+            _ => kind_reference("", target.strip_prefix('<')?)?,
+        };
+        return Some(ValuePair {
+            name: name.into(),
+            target: Box::new(target),
+        });
+    }
+    if let Some(arg) = s.strip_prefix("float(").and_then(|v| v.strip_suffix(']')) {
+        return Some(Float(Some(range(arg, true)?)));
+    }
+    if let Some(arg) = s.strip_prefix("int(").and_then(|v| v.strip_suffix(']')) {
+        return Some(Int(Some(range(arg, true)?)));
+    }
     if let Some((prefix, rest)) = s.split_once('<') {
         return kind_reference(prefix, rest);
     }
@@ -225,6 +255,7 @@ pub(crate) fn expression(s: &str, key: bool) -> Option<Expression> {
         "value_field" => ValueField(None),
         "int_value_field" => IntValueField(None),
         "colour_field" => ColourField,
+        "$localisation_parameter" => LocalisationParameter,
         "$any" => Any,
         "$parameter" => Parameter,
         "$parameter_value" => ParameterValue,
@@ -246,6 +277,30 @@ mod tests {
     #[test]
     fn keys_and_values() {
         for (s, expected) in [
+            ("$localisation_parameter", LocalisationParameter),
+            (
+                "float(1..inf]",
+                Float(Some(Range {
+                    min: Some(1.),
+                    min_exclusive: true,
+                    max: None,
+                })),
+            ),
+            (
+                "int(0..3]",
+                Int(Some(Range {
+                    min: Some(0),
+                    min_exclusive: true,
+                    max: Some(3),
+                })),
+            ),
+            (
+                "value[gui]:localisation",
+                ValuePair {
+                    name: "gui".into(),
+                    target: Box::new(Localisation),
+                },
+            ),
             ("word", Literal("word".into())),
             ("bool", Bool),
             ("int", Int(None)),
@@ -253,6 +308,7 @@ mod tests {
             (
                 "int[-1..100]",
                 Int(Some(Range {
+                    min_exclusive: false,
                     min: Some(-1),
                     max: Some(100),
                 })),
@@ -260,6 +316,7 @@ mod tests {
             (
                 "float[0.1..inf]",
                 Float(Some(Range {
+                    min_exclusive: false,
                     min: Some(0.1),
                     max: None,
                 })),
@@ -317,6 +374,7 @@ mod tests {
             (
                 "value_field[-inf..1]",
                 ValueField(Some(Range {
+                    min_exclusive: false,
                     min: None,
                     max: Some(1.),
                 })),
@@ -324,6 +382,7 @@ mod tests {
             (
                 "int_value_field[0..inf]",
                 IntValueField(Some(Range {
+                    min_exclusive: false,
                     min: Some(0),
                     max: None,
                 })),
@@ -384,6 +443,8 @@ mod tests {
             assert_eq!(expression(s, true), Some(expected), "{s}");
         }
         for s in [
+            "int(1..1]",
+            "value[gui]:unknown",
             "sceop[x]",
             "$unknown",
             "alias[x]",

@@ -1,8 +1,4 @@
-cwtools-stellaris-config/config/aliases.cwt:14 unresolved-reference <modifier>
-cwtools-stellaris-config/config/aliases.cwt:27 invalid-expression $localisation_parameter
-cwtools-stellaris-config/config/aliases.cwt:59 invalid-expression $localisation_parameter
 cwtools-stellaris-config/config/common/anomalies.cwt:53 invalid-expression float[0.0...1.0]
-cwtools-stellaris-config/config/common/components.cwt:246 unresolved-reference <modifier>
 cwtools-stellaris-config/config/common/country_types.cwt:323 invalid-option A module controls what code a country will use for a specific system, for instance we can decide to run a completely different economy module that uses cats as main currency ( if such a module exists, that is )
 cwtools-stellaris-config/config/common/country_types.cwt:324 invalid-option Only one module per module type is allowed
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:14 unresolved-reference single_alias_right[coordinate_3d]
@@ -71,11 +67,9 @@ cwtools-stellaris-config/config/common/defines/00_defines.cwt:676 unresolved-ref
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:677 unresolved-reference single_alias_right[int_array]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:989 unresolved-reference single_alias_right[coordinate_3d]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:1657 unresolved-reference single_alias_right[int_array]
-cwtools-stellaris-config/config/common/defines/00_defines.cwt:2093 unresolved-reference <modifier>
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:2196 unresolved-reference single_alias_right[int_array]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:2197 unresolved-reference single_alias_right[float_array]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:2247 unresolved-reference single_alias_right[float_array]
-cwtools-stellaris-config/config/common/defines/00_defines.cwt:2537 invalid-expression float(1..inf]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:2830 unresolved-reference single_alias_right[int_array]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:4027 unresolved-reference single_alias_right[int_array]
 cwtools-stellaris-config/config/common/defines/00_defines.cwt:4052 unresolved-reference single_alias_right[int_array]
@@ -87,13 +81,9 @@ cwtools-stellaris-config/config/common/modifiers.cwt:129 invalid-expression int[
 cwtools-stellaris-config/config/common/modifiers.cwt:140 invalid-expression int[-9999...-1]
 cwtools-stellaris-config/config/common/modifiers.cwt:143 invalid-expression int[1...999]
 cwtools-stellaris-config/config/common/patrons.cwt:127 unresolved-reference <text_color>
-cwtools-stellaris-config/config/common/patrons.cwt:276 invalid-expression int(0..inf]
-cwtools-stellaris-config/config/common/patrons.cwt:306 invalid-expression float(0..inf]
 cwtools-stellaris-config/config/common/resource_regions.cwt:8 unknown-section resource_regions
 cwtools-stellaris-config/config/common/ship_sizes.cwt:524 unresolved-reference <text_color>
 cwtools-stellaris-config/config/common/situations.cwt:254 unresolved-reference single_alias_right[color_type_rgba]
-cwtools-stellaris-config/config/common/timeline_events.cwt:28 invalid-expression value[gui_element_name]:localisation
-cwtools-stellaris-config/config/common/timeline_events.cwt:32 invalid-expression value[gui_element_name]:<sprite>
 cwtools-stellaris-config/config/common/zzz_common_folder_elements.cwt:1 unknown-section +
 cwtools-stellaris-config/config/effects.cwt:1165 invalid-expression int_value_field[1...99]
 cwtools-stellaris-config/config/effects.cwt:2170 unresolved-reference enum[buildable_pop_species]
@@ -109,10 +99,6 @@ cwtools-stellaris-config/config/effects.cwt:3202 unresolved-reference enum[build
 cwtools-stellaris-config/config/effects.cwt:3260 unresolved-reference enum[buildable_pop_species]
 cwtools-stellaris-config/config/effects.cwt:3450 unresolved-reference enum[buildable_pop_species]
 cwtools-stellaris-config/config/effects.cwt:4039 unresolved-reference enum[buildable_pop_species]
-cwtools-stellaris-config/config/effects.cwt:4113 invalid-expression value[gui_element_name]:localisation
-cwtools-stellaris-config/config/effects.cwt:4118 invalid-expression value[gui_element_name]:<sprite>
-cwtools-stellaris-config/config/effects.cwt:4355 invalid-expression $localisation_parameter
-cwtools-stellaris-config/config/effects.cwt:5669 unresolved-reference <modifier>
 cwtools-stellaris-config/config/effects.cwt:9512 unresolved-reference <ship_category>
 cwtools-stellaris-config/config/effects.cwt:9689 unknown-section bonus_pop_growth
 cwtools-stellaris-config/config/effects.cwt:10365 unknown-section Has options for whether the contract cost should be refunded to the issuer, and if messages of the cancellation should be shown to the player.

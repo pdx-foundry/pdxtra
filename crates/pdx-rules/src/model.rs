@@ -2,7 +2,7 @@ use crate::{Expression, Operator, Rule, RuleOption, RuleValue, reader, resolve};
 use pdxscript::cwt;
 use std::collections::BTreeMap;
 
-type Diagnostics = Vec<(String, cwt::Diagnostic)>;
+pub type Diagnostics = Vec<(String, cwt::Diagnostic)>;
 
 #[derive(Debug)]
 pub struct KeyFilter {
@@ -77,7 +77,17 @@ pub(crate) fn read(files: &[(&'static str, &str)]) -> (Vec<Rule>, Diagnostics) {
 
 impl Rules {
     /// Files are in declaration order. Forward references may cross files.
-    pub fn load(files: &[(&'static str, &str)]) -> Self {
+    /// Reject the entire revision if any file fails parsing or resolution.
+    pub fn load(files: &[(&'static str, &str)]) -> Result<Self, Diagnostics> {
+        let rules = Self::inspect(files);
+        if rules.diagnostics.is_empty() {
+            Ok(rules)
+        } else {
+            Err(rules.diagnostics)
+        }
+    }
+
+    pub(crate) fn inspect(files: &[(&'static str, &str)]) -> Self {
         let (mut nodes, mut diagnostics) = read(files);
         resolve::resolve(&mut nodes, &mut diagnostics);
         diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
