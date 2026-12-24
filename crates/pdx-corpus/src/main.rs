@@ -16,17 +16,61 @@ const MODS: [(&str, &str); 5] = [
     ),
 ];
 
+mod baseline;
+mod memory;
+
+struct Input {
+    id: &'static str,
+    root: PathBuf,
+    identity: String,
+}
+
 fn main() -> ExitCode {
-    match game_path().and_then(identify) {
-        Ok(report) => {
-            println!("{report}");
-            ExitCode::SUCCESS
+    let start = std::time::Instant::now();
+    let result = run();
+    match memory::peak_bytes() {
+        Ok(bytes) => println!(
+            "Time {:.3}s | peak memory {bytes} bytes",
+            start.elapsed().as_secs_f64()
+        ),
+        Err(error) => {
+            eprintln!("Cannot measure peak memory: {error}");
+            return ExitCode::FAILURE;
         }
+    }
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
         Err(error) => {
             eprintln!("{error}");
             ExitCode::FAILURE
         }
     }
+}
+
+fn run() -> Result<bool, String> {
+    let mut args = env::args_os().skip(1);
+    let write = match args.next() {
+        None => false,
+        Some(arg) if arg == "--write-baseline" && args.next().is_none() => true,
+        _ => return Err("Usage: pdx-corpus [--write-baseline]".into()),
+    };
+    let inputs = identify(game_path()?)?;
+    let dir = env::var_os("PDX_BASELINE_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("baselines"));
+    if write {
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    }
+    let mut passed = true;
+    for input in inputs {
+        println!("{}", input.identity);
+        if input.id != "1419304439" {
+            passed &=
+                baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
+        }
+    }
+    Ok(passed)
 }
 
 fn game_path() -> Result<PathBuf, String> {
@@ -50,7 +94,7 @@ fn game_path() -> Result<PathBuf, String> {
     Ok(steam.join("steamapps/common/Stellaris"))
 }
 
-fn identify(game: PathBuf) -> Result<String, String> {
+fn identify(game: PathBuf) -> Result<Vec<Input>, String> {
     let launcher = game.join("launcher-settings.json");
     let settings: serde_json::Value = serde_json::from_str(&read("Stellaris", &launcher)?)
         .map_err(|_| format!("Invalid Stellaris settings at {}", launcher.display()))?;
@@ -63,7 +107,11 @@ fn identify(game: PathBuf) -> Result<String, String> {
                 launcher.display()
             )
         })?;
-    let mut report = format!("Stellaris {version}");
+    let mut inputs = vec![Input {
+        id: "vanilla",
+        root: game.clone(),
+        identity: format!("Stellaris {version}"),
+    }];
     let game = std::path::absolute(&game)
         .map_err(|e| format!("Cannot locate Stellaris at {}: {e}", game.display()))?;
     let steamapps = game.ancestors().nth(2).ok_or_else(|| {
@@ -108,11 +156,13 @@ fn identify(game: PathBuf) -> Result<String, String> {
         let manifest = installed
             .get(id)
             .ok_or_else(|| format!("Missing {name} manifest for {id} at {}", acf.display()))?;
-        report.push_str(&format!(
-            "\n{name} | Workshop {id} | manifest {manifest} | version {version}"
-        ));
+        inputs.push(Input {
+            id,
+            root: content.join(id),
+            identity: format!("{name} | Workshop {id} | manifest {manifest} | version {version}"),
+        });
     }
-    Ok(report)
+    Ok(inputs)
 }
 
 fn read(name: &str, path: &Path) -> Result<String, String> {

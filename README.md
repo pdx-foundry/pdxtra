@@ -32,7 +32,7 @@ Before committing, remove the patch section and run `cargo test --workspace`
 again to restore the Git source. Check `git diff -- Cargo.lock` for any
 remaining local changes.
 
-## Identify the local corpus
+## Check the local corpus
 
 Run `cargo run --locked -p pdx-corpus` to print the Stellaris version and
 checksum and each mod's Workshop ID, installed manifest ID and descriptor
@@ -41,3 +41,18 @@ version. Ancient Cache of Technologies is a read-only dependency.
 The command uses the default Steam library. For another library, set
 `STELLARIS_PATH` to its `steamapps/common/Stellaris` directory. The mods
 must be installed in the same library. Workspace tests use synthetic files.
+
+The command parses `.txt` files under `common`, `events`, `map`,
+`prescripted_countries` and `unchecked_defines` for vanilla and the four
+checked mods. It reports elapsed time and peak memory. If an identity differs,
+it reports `inputs changed` and skips comparison for that input. New, missing
+or unclassified diagnostics fail the check.
+
+Run `cargo run --locked -p pdx-corpus -- --write-baseline` to regenerate
+`crates/pdx-corpus/baselines/*.json`. Set `PDX_BASELINE_DIR` to use another
+directory for both commands. Matching rows retain their reviews. For each
+new row, replace the null class with `input-defect`, `rule-defect` (set
+`link` to the upstream GitHub pull request) or `tool-defect` (link the Linear
+issue). Keep source and localized text out of the files. Run the check again
+and obtain owner approval for each added row before merge. Keep input updates
+separate from code changes and regenerate them with the unchanged tool.

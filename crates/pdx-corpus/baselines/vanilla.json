@@ -1,0 +1,29 @@
+{
+  "identity": "Stellaris Corona Borealis v4.6.1 (25d2)",
+  "rows": [
+    {
+      "path": "common/HOW_TO_MAKE_NEW_SHIPS.txt",
+      "line": 55,
+      "code": "syntax",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-65"
+    },
+    {
+      "path": "common/named_colors/01_trait_colors.txt",
+      "line": 65,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 1887,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    }
+  ]
+}
