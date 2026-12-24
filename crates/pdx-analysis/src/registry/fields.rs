@@ -3,9 +3,10 @@ use super::{Definitions, Item, plain};
 use crate::{Argument, Code, Diagnostic, Location, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
+use std::collections::BTreeMap;
 
 pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diagnostic>) {
-    let computed = computed_aliases(rules);
+    let aliases = alias_index(rules);
     for (kind, ids) in &definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
@@ -14,7 +15,7 @@ pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diag
             let node = item.syntax();
             let mut checker = Checker {
                 item,
-                computed: &computed,
+                aliases: &aliases,
                 out,
                 rules,
                 definitions,
@@ -82,18 +83,29 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
     fields
 }
 
-type ComputedAliases<'a> = std::collections::BTreeMap<&'a str, Vec<(&'a Expression, &'a Rule)>>;
+#[derive(Default)]
+struct Aliases<'a> {
+    literal: BTreeMap<String, Vec<&'a Rule>>,
+    computed: Vec<(&'a Expression, &'a Rule)>,
+}
 
-fn computed_aliases(rules: &Rules) -> ComputedAliases<'_> {
-    let mut index = ComputedAliases::new();
+fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
+    let mut index = BTreeMap::new();
     for (category, names) in &rules.aliases {
+        let mut aliases = Aliases::default();
         for rule in names.values().flatten() {
-            if let Some(Expression::Alias { key, .. }) = &rule.key
-                && !matches!(**key, Expression::Literal(_))
-            {
-                index.entry(category).or_default().push((key, rule));
+            if let Some(Expression::Alias { key, .. }) = &rule.key {
+                match key.as_ref() {
+                    Expression::Literal(name) => aliases
+                        .literal
+                        .entry(name.to_ascii_lowercase())
+                        .or_default()
+                        .push(rule),
+                    key => aliases.computed.push((key, rule)),
+                }
             }
         }
+        index.insert(category.as_str(), aliases);
     }
     index
 }
@@ -114,7 +126,7 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
 }
 
 struct Checker<'a> {
-    computed: &'a ComputedAliases<'a>,
+    aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
     definitions: &'a Definitions,
@@ -162,7 +174,7 @@ impl<'r> Checker<'r> {
                     .rules
                     .enums
                     .get(name)
-                    .is_some_and(|values| values.iter().any(|v| v == key))
+                    .is_some_and(|values| values.iter().any(|v| v.eq_ignore_ascii_case(key)))
                 {
                     Known
                 } else {
@@ -194,22 +206,53 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn candidates(&self, fields: &[Field], name: &str) -> Vec<usize> {
-        let mut best = None;
+    fn candidates(
+        &self,
+        fields: &[Field],
+        categories: &[&str],
+        name: &str,
+    ) -> (Vec<usize>, Vec<&'r Rule>) {
+        // A shape alone cannot rule out a scripted call or scope link.
+        let scripted = categories
+            .iter()
+            .any(|c| matches!(*c, "trigger" | "effect"));
+        let mut best = scripted.then_some(KeyMatch::Known);
         let mut indices = Vec::new();
+        let mut forms = Vec::new();
+        for category in categories {
+            // Scripted calls and scope links cannot be distinguished yet.
+            if matches!(*category, "trigger" | "effect") {
+                continue;
+            }
+            if let Some(aliases) = self.aliases.get(category) {
+                for &(key, rule) in &aliases.computed {
+                    let Some(rank) = self.computed(key, name) else {
+                        continue;
+                    };
+                    if Some(rank) > best {
+                        forms.clear();
+                        best = Some(rank);
+                    }
+                    if Some(rank) == best {
+                        forms.push(rule);
+                    }
+                }
+            }
+        }
         for (i, field) in fields.iter().enumerate() {
             let Some(rank) = self.computed(field.rule.key.as_ref().unwrap(), name) else {
                 continue;
             };
             if Some(rank) > best {
                 indices.clear();
+                forms.clear();
                 best = Some(rank);
             }
             if Some(rank) == best {
                 indices.push(i);
             }
         }
-        indices
+        (indices, forms)
     }
 
     // Try each alternative in isolation. Prefer a valid block, then the
@@ -331,42 +374,6 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn check_computed_alias(&mut self, categories: &[&str], entry: &Entry, span: Span, name: &str) {
-        // Scripted calls and scope links cannot be distinguished yet.
-        if categories
-            .iter()
-            .any(|c| matches!(*c, "trigger" | "effect"))
-        {
-            return;
-        }
-        let mut forms = Vec::new();
-        let mut open = false;
-        for category in categories {
-            if let Some(aliases) = self.computed.get(*category) {
-                open = true;
-                for (key, rule) in aliases {
-                    if self.computed(key, name).is_some() {
-                        forms.push(*rule);
-                    }
-                }
-            }
-        }
-        if !forms.is_empty() {
-            self.check_forms(forms, None, entry, span, name);
-            return;
-        }
-        if open {
-            return;
-        }
-        self.out.push(Diagnostic {
-            code: Code::UnknownField,
-            severity: self.default,
-            location: self.location(span),
-            arguments: vec![Argument::FieldName(name.into())],
-            related: vec![],
-        });
-    }
-
     fn block_fields<'a>(
         &self,
         rule: &'a Rule,
@@ -424,6 +431,13 @@ impl<'r> Checker<'r> {
                 .collect();
         }
         let (mut fields, categories) = self.block_fields(rule, rules);
+        let open = categories.iter().any(|category| {
+            matches!(*category, "trigger" | "effect")
+                || self
+                    .aliases
+                    .get(category)
+                    .is_some_and(|a| !a.computed.is_empty())
+        });
         let mut dynamic = false;
         for child in node.children() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
@@ -446,10 +460,12 @@ impl<'r> Checker<'r> {
             if values::deferred(&name) {
                 continue;
             }
+            let folded = name.to_ascii_lowercase();
             let mut exact: Vec<_> = categories
                 .iter()
-                .filter_map(|category| self.rules.aliases.get(*category)?.get(&name))
+                .filter_map(|category| self.aliases.get(category)?.literal.get(&folded))
                 .flatten()
+                .copied()
                 .collect();
             let literal = fields.iter().position(|f| {
                 f.rule
@@ -471,12 +487,21 @@ impl<'r> Checker<'r> {
                 self.check_forms(exact, None, &entry, span, &name);
                 continue;
             } else {
-                match self.candidates(&fields, &name).as_slice() {
+                let (indices, mut forms) = self.candidates(&fields, &categories, &name);
+                if !forms.is_empty() {
+                    // A tied field may satisfy its minimum but the alias
+                    // could own this occurrence, so its maximum is uncertain.
+                    for i in indices {
+                        fields[i].possible += 1;
+                        forms.extend_from_slice(&fields[i].alternatives);
+                    }
+                    self.check_forms(forms, None, &entry, span, &name);
+                    continue;
+                }
+                match indices.as_slice() {
                     [] => None,
                     [i] => Some(*i),
                     ambiguous => {
-                        // Each candidate could satisfy its minimum, but none
-                        // has a definite occurrence towards its maximum.
                         for &i in ambiguous {
                             fields[i].possible += 1;
                         }
@@ -485,7 +510,15 @@ impl<'r> Checker<'r> {
                 }
             };
             let Some(i) = index else {
-                self.check_computed_alias(&categories, &entry, span, &name);
+                if !open {
+                    self.out.push(Diagnostic {
+                        code: Code::UnknownField,
+                        severity: self.default,
+                        location: self.location(span),
+                        arguments: vec![Argument::FieldName(name)],
+                        related: vec![],
+                    });
+                }
                 continue;
             };
             let field = &mut fields[i];

@@ -428,3 +428,51 @@ fn alias_shape_errors_do_not_name_scopes() {
         [Argument::ExpectedForm("scalar".into())]
     );
 }
+
+#[test]
+fn literal_aliases_ignore_ascii_case_in_open_and_closed_categories() {
+    let errors = aliases(
+        "test = { alias_name[settings] = alias_match_left[settings] }
+        alias[settings:Base] = float",
+        "BASE = 1 base = 2",
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+    let errors = check(
+        "mod.pdx",
+        "a: scripted_trigger = { IS_NOMADIC = {} }",
+        pdx_rules::bundled(),
+    );
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::ExpectedForm("bool".into())]);
+}
+
+#[test]
+fn known_computed_alias_beats_a_shape_only_field() {
+    let errors = aliases(
+        "enums = { enum[x] = { known } }
+        test = {
+            ## cardinality = 0..inf
+            scalar = int
+            alias_name[action] = alias_match_left[action]
+        }
+        alias[action:enum[x]] = { flag = bool }",
+        "known = { flag = yes } other = 1 known = {}",
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::MissingField);
+    assert_eq!(errors[0].arguments, [Argument::FieldName("flag".into())]);
+}
+
+#[test]
+fn mixed_effect_blocks_defer_scope_links_but_check_known_modifiers() {
+    let errors = check(
+        "mod.pdx",
+        "a: scripted_effect = { random_list = { 50 = { planet.owner = {} modifier = { factor = {} } } } }",
+        pdx_rules::bundled(),
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Argument::ExpectedForm("value_field".into())]
+    );
+}
