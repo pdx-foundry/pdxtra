@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/pdx-analysis", "crates/pdx-cli"]
+members = ["crates/pdx-analysis", "crates/pdx-cli", "crates/pdx-corpus"]
 exclude = ["docs/augmented-pdxscript/prototypes/10-rule-noise"]
 
 [workspace.dependencies]

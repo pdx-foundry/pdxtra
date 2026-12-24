@@ -31,3 +31,13 @@ source in `Cargo.lock`. Check the path with `cargo tree -p pdx-cli`.
 Before committing, remove the patch section and run `cargo test --workspace`
 again to restore the Git source. Check `git diff -- Cargo.lock` for any
 remaining local changes.
+
+## Identify the local corpus
+
+Run `cargo run --locked -p pdx-corpus` to print the Stellaris version and
+checksum and each mod's Workshop ID, installed manifest ID and descriptor
+version. Ancient Cache of Technologies is a read-only dependency.
+
+The command uses the default Steam library. For another library, set
+`STELLARIS_PATH` to its `steamapps/common/Stellaris` directory. The mods
+must be installed in the same library. Workspace tests use synthetic files.
