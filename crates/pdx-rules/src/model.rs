@@ -1,0 +1,238 @@
+use crate::{Expression, Operator, Rule, RuleOption, RuleValue, reader, resolve};
+use pdxscript::cwt;
+use std::collections::BTreeMap;
+
+type Diagnostics = Vec<(String, cwt::Diagnostic)>;
+
+#[derive(Debug)]
+pub struct KeyFilter {
+    pub operator: Operator,
+    pub keys: Vec<String>,
+}
+
+#[derive(Debug)]
+pub struct Subtype {
+    pub name: String,
+    pub group: Option<String>,
+    pub key_filter: Option<KeyFilter>,
+    pub push_scope: Option<String>,
+    pub selector: Rule,
+}
+
+#[derive(Debug, Default)]
+pub struct RegistryKind {
+    pub name: String,
+    /// Game-relative directories in declaration order.
+    pub paths: Vec<String>,
+    pub path_strict: bool,
+    pub path_file: Option<String>,
+    pub path_extension: Option<String>,
+    pub name_field: Option<String>,
+    pub skip_root_key: Vec<Rule>,
+    pub type_per_file: bool,
+    pub unique: bool,
+    pub starts_with: Option<String>,
+    pub base_type: Option<String>,
+    pub key_filter: Option<KeyFilter>,
+    pub severity: Option<String>,
+    pub localisation: Vec<Rule>,
+    pub modifiers: Vec<Rule>,
+    pub images: Vec<Rule>,
+    pub swap_type: Vec<Rule>,
+    pub subtypes: BTreeMap<String, Subtype>,
+}
+
+#[derive(Debug, Default)]
+pub struct Rules {
+    pub kinds: BTreeMap<String, RegistryKind>,
+    pub bodies: BTreeMap<String, Vec<Rule>>,
+    pub enums: BTreeMap<String, Vec<String>>,
+    pub complex_enums: BTreeMap<String, Rule>,
+    pub single_aliases: BTreeMap<String, Rule>,
+    /// Category, then source spelling of the key (including dynamic keys).
+    pub aliases: BTreeMap<String, BTreeMap<String, Vec<Rule>>>,
+    pub macros: BTreeMap<String, Vec<Rule>>,
+    pub rows: BTreeMap<String, Rule>,
+    pub unions: BTreeMap<String, Rule>,
+    /// Named tables retain their ordered, typed entries and annotations.
+    pub tables: BTreeMap<String, Vec<Rule>>,
+    pub diagnostics: Diagnostics,
+}
+
+pub(crate) fn read(files: &[(&'static str, &str)]) -> (Vec<Rule>, Diagnostics) {
+    let mut nodes = Vec::new();
+    let mut diagnostics = Vec::new();
+    for &(file, source) in files {
+        let document = reader::parse(source, file);
+        let mut reader = reader::Reader {
+            file,
+            source,
+            diagnostics: document.diagnostics,
+        };
+        nodes.extend(document.nodes.into_iter().map(|n| reader.read(n)));
+        diagnostics.extend(reader.diagnostics.into_iter().map(|d| (file.to_owned(), d)));
+    }
+    (nodes, diagnostics)
+}
+
+impl Rules {
+    /// Files are in declaration order. Forward references may cross files.
+    pub fn load(files: &[(&'static str, &str)]) -> Self {
+        let (mut nodes, mut diagnostics) = read(files);
+        resolve::resolve(&mut nodes, &mut diagnostics);
+        diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
+        let mut rules = Self {
+            diagnostics,
+            ..Self::default()
+        };
+        for node in nodes {
+            match &node.key {
+                Some(Expression::Alias {
+                    category, spelling, ..
+                }) => {
+                    rules
+                        .aliases
+                        .entry(category.clone())
+                        .or_default()
+                        .entry(spelling.clone())
+                        .or_default()
+                        .push(node);
+                }
+                Some(Expression::Macro(name)) => {
+                    rules.macros.entry(name.clone()).or_default().push(node)
+                }
+                Some(Expression::SingleAlias(name)) => {
+                    rules.single_aliases.insert(name.clone(), node);
+                }
+                Some(Expression::Literal(section)) => match section.as_str() {
+                    "types" => {
+                        for kind in node.into_children().into_iter().filter_map(registry_kind) {
+                            rules.kinds.insert(kind.name.clone(), kind);
+                        }
+                    }
+                    "enums" | "rows" | "unions" => {
+                        for entry in node.into_children() {
+                            match &entry.key {
+                                Some(Expression::Enum(name)) => {
+                                    rules.enums.entry(name.clone()).or_default().extend(
+                                        entry
+                                            .children()
+                                            .iter()
+                                            .filter_map(Rule::literal_value)
+                                            .map(str::to_owned),
+                                    )
+                                }
+                                Some(Expression::ComplexEnum(name)) => {
+                                    rules.complex_enums.insert(name.clone(), entry);
+                                }
+                                Some(Expression::Row(name)) => {
+                                    rules.rows.insert(name.clone(), entry);
+                                }
+                                Some(Expression::Union(name)) => {
+                                    rules.unions.insert(name.clone(), entry);
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                    name if resolve::table(name) => rules
+                        .tables
+                        .entry(section.clone())
+                        .or_default()
+                        .extend(node.into_children()),
+                    _ => rules.bodies.entry(section.clone()).or_default().push(node),
+                },
+                _ => unreachable!("unknown sections removed by resolution"),
+            }
+        }
+        rules
+    }
+}
+
+impl Rule {
+    pub fn literal_value(&self) -> Option<&str> {
+        match &self.value {
+            RuleValue::Scalar(Expression::Literal(name)) => Some(name),
+            _ => None,
+        }
+    }
+
+    fn into_children(self) -> Vec<Rule> {
+        match self.value {
+            RuleValue::Block(nodes) => nodes,
+            _ => Vec::new(),
+        }
+    }
+
+    fn key_filter(&self) -> Option<KeyFilter> {
+        self.options.iter().find_map(|o| match o {
+            RuleOption::TypeKeyFilter(operator, keys) => Some(KeyFilter {
+                operator: *operator,
+                keys: keys.clone(),
+            }),
+            _ => None,
+        })
+    }
+}
+
+pub(crate) fn registry_kind(node: Rule) -> Option<RegistryKind> {
+    let Expression::Type(name) = node.key.as_ref()? else {
+        return None;
+    };
+    let mut kind = RegistryKind {
+        name: name.clone(),
+        key_filter: node.key_filter(),
+        ..Default::default()
+    };
+    for option in &node.options {
+        if let RuleOption::Severity(s) = option {
+            kind.severity = Some(s.clone());
+        }
+    }
+    for field in node.into_children() {
+        if let Some(Expression::Subtype(conditions)) = &field.key {
+            let name = conditions[0].name.clone();
+            let mut subtype = Subtype {
+                name: name.clone(),
+                group: None,
+                push_scope: None,
+                key_filter: field.key_filter(),
+                selector: field,
+            };
+            for option in &subtype.selector.options {
+                match option {
+                    RuleOption::Group(g) => subtype.group = Some(g.clone()),
+                    RuleOption::PushScope(s) => subtype.push_scope = Some(s.clone()),
+                    _ => {}
+                }
+            }
+            kind.subtypes.insert(name, subtype);
+            continue;
+        }
+        let value = field.literal_value();
+        match field.literal_key() {
+            Some("path") => {
+                if let Some(path) = value {
+                    kind.paths
+                        .push(path.strip_prefix("game/").unwrap_or(path).into());
+                }
+            }
+            Some("path_strict") => kind.path_strict = value == Some("yes"),
+            Some("path_file") => kind.path_file = value.map(String::from),
+            Some("path_extension") => kind.path_extension = value.map(String::from),
+            Some("name_field") => kind.name_field = value.map(String::from),
+            Some("type_per_file") => kind.type_per_file = value == Some("yes"),
+            Some("unique") => kind.unique = value == Some("yes"),
+            Some("starts_with") => kind.starts_with = value.map(String::from),
+            Some("base_type") => kind.base_type = value.map(String::from),
+            Some("severity") => kind.severity = value.map(String::from),
+            Some("skip_root_key") => kind.skip_root_key.push(field),
+            Some("localisation") => kind.localisation.push(field),
+            Some("modifiers") => kind.modifiers.push(field),
+            Some("images") => kind.images.push(field),
+            Some("swap_type") => kind.swap_type.push(field),
+            _ => {}
+        }
+    }
+    Some(kind)
+}
