@@ -1,9 +1,12 @@
 # PDXtra
 
 Run these commands from the workspace root with stable Rust, rustfmt and Clippy.
-No game installation is required.
+No game installation is required. Initialize the Stellaris rules submodule
+after cloning and update it when the pinned revision changes. The build
+embeds the rules so tests and the compiled tool can use them offline.
 
 ```sh
+git submodule update --init
 cargo build --workspace
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings

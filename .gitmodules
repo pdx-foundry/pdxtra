@@ -1,0 +1,3 @@
+[submodule "crates/pdx-rules/cwtools-stellaris-config"]
+	path = crates/pdx-rules/cwtools-stellaris-config
+	url = https://github.com/DragonKnightOfBreeze/cwtools-stellaris-config.git
