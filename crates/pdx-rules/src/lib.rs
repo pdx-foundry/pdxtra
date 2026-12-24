@@ -21,9 +21,23 @@ const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 #[cfg(feature = "bundled")]
 /// Loads the embedded revision once per process.
 pub fn bundled() -> &'static Rules {
-    // PDX-68: switch to strict loading once the upstream corrections are pinned.
-    static RULES: std::sync::LazyLock<Rules> = std::sync::LazyLock::new(|| Rules::inspect(FILES));
+    use std::sync::LazyLock;
+    static RULES: LazyLock<Rules> = LazyLock::new(|| {
+        Rules::load(FILES).unwrap_or_else(|errors| {
+            panic!("Rejected bundled rules {REVISION}\n{}", report(&errors))
+        })
+    });
     &RULES
+}
+
+#[cfg(any(feature = "bundled", test))]
+fn report(errors: &Diagnostics) -> String {
+    use std::fmt::Write;
+    let mut output = String::new();
+    for (file, d) in errors {
+        writeln!(output, "{}:{} {} {}", file, d.span.line, d.kind, d.message).unwrap();
+    }
+    output
 }
 
 impl Rule {
@@ -56,7 +70,7 @@ mod tests {
             .flat_map(|(_, source)| source.lines())
             .filter(|line| line.trim_start().starts_with("type["))
             .count();
-        assert_eq!(count, 265);
+        assert_eq!(count, 266);
         assert_eq!(bundled().kinds.len(), count);
         let rules = bundled();
         let lines = FILES
@@ -70,9 +84,9 @@ mod tests {
                 .count()
         };
         assert_eq!(declarations("complex_enum["), 28);
-        assert_eq!(declarations("single_alias["), 27);
+        assert_eq!(declarations("single_alias["), 36);
         assert_eq!(rules.complex_enums.len(), 28);
-        assert_eq!(rules.single_aliases.len(), 27);
+        assert_eq!(rules.single_aliases.len(), 36);
         // 59 of the 221 enum keys are matchers outside an enums section.
         assert_eq!(declarations("enum["), 221);
         assert_eq!(rules.enums.len(), 162);
@@ -105,7 +119,6 @@ mod tests {
             missing,
             [
                 "dlc_descriptor",
-                "resource_region",
                 "swapped_ascension_perk",
                 "swapped_authority",
                 "swapped_civic_or_origin",
@@ -163,8 +176,8 @@ mod tests {
     }
 
     #[test]
-    fn resolves_forward_references_and_rejects_only_bad_rules() {
-        let rules = Rules::inspect(&[
+    fn reports_all_invalid_rules_after_resolving_forward_references() {
+        let errors = Rules::load(&[
             (
                 "rules/body.cwt",
                 r#"item = {
@@ -189,33 +202,24 @@ mod tests {
                 "rules/types.cwt",
                 "types = { type[item] = { subtype[a] = {} subtype[b] = {} } } enums = { enum[known] = { int bool } }",
             ),
-        ]);
-        assert_eq!(rules.enums["known"], ["int", "bool"]);
-        assert_eq!(rules.bodies["item"][0].children().len(), 2);
-        assert!(!rules.bodies.contains_key("unknown"));
-        let (file, d) = &rules.diagnostics[0];
+        ]).unwrap_err();
+        let (file, d) = &errors[0];
         assert_eq!(file, "rules/body.cwt");
         assert_eq!(d.kind, "unresolved-reference");
         assert_eq!(d.message, "enum[missing]");
         assert_eq!(
-            rules
-                .diagnostics
-                .iter()
-                .map(|(_, d)| d.span.line)
-                .collect::<Vec<_>>(),
+            errors.iter().map(|(_, d)| d.span.line).collect::<Vec<_>>(),
             [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17]
         );
     }
 
     #[test]
     fn rejected_aliases_cannot_satisfy_other_references() {
-        let rules = Rules::inspect(&[(
+        let errors = Rules::load(&[(
             "test.cwt",
             "alias[test:key] = single_alias_right[a]\nsingle_alias[a] = enum[missing]\nalias[other:key] = alias_name[test]",
-        )]);
-        assert!(rules.aliases.is_empty());
-        assert!(rules.single_aliases.is_empty());
-        assert_eq!(rules.diagnostics.len(), 3);
+        )]).unwrap_err();
+        assert_eq!(errors.len(), 3);
     }
 
     #[test]
@@ -228,11 +232,10 @@ mod tests {
             ),
         ])
         .unwrap_err();
-        assert_eq!(errors.len(), 1);
-        let (file, diagnostic) = &errors[0];
-        assert_eq!(file, "rules/body.cwt");
-        assert_eq!(diagnostic.span.line, 3);
-        assert_eq!(diagnostic.message, "sceop[fleet]");
+        assert_eq!(
+            report(&errors),
+            "rules/body.cwt:3 invalid-expression sceop[fleet]\n"
+        );
     }
 
     #[test]
@@ -249,18 +252,10 @@ mod tests {
 
     #[test]
     #[cfg(feature = "bundled")]
-    fn diagnostics_match_pinned_rules() {
-        let mut actual = String::new();
-
-        for (file, d) in &bundled().diagnostics {
-            use std::fmt::Write;
-            writeln!(actual, "{}:{} {} {}", file, d.span.line, d.kind, d.message).unwrap();
-        }
-
-        assert_eq!(
-            actual,
-            include_str!("diagnostics.txt").replace("\r\n", "\n")
-        );
+    fn bundled_revision_loads_without_diagnostics() {
+        let errors = Rules::load(FILES).err().unwrap_or_default();
+        assert_eq!(report(&errors), include_str!("diagnostics.txt"));
+        assert!(errors.is_empty());
     }
 
     #[test]
@@ -290,28 +285,16 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2635, 265, 7205));
+        assert_eq!(expected, (2635, 266, 7206));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
-        let rejected = nodes
-            .iter()
-            .filter(|n| {
-                matches!(n.key, Some(Expression::Alias { .. }))
-                    && (!n.valid
-                        || bundled()
-                            .diagnostics
-                            .iter()
-                            .any(|(file, d)| file == n.file && d.span.line == n.line))
-            })
-            .count();
-        assert_eq!(rejected, 14);
         let retained = bundled()
             .aliases
             .values()
             .flat_map(|category| category.values())
             .map(Vec::len)
             .sum::<usize>();
-        assert_eq!(retained + rejected, expected.0);
+        assert_eq!(retained, expected.0);
         let mut enum_keys = 0;
         let mut pending: Vec<_> = nodes.iter().collect();
         while let Some(node) = pending.pop() {
