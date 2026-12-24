@@ -1,0 +1,23 @@
+cwtools-stellaris-config/config/aliases.cwt:27 invalid-expression $localisation_parameter
+cwtools-stellaris-config/config/aliases.cwt:59 invalid-expression $localisation_parameter
+cwtools-stellaris-config/config/common/anomalies.cwt:53 invalid-expression float[0.0...1.0]
+cwtools-stellaris-config/config/common/country_types.cwt:323 invalid-option A module controls what code a country will use for a specific system, for instance we can decide to run a completely different economy module that uses cats as main currency ( if such a module exists, that is )
+cwtools-stellaris-config/config/common/country_types.cwt:324 invalid-option Only one module per module type is allowed
+cwtools-stellaris-config/config/common/defines/00_defines.cwt:2537 invalid-expression float(1..inf]
+cwtools-stellaris-config/config/common/modifiers.cwt:102 invalid-expression int[1...999]
+cwtools-stellaris-config/config/common/modifiers.cwt:129 invalid-expression int[-9999...-1]
+cwtools-stellaris-config/config/common/modifiers.cwt:140 invalid-expression int[-9999...-1]
+cwtools-stellaris-config/config/common/modifiers.cwt:143 invalid-expression int[1...999]
+cwtools-stellaris-config/config/common/patrons.cwt:276 invalid-expression int(0..inf]
+cwtools-stellaris-config/config/common/patrons.cwt:306 invalid-expression float(0..inf]
+cwtools-stellaris-config/config/common/timeline_events.cwt:28 invalid-expression value[gui_element_name]:localisation
+cwtools-stellaris-config/config/common/timeline_events.cwt:32 invalid-expression value[gui_element_name]:<sprite>
+cwtools-stellaris-config/config/effects.cwt:1165 invalid-expression int_value_field[1...99]
+cwtools-stellaris-config/config/effects.cwt:3059 invalid-expression sceop[fleet]
+cwtools-stellaris-config/config/effects.cwt:4113 invalid-expression value[gui_element_name]:localisation
+cwtools-stellaris-config/config/effects.cwt:4118 invalid-expression value[gui_element_name]:<sprite>
+cwtools-stellaris-config/config/effects.cwt:4355 invalid-expression $localisation_parameter
+cwtools-stellaris-config/config/game_rules.cwt:16 invalid-option Root = claimer
+cwtools-stellaris-config/config/game_rules.cwt:17 invalid-option This = system
+cwtools-stellaris-config/config/triggers.cwt:5694 invalid-option Scopes = { galactic_object }
+cwtools-stellaris-config/config/triggers.cwt:6697 invalid-expression value_field[0.0...1.0]
