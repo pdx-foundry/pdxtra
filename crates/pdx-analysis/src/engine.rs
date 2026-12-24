@@ -61,8 +61,10 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
             related: Vec::new(),
         }];
     }
-    files
+    let mut results: Vec<_> = files
         .iter()
         .flat_map(|&file| tree_diagnostics(file.path(db), parse(db, file)))
-        .collect()
+        .collect();
+    results.extend(crate::definitions(db, project).diagnostics.iter().cloned());
+    results
 }

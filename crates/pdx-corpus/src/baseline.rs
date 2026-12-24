@@ -36,6 +36,7 @@ enum Symbol {
     Id(String),
     FieldName(String),
     ScopeType(String),
+    SuggestedKind(String),
 }
 
 #[derive(Serialize, Deserialize)]
@@ -131,6 +132,7 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
                 Argument::Id(id) => Symbol::Id(id),
                 Argument::FieldName(name) => Symbol::FieldName(name),
                 Argument::ScopeType(scope) => Symbol::ScopeType(scope),
+                Argument::SuggestedKind(kind) => Symbol::SuggestedKind(kind),
             })
             .collect();
         scan.keys.push(record(

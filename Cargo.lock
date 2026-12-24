@@ -204,8 +204,10 @@ version = "0.1.0"
 dependencies = [
  "pdx-rules",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=ad9ac547a12713bd99dd4288bf3b928b26980db3)",
+ "rowan",
  "salsa",
  "self_cell",
+ "strsim",
 ]
 
 [[package]]
@@ -453,6 +455,12 @@ name = "smallvec"
 version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
+
+[[package]]
+name = "strsim"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "syn"
