@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
 use tempfile::TempDir;
 
-const TECHNOLOGY: &str = "tech_resonance: technology = { cost = 2000 tier = 1 }";
+const TECHNOLOGY: &str = "tech_resonance: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }";
 const GOLDEN: &[u8] = include_bytes!("../../pdx-emit/tests/fixtures/mod.txt");
 
 fn fixture(source: impl AsRef<[u8]>) -> TempDir {
@@ -86,7 +86,9 @@ fn refuses_nonempty_destination() {
 
 #[test]
 fn warnings_allow_build_into_empty_directory() {
-    let project = fixture("x: technology = { nested { cost = 1 }");
+    let project = fixture(
+        "x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 potential { cost = 1 }",
+    );
     let dir = project.path().join("release");
     fs::create_dir(&dir).unwrap();
     let diagnostics = run(
@@ -276,4 +278,18 @@ fn unsafe_registry_paths_stop_before_output() {
             assert!(!root.join("outside").exists());
         }
     }
+}
+
+#[test]
+fn duplicate_field_marks_both_occurrences() {
+    let source = include_str!("../../pdx-analysis/tests/fixtures/duplicate-field/invalid.pdx");
+    let project = fixture(source);
+    let diagnostics = run(project.path(), &["check"], 1);
+    let error = &diagnostics[0];
+    assert_eq!(error["message"], "Field specified more than once.");
+    assert_eq!(error["range"]["start"], source.rfind("tier").unwrap());
+    assert_eq!(
+        error["related"][0]["range"]["start"],
+        source.find("tier").unwrap()
+    );
 }

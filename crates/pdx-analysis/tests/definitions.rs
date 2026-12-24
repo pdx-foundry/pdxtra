@@ -10,7 +10,7 @@ fn project(db: &Database, source: &str) -> Project {
 #[test]
 fn planned_technology_keeps_its_source_and_body() {
     let db = Database::default();
-    let source = "# λ\ntech_x: technology = { cost = 2000 }\n";
+    let source = "# λ\ntech_x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }\n";
     let project = project(&db, source);
     let result = definitions(&db, project);
     assert_eq!(result.output.len(), 1);
@@ -21,7 +21,10 @@ fn planned_technology_keeps_its_source_and_body() {
     assert_eq!(&item.origin.source.path, project.entry(&db));
     assert!(item.origin.expansion.is_empty());
     let text = &source[item.origin.source.range.clone()];
-    assert_eq!(text, "tech_x: technology = { cost = 2000 }");
+    assert_eq!(
+        text,
+        "tech_x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }"
+    );
     assert_eq!(item.syntax().text(), text);
     assert!(diagnostics(&db, project).is_empty());
 }
@@ -29,11 +32,14 @@ fn planned_technology_keeps_its_source_and_body() {
 #[test]
 fn incomplete_definitions_keep_their_place_after_an_edit() {
     let mut db = Database::default();
-    let project = project(&db, "old: technology = {}");
+    let project = project(
+        &db,
+        "old: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }",
+    );
     assert!(definitions(&db, project).index["technology"].contains_key("old"));
     project.files(&db)[0]
         .set_text(&mut db)
-        .to("z: technology = {}\na: technology = { cost = }".into());
+        .to("z: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }\na: technology = { cost = }".into());
     let result = definitions(&db, project);
     let tech = &result.index["technology"];
     assert_eq!(tech.len(), 2);
@@ -47,7 +53,10 @@ fn incomplete_definitions_keep_their_place_after_an_edit() {
 #[test]
 fn only_known_markers_produce_definitions() {
     let db = Database::default();
-    let project = project(&db, "x = {}\ny: tecnology = {}\nz: technology = {}");
+    let project = project(
+        &db,
+        "x = {}\ny: tecnology = {}\nz: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }",
+    );
     let errors = diagnostics(&db, project);
     assert_eq!(errors.len(), 2);
     assert_eq!(errors[0].code, Code::MissingRegistryMarker);
@@ -92,7 +101,10 @@ fn one_blocking_error_withholds_the_whole_plan() {
 #[test]
 fn native_keys_require_one_registry() {
     let db = Database::default();
-    let events = project(&db, "country_event = { id = probe.1 }");
+    let events = project(
+        &db,
+        "country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }",
+    );
     assert!(diagnostics(&db, events).is_empty());
     let result = definitions(&db, events);
     assert_eq!(
@@ -143,7 +155,7 @@ fn events_keep_all_matching_subtypes_per_declaration() {
         "events/test.txt".into(),
         "
         country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }
-        planet_event = { id = probe.1 base = missing.1 hide_window = no }
+        planet_event = { id = probe.1 base = missing.1 hide_window = no title = t desc = d picture = p }
     "
         .into(),
     );

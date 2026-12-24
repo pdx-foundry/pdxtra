@@ -60,7 +60,9 @@ fn round_trip(source: &str) -> RenderedMod {
 
 #[test]
 fn technology_matches_golden_bytes() {
-    let result = round_trip("tech_resonance: technology = { cost = 2000 tier = 1 }");
+    let result = round_trip(
+        "tech_resonance: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }",
+    );
     assert_eq!(
         result.files[Path::new("common/technology/mod.txt")],
         include_bytes!("fixtures/mod.txt")
@@ -70,24 +72,27 @@ fn technology_matches_golden_bytes() {
 #[test]
 fn preserves_order_and_native_values_across_files() {
     let result = round_trip(concat!(
-        "z: technology = { # omit\r\n cost >= +0.10; cost = 2 nested = { x = \"# keep\" } }\r\n",
-        "country_event: event = { id = test.1 color = rgb { 1 2 3 } }\n",
-        "a: technology = { [[FLAG] enabled = yes ] empty = {} }",
+        "z: technology = { # omit\r\n area = physics tier = 1 category = { computing } weight = 1 cost >= +0.10; potential = { x = \"# keep\" } }\r\n",
+        "country_event: event = { id = test.1 is_triggered_only = yes hide_window = yes immediate = { color = rgb { 1 2 3 } } }\n",
+        "a: technology = { [[FLAG] enabled = yes ] potential = {} }",
     ));
     assert_eq!(result.files.len(), 2);
     let text = str::from_utf8(&result.files[Path::new("common/technology/mod.txt")]).unwrap();
     assert!(!text.contains("omit"));
-    assert!(text.contains("    nested = {\n        x = \"# keep\"\n    }\n"));
+    assert!(text.contains("    potential = {\n        x = \"# keep\"\n    }\n"));
 }
 
 #[test]
 fn warnings_render_as_repaired_plain_script() {
     let db = Database::default();
-    let project = project(&db, "x: technology = { nested { cost = 1 }");
+    let project = project(
+        &db,
+        "x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 potential { cost = 1 }",
+    );
     assert!(!diagnostics(&db, project).is_empty());
     let result = render(checked_mod(&db, project).unwrap());
     assert_eq!(
         result.files[Path::new("common/technology/mod.txt")],
-        b"x = {\n    nested = {\n        cost = 1\n    }\n}\n"
+        b"x = {\n    area = physics\n    tier = 1\n    category = {\n        computing\n    }\n    cost = 2000\n    weight = 10\n    potential = {\n        cost = 1\n    }\n}\n"
     );
 }

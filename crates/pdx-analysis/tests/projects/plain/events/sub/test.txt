@@ -1,2 +1,2 @@
 namespace = probe
-country_event = { id = probe.1 }
+country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }

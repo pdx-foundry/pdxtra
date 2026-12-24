@@ -7,6 +7,7 @@ use std::{
 use pdx_rules::{Operator, RegistryKind, Rules};
 use pdxscript::script::syntax::{Entry, SyntaxNode};
 use salsa::Database;
+pub(crate) mod fields;
 mod plain;
 mod subtypes;
 

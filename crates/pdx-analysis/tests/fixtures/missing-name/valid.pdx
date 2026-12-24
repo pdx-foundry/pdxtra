@@ -1,1 +1,1 @@
-tech_x: technology = {}
+tech_x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }
