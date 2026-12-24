@@ -1,7 +1,10 @@
 use std::{collections::BTreeMap, fs, io, path::Path};
 
-use pdx_analysis::{Argument, syntax_diagnostics};
+use pdx_analysis::{Argument, tree_diagnostics};
 use serde::{Deserialize, Serialize};
+
+use pdxscript::script::{Mode, parse_syntax};
+use std::time::{Duration, Instant};
 
 use super::Input;
 
@@ -45,13 +48,20 @@ enum Defect {
     Tool,
 }
 
-fn collect(root: &Path, dir: &Path, keys: &mut Vec<Key>) -> io::Result<()> {
+#[derive(Default)]
+struct Scan {
+    keys: Vec<Key>,
+    files: usize,
+    parse_time: Duration,
+}
+
+fn collect(root: &Path, dir: &Path, scan: &mut Scan) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
         let kind = entry.file_type()?;
         if kind.is_dir() {
-            collect(root, &path, keys)?;
+            collect(root, &path, scan)?;
             continue;
         }
         if !kind.is_file()
@@ -62,29 +72,72 @@ fn collect(root: &Path, dir: &Path, keys: &mut Vec<Key>) -> io::Result<()> {
             continue;
         }
         let relative = path.strip_prefix(root).unwrap();
-        let source = fs::read_to_string(&path)
+        let bytes = fs::read(&path)
             .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", relative.display())))?;
-        for diagnostic in syntax_diagnostics(relative, &source) {
-            let start = diagnostic.location.range.start;
-            let line = 1 + source.as_bytes()[..start]
-                .iter()
-                .filter(|&&b| b == b'\n')
-                .count();
-            keys.push(Key {
-                path: relative.to_string_lossy().replace('\\', "/"),
-                line,
-                code: diagnostic.code.as_str().into(),
-                arguments: diagnostic
-                    .arguments
-                    .into_iter()
-                    .map(|arg| match arg {
-                        Argument::Id(id) => Symbol::Id(id),
-                        Argument::FieldName(name) => Symbol::FieldName(name),
-                        Argument::ScopeType(scope) => Symbol::ScopeType(scope),
-                    })
-                    .collect(),
-            });
+        check_script(relative, &bytes, scan)?;
+    }
+    Ok(())
+}
+
+fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()> {
+    let path = relative.to_string_lossy().replace('\\', "/");
+    let record = |code: &str, offset: usize, arguments| Key {
+        path: path.clone(),
+        line: 1 + bytes[..offset].iter().filter(|&&b| b == b'\n').count(),
+        code: code.into(),
+        arguments,
+    };
+    let source = match str::from_utf8(bytes) {
+        Ok(source) => source,
+        Err(error) => {
+            scan.keys
+                .push(record("invalid-utf8", error.valid_up_to(), vec![]));
+            return Ok(());
         }
+    };
+
+    let start = Instant::now();
+    let tree = parse_syntax(source, Mode::Plain);
+    scan.parse_time += start.elapsed();
+    scan.files += 1;
+
+    let text = tree.syntax().text().to_string();
+    if text.as_bytes() != bytes {
+        let offset = bytes
+            .iter()
+            .zip(text.as_bytes())
+            .take_while(|(a, b)| a == b)
+            .count();
+        scan.keys
+            .push(record("round-trip-mismatch", offset, vec![]));
+    }
+
+    if let Ok(old) = pdxscript_old::script::parse(source, &path) {
+        // The two revisions have distinct Rust types but share the full Document wire format.
+        let matches = match tree.to_document(&path) {
+            Ok(new) => serde_json::to_vec(&old)? == serde_json::to_vec(&new)?,
+            Err(_) => false,
+        };
+        if !matches {
+            scan.keys.push(record("document-mismatch", 0, vec![]));
+        }
+    }
+
+    for diagnostic in tree_diagnostics(relative, &tree) {
+        let arguments = diagnostic
+            .arguments
+            .into_iter()
+            .map(|arg| match arg {
+                Argument::Id(id) => Symbol::Id(id),
+                Argument::FieldName(name) => Symbol::FieldName(name),
+                Argument::ScopeType(scope) => Symbol::ScopeType(scope),
+            })
+            .collect();
+        scan.keys.push(record(
+            diagnostic.code.as_str(),
+            diagnostic.location.range.start,
+            arguments,
+        ));
     }
     Ok(())
 }
@@ -103,7 +156,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         eprintln!("{}: inputs changed", input.id);
         return Ok(false);
     }
-    let mut keys = vec![];
+    let mut scan = Scan::default();
     for folder in [
         "common",
         "events",
@@ -113,9 +166,16 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
     ] {
         let path = input.root.join(folder);
         if path.try_exists()? {
-            collect(&input.root, &path, &mut keys)?;
+            collect(&input.root, &path, &mut scan)?;
         }
     }
+    println!(
+        "Time parsing {} | {} files | {:.3}s",
+        input.id,
+        scan.files,
+        scan.parse_time.as_secs_f64()
+    );
+    let mut keys = scan.keys;
     keys.sort();
     // Different repairs on one line can have identical keys. Match each once.
     let mut expected = BTreeMap::new();
@@ -170,4 +230,44 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         }
     }
     Ok(passed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn scan(bytes: &[u8]) -> Scan {
+        let mut scan = Scan::default();
+        check_script(Path::new("events/test.txt"), bytes, &mut scan).unwrap();
+        scan
+    }
+
+    #[test]
+    fn invalid_utf8_is_a_row_at_the_first_bad_byte() {
+        let result = scan(b"a = 1\r\n# \xff");
+        assert_eq!(result.files, 0);
+        assert_eq!(result.keys.len(), 1);
+        let key = &result.keys[0];
+        assert_eq!(key.code, "invalid-utf8");
+        assert_eq!(key.path, "events/test.txt");
+        assert_eq!(key.line, 2);
+    }
+
+    #[test]
+    fn preserves_trivia_and_reports_recovery_after_an_error() {
+        let result = scan("\u{feff}cost = 2 # é\r\n".as_bytes());
+        assert_eq!(result.files, 1);
+        assert!(result.keys.is_empty());
+
+        let result = scan(b"cost =\ntier = 2\n}");
+        let codes: Vec<_> = result.keys.iter().map(|key| key.code.as_str()).collect();
+        assert_eq!(codes, ["missing-value", "stray-closing-brace"]);
+    }
+
+    #[test]
+    fn changed_recovery_of_an_accepted_document_is_a_mismatch() {
+        let result = scan(b"a = {\nb = {}");
+        let codes: Vec<_> = result.keys.iter().map(|key| key.code.as_str()).collect();
+        assert_eq!(codes, ["document-mismatch", "missing-closing-brace"]);
+    }
 }

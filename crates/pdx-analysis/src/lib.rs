@@ -3,7 +3,7 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use pdxscript::ErrorKind;
-use pdxscript::script::{Repair, parse_tape};
+use pdxscript::script::{Mode, Parse, Repair, parse_syntax};
 
 macro_rules! diagnostic_codes {
     ($($variant:ident => $name:literal),+ $(,)?) => {
@@ -22,6 +22,11 @@ macro_rules! diagnostic_codes {
 }
 
 diagnostic_codes! {
+    MissingClosingBrace => "missing-closing-brace",
+    MissingValue => "missing-value",
+    UnexpectedToken => "unexpected-token",
+    UnterminatedString => "unterminated-string",
+    InvalidToken => "invalid-token",
     Syntax => "syntax",
     NestingLimit => "nesting-limit",
     StrayClosingBrace => "stray-closing-brace",
@@ -59,8 +64,13 @@ pub struct Diagnostic {
     pub related: Vec<Location>,
 }
 
-/// Reports repairs in parser order or a single fatal error. The path is a label only.
+/// Parse plain script and report diagnostics. The path is a label only.
 pub fn syntax_diagnostics(path: &Path, source: &str) -> Vec<Diagnostic> {
+    tree_diagnostics(path, &parse_syntax(source, Mode::Plain))
+}
+
+/// Report diagnostics from an existing lossless parse in parser order.
+pub fn tree_diagnostics(path: &Path, tree: &Parse<'_>) -> Vec<Diagnostic> {
     let diagnostic = |code, severity, range| Diagnostic {
         code,
         severity,
@@ -72,31 +82,32 @@ pub fn syntax_diagnostics(path: &Path, source: &str) -> Vec<Diagnostic> {
         related: Vec::new(),
     };
 
-    match parse_tape(source, &path.to_string_lossy()) {
-        Ok(tape) => tape
-            .diagnostics()
-            .iter()
-            .map(|repair| {
-                let code = match repair.kind {
-                    Repair::StrayClosingBrace => Code::StrayClosingBrace,
-                    Repair::UnclosedAtEof => Code::UnclosedAtEof,
-                    Repair::OperatorLessEntry => Code::OperatorLessEntry,
-                };
-
-                diagnostic(code, Severity::Warning, repair.span.clone())
-            })
-            .collect(),
-        Err(error) => {
-            let code = match error.kind {
-                ErrorKind::Syntax => Code::Syntax,
-                ErrorKind::NestingLimit => Code::NestingLimit,
-            };
-
-            vec![diagnostic(
-                code,
-                Severity::Error,
-                error.span.start..error.span.end,
-            )]
-        }
+    use Severity::{Error, Warning};
+    let mut diagnostics = Vec::new();
+    for repair in tree.diagnostics() {
+        let (code, severity) = match repair.kind {
+            Repair::StrayClosingBrace => (Code::StrayClosingBrace, Warning),
+            Repair::UnclosedAtEof => (Code::UnclosedAtEof, Warning),
+            Repair::OperatorLessEntry => (Code::OperatorLessEntry, Warning),
+            Repair::MissingClosingBrace => (Code::MissingClosingBrace, Warning),
+            Repair::MissingValue => (Code::MissingValue, Error),
+            Repair::UnexpectedToken => (Code::UnexpectedToken, Error),
+            Repair::UnterminatedString => (Code::UnterminatedString, Error),
+            Repair::InvalidToken => (Code::InvalidToken, Error),
+        };
+        diagnostics.push(diagnostic(code, severity, repair.span.clone()));
     }
+
+    // A recovered error also prevents projection. Report it only once.
+    if diagnostics.is_empty()
+        && let Some(error) = tree.error()
+    {
+        let code = match error.kind {
+            ErrorKind::Syntax => Code::Syntax,
+            ErrorKind::NestingLimit => Code::NestingLimit,
+        };
+        diagnostics.push(diagnostic(code, Error, error.span.start..error.span.end));
+    }
+
+    diagnostics
 }
