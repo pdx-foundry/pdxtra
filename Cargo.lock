@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "pdx-analysis"
+version = "0.1.0"
+dependencies = [
+ "pdxscript",
+]
+
+[[package]]
 name = "pdx-cli"
 version = "0.1.0"
 dependencies = [
