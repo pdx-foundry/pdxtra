@@ -1,6 +1,7 @@
-[package]
-name = "pdxtra"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "3"
+members = ["crates/pdx-cli"]
+exclude = ["docs/augmented-pdxscript/prototypes/10-rule-noise"]
 
-[dependencies]
+[workspace.dependencies]
+pdxscript = { git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "259170dd1e52a74bec2b955c67ced4ca8a751881" }
