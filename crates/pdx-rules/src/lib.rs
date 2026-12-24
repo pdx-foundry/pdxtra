@@ -51,7 +51,7 @@ mod tests {
             .flat_map(|(_, source)| source.lines())
             .filter(|line| line.trim_start().starts_with("type["))
             .count();
-        assert_eq!(count, 265);
+        assert_eq!(count, 266);
         assert_eq!(bundled().kinds.len(), count);
         let rules = bundled();
         let lines = FILES
@@ -65,9 +65,9 @@ mod tests {
                 .count()
         };
         assert_eq!(declarations("complex_enum["), 28);
-        assert_eq!(declarations("single_alias["), 27);
+        assert_eq!(declarations("single_alias["), 36);
         assert_eq!(rules.complex_enums.len(), 28);
-        assert_eq!(rules.single_aliases.len(), 27);
+        assert_eq!(rules.single_aliases.len(), 36);
         // 59 of the 221 enum keys are matchers outside an enums section.
         assert_eq!(declarations("enum["), 221);
         assert_eq!(rules.enums.len(), 162);
@@ -100,7 +100,6 @@ mod tests {
             missing,
             [
                 "dlc_descriptor",
-                "resource_region",
                 "swapped_ascension_perk",
                 "swapped_authority",
                 "swapped_civic_or_origin",
@@ -282,7 +281,7 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2635, 265, 7205));
+        assert_eq!(expected, (2635, 266, 7206));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
         let rejected = nodes
@@ -296,7 +295,7 @@ mod tests {
                             .any(|(file, d)| file == n.file && d.span.line == n.line))
             })
             .count();
-        assert_eq!(rejected, 14);
+        assert_eq!(rejected, 0);
         let retained = bundled()
             .aliases
             .values()
