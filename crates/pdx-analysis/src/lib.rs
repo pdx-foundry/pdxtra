@@ -1,4 +1,7 @@
 //! Structured diagnostics shared by command-line and editor clients.
+mod engine;
+pub use engine::*;
+pub use salsa::{DatabaseImpl as Database, Setter};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
@@ -24,6 +27,8 @@ macro_rules! diagnostic_codes {
 diagnostic_codes! {
     MissingClosingBrace => "missing-closing-brace",
     MissingValue => "missing-value",
+    MissingName => "missing-name",
+    MissingEntry => "missing-entry",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
     InvalidToken => "invalid-token",
@@ -91,6 +96,7 @@ pub fn tree_diagnostics(path: &Path, tree: &Parse<'_>) -> Vec<Diagnostic> {
             Repair::OperatorLessEntry => (Code::OperatorLessEntry, Warning),
             Repair::MissingClosingBrace => (Code::MissingClosingBrace, Warning),
             Repair::MissingValue => (Code::MissingValue, Error),
+            Repair::MissingName => (Code::MissingName, Error),
             Repair::UnexpectedToken => (Code::UnexpectedToken, Error),
             Repair::UnterminatedString => (Code::UnterminatedString, Error),
             Repair::InvalidToken => (Code::InvalidToken, Error),

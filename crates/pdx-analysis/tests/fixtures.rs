@@ -1,7 +1,33 @@
 use std::fs;
 use std::path::Path;
 
-use pdx_analysis::{Code, syntax_diagnostics};
+use pdx_analysis::{Code, Database, File, Project, diagnostics, syntax_diagnostics};
+
+fn run_fixture(
+    directory: &Path,
+    case: &str,
+) -> (std::path::PathBuf, Vec<pdx_analysis::Diagnostic>) {
+    let base = directory.join(case);
+    let path = if base.is_dir() {
+        base.join("src/mod.pdx")
+    } else if base.with_extension("pdx").exists() {
+        base.with_extension("pdx")
+    } else {
+        base.with_extension("txt")
+    };
+    let db = Database::default();
+    let files = if path.exists() {
+        vec![File::new(
+            &db,
+            path.clone(),
+            fs::read_to_string(&path).unwrap().into(),
+        )]
+    } else {
+        vec![]
+    };
+    let project = Project::new(&db, path.clone(), files, pdx_rules::bundled());
+    (path, diagnostics(&db, project).clone())
+}
 
 #[test]
 fn diagnostic_pairs() {
@@ -24,8 +50,7 @@ fn diagnostic_pairs() {
 
     for code in codes {
         let directory = root.join(code);
-        let invalid = directory.join("invalid.txt");
-        let diagnostics = syntax_diagnostics(&invalid, &fs::read_to_string(&invalid).unwrap());
+        let (invalid, diagnostics) = run_fixture(&directory, "invalid");
         assert!(
             diagnostics.iter().any(|d| d.code.as_str() == code),
             "{code}: {diagnostics:?}"
@@ -44,8 +69,7 @@ fn diagnostic_pairs() {
         let expected = fs::read_to_string(directory.join("expected.txt")).unwrap();
         assert_eq!(actual, expected.lines().collect::<Vec<_>>(), "{code}");
 
-        let valid = directory.join("valid.txt");
-        let diagnostics = syntax_diagnostics(&valid, &fs::read_to_string(&valid).unwrap());
+        let (_, diagnostics) = run_fixture(&directory, "valid");
         assert!(
             diagnostics.is_empty(),
             "{code} valid input: {diagnostics:?}"

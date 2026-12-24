@@ -6,3 +6,6 @@ publish = false
 
 [dependencies]
 pdxscript.workspace = true
+pdx-rules = { path = "../pdx-rules" }
+salsa = { version = "0.29", default-features = false, features = ["macros", "inventory"] }
+self_cell = "1"
