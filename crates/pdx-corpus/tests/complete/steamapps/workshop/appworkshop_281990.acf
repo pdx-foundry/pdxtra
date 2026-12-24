@@ -1,0 +1,39 @@
+"AppWorkshop"
+{
+    "LastOwner" "98765432101234567"
+    "WorkshopItemsInstalled"
+    {
+        "1121692237"
+        {
+            "manifest" "10000000000000000001"
+            "timeupdated" "1234"
+        }
+        "2178603631"
+        {
+            "manifest" "10000000000000000002"
+            "timeupdated" "1234"
+        }
+        "1504307690"
+        {
+            "manifest" "10000000000000000003"
+            "timeupdated" "1234"
+        }
+        "3039370479"
+        {
+            "manifest" "10000000000000000004"
+            "timeupdated" "1234"
+        }
+        "1419304439"
+        {
+            "manifest" "10000000000000000005"
+            "timeupdated" "1234"
+        }
+    }
+    "WorkshopItemDetails"
+    {
+        "1121692237"
+        {
+            "manifest" "999"
+        }
+    }
+}
