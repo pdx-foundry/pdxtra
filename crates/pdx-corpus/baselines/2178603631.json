@@ -1,4 +1,317 @@
 {
   "identity": "Acquisition of Technology | Workshop 2178603631 | manifest 8709092432317906822 | version 7.2.10.0",
-  "rows": []
+  "rows": [
+    {
+      "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
+      "line": 2340,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "<resource>"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_phanon_macripp_districts.txt",
+      "line": 14,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_phanon_macripp_districts.txt",
+      "line": 99,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_phanon_macripp_districts.txt",
+      "line": 222,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_phanon_macripp_districts.txt",
+      "line": 343,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_sigma_solaripp_districts.txt",
+      "line": 14,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_sigma_solaripp_districts.txt",
+      "line": 99,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_sigma_solaripp_districts.txt",
+      "line": 222,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/aot_sigma_solaripp_districts.txt",
+      "line": 343,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2798,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "SWAP_STATE"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/aot_starclasses.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/aot_starclasses.txt",
+      "line": 27,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 249,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 250,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 251,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 252,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 253,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 254,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 255,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 256,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 12,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 13,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 14,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 237,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 238,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/!!_aot_precursor_databank_events_override.txt",
+      "line": 239,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    }
+  ]
 }

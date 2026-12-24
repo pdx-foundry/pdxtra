@@ -1,4 +1,53 @@
 {
   "identity": "Ancient Cache of Technologies: Override | Workshop 1504307690 | manifest 8360087940036687704 | version 4.*",
-  "rows": []
+  "rows": [
+    {
+      "path": "common/ship_sizes/acot_biogenesis.txt",
+      "line": 44,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_hero_ship"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/acot_biogenesis.txt",
+      "line": 47,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "hero_ship_fleet_background"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/acot_edi.txt",
+      "line": 266,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ship_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/acot_paladin_ships.txt",
+      "line": 62,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": null,
+      "link": null
+    }
+  ]
 }

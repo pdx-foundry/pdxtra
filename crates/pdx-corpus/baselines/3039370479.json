@@ -1,4 +1,53 @@
 {
   "identity": "Precursor Selection | Workshop 3039370479 | manifest 1934189625238953775 | version 3.9.1",
-  "rows": []
+  "rows": [
+    {
+      "path": "events/PreSelect_gamestart.txt",
+      "line": 364,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/PreSelect_gamestart.txt",
+      "line": 494,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/PreSelect_gamestart.txt",
+      "line": 703,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/PreSelect_gamestart.txt",
+      "line": 982,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    }
+  ]
 }
