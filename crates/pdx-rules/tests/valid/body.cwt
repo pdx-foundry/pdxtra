@@ -1,0 +1,1 @@
+single_alias[test] = { x = float(0..inf] y = enum[colour] }

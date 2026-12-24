@@ -13,6 +13,9 @@ fn collect(dir: &Path, files: &mut Vec<String>) -> io::Result<()> {
 }
 
 fn main() -> io::Result<()> {
+    if env::var_os("CARGO_FEATURE_BUNDLED").is_none() {
+        return Ok(());
+    }
     let rules = Path::new("cwtools-stellaris-config");
     if !rules.join(".git").exists() {
         return Err(io::Error::other(

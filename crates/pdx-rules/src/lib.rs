@@ -10,15 +10,17 @@ pub use reader::{Operator, Rule, RuleValue};
 mod model;
 mod resolve;
 pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
-use std::sync::LazyLock;
 
+#[cfg(feature = "bundled")]
 pub const REVISION: &str = env!("RULE_REVISION");
+#[cfg(feature = "bundled")]
 const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
+#[cfg(feature = "bundled")]
 /// Loads the embedded revision once per process.
 pub fn bundled() -> &'static Rules {
     // PDX-68: switch to strict loading once the upstream corrections are pinned.
-    static RULES: LazyLock<Rules> = LazyLock::new(|| Rules::inspect(FILES));
+    static RULES: std::sync::LazyLock<Rules> = std::sync::LazyLock::new(|| Rules::inspect(FILES));
     &RULES
 }
 
@@ -45,6 +47,7 @@ mod tests {
     use model::registry_kind;
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn loads_every_bundled_declaration() {
         let count = FILES
             .iter()
@@ -115,6 +118,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn checks_can_look_up_rules() {
         let rules = bundled();
         let tech = &rules.kinds["technology"];
@@ -242,6 +246,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn diagnostics_match_pinned_rules() {
         let mut actual = String::new();
 
@@ -257,6 +262,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn counts_nested_rules_and_options() {
         let lines = FILES
             .iter()
@@ -327,6 +333,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn looks_up_output_metadata() {
         let kinds = &bundled().kinds;
         let technology = &kinds["technology"];

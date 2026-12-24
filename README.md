@@ -83,3 +83,27 @@ new row, replace the null class with `input-defect`, `rule-defect` (set
 issue). Keep source and localized text out of the files. Run the check again
 and obtain owner approval for each added row before merge. Keep input updates
 separate from code changes and regenerate them with the unchanged tool.
+
+## Check CWT syntax
+
+Download the [cwt-lint v0.1.0 executable and SHA256SUMS](https://github.com/pdx-foundry/pdxtra/releases/tag/cwt-lint-v0.1.0)
+for Linux x86-64, macOS Apple silicon or Windows x86-64. No game, Rust
+installation or bundled rules are needed. Verify the download against SHA256SUMS.
+On Linux or macOS, rename the file to `cwt-lint` and run
+`chmod +x cwt-lint && ./cwt-lint config/`. On Windows, run
+`.\cwt-lint-windows-x86_64.exe config\` from PowerShell.
+
+The command reads all regular `.cwt` files recursively and resolves names across
+files. Missing references warn. Errors return 1. Invalid arguments, unreadable
+input and directories without rules return 2. GitHub Actions gets file and line
+annotations when the input path is relative to the checkout.
+
+### Release a new version
+
+Build each platform from the same commit with
+`cargo build --release --locked -p pdx-rules --no-default-features --bin cwt-lint`.
+This build skips the submodule. Run `cargo test --locked -p pdx-rules --no-default-features`.
+Keep the asset names from the previous release, generate `SHA256SUMS` with
+`shasum -a 256 cwt-lint-*` and publish the files under a new `cwt-lint-vX.Y.Z` tag.
+Update the tag and Linux SHA-256 together in the config repository's
+`.github/workflows/cwt-lint.yml`. Test the new pin on a fork pull request.
