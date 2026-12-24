@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/pdx-analysis", "crates/pdx-cli", "crates/pdx-corpus", "crates/pdx-rules"]
+members = ["crates/pdx-analysis", "crates/pdx-cli", "crates/pdx-corpus", "crates/pdx-rules", "crates/pdx-project"]
 exclude = ["docs/augmented-pdxscript/prototypes/10-rule-noise"]
 
 [workspace.dependencies]
-pdxscript = { git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "de5461f9b205bb1ff3ad40fd415c21062948d410" }
+pdxscript = { git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "ad9ac547a12713bd99dd4288bf3b928b26980db3" }

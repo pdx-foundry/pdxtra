@@ -1,0 +1,68 @@
+use std::{path::PathBuf, sync::Arc};
+
+use pdx_rules::Rules;
+use pdxscript::script::{Mode, Parse, parse_syntax};
+use salsa::Database;
+
+use crate::{Code, Diagnostic, Location, Severity, tree_diagnostics};
+
+#[salsa::input]
+pub struct File {
+    #[returns(ref)]
+    pub path: PathBuf,
+    pub text: Arc<str>,
+}
+
+#[salsa::input]
+pub struct Project {
+    #[returns(ref)]
+    pub entry: PathBuf,
+    #[returns(ref)]
+    pub files: Vec<File>,
+    pub rules: &'static Rules,
+}
+
+// Parse borrows the input. Keep that revision's text alive with its cached tree.
+self_cell::self_cell! {
+    struct Parsed {
+        owner: Arc<str>,
+        #[covariant]
+        dependent: Parse,
+    }
+}
+
+#[salsa::tracked(returns(ref), no_eq)]
+fn parse_file(db: &dyn Database, file: File) -> Parsed {
+    let mode = if file.path(db).extension().is_some_and(|ext| ext == "pdx") {
+        Mode::Augmented
+    } else {
+        Mode::Plain
+    };
+    Parsed::new(file.text(db).clone(), |text| parse_syntax(text, mode))
+}
+
+pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
+    parse_file(db, file).borrow_dependent()
+}
+
+#[salsa::tracked(returns(ref))]
+pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
+    let files = project.files(db);
+    let entry = project.entry(db);
+    if !files.iter().any(|file| file.path(db) == entry) {
+        return vec![Diagnostic {
+            code: Code::MissingEntry,
+            severity: Severity::Error,
+            location: Location {
+                path: entry.clone(),
+                range: 0..0,
+            },
+            arguments: Vec::new(),
+            related: Vec::new(),
+        }];
+    }
+    files
+        .iter()
+        .flat_map(|&file| tree_diagnostics(file.path(db), parse(db, file)))
+        .collect()
+}

@@ -1,0 +1,12 @@
+[package]
+name = "pdx-project"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pdx-analysis = { path = "../pdx-analysis" }
+pdx-rules = { path = "../pdx-rules" }
+
+[dev-dependencies]
+tempfile = "3"
