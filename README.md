@@ -11,11 +11,30 @@ cargo build --workspace
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo run --bin pdx
+cargo run --bin pdx -- --help
 ```
 
-GitHub Actions checks formatting, Clippy and tests on Apple Silicon macOS and
-x64 Windows for pull requests and pushes to `main`.
+GitHub Actions runs the checks on Windows. Run them locally on macOS.
+
+## Check and build a project
+
+```sh
+cargo run --bin pdx -- check --project ./my-mod --json
+cargo run --bin pdx -- build --project ./my-mod
+```
+
+Omit `--project` to search the current directory and its parents for the
+nearest `pdx.toml` or `descriptor.mod`. Both commands read `src/mod.pdx`.
+Check writes nothing. Build writes generated files to the project's `out/`
+directory. Use `--out <dir>` to select another location relative to the
+current directory or give an absolute path. The destination must be absent
+or empty, including on repeat builds.
+
+Both commands print diagnostics to stderr by default. Use `--json` for one
+report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
+end. The `complete` field reports whether analysis finished. Exit codes are
+0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
+arguments or configuration, 3 for analysis failure and 4 for output failure.
 
 ## Use a local pdxscript-rs checkout
 
