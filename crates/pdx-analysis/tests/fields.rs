@@ -119,3 +119,81 @@ fn absent_selectors_distinguish_traits_and_civics() {
     assert!(index["civic_or_origin"]["c"][0].subtypes.contains("civic"));
     assert!(!index["civic_or_origin"]["d"][0].subtypes.contains("civic"));
 }
+
+#[test]
+fn block_alternatives_are_selected_per_occurrence() {
+    let body = "## cardinality = 1..2\nfoo = { a = int }\n## cardinality = 1..2\nfoo = { b = int }";
+    assert!(custom(body, "foo = { b = 1 } foo = { a = 2 }").is_empty());
+    let errors = custom(body, "foo = { b = 1 extra = 2 }");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::FieldName("extra".into())]);
+}
+
+#[test]
+fn primitive_computed_keys_require_valid_shapes() {
+    assert!(custom("float = int\nbool = int", "1.5 = 2 yes = 1").is_empty());
+    for (rule, field) in [("float", "NaN"), ("bool", "true")] {
+        assert_eq!(
+            custom(&format!("{rule} = int"), &format!("{field} = 2"))[0].code,
+            Code::UnknownField
+        );
+    }
+}
+
+#[test]
+fn field_severity_overrides_type_default() {
+    for kind in [
+        "## severity = warning\ntype[test] = {}",
+        "type[test] = { severity = warning }",
+    ] {
+        let rules = Rules::load(&[("test.cwt",&format!("types = {{\n{kind}\n}}\ntest = {{ x = int nested = {{ y = int }}\n## severity = error\nz = int }}"))]).unwrap();
+        let errors = check(
+            "mod.pdx",
+            "a: test = { x = 1 x = 2 nested = {} extra = 1 }",
+            rules.into(),
+        );
+        assert_eq!(
+            errors.iter().map(|d| d.severity).collect::<Vec<_>>(),
+            [
+                Severity::Warning,
+                Severity::Warning,
+                Severity::Warning,
+                Severity::Error
+            ]
+        );
+    }
+}
+
+#[test]
+fn competing_computed_keys_use_known_membership() {
+    let rules = Arc::new(
+        Rules::load(&[(
+            "test.cwt",
+            "types = { type[test] = {} }
+        enums = { enum[left] = { a } enum[right] = { b } }
+        test = { enum[left] = int enum[right] = int required = int }",
+        )])
+        .unwrap(),
+    );
+    assert!(
+        check(
+            "mod.pdx",
+            "x: test = { b = 2 a = 1 required = 3 }",
+            rules.clone()
+        )
+        .is_empty()
+    );
+    let errors = check(
+        "mod.pdx",
+        "x: test = { a = 1 a = 2 b = 3 required = 4 }",
+        rules.clone(),
+    );
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::DuplicateField);
+    let errors = check("mod.pdx", "x: test = { unlisted = 1 other = 2 }", rules);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(
+        errors[0].arguments,
+        [Argument::FieldName("required".into())]
+    );
+}
