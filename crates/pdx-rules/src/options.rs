@@ -104,8 +104,24 @@ fn replacements(s: &str) -> Option<Vec<(String, String)>> {
         .collect()
 }
 
+fn without_comment(text: &str) -> &str {
+    let mut quoted = false;
+    let mut chars = text.char_indices();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '\\' if quoted => {
+                chars.next();
+            }
+            '"' => quoted = !quoted,
+            '#' if !quoted => return &text[..i],
+            _ => {}
+        }
+    }
+    text
+}
+
 pub(crate) fn option(text: &str) -> Option<RuleOption> {
-    let s = text.split('#').next()?.trim();
+    let s = without_comment(text).trim();
     match s {
         "optional" => return Some(Optional),
         "required" => return Some(Required),
@@ -114,14 +130,14 @@ pub(crate) fn option(text: &str) -> Option<RuleOption> {
         "tag" => return Some(Tag),
         _ => {}
     }
-    if let Some((key, value)) = s.split_once("<>") {
+    let (key, rest) = s.split_at(s.find(['<', '='])?);
+    if let Some(value) = rest.strip_prefix("<>") {
         if key.trim() != "type_key_filter" {
             return None;
         }
         return Some(TypeKeyFilter(Operator::Exclude, list(value.trim())?));
     }
-    let (key, value) = s.split_once('=')?;
-    let v = value.trim();
+    let v = rest.strip_prefix('=')?.trim();
     if v.is_empty() {
         return None;
     }
@@ -153,6 +169,13 @@ mod tests {
     use super::*;
     #[test]
     fn reads_options() {
+        assert_eq!(
+            option(r##"type_key_filter = { "a#b" "a<>b" } # comment"##),
+            Some(TypeKeyFilter(
+                Operator::Assign,
+                vec!["a#b".into(), "a<>b".into()]
+            ))
+        );
         for (s, expected) in [
             (
                 "cardinality = ~1..1",

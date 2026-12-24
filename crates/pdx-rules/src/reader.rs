@@ -92,6 +92,10 @@ impl Reader<'_> {
     }
 
     pub fn read(&mut self, node: Node) -> Rule {
+        self.read_node(node, false)
+    }
+
+    fn read_node(&mut self, node: Node, in_type: bool) -> Rule {
         let mut options = Vec::new();
         let mut documentation = Vec::new();
         for a in node.annotations {
@@ -108,18 +112,32 @@ impl Reader<'_> {
             }
         }
         let operator = node.key.as_ref().map(|k| {
-            let rest = self.source[k.span.end..].trim_start();
+            let mut rest = self.source[k.span.end..].trim_start();
+            while rest.starts_with('#') {
+                let Some((_, tail)) = rest.split_once('\n') else {
+                    break;
+                };
+                rest = tail.trim_start();
+            }
             negative_operator(rest).unwrap_or(match node.op {
                 Some(cwt::Operator::Equal) => Operator::Equal,
                 _ => Operator::Assign,
             })
         });
         let key = node.key.map(|k| self.scalar(k, true));
+        // Registry metadata names literal fields, even when a name is a CWT keyword.
+        let metadata = in_type
+            && matches!(&key,Some(Expression::Literal(k)) if matches!(k.as_str(),"name_field"|"path"|"path_extension"));
+        let is_type = matches!(key, Some(Expression::Type(_)));
         let value = match node.value {
+            cwt::Value::Scalar(s) if metadata => RuleValue::Scalar(Expression::Literal(s.text)),
             cwt::Value::Scalar(s) => RuleValue::Scalar(self.scalar(s, false)),
-            cwt::Value::Block { nodes, .. } => {
-                RuleValue::Block(nodes.into_iter().map(|n| self.read(n)).collect())
-            }
+            cwt::Value::Block { nodes, .. } => RuleValue::Block(
+                nodes
+                    .into_iter()
+                    .map(|n| self.read_node(n, is_type))
+                    .collect(),
+            ),
         };
         Rule {
             file: self.file,
@@ -137,7 +155,9 @@ impl Reader<'_> {
 fn preserves_operators_annotations_and_bare_values() {
     let source = r#"### Header !=
 ## primary
-outer = { a==bool b<>int c!="<>!=" scalar }"#;
+outer = { a==bool b # comment
+ <>int c # comment
+ !="<>!=" scalar }"#;
     let file = "test.cwt";
     let doc = parse(source, file);
     let mut reader = Reader {

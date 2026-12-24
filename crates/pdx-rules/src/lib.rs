@@ -194,6 +194,23 @@ mod tests {
     }
 
     #[test]
+    fn registry_field_can_be_a_keyword() {
+        let source = "type[example] = { name_field = int }";
+        let file = "example.cwt";
+        let doc = reader::parse(source, file);
+        let mut reader = reader::Reader {
+            source,
+            file,
+            diagnostics: doc.diagnostics,
+        };
+        let node = reader.read(doc.nodes.into_iter().next().unwrap());
+        assert_eq!(
+            registry_kind(&node).unwrap().name_field.as_deref(),
+            Some("int")
+        );
+    }
+
+    #[test]
     fn preserves_path_order_and_explicit_empty_name_field() {
         let source = r#"type[example] = {
             path = "game/common/first"
