@@ -58,13 +58,13 @@ pub struct Rules {
     pub tables: BTreeMap<String, Vec<Rule>>,
 }
 
-pub(crate) fn read(files: &[(&'static str, &str)]) -> (Vec<Rule>, Diagnostics) {
+pub(crate) fn read(files: &[(&str, &str)]) -> (Vec<Rule>, Diagnostics) {
     let mut nodes = Vec::new();
     let mut diagnostics = Vec::new();
     for &(file, source) in files {
         let document = reader::parse(source, file);
         let mut reader = reader::Reader {
-            file,
+            file: file.into(),
             source,
             diagnostics: document.diagnostics,
         };
@@ -77,9 +77,27 @@ pub(crate) fn read(files: &[(&'static str, &str)]) -> (Vec<Rule>, Diagnostics) {
 impl Rules {
     /// Files are in declaration order. Forward references may cross files.
     /// Reject the entire revision if any file fails parsing or resolution.
-    pub fn load(files: &[(&'static str, &str)]) -> Result<Self, Diagnostics> {
+    pub fn load(files: &[(&str, &str)]) -> Result<Self, Diagnostics> {
         let (mut nodes, mut diagnostics) = read(files);
         resolve::resolve(&mut nodes, &[], &mut diagnostics);
+        for section in nodes
+            .iter()
+            .filter(|node| node.literal_key() == Some("types"))
+        {
+            for field in section.children().iter().flat_map(Rule::children) {
+                if let Some(path) = field.registry_path()
+                    && (path.starts_with(['/', '\\'])
+                        || path.contains(':')
+                        || path.split(['/', '\\']).any(|part| part == ".."))
+                {
+                    diagnostics.push((field.file.to_string(), cwt::Diagnostic {
+                        kind: "invalid-path".into(),
+                        message: format!("Expected a game-relative directory without parent components, found '{path}'"),
+                        span: field.span,
+                    }));
+                }
+            }
+        }
         diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
         if !diagnostics.is_empty() {
             return Err(diagnostics);
@@ -150,6 +168,14 @@ impl Rules {
 }
 
 impl Rule {
+    fn registry_path(&self) -> Option<&str> {
+        if self.literal_key() != Some("path") {
+            return None;
+        }
+        let value = self.literal_value()?;
+        Some(value.strip_prefix("game/").unwrap_or(value))
+    }
+
     pub fn literal_value(&self) -> Option<&str> {
         match &self.value {
             RuleValue::Scalar(Expression::Literal(name)) => Some(name),
@@ -212,9 +238,8 @@ pub(crate) fn registry_kind(node: Rule) -> Option<RegistryKind> {
         let value = field.literal_value();
         match field.literal_key() {
             Some("path") => {
-                if let Some(path) = value {
-                    kind.paths
-                        .push(path.strip_prefix("game/").unwrap_or(path).into());
+                if let Some(path) = field.registry_path() {
+                    kind.paths.push(path.into());
                 }
             }
             Some("path_strict") => kind.path_strict = value == Some("yes"),

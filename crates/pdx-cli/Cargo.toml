@@ -17,5 +17,4 @@ clap = { version = "4", features = ["derive"] }
 pdx-analysis = { path = "../pdx-analysis" }
 pdx-emit = { path = "../pdx-emit" }
 pdx-project = { path = "../pdx-project" }
-pdx-rules = { path = "../pdx-rules" }
 serde_json = "1"

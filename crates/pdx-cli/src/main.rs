@@ -82,8 +82,20 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             return 2;
         }
     };
+    let selection = match pdx_project::select_rules(&root) {
+        Ok(selection) => selection,
+        Err(errors) => {
+            for error in errors {
+                report.rule_error(&root, error);
+            }
+            return 2;
+        }
+    };
+    if let Some(message) = selection.warning {
+        report.version_warning(message);
+    }
     let db = Database::default();
-    let project = match pdx_project::load_root(&db, &root, pdx_rules::bundled()) {
+    let project = match pdx_project::load_root(&db, &root, selection.rules) {
         Ok(project) => project,
         Err(error) => {
             report.error("analysis-failed", format!("{}: {error}", root.display()));

@@ -1,7 +1,7 @@
 //! Discover a project on disk and supply its entry to the in-memory engine.
-use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
+use std::{fs, sync::Arc};
 
 use pdx_analysis::{Database, File, Project};
 use pdx_rules::Rules;
@@ -25,12 +25,12 @@ pub fn discover(start: &Path) -> io::Result<PathBuf> {
 }
 
 /// Missing entries are reported by the diagnostics query. Propagate other I/O errors.
-pub fn load(db: &Database, start: &Path, rules: &'static Rules) -> io::Result<Project> {
+pub fn load(db: &Database, start: &Path, rules: Arc<Rules>) -> io::Result<Project> {
     load_root(db, &discover(start)?, rules)
 }
 
 /// Load the entry at an already discovered project root.
-pub fn load_root(db: &Database, root: &Path, rules: &'static Rules) -> io::Result<Project> {
+pub fn load_root(db: &Database, root: &Path, rules: Arc<Rules>) -> io::Result<Project> {
     let entry = root.join("src/mod.pdx");
     let files = match fs::read_to_string(&entry) {
         Ok(text) => vec![File::new(db, entry.clone(), text.into())],
@@ -39,3 +39,6 @@ pub fn load_root(db: &Database, root: &Path, rules: &'static Rules) -> io::Resul
     };
     Ok(Project::new(db, entry, files, rules))
 }
+
+mod rules;
+pub use rules::{RuleError, Selection, select_rules};

@@ -1,43 +1,11 @@
-use std::{env, fs, io, path::Path, process::ExitCode};
-
-fn collect(dir: &Path, files: &mut Vec<(&'static str, String)>, recursive: bool) -> io::Result<()> {
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        let kind = entry.file_type()?;
-        if recursive && kind.is_dir() {
-            collect(&path, files, true)?;
-        } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "cwt") {
-            let name = path
-                .to_str()
-                .ok_or_else(|| io::Error::other("non-UTF-8 file name"))?;
-            let source = fs::read_to_string(&path)
-                .map_err(|err| io::Error::new(err.kind(), format!("{name}: {err}")))?;
-            // Rules retain static file names. The command exits after one check.
-            files.push((name.to_owned().leak(), source));
-        }
-    }
-    Ok(())
-}
+use pdx_rules::read_dir;
+use std::{env, io, path::Path, process::ExitCode};
 
 fn escape(value: &str) -> String {
     value
         .replace('%', "%25")
         .replace('\r', "%0D")
         .replace('\n', "%0A")
-}
-
-fn read_dir(dir: &Path, recursive: bool) -> io::Result<Vec<(&'static str, String)>> {
-    let mut files = Vec::new();
-    collect(dir, &mut files, recursive)?;
-    if files.is_empty() {
-        return Err(io::Error::other(format!(
-            "no .cwt files in {}",
-            dir.display()
-        )));
-    }
-    files.sort_unstable_by_key(|&(name, _)| name);
-    Ok(files)
 }
 
 fn run() -> io::Result<ExitCode> {

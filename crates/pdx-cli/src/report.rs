@@ -24,6 +24,34 @@ impl Report {
         }
     }
 
+    pub fn rule_error(&mut self, root: &Path, error: pdx_project::RuleError) {
+        let pdx_project::RuleError {
+            path,
+            range,
+            line,
+            message,
+        } = error;
+        let path = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .display()
+            .to_string();
+        if self.json {
+            self.diagnostics.push(json!({"code":"invalid-rules","severity":"error","path":path,"line":line,"range":range,"message":message,"related":[]}));
+        } else {
+            eprintln!("{path}:{line}: error[invalid-rules]: {message}");
+        }
+    }
+
+    pub fn version_warning(&mut self, message: String) {
+        if self.json {
+            self.diagnostics
+                .push(json!({"code":"rules-version","severity":"warning","message":message}));
+        } else {
+            eprintln!("warning[rules-version]: {message}");
+        }
+    }
+
     pub fn diagnostic(&mut self, root: &Path, d: &Diagnostic) {
         let code = d.code.as_str();
         let severity = match d.severity {

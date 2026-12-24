@@ -4,11 +4,11 @@ use std::collections::BTreeMap;
 
 /// Check local files against shared declarations. Core supplies names, but its
 /// own references and plugin-only sections are outside the lint target.
-pub fn lint(files: &[(&'static str, String)], core: &[(&'static str, String)]) -> Diagnostics {
-    fn read(files: &[(&'static str, String)]) -> (Vec<Rule>, Diagnostics) {
+pub fn lint(files: &[(String, String)], core: &[(String, String)]) -> Diagnostics {
+    fn read(files: &[(String, String)]) -> (Vec<Rule>, Diagnostics) {
         let sources = files
             .iter()
-            .map(|(name, source)| (*name, source.as_str()))
+            .map(|(name, source)| (name.as_str(), source.as_str()))
             .collect::<Vec<_>>();
         model::read(&sources)
     }
@@ -55,7 +55,7 @@ fn duplicates(nodes: &[Rule], core: &[Rule], diagnostics: &mut Diagnostics) {
             "definition differs"
         };
         diagnostics.push((
-            local.file.into(),
+            local.file.to_string(),
             Diagnostic {
                 kind: "duplicate-declaration".into(),
                 span: local.span,

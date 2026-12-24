@@ -7,6 +7,8 @@ pub use expression::{Condition, Expression, Range};
 pub use options::{Bounds, RuleOption};
 pub use reader::{Operator, Rule, RuleValue};
 
+mod files;
+pub use files::read_dir;
 mod lint;
 pub use lint::lint;
 mod model;
@@ -14,20 +16,24 @@ mod resolve;
 pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
 
 #[cfg(feature = "bundled")]
+pub const STELLARIS_VERSION: &str = "4.6.0";
+#[cfg(feature = "bundled")]
 pub const REVISION: &str = env!("RULE_REVISION");
 #[cfg(feature = "bundled")]
 const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
 #[cfg(feature = "bundled")]
 /// Loads the embedded revision once per process.
-pub fn bundled() -> &'static Rules {
-    use std::sync::LazyLock;
-    static RULES: LazyLock<Rules> = LazyLock::new(|| {
-        Rules::load(FILES).unwrap_or_else(|errors| {
-            panic!("Rejected bundled rules {REVISION}\n{}", report(&errors))
-        })
+pub fn bundled() -> std::sync::Arc<Rules> {
+    use std::sync::{Arc, LazyLock};
+    static RULES: LazyLock<Arc<Rules>> = LazyLock::new(|| {
+        Rules::load(FILES)
+            .unwrap_or_else(|errors| {
+                panic!("Rejected bundled rules {REVISION}\n{}", report(&errors))
+            })
+            .into()
     });
-    &RULES
+    RULES.clone()
 }
 
 #[cfg(any(feature = "bundled", test))]
@@ -339,7 +345,7 @@ mod tests {
         let doc = reader::parse(source, file);
         let mut reader = reader::Reader {
             source,
-            file,
+            file: file.into(),
             diagnostics: doc.diagnostics,
         };
         let node = reader.read(doc.nodes.into_iter().next().unwrap());
@@ -361,7 +367,7 @@ mod tests {
         let file = "example.cwt";
         let doc = reader::parse(source, file);
         let mut reader = reader::Reader {
-            file,
+            file: file.into(),
             source,
             diagnostics: doc.diagnostics,
         };

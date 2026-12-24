@@ -182,7 +182,7 @@ impl Names {
         let valid = errors.is_empty();
         for message in errors {
             diagnostics.push((
-                node.file.into(),
+                node.file.to_string(),
                 Diagnostic {
                     kind: "unresolved-reference".into(),
                     message,
@@ -208,7 +208,7 @@ pub(super) fn resolve(
             if !names.known(node) {
                 if node.key.is_none()
                     && let Some((file, last)) = diagnostics.last_mut()
-                    && file == node.file
+                    && file == node.file.as_ref()
                     && last.kind == "unknown-section"
                     && last.span.line == node.line
                 {
@@ -219,7 +219,7 @@ pub(super) fn resolve(
                     return false;
                 }
                 diagnostics.push((
-                    node.file.into(),
+                    node.file.to_string(),
                     Diagnostic {
                         kind: "unknown-section".into(),
                         message: node.spelling.clone().unwrap_or_default(),

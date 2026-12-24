@@ -1,0 +1,221 @@
+use pdx_rules::Rules;
+use pdxscript::script::{Mode, parse_syntax};
+use std::{
+    env, fs, io,
+    ops::Range,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
+
+pub struct Selection {
+    pub rules: Arc<Rules>,
+    pub warning: Option<String>,
+}
+
+/// A pdx.toml or CWT diagnostic with a half-open UTF-8 byte range and one-based line.
+pub struct RuleError {
+    pub path: PathBuf,
+    pub range: Range<usize>,
+    pub line: usize,
+    pub message: String,
+}
+
+struct Pin {
+    revision: String,
+    range: Range<usize>,
+}
+
+fn pin(source: &str) -> Result<Option<Pin>, (Range<usize>, String)> {
+    let doc = toml_edit::Document::parse(source)
+        .map_err(|e| (e.span().unwrap_or_default(), e.message().to_owned()))?;
+    let Some(item) = doc.get("rules") else {
+        return Ok(None);
+    };
+    let table = item.as_table_like().ok_or_else(|| {
+        (
+            item.span().unwrap_or_default(),
+            "Expected a [rules] table.".into(),
+        )
+    })?;
+    for (key, value) in table.iter() {
+        if key != "revision" {
+            let span = table
+                .key(key)
+                .and_then(|k| k.span())
+                .or_else(|| value.span());
+            return Err((
+                span.unwrap_or_default(),
+                format!("Unknown key '{key}' in [rules]."),
+            ));
+        }
+    }
+    let Some(item) = table.get("revision") else {
+        return Ok(None);
+    };
+    let range = item.span().unwrap_or_default();
+    let Some(hash) = item
+        .as_str()
+        .filter(|s| s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit()))
+    else {
+        return Err((
+            range,
+            "Expected a full 40-digit hexadecimal rule revision.".into(),
+        ));
+    };
+    Ok(Some(Pin {
+        revision: hash.to_ascii_lowercase(),
+        range,
+    }))
+}
+
+fn store() -> Option<PathBuf> {
+    env::var_os("PDX_RULES_DIR")
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| env::home_dir().map(|home| home.join(".pdx/rules")))
+}
+
+fn optional_file(path: &Path) -> io::Result<String> {
+    match fs::read_to_string(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        result => result,
+    }
+}
+
+/// Select rules before analysis. A failed pin never falls back to the bundle.
+pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
+    let path = root.join("pdx.toml");
+    let source = optional_file(&path).map_err(|e| {
+        vec![RuleError {
+            path: path.clone(),
+            range: 0..0,
+            line: 1,
+            message: e.to_string(),
+        }]
+    })?;
+    let error = |range: Range<usize>, message| {
+        vec![RuleError {
+            path: path.clone(),
+            line: 1 + source.as_bytes()[..range.start]
+                .iter()
+                .filter(|&&b| b == b'\n')
+                .count(),
+            range,
+            message,
+        }]
+    };
+    let pin = pin(&source).map_err(|(range, message)| error(range, message))?;
+    let (rules, version) = match pin {
+        Some(pin) => load_pin(pin, error)?,
+        None => (
+            pdx_rules::bundled(),
+            version_number(pdx_rules::STELLARIS_VERSION),
+        ),
+    };
+    let warning = match optional_file(&root.join("descriptor.mod")) {
+        Ok(text) => compatibility(version, &text),
+        Err(e) => Some(format!(
+            "Cannot check supported_version in descriptor.mod: {e}"
+        )),
+    };
+    Ok(Selection { rules, warning })
+}
+
+type Version = (u32, u32, u32);
+
+fn load_pin(
+    Pin { revision, range }: Pin,
+    error: impl Fn(Range<usize>, String) -> Vec<RuleError>,
+) -> Result<(Arc<Rules>, Option<Version>), Vec<RuleError>> {
+    let store = store().ok_or_else(|| {
+        error(
+            range.clone(),
+            "Cannot locate the rule store. Set PDX_RULES_DIR.".into(),
+        )
+    })?;
+    let dir = std::path::absolute(store.join(&revision))
+        .map_err(|e| error(range.clone(), e.to_string()))?;
+    let files = pdx_rules::read_dir(&dir.join("config"), true).map_err(|e| {
+        error(
+            range,
+            format!("Cannot load rule revision {revision}: {e}. Run pdx install rules."),
+        )
+    })?;
+    let sources = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.as_str()))
+        .collect::<Vec<_>>();
+    let rules = Rules::load(&sources).map_err(|errors| {
+        errors
+            .into_iter()
+            .map(|(path, d)| RuleError {
+                path: path.into(),
+                range: d.span.start..d.span.end,
+                line: d.span.line,
+                message: format!(
+                    "{}: {}. Update the compiler or pin an earlier revision.",
+                    d.kind, d.message
+                ),
+            })
+            .collect::<Vec<_>>()
+    })?;
+    Ok((Arc::new(rules), highest_stable(&dir.join("script-docs"))))
+}
+
+fn version_number(text: &str) -> Option<Version> {
+    fn number(part: &str) -> Option<u32> {
+        if !part.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        part.parse().ok()
+    }
+
+    let mut parts = text.split('.');
+    let major = number(parts.next()?)?;
+    let minor = number(parts.next()?)?;
+    let patch = number(parts.next().unwrap_or("0"))?;
+    parts.next().is_none().then_some((major, minor, patch))
+}
+
+fn highest_stable(dir: &Path) -> Option<Version> {
+    fs::read_dir(dir)
+        .ok()?
+        .filter_map(|entry| {
+            let entry = entry.ok()?;
+            if !entry.file_type().ok()?.is_dir() {
+                return None;
+            }
+            let name = entry.file_name().into_string().ok()?;
+            version_number(name.strip_prefix('v').unwrap_or(&name))
+        })
+        .max()
+}
+
+fn compatibility(version: Option<Version>, descriptor: &str) -> Option<String> {
+    let Some((a, b, patch)) = version else {
+        return Some("The Stellaris version of the selected rules is unknown.".into());
+    };
+    let tree = parse_syntax(descriptor.trim_start_matches('\u{feff}'), Mode::Plain);
+    let entry = tree.root().entries().find(|e| {
+        e.key()
+            .is_some_and(|k| k.syntax().text().to_string().trim_matches('"') == "supported_version")
+    })?;
+    let value = entry
+        .value()
+        .map(|v| v.syntax().to_string())
+        .unwrap_or_default();
+    let target = value.trim_matches('"');
+    let Some((major, minor, _)) = version_number(target.strip_suffix(".*").unwrap_or(target))
+    else {
+        return Some(format!(
+            "Unknown supported_version '{target}' in descriptor.mod."
+        ));
+    };
+
+    if (major, minor) == (a, b) {
+        return None;
+    }
+    Some(format!(
+        "Rules for Stellaris {a}.{b}.{patch} differ from supported_version '{target}' in descriptor.mod."
+    ))
+}

@@ -19,7 +19,8 @@ pub struct Project {
     pub entry: PathBuf,
     #[returns(ref)]
     pub files: Vec<File>,
-    pub rules: &'static Rules,
+    #[returns(ref)]
+    pub rules: Arc<Rules>,
 }
 
 // Parse borrows the input. Keep that revision's text alive with its cached tree.

@@ -36,6 +36,24 @@ end. The `complete` field reports whether analysis finished. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
 
+## Select a rule revision
+
+Projects use the bundled Stellaris 4.6.0 rules by default. To select a local
+revision, put its full commit hash in `pdx.toml`.
+
+```toml
+[rules]
+revision = "998b1ee43ad6e3601e5589b78045d7ef79e8f870"
+```
+
+Place the checkout under `~/.pdx/rules/<lowercase hash>/`, with `config/`
+and `script-docs/` directly inside it. Set `PDX_RULES_DIR` to replace
+`~/.pdx/rules`. Until the install command ships, populate the store manually.
+A missing or rejected pin stops both commands. The highest stable version
+under `script-docs/` estimates the target game version. An unknown rule
+version or a major or minor mismatch with `supported_version` in
+`descriptor.mod` gives a warning. Patch differences are accepted.
+
 ## Use a local pdxscript-rs checkout
 
 The workspace pins the parser to a Git commit. To test changes in both
