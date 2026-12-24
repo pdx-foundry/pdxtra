@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "countme"
+version = "3.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7704b5fdd17b18ae31c4c1da5a2e0305a2bf17b5249300a9ee9ed7b72114c636"
+
+[[package]]
+name = "hashbrown"
+version = "0.14.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -24,14 +36,14 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 name = "pdx-analysis"
 version = "0.1.0"
 dependencies = [
- "pdxscript",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=de5461f9b205bb1ff3ad40fd415c21062948d410)",
 ]
 
 [[package]]
 name = "pdx-cli"
 version = "0.1.0"
 dependencies = [
- "pdxscript",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=de5461f9b205bb1ff3ad40fd415c21062948d410)",
 ]
 
 [[package]]
@@ -40,6 +52,8 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "pdx-analysis",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=de5461f9b205bb1ff3ad40fd415c21062948d410)",
  "serde",
  "serde_json",
  "windows-sys",
@@ -50,6 +64,15 @@ name = "pdxscript"
 version = "0.1.0"
 source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881#259170dd1e52a74bec2b955c67ced4ca8a751881"
 dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "pdxscript"
+version = "0.1.0"
+source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=de5461f9b205bb1ff3ad40fd415c21062948d410#de5461f9b205bb1ff3ad40fd415c21062948d410"
+dependencies = [
+ "rowan",
  "serde",
 ]
 
@@ -70,6 +93,24 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "rowan"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "417a3a9f582e349834051b8a10c8d71ca88da4211e4093528e36b9845f6b5f21"
+dependencies = [
+ "countme",
+ "hashbrown",
+ "rustc-hash",
+ "text-size",
+]
+
+[[package]]
+name = "rustc-hash"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
 
 [[package]]
 name = "serde"
@@ -124,6 +165,12 @@ dependencies = [
  "quote",
  "unicode-ident",
 ]
+
+[[package]]
+name = "text-size"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f18aa187839b2bdb1ad2fa35ead8c4c2976b64e4363c386d45ac0f7ee85c9233"
 
 [[package]]
 name = "unicode-ident"

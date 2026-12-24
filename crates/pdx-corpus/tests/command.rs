@@ -20,7 +20,14 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(output.stderr.is_empty());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("peak memory"));
-    assert_eq!(stdout.split_once("Time ").unwrap().0, "\
+    assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
+    assert_eq!(stdout.matches("Time parsing ").count(), 5);
+    let identities = stdout
+        .lines()
+        .filter(|line| !line.starts_with("Time "))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert_eq!(identities + "\n", "\
 Stellaris Test v1.2.3 (abcd)
 Gigastructural Engineering | Workshop 1121692237 | manifest 10000000000000000001 | version 1.*
 Acquisition of Technology | Workshop 2178603631 | manifest 10000000000000000002 | version 2.*

@@ -3,8 +3,32 @@
   "rows": [
     {
       "path": "common/HOW_TO_MAKE_NEW_SHIPS.txt",
+      "line": 53,
+      "code": "missing-value",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-65"
+    },
+    {
+      "path": "common/HOW_TO_MAKE_NEW_SHIPS.txt",
+      "line": 53,
+      "code": "missing-value",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-65"
+    },
+    {
+      "path": "common/HOW_TO_MAKE_NEW_SHIPS.txt",
+      "line": 53,
+      "code": "missing-value",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-65"
+    },
+    {
+      "path": "common/HOW_TO_MAKE_NEW_SHIPS.txt",
       "line": 55,
-      "code": "syntax",
+      "code": "invalid-token",
       "arguments": [],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-65"
