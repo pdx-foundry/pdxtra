@@ -1,0 +1,33 @@
+# PDXtra
+
+Run these commands from the workspace root with stable Rust, rustfmt and Clippy.
+No game installation is required.
+
+```sh
+cargo build --workspace
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo run --bin pdx
+```
+
+GitHub Actions checks formatting, Clippy and tests on Apple Silicon macOS and
+x64 Windows for pull requests and pushes to `main`.
+
+## Use a local pdxscript-rs checkout
+
+The workspace pins the parser to a Git commit. To test changes in both
+repositories, add this section to the ignored file `.cargo/config.toml` at the
+workspace root. Set `path` to the directory containing the parser's `Cargo.toml`.
+
+```toml
+[patch."https://github.com/pdx-foundry/pdxscript-rs"]
+pdxscript = { path = "/absolute/path/to/pdxscript-rs" }
+```
+
+Run `cargo test --workspace` without `--locked` so Cargo can record the local
+source in `Cargo.lock`. Check the path with `cargo tree -p pdx-cli`.
+
+Before committing, remove the patch section and run `cargo test --workspace`
+again to restore the Git source. Check `git diff -- Cargo.lock` for any
+remaining local changes.
