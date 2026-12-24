@@ -3686,78 +3686,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 508,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 520,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 533,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 544,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 557,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/overlord_effects.txt",
-      "line": 562,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
       "line": 3364,
       "code": "invalid-operator",
@@ -3824,42 +3752,6 @@
       "arguments": [
         {
           "field-name": "set_pre_ftl"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 768,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "float"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 1135,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "float"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 4421,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
         }
       ],
       "class": null,

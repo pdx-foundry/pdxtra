@@ -69,6 +69,18 @@ fn custom(body: &str, fields: &str) -> Vec<Diagnostic> {
 }
 
 #[test]
+fn parameterized_keys_can_supply_local_requirements() {
+    assert!(custom("float = {}", "$WEIGHT$ = {}").is_empty());
+    assert!(custom("<test> = int", "$TYPE$_research = 1").is_empty());
+    let errors = custom("## cardinality = 2..inf\nfloat = {}", "$WEIGHT$ = {}");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::MissingField);
+    let errors = custom("required = int", "$TYPE$_research = 1");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::MissingField);
+}
+
+#[test]
 fn computed_keys_match_shapes_after_literals() {
     for key in ["<test>", "enum[x]", "scalar", "enum[x]_hull_mult"] {
         assert!(

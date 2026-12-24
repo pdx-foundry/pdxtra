@@ -1318,18 +1318,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_triggers/giga_vat_triggers.txt",
-      "line": 53,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "scalar"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/ship_sizes/giga_hypersiphon_ships.txt",
       "line": 236,
       "code": "duplicate-field",

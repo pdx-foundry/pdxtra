@@ -457,7 +457,25 @@ impl<'r> Checker<'r> {
                 dynamic = true;
                 continue;
             }
-            if values::deferred(&name) {
+            if name.starts_with('@') {
+                continue;
+            }
+            if let Some((prefix, tail)) = name.split_once('$')
+                && let Some((_, suffix)) = tail.rsplit_once('$')
+            {
+                // Expansion can supply one occurrence, but fixed text still
+                // rules out unrelated literal fields.
+                let prefix = prefix.to_ascii_lowercase();
+                let suffix = suffix.to_ascii_lowercase();
+                for field in &mut fields {
+                    if field.rule.literal_key().is_none_or(|key| {
+                        let key = key.to_ascii_lowercase();
+                        key.strip_prefix(&prefix)
+                            .is_some_and(|rest| rest.ends_with(&suffix))
+                    }) {
+                        field.possible += 1;
+                    }
+                }
                 continue;
             }
             let folded = name.to_ascii_lowercase();
