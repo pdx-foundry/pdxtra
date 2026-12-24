@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "pdx-compiler"
+name = "pdxtra"
 version = "0.1.0"
