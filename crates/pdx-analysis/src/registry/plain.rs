@@ -10,32 +10,6 @@ pub(super) fn block(value: Value) -> Option<Block> {
     }
 }
 
-fn matches_path(kind: &RegistryKind, path: &Path) -> bool {
-    let Some(dir) = path.parent() else {
-        return false;
-    };
-    kind.base_type.is_none()
-        && kind
-            .path_file
-            .as_ref()
-            .is_none_or(|file| path.file_name().is_some_and(|f| f == file.as_str()))
-        && kind.path_extension.as_ref().is_none_or(|ext| {
-            path.extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case(ext.trim_start_matches('.')))
-        })
-        && (if kind.paths.is_empty() {
-            kind.path_file.is_some() || kind.path_extension.is_some()
-        } else {
-            kind.paths.iter().any(|p| {
-                if kind.path_strict {
-                    dir == Path::new(p)
-                } else {
-                    dir.starts_with(p)
-                }
-            })
-        })
-}
-
 fn matches_key(kind: &RegistryKind, key: &str) -> bool {
     !key.starts_with('@')
         && key != "inline_script"
@@ -75,7 +49,7 @@ pub(super) fn id(
 
 pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root: Root) {
     let mut matched = false;
-    for kind in rules.kinds.values().filter(|kind| matches_path(kind, path)) {
+    for kind in rules.kinds.values().filter(|kind| kind.matches_path(path)) {
         matched = true;
         if kind.type_per_file {
             let Some(stem) = path.file_stem() else {

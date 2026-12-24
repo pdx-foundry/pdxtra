@@ -261,3 +261,32 @@ pub(crate) fn registry_kind(node: Rule) -> Option<RegistryKind> {
     }
     Some(kind)
 }
+
+impl RegistryKind {
+    /// Whether a project-relative plain file can define items of this kind.
+    pub fn matches_path(&self, path: &std::path::Path) -> bool {
+        let Some(dir) = path.parent() else {
+            return false;
+        };
+        self.base_type.is_none()
+            && self
+                .path_file
+                .as_ref()
+                .is_none_or(|file| path.file_name().is_some_and(|f| f == file.as_str()))
+            && self.path_extension.as_ref().is_none_or(|ext| {
+                path.extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case(ext.trim_start_matches('.')))
+            })
+            && (if self.paths.is_empty() {
+                self.path_file.is_some() || self.path_extension.is_some()
+            } else {
+                self.paths.iter().any(|p| {
+                    if self.path_strict {
+                        dir == std::path::Path::new(p)
+                    } else {
+                        dir.starts_with(p)
+                    }
+                })
+            })
+    }
+}
