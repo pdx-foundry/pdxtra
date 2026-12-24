@@ -1,4 +1,6 @@
 //! Structured diagnostics shared by command-line and editor clients.
+mod registry;
+pub use registry::*;
 mod engine;
 pub use engine::*;
 pub use salsa::{DatabaseImpl as Database, Setter};
@@ -29,6 +31,8 @@ diagnostic_codes! {
     MissingValue => "missing-value",
     MissingName => "missing-name",
     MissingEntry => "missing-entry",
+    MissingRegistryMarker => "missing-registry-marker",
+    UnknownKind => "unknown-kind",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
     InvalidToken => "invalid-token",
@@ -49,6 +53,7 @@ pub enum Severity {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Argument {
     Id(String),
+    SuggestedKind(String),
     FieldName(String),
     ScopeType(String),
 }
