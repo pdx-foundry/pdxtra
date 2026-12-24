@@ -1,21 +1,26 @@
-use std::process::{Command, Output};
+use std::process::Command;
 
-fn run(layout: &str) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_pdx-corpus"))
-        .env(
-            "STELLARIS_PATH",
-            format!("tests/{layout}/steamapps/common/Stellaris"),
-        )
-        .output()
-        .unwrap()
+fn command(layout: &str) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_pdx-corpus"));
+    command.env(
+        "STELLARIS_PATH",
+        format!("tests/{layout}/steamapps/common/Stellaris"),
+    );
+    command
 }
 
 #[test]
-fn reports_only_installed_identities() {
-    let output = run("complete");
+fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
+    let dir = std::env::temp_dir().join(format!("pdx-corpus-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let mut cmd = command("complete");
+    cmd.env("PDX_BASELINE_DIR", &dir);
+    let output = cmd.arg("--write-baseline").output().unwrap();
     assert!(output.status.success(), "{output:?}");
     assert!(output.stderr.is_empty());
-    assert_eq!(String::from_utf8(output.stdout).unwrap(), "\
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("peak memory"));
+    assert_eq!(stdout.split_once("Time ").unwrap().0, "\
 Stellaris Test v1.2.3 (abcd)
 Gigastructural Engineering | Workshop 1121692237 | manifest 10000000000000000001 | version 1.*
 Acquisition of Technology | Workshop 2178603631 | manifest 10000000000000000002 | version 2.*
@@ -23,6 +28,65 @@ Ancient Cache of Technologies: Override | Workshop 1504307690 | manifest 1000000
 Precursor Selection | Workshop 3039370479 | manifest 10000000000000000004 | version 4.*
 Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | manifest 10000000000000000005 | version 5.*
 ");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 5);
+    let file = dir.join("1121692237.json");
+    let read =
+        || serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()).unwrap();
+    let mut baseline = read();
+    let row = &mut baseline["rows"][0];
+    assert_eq!(
+        row,
+        &serde_json::json!({"path":"events/sub/example.txt","line":2,"code":"stray-closing-brace","arguments":[],"class":null,"link":null})
+    );
+    row["class"] = "input-defect".into();
+    let compare = |data: &serde_json::Value, problem: Option<&str>| {
+        std::fs::write(&file, data.to_string()).unwrap();
+        let result = command("complete")
+            .env("PDX_BASELINE_DIR", &dir)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.success(), problem.is_none(), "{result:?}");
+        let errors = String::from_utf8(result.stderr).unwrap();
+        assert_eq!(
+            errors.lines().count(),
+            usize::from(problem.is_some()),
+            "{errors}"
+        );
+        if let Some(problem) = problem {
+            assert!(errors.contains(problem), "{errors}");
+        }
+    };
+    compare(&baseline, None);
+    assert!(cmd.output().unwrap().status.success());
+    assert_eq!(read(), baseline);
+    compare(&baseline, None);
+
+    let mut changed = baseline.clone();
+    changed["rows"] = serde_json::json!([]);
+    compare(&changed, Some("unexpected"));
+    changed["identity"] = baseline["identity"]
+        .as_str()
+        .unwrap()
+        .replace("10000000000000000001", "123")
+        .into();
+    compare(&changed, Some("1121692237: inputs changed"));
+
+    let mut changed = baseline.clone();
+    changed["rows"]
+        .as_array_mut()
+        .unwrap()
+        .push(baseline["rows"][0].clone());
+    compare(&changed, Some("missing "));
+    baseline["rows"][0].as_object_mut().unwrap().remove("class");
+    compare(&baseline, Some("unclassified"));
+    for (class, problem) in [
+        ("tool-defect", "missing Linear issue"),
+        ("rule-defect", "missing upstream pull request"),
+    ] {
+        baseline["rows"][0]["class"] = class.into();
+        compare(&baseline, Some(problem));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
@@ -39,9 +103,9 @@ fn missing_inputs_give_one_error_with_the_search_path() {
             "missing-mod/steamapps/workshop/content/281990/1121692237",
         ),
     ] {
-        let output = run(layout);
+        let output = command(layout).output().unwrap();
         assert!(!output.status.success());
-        assert!(output.stdout.is_empty());
+
         let error = String::from_utf8(output.stderr).unwrap().replace('\\', "/");
         assert_eq!(error.lines().count(), 1);
         assert!(error.contains(name) && error.contains(path), "{error}");
