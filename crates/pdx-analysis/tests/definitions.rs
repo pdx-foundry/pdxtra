@@ -134,3 +134,108 @@ fn prefix_and_base_type_restrict_plain_matches() {
     assert_eq!(result.items.len(), 1);
     assert!(result.index["technology"].contains_key("tech_x"));
 }
+
+#[test]
+fn events_keep_all_matching_subtypes_per_declaration() {
+    let db = Database::default();
+    let file = File::new(
+        &db,
+        "events/test.txt".into(),
+        "
+        country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }
+        planet_event = { id = probe.1 base = missing.1 hide_window = no }
+    "
+        .into(),
+    );
+    let project = Project::new(&db, "mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let events = &definitions(&db, project).index["event"]["probe.1"];
+    assert_eq!(
+        events[0].subtypes,
+        ["country", "hidden", "triggered"].map(String::from).into()
+    );
+    assert_eq!(
+        events[1].subtypes,
+        ["inherited", "planet"].map(String::from).into()
+    );
+    assert!(diagnostics(&db, project).is_empty());
+}
+
+#[test]
+fn starting_technology_only_uses_optional_cost() {
+    let db = Database::default();
+    let project = project(
+        &db,
+        "
+        x: technology = { start_tech = yes start_tech = yes levels = -1 }
+        y: technology = { start_tech = no levels = 101 }
+    ",
+    );
+    let tech = &definitions(&db, project).index["technology"];
+    assert_eq!(
+        tech["x"][0].subtypes,
+        ["start", "repeatable"].map(String::from).into()
+    );
+    assert!(tech["y"][0].subtypes.is_empty());
+    let body = project.rules(&db).bodies["technology"][0].children();
+    let costs = |id: &str| {
+        tech[id][0]
+            .applicable_rules(body)
+            .iter()
+            .filter(|r| r.literal_key() == Some("cost"))
+            .map(|r| r.cardinality.min)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(costs("x"), [0]);
+    assert_eq!(costs("y"), [1, 1]);
+}
+
+#[test]
+fn both_negated_conditions_must_hold() {
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        "
+        types = { type[test] = {
+            subtype[a] = { a = yes }
+            subtype[b] = { b = yes }
+        } }
+        test = { subtype[!a&!b] = { cost = int } }
+    ",
+    )])
+    .unwrap();
+    let db = Database::default();
+    let file = File::new(
+        &db,
+        "mod.pdx".into(),
+        "x: test = {} y: test = { a = yes } z: test = { b = yes }".into(),
+    );
+    let project = Project::new(&db, "mod.pdx".into(), vec![file], rules.into());
+    let body = project.rules(&db).bodies["test"][0].children();
+    let items = &definitions(&db, project).index["test"];
+    assert_eq!(
+        ["x", "y", "z"].map(|id| items[id][0].applicable_rules(body).len()),
+        [1, 0, 0]
+    );
+}
+
+#[test]
+fn selectors_match_alternative_values_and_nested_fields() {
+    let db = Database::default();
+    let project = project(
+        &db,
+        "
+        x: deposit = { station = shipclass_mining_station potential = { always = no } }
+        y: deposit = { station = shipclass_research_station potential = { always = yes } }
+        z: deposit = { station = other always = no }
+    ",
+    );
+    let deposits = &definitions(&db, project).index["deposit"];
+    assert_eq!(
+        deposits["x"][0].subtypes,
+        ["orbital", "not_dropped"].map(String::from).into()
+    );
+    assert_eq!(
+        deposits["y"][0].subtypes,
+        ["orbital"].map(String::from).into()
+    );
+    assert!(deposits["z"][0].subtypes.is_empty());
+}
