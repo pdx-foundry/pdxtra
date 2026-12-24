@@ -79,7 +79,7 @@ impl Rules {
     /// Reject the entire revision if any file fails parsing or resolution.
     pub fn load(files: &[(&'static str, &str)]) -> Result<Self, Diagnostics> {
         let (mut nodes, mut diagnostics) = read(files);
-        resolve::resolve(&mut nodes, &mut diagnostics);
+        resolve::resolve(&mut nodes, &[], &mut diagnostics);
         diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
         if !diagnostics.is_empty() {
             return Err(diagnostics);

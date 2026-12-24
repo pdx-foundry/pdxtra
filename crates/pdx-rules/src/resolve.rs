@@ -35,9 +35,9 @@ struct Names {
 }
 
 impl Names {
-    fn collect(nodes: &[Rule]) -> Self {
+    fn collect(nodes: &[Rule], core: &[Rule]) -> Self {
         let mut names = Self::default();
-        for node in nodes.iter().filter(|r| r.valid) {
+        for node in nodes.iter().chain(core).filter(|r| r.valid) {
             // An inject path selects a named body with file.cwt@body/*.
             for option in &node.options {
                 if let RuleOption::Inject(path) = option
@@ -194,8 +194,12 @@ impl Names {
     }
 }
 
-pub(super) fn resolve(nodes: &mut Vec<Rule>, diagnostics: &mut Vec<(String, Diagnostic)>) {
-    let mut names = Names::collect(nodes);
+pub(super) fn resolve(
+    nodes: &mut Vec<Rule>,
+    core: &[Rule],
+    diagnostics: &mut Vec<(String, Diagnostic)>,
+) {
+    let mut names = Names::collect(nodes, core);
     loop {
         nodes.retain_mut(|node| {
             if !node.valid {
@@ -228,7 +232,7 @@ pub(super) fn resolve(nodes: &mut Vec<Rule>, diagnostics: &mut Vec<(String, Diag
             names.retain(node, body.as_deref(), diagnostics)
         });
         // A rejected declaration may have been the last definition of a name.
-        let next = Names::collect(nodes);
+        let next = Names::collect(nodes, core);
         if next == names {
             break;
         }

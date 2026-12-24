@@ -7,16 +7,21 @@ pub use expression::{Condition, Expression, Range};
 pub use options::{Bounds, RuleOption};
 pub use reader::{Operator, Rule, RuleValue};
 
+mod lint;
+pub use lint::lint;
 mod model;
 mod resolve;
 pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
-use std::sync::LazyLock;
 
+#[cfg(feature = "bundled")]
 pub const REVISION: &str = env!("RULE_REVISION");
+#[cfg(feature = "bundled")]
 const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
+#[cfg(feature = "bundled")]
 /// Loads the embedded revision once per process.
 pub fn bundled() -> &'static Rules {
+    use std::sync::LazyLock;
     static RULES: LazyLock<Rules> = LazyLock::new(|| {
         Rules::load(FILES).unwrap_or_else(|errors| {
             panic!("Rejected bundled rules {REVISION}\n{}", report(&errors))
@@ -25,6 +30,7 @@ pub fn bundled() -> &'static Rules {
     &RULES
 }
 
+#[cfg(any(feature = "bundled", test))]
 fn report(errors: &Diagnostics) -> String {
     use std::fmt::Write;
     let mut output = String::new();
@@ -57,6 +63,7 @@ mod tests {
     use model::registry_kind;
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn loads_every_bundled_declaration() {
         let count = FILES
             .iter()
@@ -126,6 +133,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn checks_can_look_up_rules() {
         let rules = bundled();
         let tech = &rules.kinds["technology"];
@@ -243,6 +251,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn bundled_revision_loads_without_diagnostics() {
         let errors = Rules::load(FILES).err().unwrap_or_default();
         assert_eq!(report(&errors), include_str!("diagnostics.txt"));
@@ -250,6 +259,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn counts_nested_rules_and_options() {
         let lines = FILES
             .iter()
@@ -308,6 +318,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "bundled")]
     fn looks_up_output_metadata() {
         let kinds = &bundled().kinds;
         let technology = &kinds["technology"];
