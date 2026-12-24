@@ -10,7 +10,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 | 2 | Lossless parser, plain mode | `pdxscript-rs` gives a `rowan` tree that keeps comments, whitespace and errors. | Each vanilla file gives its original bytes back. An unfinished `cost =` keeps the `tier = 2` after it. |
 | 3 | Thin end-to-end slice | The registry marker in augmented mode. Registry kinds and output directories from the rule data. Salsa inputs, parse, expansion that changes nothing but gives each item an origin record, index, output plan, `CheckedMod`, render, `pdx check` and `pdx build` into an empty directory. | A valid technology in `src/mod.pdx` builds. A definition with no registry marker fails and writes nothing. After each edit in a sequence, the diagnostics, source ranges and output plan equal those of a fresh engine. |
 | 4 | Rule model and field checks | `pdx-rules` reads the Paradox Language Support dialect. Kinds of plain files and definitions. Subtypes, cardinality and value forms. Trigger, effect and modifier blocks through aliases. Selection of a rule pin. Plain game files in `pdx check`. | The rules load in full, or are rejected with a location. Vanilla field diagnostics match the baseline. A technology with no fields fails. |
-| 5 | Index and references | The index of the full project. Registry ids, event ids, scripted trigger and effect names, localization keys and flags by kind. The localization reader. Seeded mutations for references. | Reference diagnostics match the baseline on the corpus. Each mutation gives exactly one new diagnostic. |
+| 5 | Index and references | Expansion of native inline scripts. The facts of vanilla and of dependencies. The index of the full project. Complex enums, scripted variables and inline math. Registry ids, event ids, scripted trigger and effect names, localization keys and flags by kind. The localization reader. Seeded mutations for references. | Reference diagnostics match the baseline on the corpus. Each mutation gives exactly one new diagnostic. |
 | 6 | Scopes and scripted parameter inference | The scope model, script signatures, saved event targets, and the reference checks that need a script parameter. Seeded mutations for scopes. | Scope diagnostics match the baseline. Inference coverage and verification coverage are reported separately for the current game version. |
 | 7 | Libraries | The `.pdxlib` format, writer, validator and loader. `pdx library stellaris` and `pdx library dependency`. Asset relationships and asset checks. `pdx install`. A 4.5 library made from the 4.5.4 beta branch. | A check against the library equals a check against the game files. The compiler works with no game installed. Only the harness and the library generator read game files. |
 | 8 | Thin language server and VS Code client | `pdx-lsp` with unsaved documents, cancellation and stale results. Live diagnostics. Quick fixes for a missing pin. The TextMate grammar. | The agreement test, the position test and the scripted sessions pass. |
@@ -26,7 +26,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M4 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+Only M1 to M5 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
 
 ## Parallel tracks
 
@@ -57,15 +57,18 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 | Fixture projects for configuration errors | 13 |
 | Benchmark comparison, game load by hand, release record | 15 |
 
-## Work that M4 leaves to later steps
+## Open points
 
-The M4 tickets check the form of script. They do not report what the tool cannot decide. These parts are left open:
+The checks do not report what the tool cannot decide. These points are open after the tickets for step 5:
 
-- **Names that must exist.** Ids, localization keys, files, value sets and complex enums are checked for shape only. Steps 5 to 7 check that they exist.
-- **Native inline scripts.** No step names the expansion of `inline_script` at its call. M4 only skips the missing-field check in a block that has one. Give this work to a step when the tickets for step 5 are written.
-- **Scripted variables and inline math.** A value such as `@tier1cost` or `@[ ... ]` gives no diagnostic in M4. Step 5 resolves it.
-- **Definitions inside a definition.** Kinds with `base_type`, such as `swapped_technology`, are not in the index in M4.
-- **Subtype groups.** The Paradox Language Support reference says that subtypes of one `## group` exclude each other. Vanilla contradicts this: 2,917 events are `triggered` and `hidden`, and the two are in one group. M4 applies all matching subtypes and keeps the group as data.
+- **Inline scripts of vanilla and of a dependency.** A library holds facts and no script text, so a call from a mod to an inline script of vanilla cannot be expanded. Its block stays uncertain. All 398 calls of Ancient Cache of Technologies: Override are of this type. This needs a decision before step 7 fixes the library format.
+- **Facts that the library format does not list.** Step 5 needs flag names and the names of scripted variables with the form of their values. [Stellaris library format and validation](https://linear.app/yeager-j/issue/PDX-33/stellaris-library-format-and-validation) lists neither. Step 7 must add them to format version 1.
+- **`pdx check` and references.** Until step 7 supplies a library, `pdx check` has no facts of vanilla and reports no reference diagnostic. Only the corpus run does.
+- **Modifier names.** No step checks a modifier name against the modifier table and the modifiers that a kind generates.
+- **Event namespaces.** No step checks that the namespace of an event id is declared.
+- **Saved event targets and script parameters.** Step 5 skips them. Step 6 resolves them.
+- **Definitions inside a definition.** Kinds with `base_type`, such as `swapped_technology`, are not in the index. No rule refers to them.
+- **Subtype groups.** The Paradox Language Support reference says that subtypes of one `## group` exclude each other. Vanilla contradicts this: 2,917 events are `triggered` and `hidden`, and the two are in one group. The tool applies all matching subtypes and keeps the group as data.
 
 ## Tickets that affect the order
 

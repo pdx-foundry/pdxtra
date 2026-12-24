@@ -110,7 +110,8 @@ directory for both commands. Matching rows retain their reviews. For each
 new row, replace the null class with `input-defect`, `rule-defect` (set
 `link` to the upstream GitHub pull request) or `tool-defect` (link the Linear
 issue). Keep source and localized text out of the files. Run the check again
-and obtain owner approval for each added row before merge. Keep input updates
+and obtain owner approval for each cause of added rows before merge. One
+approval covers all rows of that cause. Keep input updates
 separate from code changes and regenerate them with the unchanged tool.
 
 ## Check CWT syntax
