@@ -56,7 +56,6 @@ pub struct Rules {
     pub unions: BTreeMap<String, Rule>,
     /// Named tables retain their ordered, typed entries and annotations.
     pub tables: BTreeMap<String, Vec<Rule>>,
-    pub diagnostics: Diagnostics,
 }
 
 pub(crate) fn read(files: &[(&'static str, &str)]) -> (Vec<Rule>, Diagnostics) {
@@ -79,22 +78,13 @@ impl Rules {
     /// Files are in declaration order. Forward references may cross files.
     /// Reject the entire revision if any file fails parsing or resolution.
     pub fn load(files: &[(&'static str, &str)]) -> Result<Self, Diagnostics> {
-        let rules = Self::inspect(files);
-        if rules.diagnostics.is_empty() {
-            Ok(rules)
-        } else {
-            Err(rules.diagnostics)
-        }
-    }
-
-    pub(crate) fn inspect(files: &[(&'static str, &str)]) -> Self {
         let (mut nodes, mut diagnostics) = read(files);
         resolve::resolve(&mut nodes, &mut diagnostics);
         diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
-        let mut rules = Self {
-            diagnostics,
-            ..Self::default()
-        };
+        if !diagnostics.is_empty() {
+            return Err(diagnostics);
+        }
+        let mut rules = Self::default();
         for node in nodes {
             match &node.key {
                 Some(Expression::Alias {
@@ -155,7 +145,7 @@ impl Rules {
                 _ => unreachable!("unknown sections removed by resolution"),
             }
         }
-        rules
+        Ok(rules)
     }
 }
 
