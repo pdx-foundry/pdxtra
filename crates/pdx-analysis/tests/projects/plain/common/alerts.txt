@@ -1,0 +1,1 @@
+alerts = { low_power = {} } icon = { warning = {} }

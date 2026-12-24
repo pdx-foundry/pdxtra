@@ -3,20 +3,39 @@ use std::path::Path;
 
 use pdx_analysis::{Code, Database, File, Project, diagnostics, syntax_diagnostics};
 
+fn project_files(db: &Database, root: &Path, dir: &Path, files: &mut Vec<File>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            project_files(db, root, &path, files);
+        } else if path != root.join("pdx.toml") {
+            files.push(File::new(
+                db,
+                path.strip_prefix(root).unwrap().into(),
+                fs::read_to_string(path).unwrap().into(),
+            ));
+        }
+    }
+}
+
 fn run_fixture(
     directory: &Path,
     case: &str,
 ) -> (std::path::PathBuf, Vec<pdx_analysis::Diagnostic>) {
     let base = directory.join(case);
     let path = if base.is_dir() {
-        base.join("src/mod.pdx")
+        "src/mod.pdx".into()
     } else if base.with_extension("pdx").exists() {
         base.with_extension("pdx")
     } else {
         base.with_extension("txt")
     };
     let db = Database::default();
-    let files = if path.exists() {
+    let files = if base.is_dir() {
+        let mut files = vec![];
+        project_files(&db, &base, &base, &mut files);
+        files
+    } else if path.exists() {
         vec![File::new(
             &db,
             path.clone(),
@@ -93,4 +112,42 @@ fn parser_messages_and_repaired_text_stay_out_of_arguments() {
         assert_eq!(repair.severity, Severity::Warning);
         assert!(repair.arguments.is_empty());
     }
+}
+
+#[test]
+fn plain_project_matches_game_paths_and_preserves_nested_origins() {
+    let db = Database::default();
+    let root = Path::new("tests/projects/plain");
+    let mut files = vec![];
+    project_files(&db, root, root, &mut files);
+    let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    assert!(diagnostics(&db, project).is_empty());
+    let result = pdx_analysis::definitions(&db, project);
+    assert_eq!(result.matched_files, 6);
+    assert!(result.output.is_empty());
+    let expected = [
+        ("technology", "tech_probe"),
+        ("alert", "low_power"),
+        ("alert_icon", "warning"),
+        ("diplomacy_economy", "test"),
+        ("solar_system_initializer", "star"),
+        ("solar_system_initializer_random_list", "planets"),
+        ("event", "probe.1"),
+        ("text_color", "red"),
+    ];
+    assert_eq!(
+        result.items.len(),
+        expected.len(),
+        "{:?}",
+        result.index.keys()
+    );
+    for (kind, id) in expected {
+        assert_eq!(result.index[kind][id].len(), 1);
+    }
+    let source = &result.index["alert"]["low_power"][0].origin.source;
+    assert_eq!(source.path, Path::new("common/alerts.txt"));
+    assert_eq!(
+        &fs::read_to_string(root.join(&source.path)).unwrap()[source.range.clone()],
+        "low_power = {}"
+    );
 }

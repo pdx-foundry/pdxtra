@@ -32,6 +32,10 @@ self_cell::self_cell! {
     }
 }
 
+pub(crate) fn is_augmented(path: &std::path::Path) -> bool {
+    path.extension().is_some_and(|ext| ext == "pdx")
+}
+
 #[cfg(test)]
 mod incremental;
 
@@ -41,7 +45,7 @@ fn parse_file(db: &dyn Database, file: File) -> Parsed {
     if let Some(stale) = incremental::take_stale_parse(file) {
         return stale;
     }
-    let mode = if file.path(db).extension().is_some_and(|ext| ext == "pdx") {
+    let mode = if is_augmented(file.path(db)) {
         Mode::Augmented
     } else {
         Mode::Plain
@@ -57,7 +61,9 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let files = project.files(db);
     let entry = project.entry(db);
-    if !files.iter().any(|file| file.path(db) == entry) {
+    if (files.is_empty() || files.iter().any(|file| is_augmented(file.path(db))))
+        && !files.iter().any(|file| file.path(db) == entry)
+    {
         return vec![Diagnostic {
             code: Code::MissingEntry,
             severity: Severity::Error,

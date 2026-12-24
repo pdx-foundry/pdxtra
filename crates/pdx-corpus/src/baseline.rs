@@ -1,9 +1,8 @@
 use std::{collections::BTreeMap, fs, io, path::Path};
 
-use pdx_analysis::{Argument, tree_diagnostics};
+use pdx_analysis::{Argument, Database, File, Project, definitions, diagnostics, parse};
 use serde::{Deserialize, Serialize};
 
-use pdxscript::script::{Mode, parse_syntax};
 use std::time::{Duration, Instant};
 
 use super::Input;
@@ -52,7 +51,8 @@ enum Defect {
 #[derive(Default)]
 struct Scan {
     keys: Vec<Key>,
-    files: usize,
+    db: Database,
+    files: Vec<File>,
     parse_time: Duration,
 }
 
@@ -98,9 +98,10 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
     };
 
     let start = Instant::now();
-    let tree = parse_syntax(source, Mode::Plain);
+    let file = File::new(&scan.db, relative.into(), source.into());
+    scan.files.push(file);
+    let tree = parse(&scan.db, file);
     scan.parse_time += start.elapsed();
-    scan.files += 1;
 
     let text = tree.syntax().text().to_string();
     if text.as_bytes() != bytes {
@@ -124,10 +125,33 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
         }
     }
 
-    for diagnostic in tree_diagnostics(relative, &tree) {
+    Ok(())
+}
+
+fn analyze(scan: &mut Scan) {
+    if scan.files.is_empty() {
+        println!("Files matched 0 | unmatched 0");
+        return;
+    }
+    let db = &scan.db;
+    let project = Project::new(
+        db,
+        "src/mod.pdx".into(),
+        scan.files.clone(),
+        pdx_rules::bundled(),
+    );
+    let sources: BTreeMap<_, _> = scan
+        .files
+        .iter()
+        .map(|file| (file.path(db), file.text(db)))
+        .collect();
+    for diagnostic in diagnostics(db, project) {
+        let location = &diagnostic.location;
+        let bytes = sources[&location.path].as_bytes();
         let arguments = diagnostic
             .arguments
-            .into_iter()
+            .iter()
+            .cloned()
             .map(|arg| match arg {
                 Argument::Id(id) => Symbol::Id(id),
                 Argument::FieldName(name) => Symbol::FieldName(name),
@@ -135,13 +159,28 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
                 Argument::SuggestedKind(kind) => Symbol::SuggestedKind(kind),
             })
             .collect();
-        scan.keys.push(record(
-            diagnostic.code.as_str(),
-            diagnostic.location.range.start,
+        scan.keys.push(Key {
+            path: location.path.to_string_lossy().replace('\\', "/"),
+            line: 1 + bytes[..location.range.start]
+                .iter()
+                .filter(|&&b| b == b'\n')
+                .count(),
+            code: diagnostic.code.as_str().into(),
             arguments,
-        ));
+        });
     }
-    Ok(())
+    let result = definitions(db, project);
+    println!(
+        "Files matched {} | unmatched {}",
+        result.matched_files,
+        scan.files.len() - result.matched_files
+    );
+    for (kind, ids) in &result.index {
+        println!(
+            "Definitions {kind} {}",
+            ids.values().map(Vec::len).sum::<usize>()
+        );
+    }
 }
 
 pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
@@ -174,9 +213,10 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
-        scan.files,
+        scan.files.len(),
         scan.parse_time.as_secs_f64()
     );
+    analyze(&mut scan);
     let mut keys = scan.keys;
     keys.sort();
     // Different repairs on one line can have identical keys. Match each once.
@@ -241,13 +281,14 @@ mod tests {
     fn scan(bytes: &[u8]) -> Scan {
         let mut scan = Scan::default();
         check_script(Path::new("events/test.txt"), bytes, &mut scan).unwrap();
+        analyze(&mut scan);
         scan
     }
 
     #[test]
     fn invalid_utf8_is_a_row_at_the_first_bad_byte() {
         let result = scan(b"a = 1\r\n# \xff");
-        assert_eq!(result.files, 0);
+        assert_eq!(result.files.len(), 0);
         assert_eq!(result.keys.len(), 1);
         let key = &result.keys[0];
         assert_eq!(key.code, "invalid-utf8");
@@ -258,7 +299,7 @@ mod tests {
     #[test]
     fn preserves_trivia_and_reports_recovery_after_an_error() {
         let result = scan("\u{feff}cost = 2 # é\r\n".as_bytes());
-        assert_eq!(result.files, 1);
+        assert_eq!(result.files.len(), 1);
         assert!(result.keys.is_empty());
 
         let result = scan(b"cost =\ntier = 2\n}");

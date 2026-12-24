@@ -88,3 +88,49 @@ fn one_blocking_error_withholds_the_whole_plan() {
         assert!(pdx_analysis::checked_mod(&db, project).is_none());
     }
 }
+
+#[test]
+fn native_keys_require_one_registry() {
+    let db = Database::default();
+    let events = project(&db, "country_event = { id = probe.1 }");
+    assert!(diagnostics(&db, events).is_empty());
+    let result = definitions(&db, events);
+    assert_eq!(
+        result.index["event"]["probe.1"],
+        result.output[Path::new("events/mod.txt")]
+    );
+    for key in ["random_list", "swap_type", "tradition_swap"] {
+        let ambiguous = project(&db, &format!("{key} = {{}}"));
+        assert_eq!(
+            diagnostics(&db, ambiguous)[0].code,
+            Code::MissingRegistryMarker
+        );
+    }
+}
+
+#[test]
+fn prefix_and_base_type_restrict_plain_matches() {
+    let db = Database::default();
+    let mut rules = pdx_rules::Rules::default();
+    for (name, base_type) in [("technology", None), ("swap", Some("technology".into()))] {
+        rules.kinds.insert(
+            name.into(),
+            pdx_rules::RegistryKind {
+                name: name.into(),
+                paths: vec!["common/technology".into()],
+                starts_with: Some("tech_".into()),
+                base_type,
+                ..Default::default()
+            },
+        );
+    }
+    let file = File::new(
+        &db,
+        "common/technology/test.txt".into(),
+        "tech_x = {} other = {}".into(),
+    );
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], rules.into());
+    let result = definitions(&db, project);
+    assert_eq!(result.items.len(), 1);
+    assert!(result.index["technology"].contains_key("tech_x"));
+}

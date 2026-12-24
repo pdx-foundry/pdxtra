@@ -84,7 +84,9 @@ must be installed in the same library. Workspace tests use synthetic files.
 
 The command parses `.txt` files under `common`, `events`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
-checked mods. It checks that each lossless tree reproduces the original bytes,
+checked mods. For each input it reports how many files match at least one
+registry kind, how many match none, and how many definitions it found per
+kind. Duplicate declarations count separately. It checks that each lossless tree reproduces the original bytes,
 including comments and whitespace. For files accepted by the previous parser,
 it compares both complete owned documents, including repairs and spans.
 The baseline records invalid UTF-8 and byte differences at the first differing

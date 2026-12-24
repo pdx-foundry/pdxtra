@@ -343,8 +343,8 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "pdx-analysis",
+ "pdx-rules",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881)",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=ad9ac547a12713bd99dd4288bf3b928b26980db3)",
  "serde",
  "serde_json",
  "windows-sys",
