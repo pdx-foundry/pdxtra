@@ -58,8 +58,9 @@ fn run() -> io::Result<ExitCode> {
             let line = d.span.line;
             let reason = format!("{}: {}", d.kind, d.message);
             if github {
+                let message = escape(&format!("{file}:{line}: {reason}"));
                 let file = escape(&file).replace(':', "%3A").replace(',', "%2C");
-                println!("::{level} file={file},line={line}::{}", escape(&reason));
+                println!("::{level} file={file},line={line}::{message}");
             } else {
                 println!("{file}:{line}: {level}: {reason}");
             }
