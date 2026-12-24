@@ -43,7 +43,7 @@ country_event = {
 
 type RewardOption = {
     name: string
-    reward: entries<resource, number>
+    reward: entries<resource, float>
 }
 
 macro reward_options(

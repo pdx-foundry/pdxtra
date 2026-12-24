@@ -21,7 +21,7 @@ country_event = {
 
 type Grant = {
     name: string
-    reward: entries<resource, number>
+    reward: entries<resource, float>
 }
 
 macro funding_options(
