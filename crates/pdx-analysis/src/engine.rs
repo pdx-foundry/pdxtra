@@ -31,8 +31,15 @@ self_cell::self_cell! {
     }
 }
 
+#[cfg(test)]
+mod incremental;
+
 #[salsa::tracked(returns(ref), no_eq)]
 fn parse_file(db: &dyn Database, file: File) -> Parsed {
+    #[cfg(test)]
+    if let Some(stale) = incremental::take_stale_parse(file) {
+        return stale;
+    }
     let mode = if file.path(db).extension().is_some_and(|ext| ext == "pdx") {
         Mode::Augmented
     } else {
