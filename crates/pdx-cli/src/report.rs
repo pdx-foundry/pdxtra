@@ -116,6 +116,18 @@ fn message(d: &Diagnostic) -> String {
             _ => "Missing field.".into(),
         },
         DuplicateField => "Field specified more than once.".into(),
+        InvalidOperator => "Expected '='.".into(),
+        InvalidValue => {
+            let forms = d
+                .arguments
+                .iter()
+                .filter_map(|arg| match arg {
+                    Argument::ExpectedForm(form) => Some(form.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            format!("Expected {}.", forms.join(" or "))
+        }
         UnknownField => "Unknown field.".into(),
         MissingEntry => "Project entry file is missing.".into(),
         MissingName => "Expected a name.".into(),

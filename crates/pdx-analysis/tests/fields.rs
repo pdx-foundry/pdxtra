@@ -197,3 +197,111 @@ fn competing_computed_keys_use_known_membership() {
         [Argument::FieldName("required".into())]
     );
 }
+
+#[test]
+fn comparisons_require_a_compatible_alternative() {
+    for op in [">", "<", ">=", "<=", "!="] {
+        let field = format!("num_pops {op} 4");
+        assert!(custom("num_pops == int", &field).is_empty());
+        let errors = custom("num_pops = int", &field);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].code, Code::InvalidOperator);
+        assert_eq!(
+            &format!("a: test = {{ {field} }}")[errors[0].location.range.clone()],
+            op
+        );
+    }
+    let body = "x = int\nx == bool";
+    assert!(custom(body, "x = 4").is_empty());
+    assert!(custom(body, "x != yes").is_empty());
+    let errors = custom(body, "x > 4");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::ExpectedForm("bool".into())]);
+}
+
+#[test]
+fn value_forms_check_ranges_colours_and_shapes() {
+    for (form, valid, invalid) in [
+        ("int[-1..100]", "-1", "101"),
+        ("float(0..1]", "1", "0"),
+        ("float", "-1.5", "NaN"),
+        ("enum[x]", "KNOWN", "other"),
+        ("bool", "Yes", "maybe"),
+        ("localisation|pop_cat_$", "unknown", "{}"),
+        ("colour[hsv]", "hsv { 0.05 0.65 1.4 }", "hsv { 0 1.5 1 }"),
+        ("fixed", "fixed", "other"),
+        ("percentage_field", "12.5%", "abc%"),
+        ("colour[rgb]", "rgb { 0 255 10 }", "rgb { 0 256 10 }"),
+        ("colour[hsv]", "hsv { 0 0.5 1 1 }", "rgb { 0 1 1 }"),
+        ("colour_field", "rgb { 1 2 3 4 }", "hsv { 1 2 }"),
+        ("scalar", "a", "{}"),
+        ("<test>", "unknown", "{}"),
+        ("value_field", "unknown", "{}"),
+        ("{}", "{}", "name"),
+    ] {
+        let rule = format!("x = {form}");
+        let check = |value| custom(&rule, &format!("x = {value}"));
+        let errors = check(valid);
+        assert!(errors.is_empty(), "{form}: {errors:?}");
+        let errors = check(invalid);
+        assert_eq!(errors.len(), 1, "{form}: {errors:?}");
+        assert_eq!(errors[0].code, Code::InvalidValue, "{form}");
+        assert_eq!(errors[0].severity, Severity::Error);
+    }
+}
+
+#[test]
+fn deferred_values_and_scalar_alternatives() {
+    let body = "energy = int[-1..100]\nenergy = unlimited";
+    for value in ["@tier1cost", "@[ 1 + 2 ]", "$AMOUNT$", "unlimited", "100"] {
+        let errors = custom(body, &format!("energy = {value}"));
+        assert!(errors.is_empty(), "{value}: {errors:?}");
+    }
+    let errors = custom(body, "energy = 101");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(
+        errors[0].arguments,
+        [
+            Argument::ExpectedForm("int[-1..100]".into()),
+            Argument::ExpectedForm("unlimited".into())
+        ]
+    );
+}
+
+#[test]
+fn value_and_operator_severity_controls_emission() {
+    for (annotation, expected) in [
+        ("", Severity::Warning),
+        ("## severity = info", Severity::Info),
+        ("## severity = error", Severity::Error),
+    ] {
+        let config = format!(
+            "types = {{ type[test] = {{ severity = warning }} }}
+test = {{
+    {annotation}
+    x = int
+    {annotation}
+    y = int
+}}"
+        );
+        let rules = Rules::load(&[("test.cwt", &config)]).unwrap();
+        let db = Database::default();
+        let file = File::new(&db, "mod.pdx".into(), "a: test = { x = bad y > 1 }".into());
+        let project = Project::new(&db, "mod.pdx".into(), vec![file], rules.into());
+        let actual: Vec<_> = diagnostics(&db, project)
+            .iter()
+            .map(|d| (d.code, d.severity))
+            .collect();
+        assert_eq!(
+            actual,
+            [
+                (Code::InvalidValue, expected),
+                (Code::InvalidOperator, expected)
+            ]
+        );
+        assert_eq!(
+            pdx_analysis::checked_mod(&db, project).is_some(),
+            expected != Severity::Error
+        );
+    }
+}

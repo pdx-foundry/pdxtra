@@ -2,6 +2,42 @@
   "identity": "Ancient Cache of Technologies: Override | Workshop 1504307690 | manifest 8360087940036687704 | version 4.*",
   "rows": [
     {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 30,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 273,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 125,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "float"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/ship_sizes/acot_biogenesis.txt",
       "line": 44,
       "code": "unknown-field",

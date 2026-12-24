@@ -24,6 +24,8 @@ pub struct Rule {
     /// Bare values have neither a key nor an operator.
     pub key: Option<Expression>,
     pub operator: Option<Operator>,
+    /// Symbolic CWT form used in value diagnostics.
+    pub value_form: String,
     pub value: RuleValue,
     /// Recognized options in source order. Invalid options produce load diagnostics.
     pub options: Vec<RuleOption>,
@@ -149,6 +151,10 @@ impl Reader<'_> {
         let enum_members = matches!(parent, Some(Expression::Literal(s)) if s=="enums")
             && matches!(key, Some(Expression::Enum(_)));
         let mut valid = before == self.diagnostics.len();
+        let value_form = match &node.value {
+            cwt::Value::Scalar(s) => s.text.clone(),
+            cwt::Value::Block { .. } => "block".into(),
+        };
         let value = match node.value {
             cwt::Value::Scalar(s) if metadata || literal_member => {
                 RuleValue::Scalar(Expression::Literal(s.text))
@@ -178,6 +184,7 @@ impl Reader<'_> {
             line: node.span.line,
             key,
             operator,
+            value_form,
             value,
             options,
             documentation,
