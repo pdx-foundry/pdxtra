@@ -1,0 +1,12 @@
+single_alias[point] = {
+    ## cardinality = 2..2
+    float
+}
+types = {
+    type[tint] = { path = "game/interface" }
+    type[shared] = {}
+}
+tint = { int }
+single_alias[shared] = bool
+alias[trigger:test] = bool
+enums = { enum[colour] = { blue } }

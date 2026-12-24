@@ -29,14 +29,15 @@ struct Names {
     singles: BTreeSet<String>,
     scopes: BTreeSet<String>,
     groups: BTreeSet<String>,
+    has_modifiers: bool,
     unions: BTreeSet<String>,
     shared: BTreeSet<String>,
 }
 
 impl Names {
-    fn collect(nodes: &[Rule]) -> Self {
+    fn collect(nodes: &[Rule], core: &[Rule]) -> Self {
         let mut names = Self::default();
-        for node in nodes.iter().filter(|r| r.valid) {
+        for node in nodes.iter().chain(core).filter(|r| r.valid) {
             // An inject path selects a named body with file.cwt@body/*.
             for option in &node.options {
                 if let RuleOption::Inject(path) = option
@@ -46,6 +47,8 @@ impl Names {
                     names.shared.insert(name.to_owned());
                 }
             }
+            names.has_modifiers |=
+                node.literal_key() == Some("modifiers") && !node.children().is_empty();
             match &node.key {
                 Some(Expression::Alias { category, .. }) => {
                     names.aliases.insert(category.clone());
@@ -117,7 +120,9 @@ impl Names {
     fn check(&self, expr: &Expression, body: Option<&str>, errors: &mut Vec<String>) {
         use Expression::*;
         match expr {
-            Alias { key, .. } | Template { reference: key, .. } => self.check(key, body, errors),
+            Alias { key, .. } | ValuePair { target: key, .. } | Template { reference: key, .. } => {
+                self.check(key, body, errors)
+            }
             Enum(n) if !self.enums.contains(n) => errors.push(format!("enum[{n}]")),
             Union(n) if !self.unions.contains(n) => errors.push(format!("union[{n}]")),
             SingleAliasRight(n) if !self.singles.contains(n) => {
@@ -137,6 +142,8 @@ impl Names {
                 {
                     errors.push(format!("<{name}.{s}>"))
                 }
+                // Modifier names come from the modifiers table.
+                None if name == "modifier" && self.has_modifiers => {}
                 None if !self.kinds.contains_key(name) => errors.push(format!("<{name}>")),
                 _ => {}
             },
@@ -187,8 +194,12 @@ impl Names {
     }
 }
 
-pub(super) fn resolve(nodes: &mut Vec<Rule>, diagnostics: &mut Vec<(String, Diagnostic)>) {
-    let mut names = Names::collect(nodes);
+pub(super) fn resolve(
+    nodes: &mut Vec<Rule>,
+    core: &[Rule],
+    diagnostics: &mut Vec<(String, Diagnostic)>,
+) {
+    let mut names = Names::collect(nodes, core);
     loop {
         nodes.retain_mut(|node| {
             if !node.valid {
@@ -221,7 +232,7 @@ pub(super) fn resolve(nodes: &mut Vec<Rule>, diagnostics: &mut Vec<(String, Diag
             names.retain(node, body.as_deref(), diagnostics)
         });
         // A rejected declaration may have been the last definition of a name.
-        let next = Names::collect(nodes);
+        let next = Names::collect(nodes, core);
         if next == names {
             break;
         }

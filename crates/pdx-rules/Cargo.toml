@@ -6,3 +6,7 @@ publish = false
 
 [dependencies]
 pdxscript.workspace = true
+
+[features]
+default = ["bundled"]
+bundled = []
