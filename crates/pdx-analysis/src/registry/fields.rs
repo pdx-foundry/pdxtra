@@ -186,7 +186,7 @@ impl Checker<'_> {
             if forms.is_empty() {
                 self.out.push(Diagnostic {
                     code: Code::InvalidOperator,
-                    severity: Severity::Error,
+                    severity: self.severity(field.rule, false),
                     location: self.location(op.syntax().text_range().into()),
                     arguments: vec![Argument::ExpectedForm("=".into())],
                     related: vec![],
@@ -210,7 +210,7 @@ impl Checker<'_> {
                 }
                 self.out.push(Diagnostic {
                     code: Code::InvalidValue,
-                    severity: Severity::Error,
+                    severity: self.severity(forms[0], false),
                     location: self.location(value.syntax().text_range().into()),
                     arguments,
                     related: vec![],

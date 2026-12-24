@@ -267,3 +267,41 @@ fn deferred_values_and_scalar_alternatives() {
         ]
     );
 }
+
+#[test]
+fn value_and_operator_severity_controls_emission() {
+    for (annotation, expected) in [
+        ("", Severity::Warning),
+        ("## severity = info", Severity::Info),
+        ("## severity = error", Severity::Error),
+    ] {
+        let config = format!(
+            "types = {{ type[test] = {{ severity = warning }} }}
+test = {{
+    {annotation}
+    x = int
+    {annotation}
+    y = int
+}}"
+        );
+        let rules = Rules::load(&[("test.cwt", &config)]).unwrap();
+        let db = Database::default();
+        let file = File::new(&db, "mod.pdx".into(), "a: test = { x = bad y > 1 }".into());
+        let project = Project::new(&db, "mod.pdx".into(), vec![file], rules.into());
+        let actual: Vec<_> = diagnostics(&db, project)
+            .iter()
+            .map(|d| (d.code, d.severity))
+            .collect();
+        assert_eq!(
+            actual,
+            [
+                (Code::InvalidValue, expected),
+                (Code::InvalidOperator, expected)
+            ]
+        );
+        assert_eq!(
+            pdx_analysis::checked_mod(&db, project).is_some(),
+            expected != Severity::Error
+        );
+    }
+}
