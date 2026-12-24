@@ -1,3 +1,4 @@
+mod values;
 use super::{Definitions, Item, plain};
 use crate::{Argument, Code, Diagnostic, Location, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
@@ -51,7 +52,7 @@ enum KeyMatch {
 
 struct Field<'a> {
     rule: &'a Rule,
-    blocks: Vec<&'a Rule>,
+    alternatives: Vec<&'a Rule>,
     possible: usize,
     count: usize,
     first: Span,
@@ -64,13 +65,12 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
         if rule.key.is_none() {
             continue;
         }
-        let block = matches!(rule.value, RuleValue::Block(_)).then_some(rule);
         if let Some(field) = fields.iter_mut().find(|f| f.rule.key == rule.key) {
-            field.blocks.extend(block);
+            field.alternatives.push(rule);
         } else {
             fields.push(Field {
                 rule,
-                blocks: block.into_iter().collect(),
+                alternatives: vec![rule],
                 possible: 0,
                 count: 0,
                 first: 0..0,
@@ -178,14 +178,51 @@ impl Checker<'_> {
     // Try each alternative in isolation. Prefer a valid block, then the
     // fewest errors and warnings, with declaration order breaking ties.
     fn check_forms(&mut self, field: &Field, entry: &Entry, span: Span, name: &str) {
-        let forms = if field.blocks.is_empty() || entry.value().and_then(plain::block).is_none() {
-            std::slice::from_ref(&field.rule)
-        } else {
-            &field.blocks
-        };
+        let mut forms = field.alternatives.clone();
+        if let Some(op) = entry.operator()
+            && matches!(op.syntax().text(), ">" | "<" | ">=" | "<=" | "!=")
+        {
+            forms.retain(|rule| rule.operator == Some(pdx_rules::Operator::Equal));
+            if forms.is_empty() {
+                self.out.push(Diagnostic {
+                    code: Code::InvalidOperator,
+                    severity: Severity::Error,
+                    location: self.location(op.syntax().text_range().into()),
+                    arguments: vec![Argument::ExpectedForm("=".into())],
+                    related: vec![],
+                });
+                return;
+            }
+        }
+        if let Some(value) = entry.value() {
+            let matching: Vec<_> = forms
+                .iter()
+                .copied()
+                .filter(|rule| values::accepts(self.rules, &rule.value, &value))
+                .collect();
+            if matching.is_empty() {
+                let mut arguments = Vec::new();
+                for rule in &forms {
+                    let form = Argument::ExpectedForm(rule.value_form.clone());
+                    if !arguments.contains(&form) {
+                        arguments.push(form);
+                    }
+                }
+                self.out.push(Diagnostic {
+                    code: Code::InvalidValue,
+                    severity: Severity::Error,
+                    location: self.location(value.syntax().text_range().into()),
+                    arguments,
+                    related: vec![],
+                });
+                forms.truncate(1);
+            } else {
+                forms = matching;
+            }
+        }
         let start = self.out.len();
         let mut best = None;
-        for rule in forms {
+        for rule in &forms {
             if rule.cardinality.max.is_some_and(|max| field.count > max) {
                 self.out.push(Diagnostic {
                     code: Code::DuplicateField,

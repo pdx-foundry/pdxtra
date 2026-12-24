@@ -38,6 +38,8 @@ diagnostic_codes! {
     UnknownKind => "unknown-kind",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
+    InvalidValue => "invalid-value",
+    InvalidOperator => "invalid-operator",
     InvalidToken => "invalid-token",
     Syntax => "syntax",
     NestingLimit => "nesting-limit",
@@ -59,6 +61,7 @@ pub enum Argument {
     Id(String),
     SuggestedKind(String),
     FieldName(String),
+    ExpectedForm(String),
     ScopeType(String),
 }
 

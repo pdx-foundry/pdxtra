@@ -72,14 +72,18 @@ fn technology_matches_golden_bytes() {
 #[test]
 fn preserves_order_and_native_values_across_files() {
     let result = round_trip(concat!(
-        "z: technology = { # omit\r\n area = physics tier = 1 category = { computing } weight = 1 cost >= +0.10; potential = { x = \"# keep\" } }\r\n",
+        "z: technology = { # omit\r\n area = physics tier = 1 category = { computing } weight = 1 cost = 10; potential = { num_pops >= +0.10 x = \"# keep\" } }\r\n",
         "country_event: event = { id = test.1 is_triggered_only = yes hide_window = yes immediate = { color = rgb { 1 2 3 } } }\n",
         "a: technology = { [[FLAG] enabled = yes ] potential = {} }",
     ));
     assert_eq!(result.files.len(), 2);
     let text = str::from_utf8(&result.files[Path::new("common/technology/mod.txt")]).unwrap();
     assert!(!text.contains("omit"));
-    assert!(text.contains("    potential = {\n        x = \"# keep\"\n    }\n"));
+    assert!(
+        text.contains(
+            "    potential = {\n        num_pops >= +0.10\n        x = \"# keep\"\n    }\n"
+        )
+    );
 }
 
 #[test]

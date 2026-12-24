@@ -248,6 +248,7 @@ pub(crate) fn expression(s: &str, key: bool) -> Option<Expression> {
         "scalar" => Scalar,
         "percentage_field" => PercentageField,
         "localisation" => Localisation,
+        _ if s.starts_with("localisation|") => Localisation,
         "localisation_synced" => LocalisationSynced,
         "localisation_inline" => LocalisationInline,
         "filepath" => Filepath(None),

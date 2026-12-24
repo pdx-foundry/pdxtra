@@ -34,6 +34,7 @@ struct Key {
 enum Symbol {
     Id(String),
     FieldName(String),
+    ExpectedForm(String),
     ScopeType(String),
     SuggestedKind(String),
 }
@@ -179,6 +180,7 @@ fn analyze(scan: &mut Scan) {
             .iter()
             .cloned()
             .map(|arg| match arg {
+                Argument::ExpectedForm(form) => Symbol::ExpectedForm(form),
                 Argument::Id(id) => Symbol::Id(id),
                 Argument::FieldName(name) => Symbol::FieldName(name),
                 Argument::ScopeType(scope) => Symbol::ScopeType(scope),
