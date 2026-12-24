@@ -60,6 +60,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdx-rules"
+version = "0.1.0"
+dependencies = [
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=de5461f9b205bb1ff3ad40fd415c21062948d410)",
+]
+
+[[package]]
 name = "pdxscript"
 version = "0.1.0"
 source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881#259170dd1e52a74bec2b955c67ced4ca8a751881"
