@@ -99,3 +99,28 @@ fn switching_revisions_and_back_matches_fresh_analysis() {
         );
     }
 }
+
+#[test]
+fn plain_event_edits_match_fresh_analysis() {
+    let plain = |db: &Database, text: &str| {
+        let file = File::new(db, "events/test.txt".into(), text.into());
+        (
+            Project::new(db, ENTRY.into(), vec![file], pdx_rules::bundled()),
+            file,
+        )
+    };
+    let mut db = Database::default();
+    let (project, file) = plain(&db, "");
+    for text in [
+        "country_event = { id = probe.1 }",
+        "country_event = { id = }",
+        "country_event = { id = probe.2 }",
+        "",
+    ] {
+        file.set_text(&mut db).to(text.into());
+        let fresh = Database::default();
+        let (baseline, _) = plain(&fresh, text);
+        assert_eq!(diagnostics(&db, project), diagnostics(&fresh, baseline));
+        assert_eq!(definitions(&db, project), definitions(&fresh, baseline));
+    }
+}

@@ -14,3 +14,7 @@ Run `cargo test -p pdx-analysis --test fixtures`. Review and commit any expectat
 Use the same pair with a `.pdx` extension for augmented syntax. For project
 diagnostics use `invalid/` and `valid/` project directories. A missing entry
 has range `0..0` at the expected entry path.
+
+A plain project can omit `src/mod.pdx`. Put scripts at game-relative paths
+such as `common/technology/probe.txt`. See `tests/projects/plain` for the
+matching fixtures.

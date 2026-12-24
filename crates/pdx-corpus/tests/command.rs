@@ -22,9 +22,15 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(stdout.contains("peak memory"));
     assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
+    assert_eq!(stdout.matches("Files matched ").count(), 5);
+    assert!(stdout.contains("Files matched 1 | unmatched 1\nDefinitions technology 2\n"));
     let identities = stdout
         .lines()
-        .filter(|line| !line.starts_with("Time "))
+        .filter(|line| {
+            !["Time ", "Files ", "Definitions "]
+                .iter()
+                .any(|prefix| line.starts_with(prefix))
+        })
         .collect::<Vec<_>>()
         .join("\n");
     assert_eq!(identities + "\n", "\
