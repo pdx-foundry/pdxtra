@@ -9,7 +9,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 | 1 | Workspace and corpus harness | The crates from [Engine architecture shared by the compiler and the language server](https://linear.app/yeager-j/issue/PDX-25/engine-architecture-shared-by-the-compiler-and-the-language-server). The local corpus command. The baseline format with a class on each row. The convention of an invalid fixture with its nearest valid fixture. | The local command compares diagnostics for vanilla and the four mods with the baseline. Hosted CI runs the fixtures on macOS and Windows. |
 | 2 | Lossless parser, plain mode | `pdxscript-rs` gives a `rowan` tree that keeps comments, whitespace and errors. | Each vanilla file gives its original bytes back. An unfinished `cost =` keeps the `tier = 2` after it. |
 | 3 | Thin end-to-end slice | The registry marker in augmented mode. Registry kinds and output directories from the rule data. Salsa inputs, parse, expansion that changes nothing but gives each item an origin record, index, output plan, `CheckedMod`, render, `pdx check` and `pdx build` into an empty directory. | A valid technology in `src/mod.pdx` builds. A definition with no registry marker fails and writes nothing. After each edit in a sequence, the diagnostics, source ranges and output plan equal those of a fresh engine. |
-| 4 | Rule model and field checks | `pdx-rules` reads the Paradox Language Support dialect. Subtypes, cardinality and value forms. Selection of a rule pin. | The rules load in full, or are rejected with a location. Vanilla field diagnostics match the baseline. A technology with no fields fails. |
+| 4 | Rule model and field checks | `pdx-rules` reads the Paradox Language Support dialect. Kinds of plain files and definitions. Subtypes, cardinality and value forms. Trigger, effect and modifier blocks through aliases. Selection of a rule pin. Plain game files in `pdx check`. | The rules load in full, or are rejected with a location. Vanilla field diagnostics match the baseline. A technology with no fields fails. |
 | 5 | Index and references | The index of the full project. Registry ids, event ids, scripted trigger and effect names, localization keys and flags by kind. The localization reader. Seeded mutations for references. | Reference diagnostics match the baseline on the corpus. Each mutation gives exactly one new diagnostic. |
 | 6 | Scopes and scripted parameter inference | The scope model, script signatures, saved event targets, and the reference checks that need a script parameter. Seeded mutations for scopes. | Scope diagnostics match the baseline. Inference coverage and verification coverage are reported separately for the current game version. |
 | 7 | Libraries | The `.pdxlib` format, writer, validator and loader. `pdx library stellaris` and `pdx library dependency`. Asset relationships and asset checks. `pdx install`. A 4.5 library made from the 4.5.4 beta branch. | A check against the library equals a check against the game files. The compiler works with no game installed. Only the harness and the library generator read game files. |
@@ -26,7 +26,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M3 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+Only M1 to M4 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
 
 ## Parallel tracks
 
@@ -56,6 +56,16 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 | Golden output for the three example mods | 10 to 12 |
 | Fixture projects for configuration errors | 13 |
 | Benchmark comparison, game load by hand, release record | 15 |
+
+## Work that M4 leaves to later steps
+
+The M4 tickets check the form of script. They do not report what the tool cannot decide. These parts are left open:
+
+- **Names that must exist.** Ids, localization keys, files, value sets and complex enums are checked for shape only. Steps 5 to 7 check that they exist.
+- **Native inline scripts.** No step names the expansion of `inline_script` at its call. M4 only skips the missing-field check in a block that has one. Give this work to a step when the tickets for step 5 are written.
+- **Scripted variables and inline math.** A value such as `@tier1cost` or `@[ ... ]` gives no diagnostic in M4. Step 5 resolves it.
+- **Definitions inside a definition.** Kinds with `base_type`, such as `swapped_technology`, are not in the index in M4.
+- **Subtype groups.** The Paradox Language Support reference says that subtypes of one `## group` exclude each other. Vanilla contradicts this: 2,917 events are `triggered` and `hidden`, and the two are in one group. M4 applies all matching subtypes and keeps the group as data.
 
 ## Tickets that affect the order
 
