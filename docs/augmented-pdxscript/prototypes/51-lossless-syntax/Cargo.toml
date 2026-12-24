@@ -1,0 +1,10 @@
+[package]
+name = "lossless-syntax-prototype"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+rowan = "0.17"
