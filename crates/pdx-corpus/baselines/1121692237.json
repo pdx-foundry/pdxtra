@@ -578,6 +578,54 @@
       "link": null
     },
     {
+      "path": "common/edicts/giga_edicts.txt",
+      "line": 154,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
+      "line": 20,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
+      "line": 36,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
+      "line": 53,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_c_asteroid_manufactory.txt",
       "line": 21,
       "code": "unknown-field",
@@ -826,60 +874,24 @@
       "link": null
     },
     {
-      "path": "common/situations/giga_compound_09.txt",
-      "line": 26,
-      "code": "duplicate-field",
+      "path": "common/special_projects/giga_blokkat_projects.txt",
+      "line": 235,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "desc"
+          "expected-form": "="
         }
       ],
       "class": null,
       "link": null
     },
     {
-      "path": "common/situations/giga_compound_09.txt",
-      "line": 33,
-      "code": "duplicate-field",
+      "path": "common/special_projects/giga_blokkat_projects.txt",
+      "line": 236,
+      "code": "invalid-operator",
       "arguments": [
         {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/situations/giga_compound_09.txt",
-      "line": 40,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/situations/giga_compound_09.txt",
-      "line": 50,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/situations/giga_compound_09.txt",
-      "line": 57,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
+          "expected-form": "="
         }
       ],
       "class": null,
@@ -5087,6 +5099,18 @@
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
+      "line": 242,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
       "line": 243,
       "code": "missing-field",
       "arguments": [
@@ -5116,6 +5140,18 @@
       "arguments": [
         {
           "field-name": "weight_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_02_society.txt",
+      "line": 54,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "enum[prereq_for_category]"
         }
       ],
       "class": null,
