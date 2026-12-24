@@ -1,0 +1,4 @@
+tech_resonance = {
+    cost = 2000
+    tier = 1
+}

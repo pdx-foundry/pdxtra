@@ -36,7 +36,7 @@ pub struct Definitions {
     pub items: Vec<Arc<Item>>,
     /// Kind, then game id. Retain duplicate declarations in source order.
     pub index: BTreeMap<String, BTreeMap<String, Vec<Arc<Item>>>>,
-    pub output: BTreeMap<PathBuf, Vec<Arc<Item>>>,
+    pub output: OutputPlan,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -116,3 +116,5 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
     }
     result
 }
+
+pub type OutputPlan = BTreeMap<PathBuf, Vec<Arc<Item>>>;
