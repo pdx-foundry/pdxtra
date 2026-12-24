@@ -12,7 +12,7 @@ cargo run --bin pdx
 ```
 
 GitHub Actions checks formatting, Clippy and tests on Apple Silicon macOS and
-x64 Windows for every push and pull request.
+x64 Windows for pull requests and pushes to `main`.
 
 ## Use a local pdxscript-rs checkout
 
