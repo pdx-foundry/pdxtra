@@ -502,3 +502,29 @@ fn parameterized_operator_can_supply_a_required_field() {
     assert_eq!(errors.len(), 1);
     assert_eq!(errors[0].arguments, [Argument::FieldName("other".into())]);
 }
+
+#[test]
+fn inline_scripts_can_select_a_subtype_in_either_order() {
+    let check_fields = |fields: &str| {
+        check(
+            "common/megastructures/test.txt",
+            &format!("example = {{ {fields} }}"),
+            pdx_rules::bundled(),
+        )
+        .into_iter()
+        .filter(|d| d.code == Code::UnknownField)
+        .collect::<Vec<_>>()
+    };
+    for fields in [
+        "inline_script = x show_prereqs = yes",
+        "show_prereqs = yes inline_script = x",
+    ] {
+        let errors = check_fields(&format!("{fields} unrelated = yes"));
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].arguments,
+            [Argument::FieldName("unrelated".into())]
+        );
+    }
+    assert_eq!(check_fields("show_prereqs = yes").len(), 1);
+}

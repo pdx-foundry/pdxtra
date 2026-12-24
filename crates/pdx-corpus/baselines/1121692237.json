@@ -722,18 +722,6 @@
       "link": null
     },
     {
-      "path": "common/megastructures/zz_c_asteroid_manufactory.txt",
-      "line": 21,
-      "code": "unknown-field",
-      "arguments": [
-        {
-          "field-name": "show_prereqs"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/megastructures/zz_c_grand_archive.txt",
       "line": 75,
       "code": "invalid-operator",

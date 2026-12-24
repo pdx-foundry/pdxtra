@@ -67,6 +67,22 @@ fn has_parameterized_operator(key: &SyntaxNode) -> bool {
             .is_some_and(|value| matches!(value.kind(), Kind::Scalar | Kind::Block))
 }
 
+// An inline script can supply the fields that select a subtype.
+fn inline_subtype_field(node: &SyntaxNode, rules: &[Rule], name: &str) -> bool {
+    rules.iter().any(|rule| {
+        matches!(rule.key, Some(Expression::Subtype(_)))
+            && rule.children().iter().any(|field| {
+                field
+                    .literal_key()
+                    .is_some_and(|key| key.eq_ignore_ascii_case(name))
+            })
+    }) && node.children().filter_map(Entry::cast).any(|entry| {
+        entry
+            .key()
+            .is_some_and(|key| plain::text(key.syntax()) == "inline_script")
+    })
+}
+
 struct Field<'a> {
     rule: &'a Rule,
     alternatives: Vec<&'a Rule>,
@@ -557,7 +573,7 @@ impl<'r> Checker<'r> {
                 }
             };
             let Some(i) = index else {
-                if !open {
+                if !open && !inline_subtype_field(node, children, &name) {
                     self.out.push(Diagnostic {
                         code: Code::UnknownField,
                         severity: self.default,
