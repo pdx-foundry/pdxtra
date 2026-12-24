@@ -23,7 +23,7 @@ fn only_the_edited_file_is_parsed_again() {
             }
         }))),
     };
-    let source = "tech_x: technology = {}";
+    let source = "tech_x: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }";
     let entry = File::new(&db, "mod.pdx".into(), source.into());
     let other = File::new(&db, "other.txt".into(), source.into());
     let project = Project::new(

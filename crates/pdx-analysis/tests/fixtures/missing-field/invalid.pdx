@@ -1,0 +1,1 @@
+tech_probe: technology = { tier = 1 category = { computing } cost = 2000 weight = 10 }

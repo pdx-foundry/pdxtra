@@ -65,18 +65,27 @@ fn fields(entries: impl Iterator<Item = Entry>) -> Fields {
 }
 
 // Different keys are required together. Rules for the same key are alternatives.
-// A single matching occurrence suffices, regardless of cardinality.
+// A single matching occurrence suffices for a positive selector.
 fn matches_fields(rules: &Rules, input: &Fields, selectors: &[Rule]) -> bool {
     selectors.iter().all(|selector| {
         let Some(key) = selector.literal_key() else {
             return false;
         };
+        // A forbidden selector expresses absence (e.g. species traits have
+        // no leader_class). Positive selectors still need only one match.
+        if selector.cardinality.max == Some(0) {
+            return !input
+                .get(key)
+                .into_iter()
+                .flatten()
+                .any(|value| matches_value(rules, &selector.value, value));
+        }
         let Some(values) = input.get(key) else {
-            return false;
+            return selector.cardinality.min == 0;
         };
         selectors
             .iter()
-            .filter(|rule| rule.literal_key() == Some(key))
+            .filter(|rule| rule.literal_key() == Some(key) && rule.cardinality.max != Some(0))
             .any(|rule| {
                 values
                     .iter()

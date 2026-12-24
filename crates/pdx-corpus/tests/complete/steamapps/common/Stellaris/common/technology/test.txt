@@ -1,1 +1,2 @@
-tech_a = { start_tech = yes } tech_a = {}
+tech_a = { start_tech = yes area = physics tier = 1 category = { computing } }
+tech_a = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }

@@ -121,7 +121,11 @@ fn plain_project_matches_game_paths_and_preserves_nested_origins() {
     let mut files = vec![];
     project_files(&db, root, root, &mut files);
     let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
-    assert!(diagnostics(&db, project).is_empty());
+    assert!(
+        diagnostics(&db, project).is_empty(),
+        "{:?}",
+        diagnostics(&db, project)
+    );
     let result = pdx_analysis::definitions(&db, project);
     assert_eq!(result.matched_files, 6);
     assert!(result.output.is_empty());

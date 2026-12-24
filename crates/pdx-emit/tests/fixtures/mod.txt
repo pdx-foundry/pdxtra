@@ -1,4 +1,9 @@
 tech_resonance = {
-    cost = 2000
+    area = physics
     tier = 1
+    category = {
+        computing
+    }
+    cost = 2000
+    weight = 10
 }

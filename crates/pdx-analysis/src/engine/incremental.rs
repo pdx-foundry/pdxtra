@@ -4,8 +4,8 @@ use super::{File, Mode, Parsed, Project, checked_mod, diagnostics, parse_syntax}
 use crate::{Database, Setter, definitions};
 
 const ENTRY: &str = "src/mod.pdx";
-const RESONANCE: &str = "tech_resonance: technology = {}";
-const ECHO: &str = "tech_echo: technology = {}";
+const RESONANCE: &str = "tech_resonance: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }";
+const ECHO: &str = "tech_echo: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }";
 const UNMARKED: &str = "tech_echo = {}";
 
 // Consume the fault once, before constructing the fresh database on this thread.
@@ -112,7 +112,7 @@ fn plain_event_edits_match_fresh_analysis() {
     let mut db = Database::default();
     let (project, file) = plain(&db, "");
     for text in [
-        "country_event = { id = probe.1 }",
+        "country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }",
         "country_event = { id = }",
         "country_event = { id = probe.2 }",
         "",
@@ -127,9 +127,18 @@ fn plain_event_edits_match_fresh_analysis() {
 
 #[test]
 fn adding_and_removing_start_tech_matches_fresh_analysis() {
-    let start = "tech_resonance: technology = { start_tech = yes }";
+    let start = "tech_resonance: technology = { area = physics tier = 1 category = { computing } start_tech = yes }";
     assert_eq!(
         compare_edits(&[RESONANCE, start, RESONANCE], None),
         [true; 3]
+    );
+}
+
+#[test]
+fn removing_and_restoring_area_matches_fresh_analysis() {
+    let missing = RESONANCE.replace("area = physics ", "");
+    assert_eq!(
+        compare_edits(&[RESONANCE, &missing, RESONANCE], None),
+        [true, false, true]
     );
 }

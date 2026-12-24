@@ -79,7 +79,9 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
         .iter()
         .flat_map(|&file| tree_diagnostics(file.path(db), parse(db, file)))
         .collect();
-    results.extend(crate::definitions(db, project).diagnostics.iter().cloned());
+    let definitions = crate::definitions(db, project);
+    results.extend(definitions.diagnostics.iter().cloned());
+    crate::registry::fields::check(definitions, project.rules(db), &mut results);
     results
 }
 

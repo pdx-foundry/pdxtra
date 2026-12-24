@@ -20,7 +20,7 @@ pub struct Rule {
     pub span: pdxscript::Span,
     pub cardinality: crate::Bounds,
     pub(crate) valid: bool,
-    pub(crate) spelling: Option<String>,
+    pub spelling: Option<String>,
     /// Bare values have neither a key nor an operator.
     pub key: Option<Expression>,
     pub operator: Option<Operator>,
@@ -129,10 +129,13 @@ impl Reader<'_> {
                 _ => Operator::Assign,
             })
         });
-        let spelling = parent.is_none().then(|| match &node.key {
-            Some(k) => k.text.clone(),
-            None => self.source[node.span.start..node.span.end].to_owned(),
-        });
+        let spelling = match &node.key {
+            Some(key) => Some(key.text.clone()),
+            None if parent.is_none() => {
+                Some(self.source[node.span.start..node.span.end].to_owned())
+            }
+            None => None,
+        };
         // Kind fields and enum members can have the same names as CWT keywords.
         let in_type = matches!(parent, Some(Expression::Type(_)));
         let key = node.key.map(|k| {

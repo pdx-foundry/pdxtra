@@ -32,6 +32,9 @@ diagnostic_codes! {
     MissingName => "missing-name",
     MissingEntry => "missing-entry",
     MissingRegistryMarker => "missing-registry-marker",
+    MissingField => "missing-field",
+    DuplicateField => "duplicate-field",
+    UnknownField => "unknown-field",
     UnknownKind => "unknown-kind",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
@@ -47,6 +50,7 @@ diagnostic_codes! {
 pub enum Severity {
     Error,
     Warning,
+    Info,
 }
 
 /// Use symbolic names only. Never include parser messages or source excerpts.

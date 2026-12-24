@@ -2,11 +2,5303 @@
   "identity": "Gigastructural Engineering | Workshop 1121692237 | manifest 3764723951477625648 | version 3.41.6",
   "rows": [
     {
+      "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
+      "line": 110,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "custom_tooltip"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/buildings/giga_buildings.txt",
+      "line": 32,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "capital_tier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/buildings/giga_frameworld_buildings.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "capital_tier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 13,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "scope"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 15,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "possible"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 48,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "button_clickable"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 58,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "name"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 59,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "tooltip"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 60,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 61,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "icon_selected"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 62,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "activity_key"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 63,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "context_menu_name"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 64,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "progress_activity_key"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/bulk_matter_components.txt",
+      "line": 65,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "required_progress"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/component_templates/giga_war_moon_components.txt",
+      "line": 30,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ship_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_elysium.txt",
+      "line": 76,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_elysium.txt",
+      "line": 285,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 235,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 313,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 392,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 503,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 1531,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 1970,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2102,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2341,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2434,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2535,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2615,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2892,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2988,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 3090,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 3217,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 3318,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 3408,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_orbital.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_orbital.txt",
+      "line": 195,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_orbital.txt",
+      "line": 271,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_orbital.txt",
+      "line": 334,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_orbital.txt",
+      "line": 336,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_planets.txt",
+      "line": 198,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 8,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 10,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 136,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 138,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 221,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 223,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 394,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "zone_slots"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 396,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_c_asteroid_manufactory.txt",
+      "line": 21,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "show_prereqs"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
       "line": 459,
       "code": "invalid-token",
       "arguments": [],
       "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/personalities/giga_fe_megas_personalities.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "adopt_ideology_acceptance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/personalities/giga_fe_megas_personalities.txt",
+      "line": 39,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "adopt_ideology_acceptance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/personalities/giga_fe_megas_personalities.txt",
+      "line": 77,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "adopt_ideology_acceptance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/personalities/giga_fe_megas_personalities.txt",
+      "line": 117,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "adopt_ideology_acceptance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/personalities/giga_fe_megas_personalities.txt",
+      "line": 155,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "adopt_ideology_acceptance"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_artillery_planet_classes.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon_large"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_frameworld.txt",
+      "line": 122,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "entity_scale"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_frameworld.txt",
+      "line": 155,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "entity_scale"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_maginot_planet_class.txt",
+      "line": 223,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "district_set"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_planet_classes.txt",
+      "line": 347,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon_large"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_planet_classes.txt",
+      "line": 368,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "district_set"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_planet_classes.txt",
+      "line": 368,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon_large"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_planet_classes.txt",
+      "line": 563,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon_large"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/planet_classes/giga_planet_classes.txt",
+      "line": 763,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon_large"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/pop_jobs/giga_virtual_jobs.txt",
+      "line": 318,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "pop_group_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/relics/giga_catalyst_relics.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "possible"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/relics/giga_catalyst_relics.txt",
+      "line": 50,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "possible"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/scripted_actions/zz_gigas_scripted_action_overwrites.txt",
+      "line": 112,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "activity_key"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/ship_sizes/giga_hypersiphon_ships.txt",
+      "line": 236,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "is_space_station"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/situations/giga_compound_09.txt",
+      "line": 26,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/situations/giga_compound_09.txt",
+      "line": 33,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/situations/giga_compound_09.txt",
+      "line": 40,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/situations/giga_compound_09.txt",
+      "line": 50,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/situations/giga_compound_09.txt",
+      "line": 57,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 2,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 3,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 4,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 6,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 7,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 8,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 9,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 10,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 11,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 12,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 13,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 14,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 15,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 16,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 17,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 18,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 19,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 20,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 21,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 22,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 23,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 24,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 25,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 26,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 27,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 28,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 29,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 30,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 31,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 32,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 33,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 34,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 35,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 36,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 37,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 38,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 39,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 40,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 41,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 42,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 43,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 44,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 45,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 46,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 47,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 48,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 49,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 50,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 51,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 52,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 53,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 54,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 55,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 56,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 57,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 58,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 59,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 60,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 61,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 62,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 63,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 64,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 65,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 66,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 67,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 68,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 69,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 70,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 71,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 72,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 73,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 74,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 75,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 76,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 77,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 78,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 79,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 80,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 81,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 82,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 83,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 84,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 85,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 86,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 87,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 88,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 89,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 90,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 91,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 92,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 93,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 94,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 95,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 96,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 97,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 98,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 99,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 100,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 101,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 102,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 103,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 104,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 105,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 106,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 107,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 108,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 109,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 110,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 111,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 112,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 113,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 114,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 115,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 116,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 117,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 118,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 119,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 120,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 121,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 122,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 123,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 124,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 125,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 126,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 127,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 128,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 129,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 130,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 131,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 132,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 133,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 134,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 135,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 136,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 137,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 138,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 139,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 140,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 141,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 142,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 143,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 144,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 145,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 146,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 147,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 148,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 149,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 150,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 151,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 152,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 153,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 154,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 155,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 156,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 157,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 158,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 159,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 160,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 161,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 162,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 163,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 164,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 165,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 166,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 167,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 168,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 169,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 170,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 171,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 172,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 173,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 174,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 175,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 176,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 177,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 178,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 179,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 180,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 181,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 182,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 183,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 184,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 185,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 186,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 187,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 188,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 189,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 190,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 191,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 192,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 193,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 194,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
+      "line": 195,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/blokkat_star_classes.txt",
+      "line": 2,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 2,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 18,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 19,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 20,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 21,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 22,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 23,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 24,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 25,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 26,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 27,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 28,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 29,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 30,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 31,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 32,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 33,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 34,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 35,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 36,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 37,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 38,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 39,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 40,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 41,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 42,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 43,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 44,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 45,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 46,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 47,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 48,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 49,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 50,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 51,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 52,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 53,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 54,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 55,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 56,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 57,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 58,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 59,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 60,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 61,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 62,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 63,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 64,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 65,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 66,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 67,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 68,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 69,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 70,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 71,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 72,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 73,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 74,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 75,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 76,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 77,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 78,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 79,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 80,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 81,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 82,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 83,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 84,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 85,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 86,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 87,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 88,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 89,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 90,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 91,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 92,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 93,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 94,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 95,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 96,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 97,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 98,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 99,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 100,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 101,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 102,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 103,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 104,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 105,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 106,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 107,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 108,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 109,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 110,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 111,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 112,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 113,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 114,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 115,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 116,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 117,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 118,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 119,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 120,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 121,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 122,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 123,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 124,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 125,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 126,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 127,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 128,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 129,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 130,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 131,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 132,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 133,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 134,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 135,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 136,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 137,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 138,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 139,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 140,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 141,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 142,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 143,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 144,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 145,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 146,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 147,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 148,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 149,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 150,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 151,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 152,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 153,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 154,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 155,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 156,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 157,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 158,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 159,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 160,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 161,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 162,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 163,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 164,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 165,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 166,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_eawaf_star_classes.txt",
+      "line": 167,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
+      "line": 98,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
+      "line": 241,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
+      "line": 241,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "class"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
+      "line": 243,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "spawn_odds"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/star_classes/void_birch_star_classes.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "arkship_picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 883,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "weight_modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_05_weightless.txt",
+      "line": 19,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "modifier"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_010_pouchkinn.txt",
+      "line": 40,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_014_corrona_rebels.txt",
+      "line": 2082,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "show_sound"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_018_celestial_printers.txt",
+      "line": 62,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_018_celestial_printers.txt",
+      "line": 136,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 617,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "location"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1343,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1343,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "title"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1413,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1413,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "title"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1726,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1726,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "title"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1734,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1734,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "title"
+        }
+      ],
+      "class": null,
+      "link": null
+    },
+    {
+      "path": "events/giga_giga_giga_giga_fornax_events.txt",
+      "line": 6,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "pre_triggers"
+        }
+      ],
+      "class": null,
       "link": null
     }
   ]

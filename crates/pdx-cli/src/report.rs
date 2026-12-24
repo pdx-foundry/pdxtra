@@ -55,6 +55,7 @@ impl Report {
     pub fn diagnostic(&mut self, root: &Path, d: &Diagnostic) {
         let code = d.code.as_str();
         let severity = match d.severity {
+            Severity::Info => "info",
             Severity::Warning => "warning",
             Severity::Error => "error",
         };
@@ -110,6 +111,12 @@ fn message(d: &Diagnostic) -> String {
             }
             _ => "Unknown registry kind.".into(),
         },
+        MissingField => match d.arguments.first() {
+            Some(Argument::FieldName(name)) => format!("Missing field '{name}'."),
+            _ => "Missing field.".into(),
+        },
+        DuplicateField => "Field specified more than once.".into(),
+        UnknownField => "Unknown field.".into(),
         MissingEntry => "Project entry file is missing.".into(),
         MissingName => "Expected a name.".into(),
         MissingClosingBrace => "Expected a closing brace.".into(),

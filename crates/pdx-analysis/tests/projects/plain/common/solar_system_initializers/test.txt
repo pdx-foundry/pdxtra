@@ -1,2 +1,2 @@
 star = {}
-random_list = { name = "planets" }
+random_list = { name = "planets" star = 1 }
