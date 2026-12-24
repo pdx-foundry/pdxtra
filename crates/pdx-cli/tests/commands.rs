@@ -293,3 +293,106 @@ fn duplicate_field_marks_both_occurrences() {
         source.find("tier").unwrap()
     );
 }
+
+#[test]
+fn plain_and_augmented_technologies_require_fields() {
+    for (path, invalid, valid) in [
+        (
+            Path::new("common").join("technology").join("probe.txt"),
+            "tech_probe = { }",
+            TECHNOLOGY.replace(": technology", ""),
+        ),
+        (
+            Path::new("src").join("mod.pdx"),
+            "tech_probe: technology = { }",
+            TECHNOLOGY.to_owned(),
+        ),
+    ] {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        fs::write(root.join("descriptor.mod"), "").unwrap();
+        let file = root.join(&path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, invalid).unwrap();
+        let errors = run(root, &["check"], 1);
+        let errors = errors.as_array().unwrap();
+        assert!(!errors.is_empty());
+        for error in errors {
+            assert_eq!(error["code"], "missing-field");
+            assert_eq!(error["path"], json!(path));
+        }
+        fs::write(file, valid).unwrap();
+        assert_eq!(run(root, &["check"], 0), json!([]));
+    }
+}
+
+#[test]
+fn custom_output_is_excluded_before_checking_the_destination() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let output = root.join("common/technology");
+    fs::create_dir_all(&output).unwrap();
+    fs::write(output.join("old.txt"), [0xff]).unwrap();
+    let errors = run(root, &["build", "--out", "common/technology"], 4);
+    assert_eq!(errors[0]["code"], "output-failed");
+}
+
+#[test]
+fn excluded_files_do_not_count_as_project_inputs() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    fs::write(root.join("descriptor.mod"), "").unwrap();
+    for dir in [
+        "out/common/technology",
+        "src/common/technology",
+        ".cache/common/technology",
+        "common/technology/.cache",
+    ] {
+        fs::create_dir_all(root.join(dir)).unwrap();
+        fs::write(root.join(dir).join("ignored.txt"), [0xff]).unwrap();
+    }
+    let errors = run(root, &["check"], 1);
+    assert_eq!(errors.as_array().unwrap().len(), 1);
+    assert_eq!(errors[0]["code"], "missing-entry");
+}
+
+#[test]
+fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
+    let project = fixture("tech_probe: technology = {}");
+    let root = project.path();
+    let dir = Path::new("common").join("technology");
+    fs::create_dir_all(root.join(&dir)).unwrap();
+    let plain = dir.join("plain.txt");
+    fs::write(root.join(&plain), "tech_plain = {}").unwrap();
+    let errors = run(root, &["check"], 1);
+    let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
+        .current_dir(root)
+        .arg("check")
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    for path in [Path::new("src").join("mod.pdx"), plain.clone()] {
+        assert!(
+            errors
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|d| d["path"] == json!(path) && d["code"] == "missing-field")
+        );
+        assert!(stderr.contains(path.to_str().unwrap()));
+    }
+    fs::write(root.join("src/mod.pdx"), TECHNOLOGY).unwrap();
+    assert_eq!(run(root, &["build"], 1)[0]["path"], json!(plain));
+    fs::write(
+        root.join(&plain),
+        TECHNOLOGY.replace("tech_resonance: technology", "tech_plain"),
+    )
+    .unwrap();
+    assert_eq!(run(root, &["build"], 0), json!([]));
+    assert!(!root.join("out").join(plain).exists());
+    assert_eq!(
+        fs::read(root.join("out/common/technology/mod.txt")).unwrap(),
+        GOLDEN
+    );
+}

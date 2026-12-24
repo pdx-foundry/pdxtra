@@ -129,7 +129,7 @@ fn message(d: &Diagnostic) -> String {
             format!("Expected {}.", forms.join(" or "))
         }
         UnknownField => "Unknown field.".into(),
-        MissingEntry => "Project entry file is missing.".into(),
+        MissingEntry => "Expected src/mod.pdx or a plain game file.".into(),
         MissingName => "Expected a name.".into(),
         MissingClosingBrace => "Expected a closing brace.".into(),
         MissingValue => "Expected a value.".into(),

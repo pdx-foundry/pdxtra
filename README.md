@@ -24,9 +24,16 @@ cargo run --bin pdx -- build --project ./my-mod
 ```
 
 Omit `--project` to search the current directory and its parents for the
-nearest `pdx.toml` or `descriptor.mod`. Both commands read `src/mod.pdx`.
-Check writes nothing. Build writes generated files to the project's `out/`
-directory. Use `--out <dir>` to select another location relative to the
+nearest `pdx.toml` or `descriptor.mod`. Both commands check plain game files in
+directories named by the selected rules, such as `common/technology/*.txt`,
+and read `src/mod.pdx` if present. Plain file discovery skips `src/`, `out/`,
+the build destination and directories whose names start with a dot. If neither
+an entry nor a plain game file exists, the command reports `missing-entry`
+and exits with code 1.
+
+`pdx check` reports diagnostics for all inputs without writing files.
+`pdx build` writes only generated files to the project's `out/` directory.
+It does not copy plain files. Use `--out <dir>` to select another location relative to the
 current directory or give an absolute path. The destination must be absent
 or empty, including on repeat builds.
 

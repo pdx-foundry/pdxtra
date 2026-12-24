@@ -2,7 +2,7 @@ mod output;
 mod report;
 
 use clap::{Parser, Subcommand};
-use pdx_analysis::{Code, Database, checked_mod, diagnostics};
+use pdx_analysis::{Database, checked_mod, diagnostics};
 use report::Report;
 use std::{
     env, io,
@@ -95,7 +95,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         report.version_warning(message);
     }
     let db = Database::default();
-    let project = match pdx_project::load_root(&db, &root, selection.rules) {
+    let destination = match command {
+        Command::Build { out, .. } => out.as_deref(),
+        Command::Check(_) => None,
+    };
+    let project = match pdx_project::load_root_with_output(&db, &root, selection.rules, destination)
+    {
         Ok(project) => project,
         Err(error) => {
             report.error("analysis-failed", format!("{}: {error}", root.display()));
@@ -105,9 +110,6 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let diagnostics = diagnostics(&db, project);
     for diagnostic in diagnostics {
         report.diagnostic(&root, diagnostic);
-    }
-    if diagnostics.iter().any(|d| d.code == Code::MissingEntry) {
-        return 2;
     }
     let Some(checked) = checked_mod(&db, project) else {
         return 1;
