@@ -29,7 +29,7 @@ pub enum RuleOption {
     Tag,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 /// Inclusive occurrence limits. A soft limit (marked with ~) requests a
 /// warning when exceeded. An absent maximum means unbounded (inf).
 pub struct Bounds {
@@ -37,6 +37,17 @@ pub struct Bounds {
     pub max: Option<usize>,
     pub soft_min: bool,
     pub soft_max: bool,
+}
+
+impl Default for Bounds {
+    fn default() -> Self {
+        Self {
+            min: 1,
+            max: Some(1),
+            soft_min: false,
+            soft_max: false,
+        }
+    }
 }
 
 fn cardinality(s: &str) -> Option<Bounds> {

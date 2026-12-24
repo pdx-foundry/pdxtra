@@ -7,62 +7,22 @@ pub use expression::{Condition, Expression, Range};
 pub use options::{Bounds, RuleOption};
 pub use reader::{Operator, Rule, RuleValue};
 
-use pdxscript::cwt;
-use std::{collections::BTreeMap, sync::LazyLock};
+mod model;
+mod resolve;
+pub use model::{KeyFilter, RegistryKind, Rules, Subtype};
+use std::sync::LazyLock;
 
 pub const REVISION: &str = env!("RULE_REVISION");
 const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
-#[derive(Debug)]
-pub struct RegistryKind {
-    pub name: String,
-    /// Game-relative directories in declaration order.
-    pub paths: Vec<String>,
-    pub path_extension: Option<String>,
-    pub name_field: Option<String>,
-}
-
-/// Ordered rules and the registry derived from them. A nonempty diagnostic
-/// list means the revision is incomplete and cannot be used for validation.
-/// Registry lookups remain available for output planning.
-#[derive(Debug, Default)]
-pub struct Rules {
-    pub nodes: Vec<Rule>,
-    pub kinds: BTreeMap<String, RegistryKind>,
-    pub diagnostics: Vec<(String, cwt::Diagnostic)>,
-}
-
 /// Loads the embedded revision once per process.
 pub fn bundled() -> &'static Rules {
-    static RULES: LazyLock<Rules> = LazyLock::new(|| {
-        let mut rules = Rules::default();
-        for &(file, source) in FILES {
-            let document = reader::parse(source, file);
-            let mut reader = reader::Reader {
-                file,
-                source,
-                diagnostics: document.diagnostics,
-            };
-            for raw in document.nodes {
-                let node = reader.read(raw);
-                if node.literal_key() == Some("types") {
-                    for kind in node.children().iter().filter_map(registry_kind) {
-                        rules.kinds.insert(kind.name.clone(), kind);
-                    }
-                }
-                rules.nodes.push(node);
-            }
-            rules
-                .diagnostics
-                .extend(reader.diagnostics.into_iter().map(|d| (file.to_owned(), d)));
-        }
-        rules
-    });
+    static RULES: LazyLock<Rules> = LazyLock::new(|| Rules::load(FILES));
     &RULES
 }
 
 impl Rule {
-    fn literal_key(&self) -> Option<&str> {
+    pub fn literal_key(&self) -> Option<&str> {
         match &self.key {
             Some(Expression::Literal(text)) => Some(text),
             _ => None,
@@ -78,36 +38,10 @@ impl Rule {
     }
 }
 
-fn registry_kind(node: &Rule) -> Option<RegistryKind> {
-    let Expression::Type(name) = node.key.as_ref()? else {
-        return None;
-    };
-    let mut kind = RegistryKind {
-        name: name.to_owned(),
-        paths: Vec::new(),
-        path_extension: None,
-        name_field: None,
-    };
-    for field in node.children() {
-        let RuleValue::Scalar(Expression::Literal(value)) = &field.value else {
-            continue;
-        };
-        let text = value.as_str();
-        match field.literal_key() {
-            Some("path") => kind
-                .paths
-                .push(text.strip_prefix("game/").unwrap_or(text).to_owned()),
-            Some("path_extension") => kind.path_extension = Some(text.to_owned()),
-            Some("name_field") => kind.name_field = Some(text.to_owned()),
-            _ => {}
-        }
-    }
-    Some(kind)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use model::registry_kind;
 
     #[test]
     fn loads_every_bundled_declaration() {
@@ -118,15 +52,174 @@ mod tests {
             .count();
         assert_eq!(count, 265);
         assert_eq!(bundled().kinds.len(), count);
+        let rules = bundled();
+        let lines = FILES
+            .iter()
+            .flat_map(|(_, s)| s.lines())
+            .map(str::trim_start);
+        let declarations = |prefix: &str| {
+            lines
+                .clone()
+                .filter(|l| l.starts_with(prefix) && l.contains("] ="))
+                .count()
+        };
+        assert_eq!(declarations("complex_enum["), 28);
+        assert_eq!(declarations("single_alias["), 27);
+        assert_eq!(rules.complex_enums.len(), 28);
+        assert_eq!(rules.single_aliases.len(), 27);
+        // 59 of the 221 enum keys are matchers outside an enums section.
+        assert_eq!(declarations("enum["), 221);
+        assert_eq!(rules.enums.len(), 162);
+        assert_eq!(rules.macros["inline_script"].len(), 2);
+        assert!(rules.rows.contains_key("component_template"));
+        assert!(rules.unions.contains_key("component_template_base"));
+        for table in [
+            "scopes",
+            "scope_groups",
+            "links",
+            "modifiers",
+            "modifier_categories",
+            "on_actions",
+            "game_rules",
+            "overrides",
+            "localisation_links",
+            "localisation_commands",
+            "localisation_promotions",
+            "database_object_types",
+        ] {
+            assert!(!rules.tables[table].is_empty());
+        }
+        let missing = rules
+            .kinds
+            .keys()
+            .filter(|n| !rules.bodies.contains_key(*n))
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            missing,
+            [
+                "dlc_descriptor",
+                "resource_region",
+                "swapped_ascension_perk",
+                "swapped_authority",
+                "swapped_civic_or_origin",
+                "swapped_ideology_tenet",
+                "swapped_job",
+                "swapped_menace_perk",
+                "swapped_pop_faction",
+                "swapped_technology",
+                "swapped_tradition"
+            ]
+        );
+    }
+
+    #[test]
+    fn checks_can_look_up_rules() {
+        let rules = bundled();
+        let tech = &rules.kinds["technology"];
+        assert!(tech.path_strict);
+        assert_eq!(tech.localisation.len(), 1);
+        assert_eq!(tech.images.len(), 1);
+        let fields = rules.bodies["technology"][0].children();
+        for name in ["area", "tier", "category"] {
+            let field = fields
+                .iter()
+                .find(|f| f.literal_key() == Some(name))
+                .unwrap();
+            assert_eq!(field.cardinality, Bounds::default());
+            assert_eq!((field.cardinality.min, field.cardinality.max), (1, Some(1)));
+        }
+        assert_eq!(fields[3].cardinality.min, 0);
+        let subtypes = &rules.kinds["event"].subtypes;
+        for name in ["triggered", "hidden", "country", "planet"] {
+            assert!(subtypes.contains_key(name));
+        }
+        let country = &subtypes["country"];
+        assert_eq!(country.group.as_deref(), Some("event_type"));
+        assert_eq!(country.push_scope.as_deref(), Some("country"));
+        assert_eq!(country.key_filter.as_ref().unwrap().keys, ["country_event"]);
+        assert_eq!(
+            subtypes["triggered"].selector.children()[0].literal_key(),
+            Some("is_triggered_only")
+        );
+        assert!(matches!(
+            rules.aliases["trigger"]["is_nomadic"][0].value,
+            RuleValue::Scalar(Expression::Bool)
+        ));
+        assert_eq!(
+            rules.enums["research_area"],
+            ["physics", "society", "engineering"]
+        );
+        let names = &rules.aliases["name"]["name"];
+        assert_eq!(names.iter().map(|n| n.line).collect::<Vec<_>>(), [1, 2, 3]);
+        assert!(rules.aliases["modifier_rule"].contains_key("enum[complex_maths_enum]"));
+    }
+
+    #[test]
+    fn resolves_forward_references_and_rejects_only_bad_rules() {
+        let rules = Rules::load(&[
+            (
+                "rules/body.cwt",
+                r#"item = {
+            good = enum[known]
+            bad = enum[missing]
+            subtype[!a&b] = { x = <item.a> }
+            subtype[!a&missing] = {}
+            bad = <item.c>
+            bad = <missing>
+            bad = scope[missing]
+            bad = scope_group[missing]
+            bad = single_alias_right[missing]
+            alias_name[missing] = bool
+            prefix_enum[missing] = int
+            ## bad_option = x
+            ignored = int
+            other = int[bad]
+        }
+        unknown = {}"#,
+            ),
+            (
+                "rules/types.cwt",
+                "types = { type[item] = { subtype[a] = {} subtype[b] = {} } } enums = { enum[known] = { int bool } }",
+            ),
+        ]);
+        assert_eq!(rules.enums["known"], ["int", "bool"]);
+        assert_eq!(rules.bodies["item"][0].children().len(), 2);
+        assert!(!rules.bodies.contains_key("unknown"));
+        let (file, d) = &rules.diagnostics[0];
+        assert_eq!(file, "rules/body.cwt");
+        assert_eq!(d.kind, "unresolved-reference");
+        assert_eq!(d.message, "enum[missing]");
+        assert_eq!(
+            rules
+                .diagnostics
+                .iter()
+                .map(|(_, d)| d.span.line)
+                .collect::<Vec<_>>(),
+            [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17]
+        );
+    }
+
+    #[test]
+    fn rejected_aliases_cannot_satisfy_other_references() {
+        let rules = Rules::load(&[(
+            "test.cwt",
+            "alias[test:key] = single_alias_right[a]\nsingle_alias[a] = enum[missing]\nalias[other:key] = alias_name[test]",
+        )]);
+        assert!(rules.aliases.is_empty());
+        assert!(rules.single_aliases.is_empty());
+        assert_eq!(rules.diagnostics.len(), 3);
     }
 
     #[test]
     fn diagnostics_match_pinned_rules() {
         let mut actual = String::new();
+
         for (file, d) in &bundled().diagnostics {
             use std::fmt::Write;
             writeln!(actual, "{}:{} {} {}", file, d.span.line, d.kind, d.message).unwrap();
         }
+
         assert_eq!(
             actual,
             include_str!("diagnostics.txt").replace("\r\n", "\n")
@@ -141,6 +234,7 @@ mod tests {
             .map(str::trim_start);
         let aliases = lines.clone().filter(|l| l.starts_with("alias["));
         // Two aliases have nested enum keys with a second pair of brackets.
+
         assert_eq!(
             aliases
                 .clone()
@@ -160,11 +254,33 @@ mod tests {
         );
         assert_eq!(expected, (2635, 265, 7205));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
-        let mut pending: Vec<_> = bundled().nodes.iter().collect();
+        let (nodes, _) = model::read(FILES);
+        let rejected = nodes
+            .iter()
+            .filter(|n| {
+                matches!(n.key, Some(Expression::Alias { .. }))
+                    && (!n.valid
+                        || bundled()
+                            .diagnostics
+                            .iter()
+                            .any(|(file, d)| file == n.file && d.span.line == n.line))
+            })
+            .count();
+        assert_eq!(rejected, 15);
+        let retained = bundled()
+            .aliases
+            .values()
+            .flat_map(|category| category.values())
+            .map(Vec::len)
+            .sum::<usize>();
+        assert_eq!(retained + rejected, expected.0);
+        let mut enum_keys = 0;
+        let mut pending: Vec<_> = nodes.iter().collect();
         while let Some(node) = pending.pop() {
             match node.key {
                 Some(Expression::Alias { .. }) => aliases += 1,
                 Some(Expression::Type(_)) => types += 1,
+                Some(Expression::Enum(_)) => enum_keys += 1,
                 _ => {}
             }
             cardinalities += node
@@ -177,6 +293,7 @@ mod tests {
             }
         }
         assert_eq!((aliases, types, cardinalities), expected);
+        assert_eq!(enum_keys, 221);
     }
 
     #[test]
@@ -204,8 +321,9 @@ mod tests {
             diagnostics: doc.diagnostics,
         };
         let node = reader.read(doc.nodes.into_iter().next().unwrap());
+
         assert_eq!(
-            registry_kind(&node).unwrap().name_field.as_deref(),
+            registry_kind(node).unwrap().name_field.as_deref(),
             Some("int")
         );
     }
@@ -226,7 +344,7 @@ mod tests {
             diagnostics: doc.diagnostics,
         };
         let node = reader.read(doc.nodes.into_iter().next().unwrap());
-        let kind = registry_kind(&node).unwrap();
+        let kind = registry_kind(node).unwrap();
         assert_eq!(kind.paths, ["common/first", "second"]);
         assert_eq!(kind.name_field.as_deref(), Some(""));
     }

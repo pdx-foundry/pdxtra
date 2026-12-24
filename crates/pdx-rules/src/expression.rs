@@ -51,6 +51,7 @@ pub enum Expression {
     ComplexEnum(String),
     Alias {
         category: String,
+        spelling: String,
         key: Box<Expression>,
     },
     SingleAlias(String),
@@ -134,6 +135,7 @@ fn alias(body: &str) -> Option<Expression> {
     }
     Some(Alias {
         category: category.into(),
+        spelling: name.into(),
         key: Box::new(expression(name, false)?),
     })
 }
@@ -371,6 +373,7 @@ mod tests {
                 "alias[c:enum[x]]",
                 Alias {
                     category: "c".into(),
+                    spelling: "enum[x]".into(),
                     key: Box::new(Enum("x".into())),
                 },
             ),

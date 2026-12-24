@@ -17,6 +17,10 @@ pub enum Operator {
 pub struct Rule {
     pub file: &'static str,
     pub line: usize,
+    pub span: pdxscript::Span,
+    pub cardinality: crate::Bounds,
+    pub(crate) valid: bool,
+    pub(crate) spelling: Option<String>,
     /// Bare values have neither a key nor an operator.
     pub key: Option<Expression>,
     pub operator: Option<Operator>,
@@ -92,10 +96,11 @@ impl Reader<'_> {
     }
 
     pub fn read(&mut self, node: Node) -> Rule {
-        self.read_node(node, false)
+        self.read_node(node, None, false)
     }
 
-    fn read_node(&mut self, node: Node, in_type: bool) -> Rule {
+    fn read_node(&mut self, node: Node, parent: Option<&Expression>, literal_member: bool) -> Rule {
+        let before = self.diagnostics.len();
         let mut options = Vec::new();
         let mut documentation = Vec::new();
         for a in node.annotations {
@@ -124,22 +129,48 @@ impl Reader<'_> {
                 _ => Operator::Assign,
             })
         });
-        let key = node.key.map(|k| self.scalar(k, true));
-        // Registry metadata names literal fields, even when a name is a CWT keyword.
-        let metadata = in_type
-            && matches!(&key,Some(Expression::Literal(k)) if matches!(k.as_str(),"name_field"|"path"|"path_extension"));
-        let is_type = matches!(key, Some(Expression::Type(_)));
+        let spelling = parent.is_none().then(|| match &node.key {
+            Some(k) => k.text.clone(),
+            None => self.source[node.span.start..node.span.end].to_owned(),
+        });
+        // Kind fields and enum members can have the same names as CWT keywords.
+        let in_type = matches!(parent, Some(Expression::Type(_)));
+        let key = node.key.map(|k| {
+            if in_type && !k.text.starts_with("subtype[") {
+                Expression::Literal(k.text)
+            } else {
+                self.scalar(k, true)
+            }
+        });
+        let metadata = in_type && matches!(key, Some(Expression::Literal(_)));
+        let enum_members = matches!(parent, Some(Expression::Literal(s)) if s=="enums")
+            && matches!(key, Some(Expression::Enum(_)));
+        let mut valid = before == self.diagnostics.len();
         let value = match node.value {
-            cwt::Value::Scalar(s) if metadata => RuleValue::Scalar(Expression::Literal(s.text)),
+            cwt::Value::Scalar(s) if metadata || literal_member => {
+                RuleValue::Scalar(Expression::Literal(s.text))
+            }
             cwt::Value::Scalar(s) => RuleValue::Scalar(self.scalar(s, false)),
             cwt::Value::Block { nodes, .. } => RuleValue::Block(
                 nodes
                     .into_iter()
-                    .map(|n| self.read_node(n, is_type))
+                    .map(|n| self.read_node(n, key.as_ref(), enum_members))
                     .collect(),
             ),
         };
+        valid &= !matches!(value, RuleValue::Scalar(Expression::Invalid(_)));
+        let cardinality = options
+            .iter()
+            .find_map(|o| match o {
+                RuleOption::Cardinality(b) => Some(*b),
+                _ => None,
+            })
+            .unwrap_or_default();
         Rule {
+            valid,
+            spelling,
+            cardinality,
+            span: node.span,
             file: self.file,
             line: node.span.line,
             key,
