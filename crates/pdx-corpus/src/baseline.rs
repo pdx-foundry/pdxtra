@@ -245,7 +245,13 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         scan.files.len(),
         scan.parse_time.as_secs_f64()
     );
+    let start = std::time::Instant::now();
     analyze(&mut scan);
+    println!(
+        "Time checking {} | {:.3}s",
+        input.id,
+        start.elapsed().as_secs_f64()
+    );
     let mut keys = scan.keys;
     keys.sort();
     // Different repairs on one line can have identical keys. Match each once.

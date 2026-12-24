@@ -305,3 +305,174 @@ test = {{
         );
     }
 }
+
+#[test]
+fn bundled_triggers_prefer_exact_aliases_and_defer_scripted_calls() {
+    let errors = technology(
+        "area = physics tier = 1 category = { computing } cost = 1 weight = 10
+        potential = {
+            is_nomadic = {}
+            has_technology = tech_x
+            my_scripted_trigger = yes
+            owner = { is_ai = no }
+            is_nomadic = $AMOUNT$
+            [[PARAM] is_nomadic = {} ]
+        }",
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidValue);
+    assert_eq!(errors[0].arguments, [Argument::ExpectedForm("bool".into())]);
+}
+
+#[test]
+fn nested_effect_and_inline_script_require_fields_at_the_call() {
+    let source = "a: scripted_effect = {
+        if = { limit = { is_nomadic = yes } country_event = {} }
+        inline_script = {}
+        inline_script = { script = example arg = yes }
+        unknown_effect = { arbitrary = 1 }
+    }";
+    let errors = check("mod.pdx", source, pdx_rules::bundled());
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for (error, (call, field)) in errors
+        .iter()
+        .zip([("country_event", "id"), ("inline_script", "script")])
+    {
+        assert_eq!(error.code, Code::MissingField);
+        assert_eq!(&source[error.location.range.clone()], call);
+        assert_eq!(error.arguments, [Argument::FieldName(field.into())]);
+    }
+}
+
+fn aliases(config: &str, source: &str) -> Vec<Diagnostic> {
+    let config = format!("types = {{ type[test] = {{}} }}\n{config}");
+    let rules = Rules::load(&[("test.cwt", &config)]).unwrap();
+    check(
+        "mod.pdx",
+        &format!("a: test = {{ {source} }}"),
+        rules.into(),
+    )
+}
+
+#[test]
+fn alias_alternatives_recurse_and_closed_categories_reject_unknown_keys() {
+    let errors = aliases(
+        "
+        test = { alias_name[action] = alias_match_left[action] }
+        alias[action:run] = { x = int }
+        alias[action:run] = { y = bool }
+        alias[action:loop] = single_alias_right[cycle]
+        single_alias[cycle] = single_alias_right[cycle]
+        alias[action:nest] = single_alias_right[node]
+        single_alias[node] = {
+            ## cardinality = 0..1
+            child = single_alias_right[node]
+            flag = bool
+        }",
+        "run = { y = yes } run = { x = 1 } loop = {} nest = { flag = yes child = { flag = no flag = yes } } other = yes",
+    );
+    assert_eq!(
+        errors.iter().map(|d| d.code).collect::<Vec<_>>(),
+        [Code::DuplicateField, Code::UnknownField]
+    );
+}
+
+#[test]
+fn computed_aliases_check_shape_and_injected_fields_share_the_block() {
+    let errors = aliases(
+        "
+        enums = { enum[x] = { known } }
+        test = { alias_name[action] = alias_match_left[action] }
+        shared = { flag = bool }
+        ## inject = test.cwt@shared/*
+        alias[action:apply] = { alias_name[modifier_rule] = alias_match_left[modifier_rule] }
+        alias[modifier_rule:enum[x]] = float
+        alias[modifier_rule:special] = bool",
+        "apply = { flag = yes unknown = 1 special = no bad = {} }",
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Argument::ExpectedForm("float".into())]
+    );
+}
+
+#[test]
+fn exact_aliases_can_share_a_literal_or_satisfy_an_enum_requirement() {
+    let errors = aliases(
+        "enums = { enum[weight_or_base] = { weight base } }
+        test = {
+            enum[weight_or_base] = float
+            name = random
+            AI_weight = int
+            alias_name[settings] = alias_match_left[settings]
+        }
+        alias[settings:base] = float
+        alias[settings:name] = { key = scalar }",
+        "base = 1 name = { key = example } ai_weight = 2",
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
+#[test]
+fn alias_shape_errors_do_not_name_scopes() {
+    let errors = aliases(
+        "scopes = { country = {} }
+        test = { alias_name[action] = alias_match_left[action] }
+        alias[action:target] = scope[country]",
+        "target = {}",
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Argument::ExpectedForm("scalar".into())]
+    );
+}
+
+#[test]
+fn literal_aliases_ignore_ascii_case_in_open_and_closed_categories() {
+    let errors = aliases(
+        "test = { alias_name[settings] = alias_match_left[settings] }
+        alias[settings:Base] = float",
+        "BASE = 1 base = 2",
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+    let errors = check(
+        "mod.pdx",
+        "a: scripted_trigger = { IS_NOMADIC = {} }",
+        pdx_rules::bundled(),
+    );
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::ExpectedForm("bool".into())]);
+}
+
+#[test]
+fn known_computed_alias_beats_a_shape_only_field() {
+    let errors = aliases(
+        "enums = { enum[x] = { known } }
+        test = {
+            ## cardinality = 0..inf
+            scalar = int
+            alias_name[action] = alias_match_left[action]
+        }
+        alias[action:enum[x]] = { flag = bool }",
+        "known = { flag = yes } other = 1 known = {}",
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::MissingField);
+    assert_eq!(errors[0].arguments, [Argument::FieldName("flag".into())]);
+}
+
+#[test]
+fn mixed_effect_blocks_defer_scope_links_but_check_known_modifiers() {
+    let errors = check(
+        "mod.pdx",
+        "a: scripted_effect = { random_list = { 50 = { planet.owner = {} modifier = { factor = {} } } } }",
+        pdx_rules::bundled(),
+    );
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Argument::ExpectedForm("value_field".into())]
+    );
+}

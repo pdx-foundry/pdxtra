@@ -54,17 +54,11 @@ pub(super) fn accepts(rules: &Rules, form: &RuleValue, value: &Value) -> bool {
         | E::ValueField(_)
         | E::IntValueField(_)
         | E::ComplexEnum(_) => text.is_some(),
-        // Only use the outer shape, without expanding recursive alias bodies.
-        E::SingleAliasRight(name) => rules
-            .single_aliases
-            .get(name)
-            .is_none_or(|alias| !matches!(alias.value, RuleValue::Block(_)) || text.is_none()),
-        // Alias expansion and other rule families belong to later checks.
         _ => true,
     }
 }
 
-fn deferred(text: &str) -> bool {
+pub(super) fn deferred(text: &str) -> bool {
     text.starts_with('@')
         || text
             .split_once('$')
