@@ -1,0 +1,98 @@
+use pdx_analysis::{Argument, Code, Diagnostic, Location, Severity};
+use serde_json::{Value, json};
+use std::{path::Path, process::ExitCode};
+
+pub struct Report {
+    json: bool,
+    diagnostics: Vec<Value>,
+}
+
+impl Report {
+    pub fn new(json: bool) -> Self {
+        Self {
+            json,
+            diagnostics: Vec::new(),
+        }
+    }
+
+    pub fn error(&mut self, code: &str, message: String) {
+        if self.json {
+            self.diagnostics
+                .push(json!({"code": code, "severity": "error", "message": message}));
+        } else {
+            eprintln!("error[{code}]: {message}");
+        }
+    }
+
+    pub fn diagnostic(&mut self, root: &Path, d: &Diagnostic) {
+        let code = d.code.as_str();
+        let severity = match d.severity {
+            Severity::Warning => "warning",
+            Severity::Error => "error",
+        };
+        let message = message(d);
+        let location = |loc: &Location| {
+            loc.path
+                .strip_prefix(root)
+                .unwrap_or(&loc.path)
+                .display()
+                .to_string()
+        };
+        let path = location(&d.location);
+        let range = &d.location.range;
+        if self.json {
+            let related: Vec<_> = d
+                .related
+                .iter()
+                .map(|loc| json!({"path": location(loc), "range": loc.range}))
+                .collect();
+            self.diagnostics.push(json!({ "code": code, "severity": severity, "message": message, "path": path, "range": range, "related": related }));
+        } else {
+            eprintln!("{path}:{range:?}: {severity}[{code}]: {message}");
+            for loc in &d.related {
+                eprintln!("  related: {}:{:?}", location(loc), loc.range);
+            }
+        }
+    }
+
+    pub fn finish(self, status: u8) -> ExitCode {
+        if self.json {
+            println!(
+                "{}",
+                json!({
+                    "compiler_version": env!("CARGO_PKG_VERSION"),
+                    "complete": !matches!(status, 2 | 3),
+                    "diagnostics": self.diagnostics,
+                })
+            );
+        }
+        ExitCode::from(status)
+    }
+}
+
+fn message(d: &Diagnostic) -> String {
+    use Code::*;
+    match d.code {
+        MissingRegistryMarker => {
+            "Add a registry marker after the name, for example ': technology'.".into()
+        }
+        UnknownKind => match d.arguments.first() {
+            Some(Argument::SuggestedKind(kind)) => {
+                format!("Unknown registry kind. Did you mean '{kind}'?")
+            }
+            _ => "Unknown registry kind.".into(),
+        },
+        MissingEntry => "Project entry file is missing.".into(),
+        MissingName => "Expected a name.".into(),
+        MissingClosingBrace => "Expected a closing brace.".into(),
+        MissingValue => "Expected a value.".into(),
+        UnexpectedToken => "Unexpected token.".into(),
+        UnterminatedString => "Expected a closing quote.".into(),
+        InvalidToken => "Invalid token.".into(),
+        Syntax => "Invalid syntax.".into(),
+        NestingLimit => "Nesting limit exceeded.".into(),
+        StrayClosingBrace => "Closing brace has no matching opening brace.".into(),
+        UnclosedAtEof => "Block is still open at the end of the file.".into(),
+        OperatorLessEntry => "Expected an operator after the name.".into(),
+    }
+}
