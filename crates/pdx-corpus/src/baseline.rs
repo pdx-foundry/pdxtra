@@ -128,8 +128,34 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
     Ok(())
 }
 
+fn report_subtypes(result: &pdx_analysis::Definitions) {
+    let rules = pdx_rules::bundled();
+    for kind in ["event", "technology"] {
+        let items = || {
+            result
+                .index
+                .get(kind)
+                .into_iter()
+                .flat_map(|ids| ids.values().flatten())
+        };
+        for name in rules.kinds[kind].subtypes.keys() {
+            let count = items().filter(|item| item.subtypes.contains(name)).count();
+            println!("Subtype {kind}.{name} {count}");
+        }
+        if kind == "event" {
+            let count = items()
+                .filter(|item| {
+                    item.subtypes.contains("triggered") && item.subtypes.contains("hidden")
+                })
+                .count();
+            println!("Subtype event.triggered&hidden {count}");
+        }
+    }
+}
+
 fn analyze(scan: &mut Scan) {
     if scan.files.is_empty() {
+        report_subtypes(&Default::default());
         println!("Files matched 0 | unmatched 0");
         return;
     }
@@ -170,6 +196,7 @@ fn analyze(scan: &mut Scan) {
         });
     }
     let result = definitions(db, project);
+    report_subtypes(result);
     println!(
         "Files matched {} | unmatched {}",
         result.matched_files,

@@ -124,3 +124,12 @@ fn plain_event_edits_match_fresh_analysis() {
         assert_eq!(definitions(&db, project), definitions(&fresh, baseline));
     }
 }
+
+#[test]
+fn adding_and_removing_start_tech_matches_fresh_analysis() {
+    let start = "tech_resonance: technology = { start_tech = yes }";
+    assert_eq!(
+        compare_edits(&[RESONANCE, start, RESONANCE], None),
+        [true; 3]
+    );
+}

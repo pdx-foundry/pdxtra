@@ -1,5 +1,5 @@
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -8,6 +8,7 @@ use pdx_rules::{Operator, RegistryKind, Rules};
 use pdxscript::script::syntax::{Entry, SyntaxNode};
 use salsa::Database;
 mod plain;
+mod subtypes;
 
 use crate::{Argument, Code, Diagnostic, Location, Project, Severity, parse};
 
@@ -26,6 +27,7 @@ pub enum ExpansionFrame {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Item {
     pub origin: Origin,
+    pub subtypes: BTreeSet<String>,
     // Share the immutable subtree with the parse, including incomplete fields.
     syntax: rowan::GreenNode,
 }
@@ -64,8 +66,9 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
 }
 
 impl Definitions {
-    fn item(&mut self, path: &Path, node: &SyntaxNode) -> Arc<Item> {
+    fn item(&mut self, path: &Path, node: &SyntaxNode, subtypes: BTreeSet<String>) -> Arc<Item> {
         let item = Arc::new(Item {
+            subtypes,
             origin: Origin {
                 source: Location {
                     path: path.into(),
@@ -107,6 +110,62 @@ fn native_kind<'a>(rules: &'a Rules, key: &str) -> Option<&'a RegistryKind> {
     (candidates.next().is_none() && kind.base_type.is_none()).then_some(kind)
 }
 
+fn augmented_kind<'a>(
+    rules: &'a Rules,
+    path: &Path,
+    node: &SyntaxNode,
+    entry: Option<&Entry>,
+    spelling: Option<&str>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Option<&'a RegistryKind> {
+    let kinds = &rules.kinds;
+    let location = |node: &SyntaxNode| Location {
+        path: path.into(),
+        range: node.text_range().into(),
+    };
+    let kind = if let Some(marker) = entry.and_then(Entry::marker) {
+        // The parser already reports a colon without a name.
+        let name = marker.name()?;
+        let Some(kind) = kinds.get(name.text()) else {
+            let nearest = kinds
+                .keys()
+                .min_by_key(|candidate| strsim::levenshtein(name.text(), candidate));
+            diagnostics.push(Diagnostic {
+                code: Code::UnknownKind,
+                severity: Severity::Error,
+                location: location(marker.syntax()),
+                arguments: nearest
+                    .cloned()
+                    .map(Argument::SuggestedKind)
+                    .into_iter()
+                    .collect(),
+                related: vec![],
+            });
+
+            return None;
+        };
+        kind
+    } else if let Some(kind) = spelling.and_then(|key| native_kind(rules, key)) {
+        kind
+    } else {
+        diagnostics.push(Diagnostic {
+            code: Code::MissingRegistryMarker,
+            severity: Severity::Error,
+            location: location(
+                entry
+                    .and_then(Entry::key)
+                    .as_ref()
+                    .map_or(node, |key| key.syntax()),
+            ),
+            arguments: vec![],
+            related: vec![],
+        });
+
+        return None;
+    };
+    Some(kind)
+}
+
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
@@ -115,55 +174,29 @@ fn augmented(
 ) {
     let mut filename = path.file_stem().unwrap().to_owned();
     filename.push(".txt");
-    let kinds = &rules.kinds;
-    let location = |node: &SyntaxNode| Location {
-        path: path.into(),
-        range: node.text_range().into(),
-    };
     for node in root.items() {
-        let item = result.item(path, &node);
         let entry = Entry::cast(node.clone());
         let key = entry.as_ref().and_then(Entry::key);
         let spelling = key.as_ref().map(|k| plain::text(k.syntax()));
-        let kind = if let Some(marker) = entry.as_ref().and_then(Entry::marker) {
-            // The parser already reports a colon without a name.
-            let Some(name) = marker.name() else { continue };
-            let Some(kind) = kinds.get(name.text()) else {
-                let nearest = kinds
-                    .keys()
-                    .min_by_key(|candidate| strsim::levenshtein(name.text(), candidate));
-                result.diagnostics.push(Diagnostic {
-                    code: Code::UnknownKind,
-                    severity: Severity::Error,
-                    location: location(marker.syntax()),
-                    arguments: nearest
-                        .cloned()
-                        .map(Argument::SuggestedKind)
-                        .into_iter()
-                        .collect(),
-                    related: vec![],
-                });
-                continue;
-            };
-            kind
-        } else if let Some(kind) = spelling.as_deref().and_then(|key| native_kind(rules, key)) {
-            kind
-        } else {
-            result.diagnostics.push(Diagnostic {
-                code: Code::MissingRegistryMarker,
-                severity: Severity::Error,
-                location: location(key.as_ref().map_or(&node, |key| key.syntax())),
-                arguments: vec![],
-                related: vec![],
-            });
+        let kind = augmented_kind(
+            rules,
+            path,
+            &node,
+            entry.as_ref(),
+            spelling.as_deref(),
+            &mut result.diagnostics,
+        );
+        let (Some(kind), Some(key)) = (kind, spelling) else {
+            result.item(path, &node, Default::default());
             continue;
         };
-        let Some(key) = spelling else { continue };
-        if kind.base_type.is_none() {
-            let block = entry.and_then(|e| e.value()).and_then(plain::block);
-            if let Some(id) = plain::id(kind, key, block.iter().flat_map(|b| b.entries())) {
-                result.insert(kind, id, item.clone());
-            }
+        let block = entry.and_then(|e| e.value()).and_then(plain::block);
+        let fields = || block.iter().flat_map(|b| b.entries());
+        let item = result.item(path, &node, subtypes::classify(rules, kind, &key, fields()));
+        if kind.base_type.is_none()
+            && let Some(id) = plain::id(kind, &key, fields())
+        {
+            result.insert(kind, id, item.clone());
         }
         if let Some(directory) = kind.paths.first() {
             result

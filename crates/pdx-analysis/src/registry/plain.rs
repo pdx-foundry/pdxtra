@@ -1,4 +1,4 @@
-use super::{Definitions, Operator, Path, RegistryKind, Rules};
+use super::{Definitions, Path, RegistryKind, Rules, subtypes};
 use pdx_rules::Rule;
 use pdxscript::script::syntax::{Block, Entry, Root, SyntaxNode, Value};
 
@@ -43,9 +43,10 @@ fn matches_key(kind: &RegistryKind, key: &str) -> bool {
             .starts_with
             .as_ref()
             .is_none_or(|prefix| key.starts_with(prefix))
-        && kind.key_filter.as_ref().is_none_or(|filter| {
-            filter.keys.iter().any(|k| k == key) != (filter.operator == Operator::Exclude)
-        })
+        && kind
+            .key_filter
+            .as_ref()
+            .is_none_or(|filter| subtypes::matches_key(filter, key))
 }
 
 pub(super) fn text(node: &SyntaxNode) -> String {
@@ -54,11 +55,11 @@ pub(super) fn text(node: &SyntaxNode) -> String {
 
 pub(super) fn id(
     kind: &RegistryKind,
-    key: String,
+    key: &str,
     mut fields: impl Iterator<Item = Entry>,
 ) -> Option<String> {
     let Some(field) = &kind.name_field else {
-        return Some(key);
+        return Some(key.to_owned());
     };
     if field.is_empty() {
         return Some(String::new());
@@ -80,8 +81,13 @@ pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root
             let Some(stem) = path.file_stem() else {
                 continue;
             };
-            if let Some(id) = id(kind, stem.to_string_lossy().into_owned(), root.entries()) {
-                let item = result.item(path, root.syntax());
+            let key = stem.to_string_lossy();
+            if let Some(id) = id(kind, &key, root.entries()) {
+                let item = result.item(
+                    path,
+                    root.syntax(),
+                    subtypes::classify(rules, kind, &key, root.entries()),
+                );
                 result.insert(kind, id, item);
             }
             continue;
@@ -111,9 +117,13 @@ pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root
             };
             if matches_key(kind, &key)
                 && let Some(block) = entry.value().and_then(block)
-                && let Some(id) = id(kind, key, block.entries())
+                && let Some(id) = id(kind, &key, block.entries())
             {
-                let item = result.item(path, entry.syntax());
+                let item = result.item(
+                    path,
+                    entry.syntax(),
+                    subtypes::classify(rules, kind, &key, block.entries()),
+                );
                 result.insert(kind, id, item);
             }
         }
