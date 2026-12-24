@@ -86,7 +86,7 @@ separate from code changes and regenerate them with the unchanged tool.
 
 ## Check CWT syntax
 
-Download the [cwt-lint v0.1.1 executable and SHA256SUMS](https://github.com/pdx-foundry/pdxtra/releases/tag/cwt-lint-v0.1.1)
+Download the [cwt-lint v0.2.0 executable and SHA256SUMS](https://github.com/pdx-foundry/pdxtra/releases/tag/cwt-lint-v0.2.0)
 for Linux x86-64, macOS Apple silicon or Windows x86-64. No game, Rust
 installation or bundled rules are needed. Verify the download against SHA256SUMS.
 On Linux or macOS, rename the file to `cwt-lint` and run
@@ -97,6 +97,24 @@ The command reads all regular `.cwt` files recursively and resolves names across
 files. Missing references warn. Errors return 1. Invalid arguments, unreadable
 input and directories without rules return 2. GitHub Actions gets file and line
 annotations when the input path is relative to the checkout.
+
+To include the [shared plugin rules](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/tree/0b3ece4ae4afb7f44e3ee3f75b8c31a4947cd6fe/cwt/core)
+used by the pull request check, run these commands from the config repository.
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/DragonKnightOfBreeze/Paradox-Language-Support.git ../pls
+git -C ../pls sparse-checkout set cwt/core
+git -C ../pls checkout 0b3ece4ae4afb7f44e3ee3f75b8c31a4947cd6fe
+./cwt-lint config/ --core ../pls/cwt/core
+```
+
+On Windows, use `.\cwt-lint-windows-x86_64.exe` for the last command.
+The linter reads the top-level CWT files in core and resolves references against
+both sets of rules. It warns when a local single alias, type declaration or type
+body also exists in core. Each warning gives both locations and says whether
+the definitions match. Comparison includes options and rule order, and ignores
+ordinary comments and formatting. Review differences before removing an override.
+Omit `--core` to check only local files.
 
 ### Release a new version
 

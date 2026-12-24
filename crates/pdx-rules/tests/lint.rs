@@ -1,10 +1,14 @@
 use std::process::Command;
 
 fn lint(dir: &str, status: i32) -> String {
+    run(&[dir], status)
+}
+
+fn run(args: &[&str], status: i32) -> String {
     let output = Command::new(env!("CARGO_BIN_EXE_cwt-lint"))
         .current_dir("tests")
         .env("GITHUB_ACTIONS", "true")
-        .arg(dir)
+        .args(args)
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(status), "{output:?}");
@@ -33,4 +37,33 @@ fn reports_all_errors_across_files() {
     ] {
         assert!(output.contains(diagnostic), "{output}");
     }
+}
+
+#[test]
+fn core_resolves_references_and_warns_only_for_overlapping_declarations() {
+    let output = run(&["overlaps", "--core", "core"], 0);
+    for (line, message) in [
+        (
+            1,
+            "single_alias[point] already defined at core/shared.cwt:1 (definition differs)",
+        ),
+        (
+            6,
+            "type[tint] already defined at core/shared.cwt:6 (identical definition)",
+        ),
+        (
+            10,
+            "body of type[tint] already defined at core/shared.cwt:9 (definition differs)",
+        ),
+    ] {
+        assert!(output.contains(&format!("::warning file=overlaps/local.cwt,line={line}::overlaps/local.cwt:{line}: duplicate-declaration: {message}")), "{output}");
+    }
+    assert!(output.contains("1 files, 0 errors, 3 warnings"), "{output}");
+}
+
+#[test]
+fn core_does_not_hide_missing_names_or_syntax_errors() {
+    assert!(run(&["missing", "--core", "core"], 0).contains("unresolved-reference: enum[missing]"));
+    assert!(run(&["invalid", "--core", "core"], 1).contains("3 errors, 0 warnings"));
+    run(&["valid", "--core", "absent"], 2);
 }

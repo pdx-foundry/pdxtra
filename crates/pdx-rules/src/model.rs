@@ -89,7 +89,7 @@ impl Rules {
 
     pub(crate) fn inspect(files: &[(&'static str, &str)]) -> Self {
         let (mut nodes, mut diagnostics) = read(files);
-        resolve::resolve(&mut nodes, &mut diagnostics);
+        resolve::resolve(&mut nodes, &[], &mut diagnostics);
         diagnostics.sort_by(|(a, x), (b, y)| (a, x.span.start).cmp(&(b, y.span.start)));
         let mut rules = Self {
             diagnostics,

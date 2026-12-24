@@ -7,6 +7,8 @@ pub use expression::{Condition, Expression, Range};
 pub use options::{Bounds, RuleOption};
 pub use reader::{Operator, Rule, RuleValue};
 
+mod lint;
+pub use lint::lint;
 mod model;
 mod resolve;
 pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
