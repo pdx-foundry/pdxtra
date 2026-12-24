@@ -1,0 +1,1 @@
+crates/pdx-emit/tests/fixtures/*.txt text eol=lf

@@ -231,6 +231,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdx-emit"
+version = "0.1.0"
+dependencies = [
+ "pdx-analysis",
+ "pdx-rules",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=ad9ac547a12713bd99dd4288bf3b928b26980db3)",
+ "rowan",
+]
+
+[[package]]
 name = "pdx-project"
 version = "0.1.0"
 dependencies = [

@@ -74,3 +74,17 @@ fn anonymous_top_level_block_has_no_marker() {
     assert_eq!(errors[0].code, Code::MissingRegistryMarker);
     assert_eq!(errors[0].location.range, 0..12);
 }
+
+#[test]
+fn one_blocking_error_withholds_the_whole_plan() {
+    let db = Database::default();
+    for (source, code) in [
+        ("bad = {}", Code::MissingRegistryMarker),
+        ("bad: technology = { cost = }", Code::MissingValue),
+        ("bad: unknown = {}", Code::UnknownKind),
+    ] {
+        let project = project(&db, &format!("good: technology = {{}}\n{source}"));
+        assert_eq!(diagnostics(&db, project)[0].code, code);
+        assert!(pdx_analysis::checked_mod(&db, project).is_none());
+    }
+}

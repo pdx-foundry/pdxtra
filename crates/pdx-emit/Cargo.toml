@@ -1,0 +1,13 @@
+[package]
+name = "pdx-emit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pdx-analysis = { path = "../pdx-analysis" }
+pdxscript.workspace = true
+rowan = "0.16"
+
+[dev-dependencies]
+pdx-rules = { path = "../pdx-rules" }

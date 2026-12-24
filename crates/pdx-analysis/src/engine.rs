@@ -68,3 +68,27 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     results.extend(crate::definitions(db, project).diagnostics.iter().cloned());
     results
 }
+
+/// A plan borrowed from the same database revision as its diagnostics.
+pub struct CheckedMod<'db> {
+    output: &'db crate::OutputPlan,
+}
+
+impl CheckedMod<'_> {
+    pub fn output(&self) -> &crate::OutputPlan {
+        self.output
+    }
+}
+
+/// Warnings allow rendering. Call [diagnostics] for the full report.
+pub fn checked_mod(db: &dyn Database, project: Project) -> Option<CheckedMod<'_>> {
+    if diagnostics(db, project)
+        .iter()
+        .any(|d| d.severity == Severity::Error)
+    {
+        return None;
+    }
+    Some(CheckedMod {
+        output: &crate::definitions(db, project).output,
+    })
+}
