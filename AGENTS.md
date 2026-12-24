@@ -11,3 +11,13 @@ Choose an unassigned Todo ticket with no open blockers. Assign it to yourself an
 During grilling sessions, ground questions in PDXScript or our augmented language where appropriate, using example code from Vanilla or from mods. Language can be imprecise, so code examples help.
 
 During grilling sessions, use the `$engineering-principles` skill for engineering questions. Skip it for product questions.
+
+## Stellaris config changes
+
+These rules affect other tools and mod authors. Group diagnostics by cause. Check the input, the checker and the rule before deciding which one to change.
+
+- Cite the game version and the source for each correction. Prefer game documentation, script logs or a reproducible game test. When documentation is silent, look for consistent vanilla examples and counterexamples. Separate vanilla from mods and placeholders. A mod example or a lower diagnostic count alone is insufficient.
+- Trace inheritance, inline scripts and subtypes before relaxing a requirement. For example, an advisor event can omit a picture and an inherited event can get its title from its base. Keep the checks for ordinary visible events.
+- Make the smallest change the evidence supports. Check every caller of a shared alias. Preserve scope, value types, limits and intentional warnings. Repeated keys do not prove that the game uses every value. Support for `!=` does not imply support for `>`.
+- Test a valid example and a nearby invalid one. Run `cwt-lint` with the shared plugin rules described in README.md. Compare corpus diagnostics before and after by file, line and arguments. Investigate unexpected additions and removals.
+- Record unresolved cases separately. Ask for independent review of each proposed correction on the config fork. Get owner approval before opening an upstream PR. Keep a bundled rule revision update in a separate commit.
