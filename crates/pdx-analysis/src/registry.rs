@@ -61,7 +61,7 @@ pub enum ExpansionFrame {
     Iteration { site: Location, value: String },
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Item {
     pub origin: Origin,
     pub subtypes: BTreeSet<String>,

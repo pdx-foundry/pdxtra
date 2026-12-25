@@ -1,10 +1,11 @@
 use super::{Checker, index, level, names};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
-    registry::{file_definitions, rule_tables, variables},
+    registry::{Item, file_definitions, rule_tables, variables},
 };
 use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 pub(super) type Enums = BTreeMap<String, BTreeMap<String, String>>;
 
@@ -85,7 +86,21 @@ fn check_bodies(
         .chain(project.libraries(db).map(|facts| &facts.ids))
         .collect();
     let localization = complete.then(|| crate::localization::Lookup::new(db, project));
+    // An unknown name has its own diagnostic and does not rule out a subtype.
+    let has_subtype = |kind: &str, subtype: &str, id: &str| {
+        let mut declared = indexes
+            .iter()
+            .filter_map(|index| index.get(kind)?.get(id))
+            .peekable();
+        declared.peek().is_none() || declared.any(|types| types.contains(subtype))
+    };
     for (kind, ids) in &part.definitions.index {
+        let refine = |item: &Arc<Item>| {
+            complete
+                .then(|| item.refine(rules, &rules.kinds[kind], &has_subtype))
+                .flatten()
+                .map_or_else(|| item.clone(), Arc::new)
+        };
         if let Some(lookup) = &localization
             && sites.is_none()
             && !rules.kinds[kind].localisation.is_empty()
@@ -94,7 +109,7 @@ fn check_bodies(
             for (id, items) in ids {
                 let mut errors = Vec::new();
                 for item in items {
-                    lookup.definition(&rules.kinds[kind], id, item, &mut errors, counts);
+                    lookup.definition(&rules.kinds[kind], id, &refine(item), &mut errors, counts);
                 }
                 push_group(&mut checked.diagnostics, kind, id, errors);
             }
@@ -112,7 +127,7 @@ fn check_bodies(
             let mut names = Vec::new();
             for item in items {
                 let checker = Checker {
-                    item,
+                    item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
                     names: &mut names,
