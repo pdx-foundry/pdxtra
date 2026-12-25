@@ -27,6 +27,14 @@ struct Input {
     identity: String,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Full,
+    BaselineOnly,
+    WriteBaseline,
+    MutationsOnly,
+}
+
 fn main() -> ExitCode {
     let start = std::time::Instant::now();
     let result = run();
@@ -52,25 +60,35 @@ fn main() -> ExitCode {
 
 fn run() -> Result<bool, String> {
     let mut args = env::args_os().skip(1);
-    let usage = "Usage: pdx-corpus [--write-baseline | [--mutations-only] [--seed N]]";
-    let mut write = false;
-    let mut only = false;
+    let usage =
+        "Usage: pdx-corpus [--baseline-only | --write-baseline | [--mutations-only] [--seed N]]";
+    let mut mode = Mode::Full;
     let mut seed = None;
     while let Some(arg) = args.next() {
-        if arg == "--write-baseline" && !write && !only && seed.is_none() {
-            write = true;
-        } else if arg == "--mutations-only" && !only && !write {
-            only = true;
-        } else if arg == "--seed" && seed.is_none() && !write {
-            seed = Some(
-                args.next()
-                    .and_then(|s| s.to_str()?.parse::<u64>().ok())
-                    .ok_or(usage)?,
-            );
-        } else {
-            return Err(usage.into());
+        match (mode, arg.to_str()) {
+            (Mode::Full, Some("--baseline-only")) if seed.is_none() => mode = Mode::BaselineOnly,
+            (Mode::Full, Some("--write-baseline")) if seed.is_none() => mode = Mode::WriteBaseline,
+            (Mode::Full, Some("--mutations-only")) => mode = Mode::MutationsOnly,
+            (Mode::Full | Mode::MutationsOnly, Some("--seed")) if seed.is_none() => {
+                seed = Some(
+                    args.next()
+                        .and_then(|s| s.to_str()?.parse::<u64>().ok())
+                        .ok_or(usage)?,
+                );
+            }
+            _ => return Err(usage.into()),
         }
     }
+    let write = mode == Mode::WriteBaseline;
+    let baselines = mode != Mode::MutationsOnly;
+    let scan_input = if baselines {
+        baseline::scan_baseline
+    } else {
+        baseline::load_scripts
+    };
+    let mutation_seed =
+        matches!(mode, Mode::Full | Mode::MutationsOnly).then_some(seed.unwrap_or(81));
+
     let inputs = identify(game_path()?)?;
     let dir = env::var_os("PDX_BASELINE_DIR")
         .map(PathBuf::from)
@@ -87,7 +105,7 @@ fn run() -> Result<bool, String> {
     for input in &inputs {
         println!("{}", input.identity);
         if input.id == dependency.id {
-            if !only {
+            if baselines {
                 baseline::report_dependency(input).map_err(|e| e.to_string())?;
             }
             continue;
@@ -112,12 +130,7 @@ fn run() -> Result<bool, String> {
                 pdx_analysis::facts(&scan.db, project).into(),
             ));
         }
-        let mut scan = if only {
-            baseline::load_scripts(input)
-        } else {
-            baseline::scan_baseline(input)
-        }
-        .map_err(|e| format!("{}: {e}", input.id))?;
+        let mut scan = scan_input(input).map_err(|e| format!("{}: {e}", input.id))?;
         let project = Project::builder(
             "src/mod.pdx".into(),
             scan.files.clone(),
@@ -127,7 +140,7 @@ fn run() -> Result<bool, String> {
         .vanilla(vanilla.clone())
         .dependencies(dependencies)
         .new(&scan.db);
-        if !only {
+        if baselines {
             passed &= baseline::check(input, &dir, providers, write, &mut scan, project)
                 .map_err(|e| format!("{}: {e}", input.id))?;
         }
@@ -140,8 +153,8 @@ fn run() -> Result<bool, String> {
                 start.elapsed().as_secs_f64()
             );
         }
-        if !write {
-            passed &= mutations::run(input, seed.unwrap_or(81), &mut scan.db, project);
+        if let Some(seed) = mutation_seed {
+            passed &= mutations::run(input, seed, &mut scan.db, project);
         }
     }
     Ok(passed)

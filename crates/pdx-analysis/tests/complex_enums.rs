@@ -93,6 +93,44 @@ fn collects_expanded_lists_keys_and_values_and_checks_inner_spans() {
 }
 
 #[test]
+fn changing_an_enum_in_another_file_updates_membership_and_suggestion_spelling() {
+    let mut db = Database::default();
+    let p = project(
+        &db,
+        &[
+            (
+                "mod.pdx",
+                "probe: test = { flag = OPEN keys = { trade = yes } options = {} }",
+            ),
+            (
+                "common/policies/test.txt",
+                "trade = { option = { policy_flags = { open } } }",
+            ),
+        ],
+    );
+    p.set_complete(&mut db).to(true);
+    let file = p.files(&db)[1];
+    assert!(diagnostics(&db, p).is_empty());
+
+    for spelling in ["opens", "Opens"] {
+        let text = format!("trade = {{ option = {{ policy_flags = {{ {spelling} }} }} }}");
+        file.set_text(&mut db).to(text.into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].arguments,
+            [
+                Id("OPEN".into()),
+                ExpectedKind("policy_flag".into()),
+                SuggestedId(spelling.into()),
+            ]
+        );
+    }
+    file.set_text(&mut db).to("trade = {}".into());
+    assert!(diagnostics(&db, p).is_empty());
+}
+
+#[test]
 fn libraries_supply_members_without_reexport_and_empty_sets_are_unchecked() {
     let mut db = Database::default();
     let p = project(

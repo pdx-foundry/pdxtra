@@ -3,6 +3,7 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+#[derive(Debug, PartialEq, Eq)]
 pub(super) struct Occurrence {
     pub set: String,
     pub name: String,
@@ -11,82 +12,80 @@ pub(super) struct Occurrence {
     pub origin: Origin,
 }
 
-pub(super) fn resolve(
-    names: Vec<Occurrence>,
-    libraries: &[&Facts],
-    out: &mut Vec<Diagnostic>,
-    mut sites: Option<&mut Vec<ResolvedReference>>,
-) -> BTreeMap<String, BTreeSet<String>> {
+pub(super) type Sets = BTreeMap<String, BTreeSet<String>>;
+
+pub(super) fn setters<'a>(names: impl Iterator<Item = &'a Occurrence>) -> Sets {
     let mut local = BTreeMap::new();
-    for entry in names.iter().filter(|n| n.write) {
+    for entry in names.filter(|n| n.write) {
         local
             .entry(entry.set.clone())
             .or_insert_with(BTreeSet::new)
             .insert(entry.name.clone());
     }
-    let sources = std::iter::once(&local).chain(libraries.iter().map(|f| &f.values));
+    local
+}
 
-    for Occurrence {
-        set,
-        name,
-        alternatives,
-        origin,
-        write,
-    } in names
-    {
-        if write {
-            if let Some(sites) = &mut sites {
-                sites.push(ResolvedReference {
-                    family: ReferenceFamily::ValueSetter,
-                    expected: set,
-                    id: name,
-                    origin,
-                });
-            }
-            continue;
+pub(super) fn sources<'a>(
+    local: &'a Sets,
+    libraries: impl Iterator<Item = &'a Facts>,
+) -> Vec<&'a Sets> {
+    std::iter::once(local)
+        .chain(libraries.map(|f| &f.values))
+        .collect()
+}
+
+impl Occurrence {
+    fn matching_set(&self, sources: &[&Sets]) -> Option<&String> {
+        std::iter::once(&self.set)
+            .chain(&self.alternatives)
+            .find(|set| {
+                sources
+                    .iter()
+                    .any(|values| values.get(*set).is_some_and(|ids| ids.contains(&self.name)))
+            })
+    }
+
+    pub(super) fn into_site(self, sources: &[&Sets]) -> Option<ResolvedReference> {
+        let (family, expected) = if self.write {
+            (ReferenceFamily::ValueSetter, self.set)
+        } else {
+            (ReferenceFamily::Value, self.matching_set(sources)?.clone())
+        };
+        Some(ResolvedReference {
+            family,
+            expected,
+            id: self.name,
+            origin: self.origin,
+        })
+    }
+
+    pub(super) fn diagnostic(&self, sources: &[&Sets]) -> Option<Diagnostic> {
+        if self.write || self.matching_set(sources).is_some() {
+            return None;
         }
-        let matched = std::iter::once(&set)
-            .chain(&alternatives)
-            .find(|candidate| {
-                sources.clone().any(|values| {
-                    values
-                        .get(*candidate)
-                        .is_some_and(|ids| ids.contains(&name))
-                })
-            });
-        if let Some(matched) = matched {
-            if let Some(sites) = &mut sites {
-                sites.push(ResolvedReference {
-                    family: ReferenceFamily::Value,
-                    expected: matched.clone(),
-                    id: name,
-                    origin,
-                });
-            }
-            continue;
-        }
-        if sites.is_some() {
-            continue;
-        }
+        let Self {
+            name, set, origin, ..
+        } = self;
         let mut arguments = vec![
             Argument::Id(name.clone()),
             Argument::ExpectedKind(set.clone()),
         ];
         if let Some(other) = sources
-            .clone()
+            .iter()
+            .copied()
             .flatten()
-            .filter(|(_, ids)| ids.contains(&name))
+            .filter(|(_, ids)| ids.contains(name))
             .map(|(key, _)| key)
             .min()
         {
             arguments.push(Argument::ActualKind(other.clone()));
         }
         if let Some((_, suggestion)) = sources
-            .clone()
-            .filter_map(|s| s.get(&set))
+            .iter()
+            .filter_map(|s| s.get(set))
             .flatten()
             .filter(|id| id.len().abs_diff(name.len()) <= 2)
-            .map(|id| (strsim::levenshtein(&name, id), id))
+            .map(|id| (strsim::levenshtein(name, id), id))
             .filter(|(distance, _)| *distance <= 2)
             .min()
         {
@@ -96,15 +95,13 @@ pub(super) fn resolve(
             Some(crate::ExpansionFrame::Call(call)) => vec![call.clone()],
             _ => vec![],
         };
-        out.push(Diagnostic {
-            location: origin.source,
+        Some(Diagnostic {
+            location: origin.source.clone(),
             code: Code::UnknownReference,
             // Missing script-set names are errors even on warning-level aliases (PDX-85).
             severity: Severity::Error,
             arguments,
             related,
-        });
+        })
     }
-
-    local
 }

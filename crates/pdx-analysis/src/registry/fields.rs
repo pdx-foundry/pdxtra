@@ -1,79 +1,16 @@
+mod analysis;
+pub use analysis::value_sets;
+pub(crate) use analysis::{diagnostics, mutation_sites};
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
 mod values;
-use super::{Definitions, Item, plain};
+
+use super::{Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
 use std::collections::{BTreeMap, BTreeSet};
-
-pub(crate) fn check(
-    definitions: &Definitions,
-    rules: &Rules,
-    complete: bool,
-    libraries: Vec<&crate::Facts>,
-    out: &mut Vec<Diagnostic>,
-    mut sites: Option<&mut Vec<crate::ResolvedReference>>,
-) -> BTreeMap<String, BTreeSet<String>> {
-    let mut names = Vec::new();
-    let aliases = alias_index(rules);
-    let links = Links::new(rules);
-    let local = index(rules, definitions, complete);
-    let indexes: Vec<_> = std::iter::once(&local)
-        .chain(libraries.iter().map(|facts| &facts.ids))
-        .collect();
-    let mut enums = BTreeMap::new();
-    if complete {
-        for members in std::iter::once(&definitions.enum_members)
-            .chain(libraries.iter().map(|f| &f.enum_members))
-        {
-            for (name, names) in members {
-                if !names.is_empty() && rules.complex_enums.contains_key(name) {
-                    enums
-                        .entry(name.as_str())
-                        .or_insert_with(BTreeMap::new)
-                        .extend(names.iter().map(|s| (s.to_ascii_lowercase(), s)));
-                }
-            }
-        }
-    }
-    for (kind, ids) in &definitions.index {
-        let Some(bodies) = rules.bodies.get(kind) else {
-            continue;
-        };
-        for item in ids.values().flatten() {
-            let node = item.syntax();
-            let mut checker = Checker {
-                item,
-                names: &mut names,
-                aliases: &aliases,
-                links: &links,
-                out,
-                sites: sites.as_deref_mut(),
-                rules,
-                indexes: &indexes,
-                enums: &enums,
-                complete,
-                default: rules.kinds[kind]
-                    .severity
-                    .as_deref()
-                    .and_then(level)
-                    .unwrap_or(Severity::Error),
-            };
-            for body in bodies {
-                if matches!(body.value, RuleValue::Block(_)) {
-                    if let Some(entry) = Entry::cast(node.clone()) {
-                        checker.entry(&entry, body);
-                    } else {
-                        checker.block(&node, body, 0..0);
-                    }
-                }
-            }
-        }
-    }
-    names::resolve(names, &libraries, out, sites)
-}
 
 fn level(name: &str) -> Option<Severity> {
     match name {
@@ -151,12 +88,12 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
 }
 
 #[derive(Default)]
-struct Aliases<'a> {
+pub(super) struct Aliases<'a> {
     literal: BTreeMap<String, Vec<&'a Rule>>,
     computed: Vec<(&'a Expression, &'a Rule)>,
 }
 
-fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
+pub(super) fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
     let mut index = BTreeMap::new();
     for (category, names) in &rules.aliases {
         let mut aliases = Aliases::default();
@@ -192,13 +129,13 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
     rule
 }
 
-struct Links {
+pub(super) struct Links {
     names: BTreeSet<String>,
     prefixes: Vec<String>,
 }
 
 impl Links {
-    fn new(rules: &Rules) -> Self {
+    pub(super) fn new(rules: &Rules) -> Self {
         let mut names = BTreeSet::new();
         // The shared plugin core supplies event_target: and hidden: separately
         // from the game config. Hidden wraps another scope link.
@@ -236,17 +173,34 @@ impl Links {
     }
 }
 
+// Alternative rules compete on severity and count. Look up suggestions and
+// map source spans only for problems that survive that choice.
+struct Problem {
+    severity: Severity,
+    details: Details,
+}
+
+enum Details {
+    Field {
+        span: Span,
+        code: Code,
+        arguments: Vec<Argument>,
+        related: Vec<crate::Location>,
+    },
+    Reference(references::Missing),
+}
+
 struct Checker<'a> {
     names: &'a mut Vec<names::Occurrence>,
     links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
-    enums: &'a BTreeMap<&'a str, BTreeMap<String, &'a String>>,
+    enums: &'a analysis::Enums,
     indexes: &'a [&'a references::Index],
     complete: bool,
     default: Severity,
-    out: &'a mut Vec<Diagnostic>,
+    out: Vec<Problem>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 
@@ -488,19 +442,68 @@ impl<'r> Checker<'r> {
         code: Code,
         severity: Severity,
         arguments: Vec<Argument>,
-        mut related: Vec<crate::Location>,
+        related: Vec<crate::Location>,
     ) {
-        let origin = self.item.origin_at(span);
-        if let Some(super::ExpansionFrame::Call(call)) = origin.expansion.first() {
-            related.insert(0, call.clone());
-        }
-        self.out.push(Diagnostic {
-            location: origin.source,
-            code,
+        self.out.push(Problem {
             severity,
-            arguments,
-            related,
+            details: Details::Field {
+                span,
+                code,
+                arguments,
+                related,
+            },
         });
+    }
+
+    fn check_item(mut self, bodies: &[Rule], out: &mut Vec<Diagnostic>) {
+        let node = self.item.syntax();
+        for body in bodies {
+            if !matches!(body.value, RuleValue::Block(_)) {
+                continue;
+            }
+            if let Some(entry) = Entry::cast(node.clone()) {
+                self.entry(&entry, body);
+            } else {
+                self.block(&node, body, 0..0);
+            }
+        }
+        if self.sites.is_some() {
+            return;
+        }
+        self.finish(out);
+    }
+
+    fn finish(mut self, out: &mut Vec<Diagnostic>) {
+        for Problem { severity, details } in std::mem::take(&mut self.out) {
+            let (span, code, arguments, mut related) = match details {
+                Details::Field {
+                    span,
+                    code,
+                    arguments,
+                    related,
+                } => (span, code, arguments, related),
+                Details::Reference(missing) => {
+                    let span = missing.start..missing.start + missing.id.len();
+                    (
+                        span,
+                        Code::UnknownReference,
+                        self.reference_arguments(missing),
+                        Vec::new(),
+                    )
+                }
+            };
+            let origin = self.item.origin_at(span);
+            if let Some(super::ExpansionFrame::Call(call)) = origin.expansion.first() {
+                related.insert(0, call.clone());
+            }
+            out.push(Diagnostic {
+                location: origin.source,
+                code,
+                severity,
+                arguments,
+                related,
+            });
+        }
     }
 
     fn entry(&mut self, entry: &Entry, rule: &Rule) {

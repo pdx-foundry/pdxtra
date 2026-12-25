@@ -33,15 +33,12 @@ pub struct Facts {
 /// Export only this project's own declarations and script paths.
 pub fn facts(db: &dyn Database, project: Project) -> Facts {
     Facts {
-        ids: crate::registry::fields::index(
-            project.rules(db),
-            crate::definitions(db, project),
-            true,
-        ),
-        enum_members: crate::definitions(db, project).enum_members.clone(),
+        ids: crate::registry::fields::index(db, project, true).clone(),
+        enum_members: crate::registry::enum_members(db, project).clone(),
         values: value_sets(db, project).clone(),
         inline_scripts: crate::registry::inline::scripts(db, project)
-            .into_keys()
+            .keys()
+            .cloned()
             .collect(),
     }
 }
@@ -147,16 +144,9 @@ pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedR
 
 /// Include setters so mutation tools can reject edits shared with a writer.
 pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
-    let mut sites = Vec::new();
     let definitions = crate::definitions(db, project);
-    crate::registry::fields::check(
-        definitions,
-        project.rules(db),
-        project.checks_references(db),
-        project.libraries(db).collect(),
-        &mut Vec::new(),
-        Some(&mut sites),
-    );
+    let mut sites =
+        crate::registry::fields::mutation_sites(db, project, project.checks_references(db));
     // Editing a declaration also adds the replacement to the enum.
     sites.retain(|site| {
         site.family != ReferenceFamily::ComplexEnum
@@ -168,38 +158,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
     sites
 }
 
-/// Local names written by matched value_set rules, without library names.
-pub fn value_sets(
-    db: &dyn Database,
-    project: Project,
-) -> &std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
-    &field_analysis(db, project, true).values
-}
-
-#[derive(Debug, PartialEq, Eq)]
-struct FieldAnalysis {
-    diagnostics: Vec<Diagnostic>,
-    values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
-}
-
-// Diagnostics and exports must use the same winning rule alternatives.
-// A library may be exported even when it is not checked as a complete project.
-#[salsa::tracked(returns(ref))]
-fn field_analysis(db: &dyn Database, project: Project, complete: bool) -> FieldAnalysis {
-    let mut diagnostics = Vec::new();
-    let values = crate::registry::fields::check(
-        crate::definitions(db, project),
-        project.rules(db),
-        complete,
-        project.libraries(db).collect(),
-        &mut diagnostics,
-        None,
-    );
-    FieldAnalysis {
-        diagnostics,
-        values,
-    }
-}
+pub use crate::registry::fields::value_sets;
 
 #[salsa::tracked(returns(ref))]
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
@@ -219,10 +178,8 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
             related: Vec::new(),
         }];
     }
-    let definitions = crate::definitions(db, project);
-    let mut results = definitions.diagnostics.clone();
-    results
-        .extend_from_slice(&field_analysis(db, project, project.checks_references(db)).diagnostics);
+    let mut results = crate::registry::definition_diagnostics(db, project);
+    crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
     for &file in files {
         let path = file.path(db);
         if pdx_localization::is_localization(path) {

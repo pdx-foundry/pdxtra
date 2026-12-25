@@ -29,6 +29,30 @@ pub struct InlineStats {
     pub definitions: usize,
 }
 
+impl InlineStats {
+    pub(super) fn add_calls(&mut self, file: &Self) {
+        // Distinct sites and definitions are counted on the combined index.
+        let Self {
+            expanded,
+            external_script,
+            missing_script,
+            missing_parameter,
+            invalid_call,
+            depth_limit,
+            work_limit,
+            distinct_sites: _,
+            definitions: _,
+        } = file;
+        self.expanded += expanded;
+        self.external_script += external_script;
+        self.missing_script += missing_script;
+        self.missing_parameter += missing_parameter;
+        self.invalid_call += invalid_call;
+        self.depth_limit += depth_limit;
+        self.work_limit += work_limit;
+    }
+}
+
 pub(crate) fn script_name(path: &Path) -> Option<String> {
     let relative = path.strip_prefix("common/inline_scripts").ok()?;
     Some(
@@ -39,6 +63,7 @@ pub(crate) fn script_name(path: &Path) -> Option<String> {
     )
 }
 
+#[salsa::tracked(returns(ref))]
 pub(crate) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, File> {
     project
         .files(db)
@@ -281,7 +306,6 @@ fn arguments(entry: &Entry) -> Option<(String, Arguments)> {
 pub(super) struct Expander<'a> {
     pub db: &'a dyn Database,
     pub project: Project,
-    pub scripts: BTreeMap<String, File>,
     pub sites: std::collections::HashSet<Location>,
     pub stats: InlineStats,
     pub diagnostics: Vec<Diagnostic>,
@@ -325,7 +349,7 @@ impl Expander<'_> {
                 self.stats.missing_parameter += 1;
                 continue;
             }
-            let Some(&file) = self.scripts.get(&path) else {
+            let Some(&file) = scripts(self.db, self.project).get(&path) else {
                 if self
                     .project
                     .libraries(self.db)

@@ -1,12 +1,36 @@
 use super::{Checker, plain, resolve, values};
-use crate::{Argument, Code, Definitions, ReferenceFamily};
-use pdx_rules::{Expression, Rule, RuleValue, Rules};
+use crate::{
+    Argument, File, Project, ReferenceFamily, Severity,
+    registry::{file_definitions, rule_tables},
+};
+use pdx_rules::{Expression, Rule, RuleValue};
 use pdxscript::script::syntax::{Entry, Scalar, SyntaxNode, Value};
+use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type Index = BTreeMap<String, BTreeMap<String, BTreeSet<String>>>;
 
-pub(crate) fn index(rules: &Rules, definitions: &Definitions, complete: bool) -> Index {
+#[salsa::tracked(returns(ref))]
+pub(crate) fn index(db: &dyn Database, project: Project, complete: bool) -> Index {
+    let mut index = Index::new();
+    for &file in project.files(db) {
+        for (kind, ids) in file_index(db, project, file, complete) {
+            let names = index.entry(kind.clone()).or_default();
+            for (id, subtypes) in ids {
+                names
+                    .entry(id.clone())
+                    .or_default()
+                    .extend(subtypes.iter().cloned());
+            }
+        }
+    }
+    index
+}
+
+// The identity and subtypes of an item can stay the same across body edits.
+#[salsa::tracked(returns(ref))]
+fn file_index(db: &dyn Database, project: Project, file: File, complete: bool) -> Index {
+    let definitions = &file_definitions(db, project, file).definitions;
     let mut index = Index::new();
     for (kind, ids) in &definitions.index {
         let names = index.entry(kind.clone()).or_default();
@@ -20,14 +44,11 @@ pub(crate) fn index(rules: &Rules, definitions: &Definitions, complete: bool) ->
             );
         }
     }
-    if !complete {
+    if !complete || index.is_empty() {
         return index;
     }
     // Named swaps can also be referenced by their base kind.
-    for kind in rules.kinds.values() {
-        let Some(base) = kind.base_type.as_deref() else {
-            continue;
-        };
+    for &(base, kind) in &rule_tables(db, project).borrow_dependent().swaps {
         let Some(ids) = definitions.index.get(base) else {
             continue;
         };
@@ -55,13 +76,27 @@ pub(crate) fn index(rules: &Rules, definitions: &Definitions, complete: bool) ->
     index
 }
 
+fn matches_subtype(types: &BTreeSet<String>, subtype: Option<&str>) -> bool {
+    subtype.is_none_or(|s| types.contains(s))
+}
+
 pub(super) fn inner_id<'a>(text: &'a str, prefix: &str, suffix: &str) -> Option<&'a str> {
     text.strip_prefix(prefix)?.strip_suffix(suffix)
 }
 
-struct Missing {
-    span: super::Span,
-    arguments: Vec<Argument>,
+pub(super) struct Missing {
+    pub start: usize,
+    pub id: String,
+    expected: Expected,
+}
+
+enum Expected {
+    Definition {
+        name: String,
+        subtype: Option<String>,
+        category: Option<String>,
+    },
+    Enum(String),
 }
 
 impl Checker<'_> {
@@ -113,7 +148,7 @@ impl Checker<'_> {
             && let Some(key) = entry.key()
             && let Some(error) = self.check_reference(expr, key.syntax(), &[])
         {
-            self.report_missing(rule, error);
+            self.report_missing(self.severity(rule, false), error);
         }
         // A reader can also accept a definition, e.g. has_star_flag accepts
         // a precursor. A known alternative makes this a poor mutation site.
@@ -134,18 +169,15 @@ impl Checker<'_> {
                 })
             && let Some(error) = self.check_reference(expr, value.syntax(), forms)
         {
-            self.report_missing(rule, error);
+            self.report_missing(self.severity(rule, false), error);
         }
     }
 
-    fn report_missing(&mut self, rule: &Rule, error: Missing) {
-        self.report(
-            error.span,
-            Code::UnknownReference,
-            self.severity(rule, false),
-            error.arguments,
-            vec![],
-        );
+    fn report_missing(&mut self, severity: Severity, error: Missing) {
+        self.out.push(super::Problem {
+            severity,
+            details: super::Details::Reference(error),
+        });
     }
 
     pub(super) fn known(&self, name: &str, subtype: Option<&str>, id: &str) -> bool {
@@ -153,7 +185,7 @@ impl Checker<'_> {
             index
                 .get(name)
                 .and_then(|ids| ids.get(id))
-                .is_some_and(|types| subtype.is_none_or(|s| types.contains(s)))
+                .is_some_and(|types| matches_subtype(types, subtype))
         })
     }
 
@@ -172,7 +204,7 @@ impl Checker<'_> {
             }
         }
         if let Some((rule, error)) = first {
-            self.report_missing(rule, error);
+            self.report_missing(self.severity(rule, false), error);
         }
     }
 
@@ -247,23 +279,10 @@ impl Checker<'_> {
                     self.record(name.clone(), id, start, ReferenceFamily::ComplexEnum);
                     return None;
                 }
-                let mut arguments = vec![
-                    Argument::Id(id.into()),
-                    Argument::ExpectedKind(name.clone()),
-                ];
-                let folded = id.to_ascii_lowercase();
-                if let Some((_, suggestion)) = members
-                    .iter()
-                    .filter(|(key, _)| key.len().abs_diff(id.len()) <= 2)
-                    .map(|(key, member)| (strsim::levenshtein(&folded, key), *member))
-                    .filter(|(distance, _)| *distance <= 2)
-                    .min()
-                {
-                    arguments.push(Argument::SuggestedId(suggestion.clone()));
-                }
                 Some(Missing {
-                    span: start..start + id.len(),
-                    arguments,
+                    start,
+                    id: id.into(),
+                    expected: Expected::Enum(name.clone()),
                 })
             }
             _ => None,
@@ -290,13 +309,7 @@ impl Checker<'_> {
         let start =
             usize::from(node.text_range().start()) + usize::from(node.to_string().starts_with('"'));
         if let Some(error) = self.lookup(name, None, id, start, Some(category)) {
-            self.report(
-                error.span,
-                Code::UnknownReference,
-                crate::Severity::Error,
-                error.arguments,
-                vec![],
-            );
+            self.report_missing(Severity::Error, error);
         }
     }
 
@@ -308,18 +321,64 @@ impl Checker<'_> {
         start: usize,
         category: Option<&str>,
     ) -> Option<Missing> {
-        let expected = || {
-            subtype
-                .as_ref()
-                .map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
-        };
         if self.known(name, subtype, id) {
             if self.sites.is_some() {
-                self.record(expected(), id, start, ReferenceFamily::Definition);
+                self.record(
+                    expected_kind(name, subtype),
+                    id,
+                    start,
+                    ReferenceFamily::Definition,
+                );
             }
             return None;
         }
-        let mut arguments = vec![Argument::Id(id.into()), Argument::ExpectedKind(expected())];
+        Some(Missing {
+            start,
+            id: id.into(),
+            expected: Expected::Definition {
+                name: name.into(),
+                subtype: subtype.map(str::to_owned),
+                category: category.map(str::to_owned),
+            },
+        })
+    }
+
+    pub(super) fn reference_arguments(&self, missing: Missing) -> Vec<Argument> {
+        let id = &missing.id;
+        match missing.expected {
+            Expected::Enum(name) => {
+                let folded = id.to_ascii_lowercase();
+                let suggestion = self.enums[&name]
+                    .iter()
+                    .filter(|(key, _)| key.len().abs_diff(id.len()) <= 2)
+                    .map(|(key, member)| (strsim::levenshtein(&folded, key), member))
+                    .filter(|(distance, _)| *distance <= 2)
+                    .min();
+                let mut arguments = vec![Argument::Id(missing.id), Argument::ExpectedKind(name)];
+                if let Some((_, member)) = suggestion {
+                    arguments.push(Argument::SuggestedId(member.clone()));
+                }
+                arguments
+            }
+            Expected::Definition {
+                name,
+                subtype,
+                category,
+            } => self.definition_arguments(id, &name, subtype.as_deref(), category.as_deref()),
+        }
+    }
+
+    fn definition_arguments(
+        &self,
+        id: &str,
+        name: &str,
+        subtype: Option<&str>,
+        category: Option<&str>,
+    ) -> Vec<Argument> {
+        let mut arguments = vec![
+            Argument::Id(id.into()),
+            Argument::ExpectedKind(expected_kind(name, subtype)),
+        ];
         if let Some(other) = self
             .indexes
             .iter()
@@ -340,10 +399,11 @@ impl Checker<'_> {
             .indexes
             .iter()
             .filter_map(|index| index.get(name))
-            .flat_map(|ids| ids.keys())
-            .filter(|candidate| {
-                candidate.len().abs_diff(id.len()) <= 2 && self.known(name, subtype, candidate)
+            .flatten()
+            .filter(|(candidate, types)| {
+                candidate.len().abs_diff(id.len()) <= 2 && matches_subtype(types, subtype)
             })
+            .map(|(candidate, _)| candidate)
             .chain(
                 category
                     .and_then(|c| self.aliases.get(c))
@@ -357,9 +417,10 @@ impl Checker<'_> {
         {
             arguments.push(Argument::SuggestedId(suggestion.clone()));
         }
-        Some(Missing {
-            span: start..start + id.len(),
-            arguments,
-        })
+        arguments
     }
+}
+
+fn expected_kind(name: &str, subtype: Option<&str>) -> String {
+    subtype.map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
 }

@@ -61,7 +61,10 @@ impl Pattern<'_> {
         if !self.files.matches_path(path) {
             return;
         }
-        let names = definitions.enum_members.get_mut(self.name).unwrap();
+        let names = definitions
+            .enum_members
+            .entry(self.name.into())
+            .or_default();
         let declarations = definitions
             .enum_declarations
             .entry(self.name.into())
