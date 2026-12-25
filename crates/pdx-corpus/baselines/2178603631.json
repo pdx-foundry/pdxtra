@@ -10,8 +10,8 @@
           "field-name": "<resource>"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -22,8 +22,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -34,8 +34,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -46,8 +46,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -58,8 +58,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -70,8 +70,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -82,8 +82,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -94,8 +94,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -106,8 +106,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -118,8 +118,8 @@
           "field-name": "SWAP_STATE"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -130,8 +130,8 @@
           "field-name": "flags"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/star_classes/aot_starclasses.txt",
@@ -142,8 +142,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "common/star_classes/aot_starclasses.txt",
@@ -154,8 +154,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "events/!!_aot_planet_destruction_events.txt",
@@ -166,8 +166,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
     }
   ]
 }

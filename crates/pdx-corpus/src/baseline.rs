@@ -47,6 +47,8 @@ enum Defect {
     Rule,
     #[serde(rename = "tool-defect")]
     Tool,
+    #[serde(rename = "unresolved")]
+    Unresolved,
 }
 
 #[derive(Default)]
@@ -269,9 +271,13 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         let problem = match &review {
             None => Some("unexpected"),
             Some((None, _)) => Some("unclassified"),
-            Some((Some(Defect::Tool), link))
+            Some((Some(Defect::Tool | Defect::Unresolved), link))
                 if !link.as_deref().is_some_and(|s| {
-                    s.starts_with("https://linear.app/") && s.contains("/issue/")
+                    s.strip_prefix("https://linear.app/")
+                        .and_then(|path| path.split_once("/issue/"))
+                        .is_some_and(|(workspace, issue)| {
+                            !workspace.is_empty() && issue.starts_with(char::is_alphanumeric)
+                        })
                 }) =>
             {
                 Some("missing Linear issue")
@@ -292,6 +298,20 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         let (class, link) = review.unwrap_or_default();
         rows.push(Row { key, class, link });
     }
+    let (mut inputs, mut rules, mut tools, mut unresolved, mut unclassified) = (0, 0, 0, 0, 0);
+    for row in &rows {
+        match row.class {
+            Some(Defect::Input) => inputs += 1,
+            Some(Defect::Rule) => rules += 1,
+            Some(Defect::Tool) => tools += 1,
+            Some(Defect::Unresolved) => unresolved += 1,
+            None => unclassified += 1,
+        }
+    }
+    println!(
+        "Rows {} | input-defect {inputs} | rule-defect {rules} | tool-defect {tools} | unresolved {unresolved} | unclassified {unclassified}",
+        input.id
+    );
     if write {
         let updated = Baseline {
             identity: input.identity.clone(),
