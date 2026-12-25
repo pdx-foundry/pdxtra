@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+pdx-localization = { path = "../pdx-localization" }
 toml_edit = "0.25"
 pdxscript.workspace = true
 pdx-analysis = { path = "../pdx-analysis" }

@@ -1,4 +1,8 @@
-use std::{collections::BTreeMap, fs, io, path::Path};
+use std::{
+    collections::{BTreeMap, HashSet},
+    fs, io,
+    path::Path,
+};
 
 use pdx_analysis::{Argument, Database, File, Project, definitions, diagnostics, parse};
 use serde::{Deserialize, Serialize};
@@ -57,6 +61,8 @@ struct Scan {
     db: Database,
     files: Vec<File>,
     parse_time: Duration,
+    localization_files: usize,
+    languages: BTreeMap<String, HashSet<String>>,
 }
 
 fn collect(root: &Path, dir: &Path, scan: &mut Scan) -> io::Result<()> {
@@ -68,19 +74,50 @@ fn collect(root: &Path, dir: &Path, scan: &mut Scan) -> io::Result<()> {
             collect(root, &path, scan)?;
             continue;
         }
+        let relative = path.strip_prefix(root).unwrap();
+        if kind.is_file() && pdx_localization::is_localization(relative) {
+            check_localization(relative, &fs::read(&path)?, scan);
+            continue;
+        }
         if !kind.is_file()
+            || relative.starts_with("localisation")
             || !path
                 .extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("txt"))
         {
             continue;
         }
-        let relative = path.strip_prefix(root).unwrap();
         let bytes = fs::read(&path)
             .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", relative.display())))?;
         check_script(relative, &bytes, scan)?;
     }
     Ok(())
+}
+
+fn check_localization(relative: &Path, bytes: &[u8], scan: &mut Scan) {
+    scan.localization_files += 1;
+    let mut record = |code: &str, offset: usize| {
+        scan.keys.push(Key {
+            path: relative.to_string_lossy().replace('\\', "/"),
+            line: 1 + bytes[..offset].iter().filter(|&&b| b == b'\n').count(),
+            code: code.into(),
+            arguments: vec![],
+        })
+    };
+    let source = match str::from_utf8(bytes) {
+        Ok(source) => source,
+        Err(error) => return record("invalid-utf8", error.valid_up_to()),
+    };
+    let result = pdx_localization::read(relative, source);
+    for (problem, range) in result.diagnostics {
+        record(pdx_analysis::Code::from(problem).as_str(), range.start);
+    }
+    for entry in result.entries {
+        scan.languages
+            .entry(entry.key.language.to_owned())
+            .or_default()
+            .insert(entry.key.name.to_owned());
+    }
 }
 
 fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()> {
@@ -235,7 +272,31 @@ fn analyze(scan: &mut Scan) {
     }
 }
 
+fn read_localization(input: &Input, scan: &mut Scan) -> io::Result<()> {
+    let start = Instant::now();
+    let localization = input.root.join("localisation");
+    if localization.try_exists()? {
+        collect(&input.root, &localization, scan)?;
+    }
+    println!(
+        "Time reading localization {} | {} files | {:.3}s",
+        input.id,
+        scan.localization_files,
+        start.elapsed().as_secs_f64()
+    );
+    for (language, keys) in std::mem::take(&mut scan.languages) {
+        println!("Localization {language} {} keys", keys.len());
+    }
+    Ok(())
+}
+
 pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
+    let mut scan = Scan::default();
+    if input.id == "1419304439" {
+        // Report available dependency keys without baselining its diagnostics.
+        read_localization(input, &mut scan)?;
+        return Ok(true);
+    }
     let file = dir.join(format!("{}.json", input.id));
     let baseline: Baseline = match fs::read(&file) {
         Ok(bytes) => serde_json::from_slice(&bytes)?,
@@ -249,7 +310,6 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         eprintln!("{}: inputs changed", input.id);
         return Ok(false);
     }
-    let mut scan = Scan::default();
     for folder in [
         "common",
         "events",
@@ -268,7 +328,8 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         scan.files.len(),
         scan.parse_time.as_secs_f64()
     );
-    let start = std::time::Instant::now();
+    read_localization(input, &mut scan)?;
+    let start = Instant::now();
     analyze(&mut scan);
     println!(
         "Time checking {} | {:.3}s",

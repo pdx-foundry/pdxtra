@@ -55,3 +55,47 @@ fn loads_nested_inline_scripts_without_registry_rules() {
     let project = load(&db, &root, Default::default()).unwrap();
     assert_eq!(project.files(&db).len(), 1);
 }
+
+#[test]
+fn collects_only_localization_yaml_and_reports_relative_paths() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("descriptor.mod"), "").unwrap();
+    let dir = root.join("localisation/replace/sub");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("a_l_english.yml"), "l_english:\n a:0 \"text\"").unwrap();
+    fs::write(dir.join("skip.yaml"), "").unwrap();
+    fs::write(root.join("skip.yml"), "").unwrap();
+    let db = Database::default();
+    let project = load(&db, root, pdx_rules::bundled()).unwrap();
+    assert_eq!(project.files(&db).len(), 1);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::LocalizationMissingBom);
+    assert_eq!(
+        errors[0].location.path,
+        std::path::Path::new("localisation/replace/sub/a_l_english.yml")
+    );
+    assert!(pdx_analysis::checked_mod(&db, project).is_none());
+}
+
+#[test]
+fn multiple_languages_warn_without_blocking_builds() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("descriptor.mod"), "").unwrap();
+    fs::create_dir(root.join("localisation")).unwrap();
+    fs::write(
+        root.join("localisation/echo_l_french_l_english.yml"),
+        "﻿l_french:\n key:0 \"Bonjour\"\nl_english:\n key:0 \"Hello\"",
+    )
+    .unwrap();
+    let db = Database::default();
+    let project = load(&db, root, pdx_rules::bundled()).unwrap();
+    let warnings = diagnostics(&db, project);
+    assert_eq!(warnings.len(), 1);
+    assert_eq!(warnings[0].severity, Severity::Warning);
+    assert_eq!(warnings[0].code, Code::LocalizationMultipleLanguages);
+    assert!(warnings[0].arguments.is_empty());
+    assert!(pdx_analysis::checked_mod(&db, project).is_some());
+}

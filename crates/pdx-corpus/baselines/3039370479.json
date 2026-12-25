@@ -1,4 +1,13 @@
 {
   "identity": "Precursor Selection | Workshop 3039370479 | manifest 1934189625238953775 | version 3.9.1",
-  "rows": []
+  "rows": [
+    {
+      "path": "localisation/braz_por/PreSelect_l_braz_por.yml",
+      "line": 1,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    }
+  ]
 }

@@ -83,7 +83,36 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let definitions = crate::definitions(db, project);
     let mut results = definitions.diagnostics.clone();
     crate::registry::fields::check(definitions, project.rules(db), &mut results);
+    for &file in files {
+        let path = file.path(db);
+        if pdx_localization::is_localization(path) {
+            results.extend_from_slice(localization_diagnostics(db, file));
+        }
+    }
     crate::registry::inline::group(results)
+}
+
+#[salsa::tracked(returns(ref))]
+fn localization_diagnostics(db: &dyn Database, file: File) -> Vec<Diagnostic> {
+    let path = file.path(db);
+    pdx_localization::read(path, file.text(db))
+        .diagnostics
+        .into_iter()
+        .map(|(problem, range)| Diagnostic {
+            code: problem.into(),
+            severity: if problem == pdx_localization::Problem::MultipleLanguages {
+                Severity::Warning
+            } else {
+                Severity::Error
+            },
+            location: Location {
+                path: path.clone(),
+                range,
+            },
+            arguments: vec![],
+            related: vec![],
+        })
+        .collect()
 }
 
 /// A plan borrowed from the same database revision as its diagnostics.

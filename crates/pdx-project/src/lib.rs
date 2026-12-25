@@ -82,7 +82,8 @@ fn collect_plain(
             {
                 continue;
             }
-            if path.starts_with("common/inline_scripts")
+            if path.starts_with("localisation")
+                || path.starts_with("common/inline_scripts")
                 || Path::new("common/inline_scripts").starts_with(&path)
                 || rules
                     .kinds
@@ -94,8 +95,9 @@ fn collect_plain(
             }
         } else if ty.is_file()
             && path.extension().is_none_or(|ext| ext != "pdx")
-            && ((path.starts_with("common/inline_scripts")
-                && path.extension().is_some_and(|ext| ext == "txt"))
+            && (pdx_localization::is_localization(&path)
+                || (path.starts_with("common/inline_scripts")
+                    && path.extension().is_some_and(|ext| ext == "txt"))
                 || rules
                     .kinds
                     .values()

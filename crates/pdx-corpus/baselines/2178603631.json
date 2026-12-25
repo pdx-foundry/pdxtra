@@ -491,6 +491,78 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "localisation/german/aot_00_events_l_german.yml",
+      "line": 158,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 3,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 5,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 6,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 7,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 8,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 9,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 10,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/aot_00_startup_events_l_russian.yml",
+      "line": 11,
+      "code": "malformed-localization-entry",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
     }
   ]
 }

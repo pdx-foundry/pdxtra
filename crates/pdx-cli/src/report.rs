@@ -102,6 +102,16 @@ impl Report {
 fn message(d: &Diagnostic) -> String {
     use Code::*;
     match d.code {
+        LocalizationMissingBom => "Add a UTF-8 byte-order mark at the start of the file.".into(),
+        LocalizationLanguageMismatch => {
+            "Move this section to a file with its language marker in the filename.".into()
+        }
+        LocalizationBeforeHeader => "Add a language header before this entry.".into(),
+        LocalizationMalformedEntry => {
+            "Expected a key, colon, optional decimal version and quoted text.".into()
+        }
+        LocalizationMultipleLanguages => "Use a separate file for each language.".into(),
+
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }

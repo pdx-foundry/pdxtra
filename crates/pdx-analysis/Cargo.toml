@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+pdx-localization = { path = "../pdx-localization" }
 pdxscript.workspace = true
 pdx-rules = { path = "../pdx-rules" }
 salsa = { version = "0.29", default-features = false, features = ["macros", "inventory"] }

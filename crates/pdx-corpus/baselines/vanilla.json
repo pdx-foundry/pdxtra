@@ -5811,6 +5811,94 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 1,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 12,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 12,
+      "code": "multiple-localization-languages",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 23,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 34,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 45,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 56,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 67,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 78,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 89,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/languages.yml",
+      "line": 100,
+      "code": "localization-language-mismatch",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
     }
   ]
 }

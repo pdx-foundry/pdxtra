@@ -85,7 +85,7 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
     };
     for &file in project.files(db) {
         let path = file.path(db);
-        if inline::script_name(path).is_some() {
+        if pdx_localization::is_localization(path) || inline::script_name(path).is_some() {
             continue;
         }
         let augmented_file = crate::engine::is_augmented(path);
