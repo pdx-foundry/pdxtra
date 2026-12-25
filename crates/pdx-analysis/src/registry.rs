@@ -10,6 +10,7 @@ use salsa::Database;
 pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
+mod enums;
 mod plain;
 mod subtypes;
 
@@ -68,6 +69,8 @@ pub struct Definitions {
     pub items: Vec<Arc<Item>>,
     /// Kind, then game id. Retain duplicate declarations in source order.
     pub index: BTreeMap<String, BTreeMap<String, Vec<Arc<Item>>>>,
+    pub enum_members: enums::Members,
+    pub(crate) enum_declarations: BTreeMap<String, std::collections::HashSet<Location>>,
     pub output: OutputPlan,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -76,6 +79,12 @@ pub struct Definitions {
 pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
     let mut result = Definitions::default();
     let rules = project.rules(db);
+    let patterns = enums::patterns(rules);
+    for pattern in &patterns {
+        result
+            .enum_members
+            .insert(pattern.name.into(), BTreeSet::new());
+    }
     let mut expander = inline::Expander {
         db,
         project,
@@ -105,6 +114,9 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
             .diagnostics
             .extend(crate::tree_diagnostics(path, tree));
         if !augmented_file {
+            for pattern in &patterns {
+                pattern.collect(path, tree.root(), map.as_deref(), &mut result);
+            }
             plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
         } else if path == project.entry(db) {
             augmented(&mut result, rules, path, tree.root(), map.as_ref());

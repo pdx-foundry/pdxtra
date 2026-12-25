@@ -10,6 +10,7 @@ use std::{
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Site {
+    complex_enum: bool,
     kind: String,
     edit: Location,
     report: Location,
@@ -48,6 +49,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 return None;
             }
             Some(Site {
+                complex_enum: reference.complex_enum,
                 kind: reference.expected,
                 edit,
                 report,
@@ -113,12 +115,24 @@ fn project(db: &Database, files: Vec<File>) -> Project {
 pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
     // Keep the reference sample stable when adding scripted call sites.
-    let (calls, other) = references(db, p)
+    let (enums, rest): (Vec<_>, Vec<_>) = references(db, p)
+        .into_iter()
+        .partition(|site| site.complex_enum);
+    let enums = select(enums, seed);
+    let (calls, other) = rest
         .into_iter()
         .partition(|site| matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect"));
     let sites = select(other, seed);
     let calls = select(calls, seed);
-    let count = sites.len() + calls.len();
+    let count = sites.len() + calls.len() + enums.len();
+    let enums_passed = check(
+        db,
+        p,
+        input.id,
+        "complex-enum",
+        Code::UnknownReference,
+        enums,
+    );
     let passed = check(db, p, input.id, "reference", Code::UnknownReference, sites);
     let calls_passed = check(
         db,
@@ -133,12 +147,15 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         input.id,
         start.elapsed().as_secs_f64()
     );
-    passed && calls_passed
+    passed && calls_passed && enums_passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
     let mut suffix = "_pdx_missing".to_owned();
-    while ids.clone().any(|id| id.ends_with(&suffix)) {
+    while ids
+        .clone()
+        .any(|id| id.to_ascii_lowercase().ends_with(&suffix))
+    {
         suffix.push('x');
     }
     suffix
@@ -162,7 +179,10 @@ fn check(
         .libraries(db)
         .flat_map(|facts| facts.ids.values())
         .flat_map(|ids| ids.keys());
-    let suffix = unused_suffix(local.chain(external));
+    let members = std::iter::once(&definitions(db, p).enum_members)
+        .chain(p.libraries(db).map(|f| &f.enum_members))
+        .flat_map(|m| m.values().flatten());
+    let suffix = unused_suffix(local.chain(external).chain(members));
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)

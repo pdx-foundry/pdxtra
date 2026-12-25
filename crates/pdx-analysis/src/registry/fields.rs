@@ -21,6 +21,21 @@ pub(crate) fn check(
     let indexes: Vec<_> = std::iter::once(&local)
         .chain(libraries.iter().map(|facts| &facts.ids))
         .collect();
+    let mut enums = BTreeMap::new();
+    if complete {
+        for members in std::iter::once(&definitions.enum_members)
+            .chain(libraries.iter().map(|f| &f.enum_members))
+        {
+            for (name, names) in members {
+                if !names.is_empty() && rules.complex_enums.contains_key(name) {
+                    enums
+                        .entry(name.as_str())
+                        .or_insert_with(BTreeMap::new)
+                        .extend(names.iter().map(|s| (s.to_ascii_lowercase(), s)));
+                }
+            }
+        }
+    }
     for (kind, ids) in &definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
@@ -35,6 +50,7 @@ pub(crate) fn check(
                 sites: sites.as_deref_mut(),
                 rules,
                 indexes: &indexes,
+                enums: &enums,
                 complete,
                 default: rules.kinds[kind]
                     .severity
@@ -221,6 +237,7 @@ struct Checker<'a> {
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
+    enums: &'a BTreeMap<&'a str, BTreeMap<String, &'a String>>,
     indexes: &'a [&'a references::Index],
     complete: bool,
     default: Severity,
@@ -263,18 +280,22 @@ impl<'r> Checker<'r> {
                 reference,
                 suffix,
             } => self.computed(reference, references::inner_id(key, prefix, suffix)?),
-            Expression::Enum(name) => Some(
-                if self
-                    .rules
-                    .enums
-                    .get(name)
-                    .is_some_and(|values| values.iter().any(|v| v.eq_ignore_ascii_case(key)))
-                {
-                    Known
-                } else {
-                    Shape
-                },
-            ),
+            Expression::Enum(name) => {
+                Some(
+                    if self
+                        .enums
+                        .get(name.as_str())
+                        .is_some_and(|m| m.contains_key(&key.to_ascii_lowercase()))
+                        || self.rules.enums.get(name).is_some_and(|values| {
+                            values.iter().any(|v| v.eq_ignore_ascii_case(key))
+                        })
+                    {
+                        Known
+                    } else {
+                        Shape
+                    },
+                )
+            }
             Expression::Kind { name, subtype } => {
                 let known = self.known(name, subtype.as_deref(), key);
                 Some(if known { Known } else { Shape })
@@ -420,7 +441,7 @@ impl<'r> Checker<'r> {
                 );
             }
             if self.complete {
-                self.entry_references(entry, rule);
+                self.entry_references(entry, rule, &forms);
             }
             let rule = resolve(self.rules, rule);
             if matches!(rule.value, RuleValue::Block(_)) {

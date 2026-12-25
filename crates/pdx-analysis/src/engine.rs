@@ -24,6 +24,7 @@ pub struct File {
 pub struct Facts {
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
+    pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     pub inline_scripts: std::collections::BTreeSet<String>,
 }
 
@@ -35,6 +36,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
             crate::definitions(db, project),
             true,
         ),
+        enum_members: crate::definitions(db, project).enum_members.clone(),
         inline_scripts: crate::registry::inline::scripts(db, project)
             .into_keys()
             .collect(),
@@ -117,6 +119,7 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedReference {
+    pub complex_enum: bool,
     pub expected: String,
     pub id: String,
     pub origin: crate::Origin,
@@ -125,14 +128,23 @@ pub struct ResolvedReference {
 /// Collect successful checks only on demand, without retaining them on every edit.
 pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
     let mut sites = Vec::new();
+    let definitions = crate::definitions(db, project);
     crate::registry::fields::check(
-        crate::definitions(db, project),
+        definitions,
         project.rules(db),
         project.checks_references(db),
         project.libraries(db).collect(),
         &mut Vec::new(),
         Some(&mut sites),
     );
+    // Editing a declaration also adds the replacement to the enum.
+    sites.retain(|site| {
+        !site.complex_enum
+            || !definitions
+                .enum_declarations
+                .get(&site.expected)
+                .is_some_and(|locations| locations.contains(&site.origin.source))
+    });
     sites
 }
 

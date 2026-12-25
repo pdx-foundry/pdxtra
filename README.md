@@ -96,7 +96,7 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
-The runner extracts IDs, subtypes and inline script paths once from vanilla
+The runner extracts IDs, subtypes, complex enum members and inline script paths once from vanilla
 and supplies them to all four mods. Acquisition of Technology also receives
 the facts of Ancient Cache of Technologies. The dependency contributes no
 baseline rows. The report includes the time to extract vanilla facts.
@@ -105,7 +105,10 @@ The command parses `.txt` files under `common`, `events`, `flags`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one
 registry kind, how many match none, and how many definitions it found per
-kind. The inline script report counts expansions (including nested calls),
+kind. The report also counts distinct local members of each complex enum
+after inline script expansion. The checker skips asset directories and checks
+membership only when the project or a library supplies members.
+The inline script report counts expansions (including nested calls),
 distinct source sites expanded at least once, unresolved calls by reason,
 and definitions inserted by calls. Only scripts in the current project
 under `common/inline_scripts` can expand. The report counts calls to
@@ -139,7 +142,9 @@ The default seed is 81. Use another unsigned 64-bit integer to sample other
 sites. For vanilla and each checked mod, the runner sorts resolved sites by
 expected kind (including subtype), path and byte range, then selects one
 site per kind. The `scripted-call` family samples scripted trigger and effect
-keys separately so it does not change the seeded `reference` sample.
+keys separately. The `complex-enum` family samples one reference per enum,
+excluding declarations and values that also accept any scalar. Each family
+uses the same seed independently.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 
