@@ -1,0 +1,1 @@
+country_event: event = { id = test.1 is_triggered_only = yes hide_window = yes location = root }

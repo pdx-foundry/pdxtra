@@ -373,7 +373,11 @@ impl<'r> Checker<'r> {
             {
                 self.report(
                     span.clone(),
-                    Code::DuplicateField,
+                    if rule.cardinality.max == Some(0) {
+                        Code::ForbiddenField
+                    } else {
+                        Code::DuplicateField
+                    },
                     self.severity(rule, rule.cardinality.soft_max),
                     vec![Argument::FieldName(name.into())],
                     (field.count > 1)

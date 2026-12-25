@@ -528,3 +528,34 @@ fn inline_scripts_can_select_a_subtype_in_either_order() {
     }
     assert_eq!(check_fields("show_prereqs = yes").len(), 1);
 }
+
+#[test]
+fn a_field_with_no_allowed_use_is_forbidden_even_when_repeated() {
+    let rules: Arc<Rules> = Rules::load(&[(
+        "test.cwt",
+        "types = { type[test] = {} }
+        test = {
+            ## severity = info
+            ## cardinality = 0..0
+            never = int
+            ## cardinality = 0..1
+            once = int
+        }",
+    )])
+    .unwrap()
+    .into();
+    let errors = check(
+        "mod.pdx",
+        "x: test = { never = 1 never = 2 once = 1 once = 2 }",
+        rules,
+    );
+    let found: Vec<_> = errors.iter().map(|d| (d.code, d.severity)).collect();
+    assert_eq!(
+        found,
+        [
+            (Code::ForbiddenField, Severity::Info),
+            (Code::ForbiddenField, Severity::Info),
+            (Code::DuplicateField, Severity::Error)
+        ]
+    );
+}

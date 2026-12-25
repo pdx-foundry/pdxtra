@@ -44,6 +44,7 @@ diagnostic_codes! {
     MissingRegistryMarker => "missing-registry-marker",
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",
+    ForbiddenField => "forbidden-field",
     UnknownField => "unknown-field",
     UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",

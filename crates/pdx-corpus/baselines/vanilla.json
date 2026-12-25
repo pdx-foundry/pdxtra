@@ -58450,7 +58450,7 @@
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
       "line": 4654,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58708,7 +58708,7 @@
     {
       "path": "events/astral_planes_situation_events.txt",
       "line": 84,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58720,7 +58720,7 @@
     {
       "path": "events/astral_planes_situation_events.txt",
       "line": 205,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58732,7 +58732,7 @@
     {
       "path": "events/astral_planes_situation_events.txt",
       "line": 254,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58744,7 +58744,7 @@
     {
       "path": "events/astral_planes_situation_events.txt",
       "line": 284,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58975,7 +58975,7 @@
     {
       "path": "events/colony_events_3.txt",
       "line": 4942,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58987,7 +58987,7 @@
     {
       "path": "events/colony_events_3.txt",
       "line": 5114,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -58999,7 +58999,7 @@
     {
       "path": "events/colony_events_3.txt",
       "line": 9820,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -59011,7 +59011,7 @@
     {
       "path": "events/colony_events_3.txt",
       "line": 10441,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -59689,7 +59689,7 @@
     {
       "path": "events/faction_events.txt",
       "line": 381,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -59701,7 +59701,7 @@
     {
       "path": "events/faction_events.txt",
       "line": 383,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "picture"
@@ -59713,7 +59713,7 @@
     {
       "path": "events/faction_events.txt",
       "line": 384,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "show_sound"
@@ -59881,7 +59881,7 @@
     {
       "path": "events/first_contact_dlc_events.txt",
       "line": 7982,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -59893,7 +59893,7 @@
     {
       "path": "events/first_contact_dlc_events.txt",
       "line": 8070,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -60262,7 +60262,7 @@
     {
       "path": "events/grand_archive_events.txt",
       "line": 6775,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -60298,7 +60298,7 @@
     {
       "path": "events/infernals_1_events.txt",
       "line": 1573,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "picture"
@@ -60310,7 +60310,7 @@
     {
       "path": "events/infernals_1_events.txt",
       "line": 1574,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "show_sound"
@@ -60322,7 +60322,7 @@
     {
       "path": "events/infernals_1_events.txt",
       "line": 1799,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -60334,7 +60334,7 @@
     {
       "path": "events/infernals_1_events.txt",
       "line": 1800,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "show_sound"
@@ -60346,7 +60346,7 @@
     {
       "path": "events/infernals_1_events.txt",
       "line": 4264,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -60412,7 +60412,7 @@
     {
       "path": "events/infernals_crisis_events.txt",
       "line": 987,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -60424,7 +60424,7 @@
     {
       "path": "events/infernals_crisis_events.txt",
       "line": 1069,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61189,7 +61189,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 14,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61201,7 +61201,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 45,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61213,7 +61213,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 78,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61225,7 +61225,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 110,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61237,7 +61237,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 143,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61249,7 +61249,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1010,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61261,7 +61261,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1047,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61273,7 +61273,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1210,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61285,7 +61285,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1231,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61297,7 +61297,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1563,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61309,7 +61309,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1582,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61321,7 +61321,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1658,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61333,7 +61333,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1678,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61345,7 +61345,7 @@
     {
       "path": "events/machine_age_events_2.txt",
       "line": 1877,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -61405,7 +61405,7 @@
     {
       "path": "events/namarian_events.txt",
       "line": 14,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -62800,7 +62800,7 @@
     {
       "path": "events/on_action_events_2.txt",
       "line": 3092,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "show_sound"
@@ -63316,7 +63316,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 2533,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63328,7 +63328,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 2567,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63340,7 +63340,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 2591,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63352,7 +63352,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 3061,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63364,7 +63364,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 3085,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63376,7 +63376,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 3765,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63388,7 +63388,7 @@
     {
       "path": "events/origin_events_grand_archive.txt",
       "line": 3789,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -63967,7 +63967,7 @@
     {
       "path": "events/paragon_events.txt",
       "line": 724,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -64396,7 +64396,7 @@
     {
       "path": "events/precursor_events_cosmic_storms.txt",
       "line": 1038,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65548,7 +65548,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 1502,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65560,7 +65560,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 1879,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65572,7 +65572,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 2179,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65584,7 +65584,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 2563,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65635,7 +65635,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 5571,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65647,7 +65647,7 @@
     {
       "path": "events/situation_events.txt",
       "line": 5636,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65722,7 +65722,7 @@
     {
       "path": "events/strange_worlds_events.txt",
       "line": 129,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -65899,7 +65899,7 @@
     {
       "path": "events/strange_worlds_observation_events.txt",
       "line": 674,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "picture"
@@ -66046,7 +66046,7 @@
     {
       "path": "events/uplifting_events.txt",
       "line": 404,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
