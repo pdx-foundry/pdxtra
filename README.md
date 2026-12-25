@@ -143,8 +143,9 @@ sites. For vanilla and each checked mod, the runner sorts resolved sites by
 expected kind (including subtype), path and byte range, then selects one
 site per kind. The `scripted-call` family samples scripted trigger and effect
 keys separately. The `complex-enum` family samples one reference per enum,
-excluding declarations and values that also accept any scalar. Each family
-uses the same seed independently.
+excluding declarations, values that also accept any scalar, and edits that
+change several enum references at once. Each family uses the same seed
+independently.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 

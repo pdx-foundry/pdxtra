@@ -22,7 +22,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         .iter()
         .map(|f| (f.path(db), f.text(db)))
         .collect();
-    resolved_references(db, project)
+    let mut sites: Vec<_> = resolved_references(db, project)
         .into_iter()
         .filter_map(|reference| {
             let report = reference.origin.source;
@@ -55,7 +55,17 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 report,
             })
         })
-        .collect()
+        .collect();
+    // One inline argument can supply several tags. Such an edit cannot
+    // produce the single diagnostic required by an enum mutation.
+    let mut uses = HashMap::new();
+    for site in &sites {
+        if site.complex_enum {
+            *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
+        }
+    }
+    sites.retain(|site| !site.complex_enum || uses[&site.edit] == 1);
+    sites
 }
 
 fn argument_range(source: &str, param: &str, id: &str) -> Option<std::ops::Range<usize>> {
@@ -301,6 +311,34 @@ mod tests {
     fn fixture(db: &Database, ids: &str) -> Project {
         let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
         project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn shared_inline_arguments_are_not_single_enum_edits() {
+        let db = Database::default();
+        let files = [
+            ("common/job_tags/tags.txt", "food minerals"),
+            (
+                "common/pop_jobs/test.txt",
+                "inline_script = { script = jobs tag = food }",
+            ),
+            (
+                "common/inline_scripts/jobs.txt",
+                "a = { tags = { $tag$ minerals } } b = { tags = { $tag$ } }",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = project(&db, files);
+        assert_eq!(resolved_references(&db, p).len(), 3);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].kind, "job_tag");
+        assert_eq!(
+            sites[0].edit.path.to_str(),
+            Some("common/inline_scripts/jobs.txt")
+        );
     }
 
     #[test]
