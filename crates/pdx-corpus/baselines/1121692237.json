@@ -10,8 +10,8 @@
           "field-name": "custom_tooltip"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/buildings/giga_buildings.txt",
@@ -22,8 +22,8 @@
           "field-name": "capital_tier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/buildings/giga_frameworld_buildings.txt",
@@ -34,8 +34,8 @@
           "field-name": "capital_tier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -46,8 +46,8 @@
           "field-name": "scope"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -58,8 +58,8 @@
           "field-name": "possible"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -70,8 +70,8 @@
           "field-name": "button_clickable"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -82,8 +82,8 @@
           "field-name": "name"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -94,8 +94,8 @@
           "field-name": "tooltip"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -106,8 +106,8 @@
           "field-name": "icon"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -118,8 +118,8 @@
           "field-name": "icon_selected"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -130,8 +130,8 @@
           "field-name": "activity_key"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -142,8 +142,8 @@
           "field-name": "context_menu_name"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -154,8 +154,8 @@
           "field-name": "progress_activity_key"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -166,8 +166,8 @@
           "field-name": "required_progress"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/component_templates/giga_war_moon_components.txt",
@@ -178,8 +178,8 @@
           "field-name": "ship_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_elysium.txt",
@@ -190,8 +190,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_elysium.txt",
@@ -202,8 +202,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -214,8 +214,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -226,8 +226,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -238,8 +238,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -250,8 +250,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -262,8 +262,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -274,8 +274,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -286,8 +286,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -298,8 +298,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -310,8 +310,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -322,8 +322,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -334,8 +334,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -346,8 +346,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -358,8 +358,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -370,8 +370,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -382,8 +382,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -394,8 +394,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -406,8 +406,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -418,8 +418,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -430,8 +430,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -442,8 +442,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -454,8 +454,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -466,8 +466,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_planets.txt",
@@ -478,8 +478,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -490,8 +490,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -502,8 +502,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -514,8 +514,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -526,8 +526,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -538,8 +538,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -550,8 +550,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -562,8 +562,8 @@
           "field-name": "zone_slots"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -574,8 +574,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/edicts/giga_edicts.txt",
@@ -586,8 +586,8 @@
           "expected-form": "yes"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
@@ -598,8 +598,8 @@
           "expected-form": "block"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
@@ -610,8 +610,8 @@
           "expected-form": "block"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
@@ -622,8 +622,8 @@
           "expected-form": "block"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
@@ -634,8 +634,8 @@
           "field-name": "limit"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
@@ -654,8 +654,8 @@
           "field-name": "icon_large"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_frameworld.txt",
@@ -666,8 +666,8 @@
           "field-name": "entity_scale"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_frameworld.txt",
@@ -678,8 +678,8 @@
           "field-name": "entity_scale"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_maginot_planet_class.txt",
@@ -690,8 +690,8 @@
           "field-name": "district_set"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_planet_classes.txt",
@@ -702,8 +702,8 @@
           "field-name": "icon_large"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_planet_classes.txt",
@@ -714,8 +714,8 @@
           "field-name": "district_set"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_planet_classes.txt",
@@ -726,8 +726,8 @@
           "field-name": "icon_large"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_planet_classes.txt",
@@ -738,8 +738,8 @@
           "field-name": "icon_large"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/planet_classes/giga_planet_classes.txt",
@@ -750,8 +750,8 @@
           "field-name": "icon_large"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/pop_jobs/giga_virtual_jobs.txt",
@@ -762,8 +762,8 @@
           "field-name": "pop_group_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/relics/giga_catalyst_relics.txt",
@@ -774,8 +774,8 @@
           "field-name": "possible"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/relics/giga_catalyst_relics.txt",
@@ -786,8 +786,8 @@
           "field-name": "possible"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/scripted_effects/giga_frameworld_general_effects.txt",
@@ -798,8 +798,8 @@
           "expected-form": "yes"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
@@ -810,8 +810,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
@@ -822,8 +822,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
@@ -834,8 +834,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
@@ -846,8 +846,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/ship_sizes/giga_hypersiphon_ships.txt",
@@ -858,8 +858,8 @@
           "field-name": "is_space_station"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/solar_system_initializers/giga_aeternum_initializers.txt",
@@ -870,8 +870,8 @@
           "field-name": "id"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/special_projects/giga_blokkat_projects.txt",
@@ -882,8 +882,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -894,8 +894,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -906,8 +906,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -918,8 +918,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -930,8 +930,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -942,8 +942,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -954,8 +954,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -966,8 +966,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -978,8 +978,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -990,8 +990,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1002,8 +1002,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1014,8 +1014,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1026,8 +1026,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1038,8 +1038,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1050,8 +1050,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1062,8 +1062,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1074,8 +1074,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1086,8 +1086,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1098,8 +1098,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1110,8 +1110,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1122,8 +1122,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1134,8 +1134,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1146,8 +1146,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1158,8 +1158,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1170,8 +1170,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1182,8 +1182,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1194,8 +1194,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1206,8 +1206,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1218,8 +1218,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1230,8 +1230,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1242,8 +1242,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1254,8 +1254,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1266,8 +1266,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1278,8 +1278,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1290,8 +1290,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1302,8 +1302,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1314,8 +1314,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1326,8 +1326,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1338,8 +1338,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1350,8 +1350,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1362,8 +1362,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1374,8 +1374,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1386,8 +1386,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1398,8 +1398,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1410,8 +1410,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1422,8 +1422,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1434,8 +1434,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1446,8 +1446,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1458,8 +1458,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1470,8 +1470,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1482,8 +1482,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1494,8 +1494,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1506,8 +1506,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1518,8 +1518,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1530,8 +1530,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1542,8 +1542,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1554,8 +1554,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1566,8 +1566,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1578,8 +1578,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1590,8 +1590,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1602,8 +1602,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1614,8 +1614,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1626,8 +1626,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1638,8 +1638,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1650,8 +1650,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1662,8 +1662,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1674,8 +1674,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1686,8 +1686,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1698,8 +1698,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1710,8 +1710,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1722,8 +1722,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1734,8 +1734,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1746,8 +1746,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1758,8 +1758,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1770,8 +1770,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1782,8 +1782,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1794,8 +1794,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1806,8 +1806,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1818,8 +1818,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1830,8 +1830,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1842,8 +1842,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1854,8 +1854,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1866,8 +1866,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1878,8 +1878,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1890,8 +1890,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1902,8 +1902,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1914,8 +1914,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1926,8 +1926,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1938,8 +1938,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1950,8 +1950,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1962,8 +1962,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1974,8 +1974,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1986,8 +1986,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -1998,8 +1998,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2010,8 +2010,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2022,8 +2022,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2034,8 +2034,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2046,8 +2046,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2058,8 +2058,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2070,8 +2070,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2082,8 +2082,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2094,8 +2094,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2106,8 +2106,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2118,8 +2118,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2130,8 +2130,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2142,8 +2142,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2154,8 +2154,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2166,8 +2166,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2178,8 +2178,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2190,8 +2190,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2202,8 +2202,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2214,8 +2214,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2226,8 +2226,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2238,8 +2238,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2250,8 +2250,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2262,8 +2262,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2274,8 +2274,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2286,8 +2286,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2298,8 +2298,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2310,8 +2310,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2322,8 +2322,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2334,8 +2334,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2346,8 +2346,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2358,8 +2358,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2370,8 +2370,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2382,8 +2382,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2394,8 +2394,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2406,8 +2406,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2418,8 +2418,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2430,8 +2430,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2442,8 +2442,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2454,8 +2454,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2466,8 +2466,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2478,8 +2478,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2490,8 +2490,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2502,8 +2502,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2514,8 +2514,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2526,8 +2526,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2538,8 +2538,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2550,8 +2550,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2562,8 +2562,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2574,8 +2574,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2586,8 +2586,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2598,8 +2598,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2610,8 +2610,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2622,8 +2622,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2634,8 +2634,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2646,8 +2646,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2658,8 +2658,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2670,8 +2670,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2682,8 +2682,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2694,8 +2694,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2706,8 +2706,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2718,8 +2718,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2730,8 +2730,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2742,8 +2742,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2754,8 +2754,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2766,8 +2766,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2778,8 +2778,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2790,8 +2790,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2802,8 +2802,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2814,8 +2814,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2826,8 +2826,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2838,8 +2838,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2850,8 +2850,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2862,8 +2862,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2874,8 +2874,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2886,8 +2886,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2898,8 +2898,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2910,8 +2910,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2922,8 +2922,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2934,8 +2934,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2946,8 +2946,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2958,8 +2958,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2970,8 +2970,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2982,8 +2982,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -2994,8 +2994,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3006,8 +3006,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3018,8 +3018,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3030,8 +3030,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3042,8 +3042,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3054,8 +3054,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3066,8 +3066,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3078,8 +3078,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3090,8 +3090,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3102,8 +3102,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3114,8 +3114,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3126,8 +3126,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3138,8 +3138,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3150,8 +3150,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3162,8 +3162,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3174,8 +3174,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3186,8 +3186,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3198,8 +3198,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3210,8 +3210,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/0000_giga_placeholder_star_classes.txt",
@@ -3222,8 +3222,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/blokkat_star_classes.txt",
@@ -3234,8 +3234,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3246,8 +3246,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3258,8 +3258,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3270,8 +3270,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3282,8 +3282,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3294,8 +3294,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3306,8 +3306,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3318,8 +3318,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3330,8 +3330,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3342,8 +3342,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3354,8 +3354,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3366,8 +3366,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3378,8 +3378,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3390,8 +3390,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3402,8 +3402,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3414,8 +3414,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3426,8 +3426,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3438,8 +3438,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3450,8 +3450,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3462,8 +3462,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3474,8 +3474,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3486,8 +3486,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3498,8 +3498,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3510,8 +3510,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3522,8 +3522,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3534,8 +3534,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3546,8 +3546,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3558,8 +3558,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3570,8 +3570,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3582,8 +3582,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3594,8 +3594,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3606,8 +3606,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3618,8 +3618,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3630,8 +3630,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3642,8 +3642,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3654,8 +3654,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3666,8 +3666,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3678,8 +3678,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3690,8 +3690,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3702,8 +3702,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3714,8 +3714,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3726,8 +3726,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3738,8 +3738,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3750,8 +3750,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3762,8 +3762,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3774,8 +3774,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3786,8 +3786,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3798,8 +3798,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3810,8 +3810,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3822,8 +3822,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3834,8 +3834,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3846,8 +3846,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3858,8 +3858,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3870,8 +3870,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3882,8 +3882,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3894,8 +3894,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3906,8 +3906,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3918,8 +3918,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3930,8 +3930,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3942,8 +3942,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3954,8 +3954,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3966,8 +3966,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3978,8 +3978,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -3990,8 +3990,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4002,8 +4002,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4014,8 +4014,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4026,8 +4026,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4038,8 +4038,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4050,8 +4050,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4062,8 +4062,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4074,8 +4074,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4086,8 +4086,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4098,8 +4098,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4110,8 +4110,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4122,8 +4122,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4134,8 +4134,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4146,8 +4146,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4158,8 +4158,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4170,8 +4170,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4182,8 +4182,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4194,8 +4194,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4206,8 +4206,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4218,8 +4218,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4230,8 +4230,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4242,8 +4242,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4254,8 +4254,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4266,8 +4266,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4278,8 +4278,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4290,8 +4290,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4302,8 +4302,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4314,8 +4314,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4326,8 +4326,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4338,8 +4338,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4350,8 +4350,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4362,8 +4362,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4374,8 +4374,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4386,8 +4386,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4398,8 +4398,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4410,8 +4410,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4422,8 +4422,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4434,8 +4434,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4446,8 +4446,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4458,8 +4458,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4470,8 +4470,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4482,8 +4482,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4494,8 +4494,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4506,8 +4506,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4518,8 +4518,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4530,8 +4530,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4542,8 +4542,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4554,8 +4554,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4566,8 +4566,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4578,8 +4578,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4590,8 +4590,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4602,8 +4602,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4614,8 +4614,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4626,8 +4626,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4638,8 +4638,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4650,8 +4650,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4662,8 +4662,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4674,8 +4674,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4686,8 +4686,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4698,8 +4698,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4710,8 +4710,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4722,8 +4722,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4734,8 +4734,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4746,8 +4746,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4758,8 +4758,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4770,8 +4770,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4782,8 +4782,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4794,8 +4794,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4806,8 +4806,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4818,8 +4818,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4830,8 +4830,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4842,8 +4842,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4854,8 +4854,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4866,8 +4866,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4878,8 +4878,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4890,8 +4890,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4902,8 +4902,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4914,8 +4914,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4926,8 +4926,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4938,8 +4938,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4950,8 +4950,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4962,8 +4962,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4974,8 +4974,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4986,8 +4986,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -4998,8 +4998,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -5010,8 +5010,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -5022,8 +5022,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -5034,8 +5034,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_eawaf_star_classes.txt",
@@ -5046,8 +5046,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
@@ -5058,8 +5058,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
@@ -5070,8 +5070,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
@@ -5082,8 +5082,8 @@
           "field-name": "class"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
@@ -5094,8 +5094,8 @@
           "expected-form": "block"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
@@ -5106,8 +5106,8 @@
           "field-name": "spawn_odds"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/star_classes/void_birch_star_classes.txt",
@@ -5118,8 +5118,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/technology/giga_01_physics.txt",
@@ -5130,8 +5130,8 @@
           "field-name": "weight_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/technology/giga_02_society.txt",
@@ -5142,8 +5142,8 @@
           "expected-form": "enum[prereq_for_category]"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "common/technology/giga_05_weightless.txt",
@@ -5154,8 +5154,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_010_pouchkinn.txt",
@@ -5166,8 +5166,8 @@
           "field-name": "location"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
@@ -5178,8 +5178,8 @@
           "field-name": "show_sound"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
@@ -5190,8 +5190,8 @@
           "field-name": "trigger"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_018_celestial_printers.txt",
@@ -5202,8 +5202,8 @@
           "field-name": "location"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_018_celestial_printers.txt",
@@ -5214,8 +5214,8 @@
           "field-name": "location"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_027_blokkat_expand.txt",
@@ -5226,8 +5226,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_027_blokkat_expand.txt",
@@ -5238,8 +5238,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -5250,8 +5250,8 @@
           "field-name": "location"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_107_reality_code.txt",
@@ -5262,8 +5262,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_107_reality_code.txt",
@@ -5274,8 +5274,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_107_reality_code.txt",
@@ -5286,8 +5286,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_107_reality_code.txt",
@@ -5298,8 +5298,8 @@
           "expected-form": "="
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
       "path": "events/giga_giga_giga_giga_fornax_events.txt",
@@ -5310,8 +5310,8 @@
           "field-name": "pre_triggers"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-106"
     }
   ]
 }

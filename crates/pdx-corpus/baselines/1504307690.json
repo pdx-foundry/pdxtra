@@ -10,8 +10,8 @@
           "field-name": "is_hero_ship"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-108"
     },
     {
       "path": "common/ship_sizes/acot_biogenesis.txt",
@@ -22,8 +22,8 @@
           "field-name": "hero_ship_fleet_background"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-108"
     },
     {
       "path": "common/ship_sizes/acot_edi.txt",
@@ -34,8 +34,8 @@
           "field-name": "ship_modifier"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-108"
     },
     {
       "path": "common/ship_sizes/acot_paladin_ships.txt",
@@ -46,8 +46,8 @@
           "field-name": "icon"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-108"
     },
     {
       "path": "events/acot_crisis_events_2.txt",
@@ -58,8 +58,8 @@
           "field-name": "effect"
         }
       ],
-      "class": null,
-      "link": null
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-108"
     }
   ]
 }
