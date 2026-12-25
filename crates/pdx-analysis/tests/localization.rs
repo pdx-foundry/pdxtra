@@ -199,9 +199,19 @@ fn mutations_only_edit_independent_key_fields() {
         .new(&db);
     assert!(diagnostics(&db, p).is_empty());
     let sites = pdx_analysis::mutation_sites(&db, p);
-    assert_eq!(sites.len(), 1, "{sites:?}");
-    assert_eq!(sites[0].family, pdx_analysis::ReferenceFamily::Localization);
-    assert_eq!(sites[0].id, "independent");
+    let found: Vec<_> = sites
+        .iter()
+        .map(|s| (s.family.clone(), s.id.as_str()))
+        .collect();
+    // The key names the definition and the fallback accepts any text.
+    // The design is not a scope, so its edit must give a diagnostic.
+    assert_eq!(
+        found,
+        [
+            (pdx_analysis::ReferenceFamily::Localization, "probe"),
+            (pdx_analysis::ReferenceFamily::Localization, "independent"),
+        ]
+    );
 }
 
 #[test]

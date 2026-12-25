@@ -447,3 +447,25 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
     }
     assert_eq!(resolved_references(&db, p).len(), 4);
 }
+
+#[test]
+fn a_scope_alternative_accepts_only_a_scope_expression() {
+    let mut db = Database::default();
+    let source = "known: planet_class = {}
+    t: scripted_trigger = {
+        is_planet_class = known
+        is_planet_class = root.capital_scope
+        is_planet_class = event_target:saved_planet
+        is_planet_class = $CLASS$
+        is_planet_class = unknown_class
+    }";
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    project.set_complete(&mut db).to(true);
+    let names: Vec<_> = diagnostics(&db, project)
+        .iter()
+        .filter(|d| d.arguments.contains(&ExpectedKind("planet_class".into())))
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(names, ["unknown_class"]);
+}
