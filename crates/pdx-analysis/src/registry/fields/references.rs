@@ -1,5 +1,5 @@
 use super::{Checker, plain, resolve, values};
-use crate::{Argument, Code, Definitions, Item, Severity};
+use crate::{Argument, Code, Definitions, Item};
 use pdx_rules::{Expression, Rule, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Scalar, SyntaxNode, Value};
 use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
@@ -107,21 +107,21 @@ impl Checker<'_> {
             && let Some(key) = entry.key()
             && let Some(error) = self.missing(expr, key.syntax())
         {
-            self.report_missing(error);
+            self.report_missing(rule, error);
         }
         if let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value
             && let Some(Value::Scalar(value)) = entry.value()
             && let Some(error) = self.missing(expr, value.syntax())
         {
-            self.report_missing(error);
+            self.report_missing(rule, error);
         }
     }
 
-    fn report_missing(&mut self, error: Missing) {
+    fn report_missing(&mut self, rule: &Rule, error: Missing) {
         self.report(
             error.span,
             Code::UnknownReference,
-            Severity::Error,
+            self.severity(rule, false),
             error.arguments,
             vec![],
         );
@@ -149,11 +149,11 @@ impl Checker<'_> {
                 let Some(error) = self.missing(expr, node) else {
                     return;
                 };
-                first.get_or_insert(error);
+                first.get_or_insert((*rule, error));
             }
         }
-        if let Some(error) = first {
-            self.report_missing(error);
+        if let Some((rule, error)) = first {
+            self.report_missing(rule, error);
         }
     }
 

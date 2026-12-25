@@ -225,3 +225,40 @@ fn mixed_alternatives_only_check_applicable_references() {
         .collect();
     assert_eq!(errors, ["missing", "typo", "absent"]);
 }
+
+#[test]
+fn reference_severity_uses_field_overrides_and_kind_defaults() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = {
+            type[test] = { severity = warning }
+            type[technology] = {}
+        }
+        test = {
+            target = <technology>
+            keys = {
+                ## severity = info
+                <technology> = bool
+            }
+            list = {
+                ## severity = info
+                <technology>
+            }
+        }
+    "#,
+    )])
+    .unwrap();
+    let db = Database::default();
+    let source = "probe: test = { target = missing keys = { unknown = yes } list = { absent } }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let project = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert!(errors.iter().all(|d| d.code == Code::UnknownReference));
+    assert_eq!(
+        errors.iter().map(|d| d.severity).collect::<Vec<_>>(),
+        [Severity::Warning, Severity::Info, Severity::Info]
+    );
+}
