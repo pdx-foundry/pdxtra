@@ -95,7 +95,14 @@ The command parses `.txt` files under `common`, `events`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one
 registry kind, how many match none, and how many definitions it found per
-kind. It counts each event and technology subtype separately and reports
+kind. The inline script report counts expansions (including nested calls),
+distinct source sites expanded at least once, unresolved calls by reason,
+and definitions inserted by calls. Only scripts in the current project
+under `common/inline_scripts` are available. A call can expand up to 16
+levels deep and perform up to 4,096 expansions including nested calls.
+Unresolved calls keep their enclosing block uncertain for required fields.
+
+The command counts each event and technology subtype separately and reports
 how many events are both triggered and hidden. Duplicate declarations count
 separately. It checks that each lossless tree reproduces the original bytes,
 including comments and whitespace. For files accepted by the previous parser,

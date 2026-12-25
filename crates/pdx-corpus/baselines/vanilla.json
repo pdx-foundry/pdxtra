@@ -166,6 +166,30 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/component_templates/00_biogenesis_weapons.txt",
+      "line": 6642,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "tags"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_weapons.txt",
+      "line": 6806,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "tags"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
       "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
       "line": 120,
       "code": "missing-field",
@@ -538,6 +562,1893 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/inline_scripts/districts/ai_urban_district_extra_weighting.txt",
+      "line": 13,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/ai_urban_district_extra_weighting.txt",
+      "line": 14,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/enclaves/champions_forge_guardians_options.txt",
+      "line": 201,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/events/biogenesis_event_art.txt",
+      "line": 1,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "<sprite>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/events/biogenesis_event_art.txt",
+      "line": 7,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "picture"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/events/biogenesis_event_art.txt",
+      "line": 7,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "<sprite>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 2,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "localisation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 13,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "name"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 13,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "localisation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 23,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 34,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 44,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 53,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "text"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 55,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 55,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 62,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "text"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/voidlure.txt",
+      "line": 143,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "scripted_effect_cooldown_flag_desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 2,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "name"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 13,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "name"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 23,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 34,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 44,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 53,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "text"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 55,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 55,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 62,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "text"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/grand_archive/waystation_voidlure.txt",
+      "line": 145,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "scripted_effect_cooldown_flag_desc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "resources"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 375,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 382,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 389,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 398,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 407,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 433,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 444,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 454,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 464,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 483,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_pop_group_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 491,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_pop_group_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 499,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_pop_group_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 516,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_pop_group_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
+      "line": 539,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_pop_group_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_ethic_data.txt",
+      "line": 14,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "triggered_country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 6,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 14,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 22,
+      "code": "invalid-operator",
+      "arguments": [
+        {
+          "expected-form": "="
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 27,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 36,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 37,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 43,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 44,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 45,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 51,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 52,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 53,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 59,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 60,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 66,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 67,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 68,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 74,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 75,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 76,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 82,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 83,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 89,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 90,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 91,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 97,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 98,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 99,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 105,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 106,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 107,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 112,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 113,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 119,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 124,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 128,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 133,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 175,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 183,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 208,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 225,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "base"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 228,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 238,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 246,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "base"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 266,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 271,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 276,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 281,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 286,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 295,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 303,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 308,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 322,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 346,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 347,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 354,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 355,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 361,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 362,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 373,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 374,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 383,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 384,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 392,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 393,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 402,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 412,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/ideologies/ideology_reach_type_common_data.txt",
+      "line": 419,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/galactic_halls.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "scoped_name"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/galactic_halls.txt",
+      "line": 7,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "locked_module_custom_tooltip"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/advocate_faction.txt",
+      "line": 8,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "influence"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/embrace_faction.txt",
+      "line": 1,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "actions"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/extort_faction.txt",
+      "line": 1,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "actions"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/extort_faction_crowdsourcing.txt",
+      "line": 1,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "actions"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/promote_faction.txt",
+      "line": 1,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "actions"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/actions/suppress_faction.txt",
+      "line": 1,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "actions"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/ideological_swap.txt",
+      "line": 1,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "default"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/ideological_swap.txt",
+      "line": 2,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "visual_ethic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_curtain.txt",
+      "line": 3,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "visual_ethic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_curtain.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "support_weight_exponent"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_curtain.txt",
+      "line": 18,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_grand_dance.txt",
+      "line": 3,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "visual_ethic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_grand_dance.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "support_weight_exponent"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_grand_dance.txt",
+      "line": 18,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_masquerade.txt",
+      "line": 3,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "visual_ethic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_masquerade.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "support_weight_exponent"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/pop_faction_types/the_masquerade.txt",
+      "line": 18,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "country_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 9,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 17,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 25,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 33,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 41,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 49,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
+      "line": 57,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_system_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/zones/shared_betharian_zone.txt",
+      "line": 46,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_limit"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/zones/shared_rare_crystals_zone.txt",
+      "line": 40,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_limit"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/zones/shared_volatile_motes_zone.txt",
+      "line": 40,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_limit"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
       "path": "common/named_colors/01_trait_colors.txt",
       "line": 65,
       "code": "operator-less-entry",
@@ -568,6 +2479,162 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 317,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 633,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 949,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 1268,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 1451,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 1763,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 2079,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_machine_age_traditionalist.txt",
+      "line": 2395,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_manifesti.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_faction_types/00_pyrolatry.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "swappable_data"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_jobs/15_biogenesis_jobs.txt",
+      "line": 118,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/pop_jobs/15_biogenesis_jobs.txt",
+      "line": 232,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/resolutions/03_resolutions_first_contact_dlc.txt",
@@ -1764,6 +3831,294 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/zones/00_zones.txt",
+      "line": 146,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/00_zones.txt",
+      "line": 165,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/00_zones.txt",
+      "line": 269,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/00_zones.txt",
+      "line": 479,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 22,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 49,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 75,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 101,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 131,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 161,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 191,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 217,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 243,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 269,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 308,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 334,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/04_secondary_zones.txt",
+      "line": 1031,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_limit"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 355,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 386,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "planet_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 427,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 479,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 911,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 973,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "included_building_sets"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/05_arkship_zones.txt",
+      "line": 1009,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "convert_to"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
@@ -3060,6 +5415,102 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6214,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6248,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "immediate"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6288,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "after"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6307,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6583,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6675,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6920,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "events/shroud_events.txt",
+      "line": 6996,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "desc_clear"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "events/shroud_events.txt",

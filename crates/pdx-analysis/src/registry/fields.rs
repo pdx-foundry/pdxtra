@@ -1,6 +1,6 @@
 mod values;
 use super::{Definitions, Item, plain};
-use crate::{Argument, Code, Diagnostic, Location, Severity};
+use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
 use std::collections::BTreeMap;
@@ -301,13 +301,13 @@ impl<'r> Checker<'r> {
         {
             forms.retain(|rule| rule.operator == Some(pdx_rules::Operator::Equal));
             if forms.is_empty() {
-                self.out.push(Diagnostic {
-                    code: Code::InvalidOperator,
-                    severity: self.severity(first, false),
-                    location: self.location(op.syntax().text_range().into()),
-                    arguments: vec![Argument::ExpectedForm("=".into())],
-                    related: vec![],
-                });
+                self.report(
+                    op.syntax().text_range().into(),
+                    Code::InvalidOperator,
+                    self.severity(first, false),
+                    vec![Argument::ExpectedForm("=".into())],
+                    vec![],
+                );
                 return;
             }
         }
@@ -335,13 +335,13 @@ impl<'r> Checker<'r> {
                         arguments.push(form);
                     }
                 }
-                self.out.push(Diagnostic {
-                    code: Code::InvalidValue,
-                    severity: self.severity(forms[0], false),
-                    location: self.location(value.syntax().text_range().into()),
+                self.report(
+                    value.syntax().text_range().into(),
+                    Code::InvalidValue,
+                    self.severity(forms[0], false),
                     arguments,
-                    related: vec![],
-                });
+                    vec![],
+                );
                 forms.truncate(1);
             } else {
                 forms = matching;
@@ -353,16 +353,16 @@ impl<'r> Checker<'r> {
             if let Some(field) = occurrence
                 && rule.cardinality.max.is_some_and(|max| field.count > max)
             {
-                self.out.push(Diagnostic {
-                    code: Code::DuplicateField,
-                    severity: self.severity(rule, rule.cardinality.soft_max),
-                    location: self.location(span.clone()),
-                    arguments: vec![Argument::FieldName(name.into())],
-                    related: (field.count > 1)
-                        .then(|| self.location(field.first.clone()))
+                self.report(
+                    span.clone(),
+                    Code::DuplicateField,
+                    self.severity(rule, rule.cardinality.soft_max),
+                    vec![Argument::FieldName(name.into())],
+                    (field.count > 1)
+                        .then(|| self.item.origin_at(field.first.clone()).source)
                         .into_iter()
                         .collect(),
-                });
+                );
             }
             let rule = resolve(self.rules, rule);
             if matches!(rule.value, RuleValue::Block(_)) {
@@ -388,12 +388,25 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn location(&self, span: Span) -> Location {
-        let source = &self.item.origin.source;
-        Location {
-            path: source.path.clone(),
-            range: source.range.start + span.start..source.range.start + span.end,
+    fn report(
+        &mut self,
+        span: Span,
+        code: Code,
+        severity: Severity,
+        arguments: Vec<Argument>,
+        mut related: Vec<crate::Location>,
+    ) {
+        let origin = self.item.origin_at(span);
+        if let Some(super::ExpansionFrame::Call(call)) = origin.expansion.first() {
+            related.insert(0, call.clone());
         }
+        self.out.push(Diagnostic {
+            location: origin.source,
+            code,
+            severity,
+            arguments,
+            related,
+        });
     }
 
     fn entry(&mut self, entry: &Entry, rule: &Rule) {
@@ -574,13 +587,13 @@ impl<'r> Checker<'r> {
             };
             let Some(i) = index else {
                 if !open && !inline_subtype_field(node, children, &name) {
-                    self.out.push(Diagnostic {
-                        code: Code::UnknownField,
-                        severity: self.default,
-                        location: self.location(span),
-                        arguments: vec![Argument::FieldName(name)],
-                        related: vec![],
-                    });
+                    self.report(
+                        span,
+                        Code::UnknownField,
+                        self.default,
+                        vec![Argument::FieldName(name)],
+                        vec![],
+                    );
                 }
                 continue;
             };
@@ -601,13 +614,13 @@ impl<'r> Checker<'r> {
             } in fields
             {
                 if count + possible < rule.cardinality.min {
-                    self.out.push(Diagnostic {
-                        code: Code::MissingField,
-                        severity: self.severity(rule, rule.cardinality.soft_min),
-                        location: self.location(owner.clone()),
-                        arguments: vec![Argument::FieldName(rule.spelling.clone().unwrap())],
-                        related: vec![],
-                    });
+                    self.report(
+                        owner.clone(),
+                        Code::MissingField,
+                        self.severity(rule, rule.cardinality.soft_min),
+                        vec![Argument::FieldName(rule.spelling.clone().unwrap())],
+                        vec![],
+                    );
                 }
             }
         }

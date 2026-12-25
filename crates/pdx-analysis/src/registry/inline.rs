@@ -1,0 +1,420 @@
+use super::{ExpansionFrame, Origin, plain};
+use crate::{Code, Diagnostic, File, Location, Project, Severity};
+use pdxscript::script::{
+    Mode, parse_syntax,
+    syntax::{Entry, Root, Value},
+};
+use salsa::Database;
+use std::{collections::BTreeMap, ops::Range, path::Path};
+
+const MAX_DEPTH: usize = 16;
+// Bound branching recursion independently for each call in a project file.
+const MAX_EXPANSIONS: usize = 4096;
+type Arguments = BTreeMap<String, String>;
+
+#[derive(Debug, Default, PartialEq, Eq)]
+/// Counts call executions, including repeated calls inside templates.
+pub struct InlineStats {
+    pub expanded: usize,
+    /// Original call sites expanded at least once.
+    pub distinct_sites: usize,
+    pub missing_script: usize,
+    pub missing_parameter: usize,
+    pub invalid_call: usize,
+    pub depth_limit: usize,
+    pub work_limit: usize,
+    /// Indexed definitions originating in an expanded script.
+    pub definitions: usize,
+}
+
+pub(crate) fn script_name(path: &Path) -> Option<String> {
+    let relative = path.strip_prefix("common/inline_scripts").ok()?;
+    Some(
+        relative
+            .with_extension("")
+            .to_string_lossy()
+            .replace('\\', "/"),
+    )
+}
+
+pub(super) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, File> {
+    project
+        .files(db)
+        .iter()
+        .filter_map(|&file| Some((script_name(file.path(db))?, file)))
+        .collect()
+}
+
+// Each edit replaces a range of the original text with either an argument
+// or a complete script with its own source map.
+#[derive(Debug, PartialEq, Eq)]
+struct Edit {
+    output: Range<usize>,
+    input: Range<usize>,
+    script: Option<Box<SourceMap>>,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct SourceMap {
+    path: std::path::PathBuf,
+    edits: Vec<Edit>,
+    template: Option<Box<SourceMap>>,
+}
+
+impl SourceMap {
+    fn offset(&self, pos: usize, end: bool) -> usize {
+        let n = self
+            .edits
+            .partition_point(|e| e.output.start < pos || (!end && e.output.start == pos));
+        if n == 0 {
+            return pos;
+        }
+        let edit = &self.edits[n - 1];
+        if pos < edit.output.end {
+            return if end {
+                edit.input.end
+            } else {
+                edit.input.start
+            };
+        }
+        edit.input.end + (pos - edit.output.end)
+    }
+
+    fn original(&self, span: Range<usize>) -> Location {
+        let start = self.offset(span.start, false);
+        let end = self.offset(span.end, true).max(start);
+        if let Some(template) = &self.template {
+            return template.original(start..end);
+        }
+        Location {
+            path: self.path.clone(),
+            range: start..end,
+        }
+    }
+
+    pub(super) fn origin(&self, span: Range<usize>) -> Origin {
+        let n = self.edits.partition_point(|e| e.output.start <= span.start);
+        if n > 0 {
+            let edit = &self.edits[n - 1];
+            if let Some(script) = &edit.script
+                && edit.output.contains(&span.start)
+                && span.end <= edit.output.end
+            {
+                let mut origin =
+                    script.origin(span.start - edit.output.start..span.end - edit.output.start);
+                origin.expansion.insert(
+                    0,
+                    ExpansionFrame::Call(
+                        self.template.as_ref().unwrap().original(edit.input.clone()),
+                    ),
+                );
+                return origin;
+            }
+        }
+        Origin {
+            source: self.original(span),
+            expansion: vec![],
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Expanded {
+    pub text: String,
+    pub map: SourceMap,
+}
+
+impl Expanded {
+    fn replace(
+        &mut self,
+        source: &str,
+        input: Range<usize>,
+        replacement: &str,
+        script: Option<Box<SourceMap>>,
+    ) {
+        let cursor = self.map.edits.last().map_or(0, |edit| edit.input.end);
+        self.text.push_str(&source[cursor..input.start]);
+        let start = self.text.len();
+        self.text.push_str(replacement);
+        self.map.edits.push(Edit {
+            output: start..self.text.len(),
+            input,
+            script,
+        });
+    }
+
+    fn finish(&mut self, source: &str) {
+        let cursor = self.map.edits.last().map_or(0, |edit| edit.input.end);
+        self.text.push_str(&source[cursor..]);
+    }
+}
+
+// Operate on text: an argument can supply an operator or several entries.
+fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
+    let mut result = Expanded::default();
+    result.map.path = path.into();
+    let mut cursor = 0;
+    if source.starts_with('\u{feff}') {
+        cursor = 3;
+        result.replace(source, 0..cursor, "", None);
+    }
+    let mut regions = Vec::new();
+    let mut active = true;
+    let mut quoted = false;
+    let mut math_depth = 0;
+    while cursor < source.len() {
+        let rest = &source[cursor..];
+        if quoted && rest.starts_with(r#"\""#) {
+            cursor += 2;
+            continue;
+        }
+        if !quoted && rest.starts_with("@[") {
+            math_depth += 1;
+            cursor += 2;
+            continue;
+        }
+        if !quoted && math_depth > 0 && rest.starts_with(']') {
+            math_depth -= 1;
+            cursor += 1;
+            continue;
+        }
+        if !quoted && rest.starts_with('#') {
+            cursor += rest.find('\n').unwrap_or(rest.len());
+            continue;
+        }
+        if !quoted
+            && rest.starts_with("[[")
+            && let Some(end) = rest.find(']')
+        {
+            let name = rest[2..end].trim();
+            regions.push((cursor, active));
+            let selected = match name.strip_prefix('!') {
+                Some(name) => !args.contains_key(name),
+                None => args.contains_key(name),
+            };
+            active &= selected;
+            if active {
+                result.replace(source, cursor..cursor + end + 1, "", None);
+            }
+            cursor += end + 1;
+            continue;
+        }
+        if !quoted
+            && rest.starts_with(']')
+            && let Some((start, parent)) = regions.pop()
+        {
+            if parent {
+                result.replace(
+                    source,
+                    (if active { cursor } else { start })..cursor + 1,
+                    "",
+                    None,
+                );
+            }
+            active = parent;
+        }
+        if active
+            && let Some(after) = rest.strip_prefix('$')
+            && let Some(end) = after.find('$')
+            && let Some(value) = args.get(&after[..end])
+        {
+            if quoted {
+                result.replace(
+                    source,
+                    cursor..cursor + end + 2,
+                    &value.replace('"', r#"\""#),
+                    None,
+                );
+            } else {
+                result.replace(source, cursor..cursor + end + 2, value, None);
+            }
+            cursor += end + 2;
+            continue;
+        }
+        if rest.starts_with('"') {
+            quoted = !quoted;
+        }
+        cursor += rest.chars().next().unwrap().len_utf8();
+    }
+    result.finish(source);
+    result
+}
+
+fn argument_text(value: Value) -> String {
+    let text = value.syntax().to_string();
+    match text.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+        Some(inner) => inner.replace(r#"\""#, "\""),
+        None => text,
+    }
+}
+
+fn arguments(entry: &Entry) -> Option<(String, Arguments)> {
+    if entry.operator()?.syntax().text() != "=" {
+        return None;
+    }
+    let mut args = Arguments::new();
+    let path = match entry.value()? {
+        Value::Scalar(s) => plain::text(s.syntax()),
+        Value::Block(block) => {
+            for arg in block.entries() {
+                if arg.operator()?.syntax().text() != "=" {
+                    return None;
+                }
+                let name = plain::text(arg.key()?.syntax());
+                let value = arg.value()?;
+                if name == "script"
+                    && (args.contains_key(&name) || !matches!(value, Value::Scalar(_)))
+                {
+                    return None;
+                }
+                args.insert(name, argument_text(value));
+            }
+            args.remove("script")?
+        }
+        _ => return None,
+    };
+    Some((path.replace('\\', "/"), args))
+}
+
+pub(super) struct Expander<'a> {
+    pub db: &'a dyn Database,
+    pub scripts: BTreeMap<String, File>,
+    pub sites: std::collections::HashSet<Location>,
+    pub stats: InlineStats,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+impl Expander<'_> {
+    pub fn file(&mut self, source: &str, path: &Path, root: Root) -> Option<Expanded> {
+        if !source.contains("inline_script") {
+            return None;
+        }
+        let expanded = self.expand(source, root, SourceMap::file(path), &mut vec![], &mut 0);
+        (!expanded.map.edits.is_empty()).then_some(expanded)
+    }
+
+    fn expand(
+        &mut self,
+        source: &str,
+        root: Root,
+        map: SourceMap,
+        calls: &mut Vec<Location>,
+        remaining: &mut usize,
+    ) -> Expanded {
+        let mut result = Expanded::default();
+        result.map.template = Some(Box::new(map));
+        let mut cursor = 0;
+        for entry in root.syntax().descendants().filter_map(Entry::cast) {
+            let span: Range<usize> = entry.syntax().text_range().into();
+            if span.start < cursor
+                || !entry
+                    .key()
+                    .is_some_and(|key| key.syntax().text() == "inline_script")
+            {
+                continue;
+            }
+            cursor = span.end;
+            let Some((path, args)) = arguments(&entry) else {
+                self.stats.invalid_call += 1;
+                continue;
+            };
+            if path.contains('$') {
+                self.stats.missing_parameter += 1;
+                continue;
+            }
+            let Some(&file) = self.scripts.get(&path) else {
+                self.stats.missing_script += 1;
+                continue;
+            };
+            let site = result.map.template.as_ref().unwrap().original(span.clone());
+            if calls.is_empty() {
+                *remaining = MAX_EXPANSIONS;
+            }
+            if calls.len() >= MAX_DEPTH || *remaining == 0 {
+                if *remaining == 0 {
+                    self.stats.work_limit += 1;
+                } else {
+                    self.stats.depth_limit += 1;
+                }
+                self.diagnostics.push(Diagnostic {
+                    code: Code::NestingLimit,
+                    severity: Severity::Error,
+                    location: site,
+                    arguments: vec![],
+                    related: vec![calls[0].clone()],
+                });
+                continue;
+            }
+            *remaining -= 1;
+            self.stats.expanded += 1;
+            self.sites.insert(site.clone());
+            calls.push(site);
+            let script = substitute(file.path(self.db), file.text(self.db), &args);
+            let tree = parse_syntax(&script.text, Mode::Plain);
+            let nested = self.expand(&script.text, tree.root(), script.map, calls, remaining);
+            calls.pop();
+            // Keep a trailing comment from swallowing the caller's next entry.
+            result.replace(
+                source,
+                span,
+                &format!("{}\n", nested.text),
+                Some(Box::new(nested.map)),
+            );
+        }
+        result.finish(source);
+        result
+    }
+}
+
+impl SourceMap {
+    pub fn file(path: &Path) -> Self {
+        Self {
+            path: path.into(),
+            ..Default::default()
+        }
+    }
+}
+
+pub(super) fn locate(diagnostic: &mut Diagnostic, origin: Origin) {
+    diagnostic.location = origin.source;
+    if let Some(ExpansionFrame::Call(call)) = origin.expansion.first() {
+        diagnostic.related.insert(0, call.clone());
+    }
+}
+
+// Keep script locations primary while collecting occurrences. Only a
+// single occurrence moves to the caller, with the script as context.
+pub(crate) fn group(diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
+    use std::collections::hash_map::Entry;
+    let mut groups = std::collections::HashMap::new();
+    let mut result: Vec<Diagnostic> = Vec::new();
+    for diagnostic in diagnostics {
+        if script_name(&diagnostic.location.path).is_some() && !diagnostic.related.is_empty() {
+            let key = (
+                diagnostic.location.clone(),
+                diagnostic.code,
+                diagnostic.severity,
+                diagnostic.arguments.clone(),
+            );
+            match groups.entry(key) {
+                Entry::Vacant(slot) => {
+                    slot.insert((result.len(), false));
+                }
+                Entry::Occupied(mut slot) => {
+                    let (index, repeated) = slot.get_mut();
+                    *repeated = true;
+                    result[*index].related.extend(diagnostic.related);
+                    continue;
+                }
+            }
+        }
+        result.push(diagnostic);
+    }
+    for (index, repeated) in groups.into_values() {
+        if !repeated {
+            let diagnostic = &mut result[index];
+            std::mem::swap(&mut diagnostic.location, &mut diagnostic.related[0]);
+        }
+    }
+    result
+}

@@ -8,18 +8,20 @@ use pdx_rules::{Operator, RegistryKind, Rules};
 use pdxscript::script::syntax::{Entry, SyntaxNode};
 use salsa::Database;
 pub(crate) mod fields;
+pub(crate) mod inline;
+pub use inline::InlineStats;
 mod plain;
 mod subtypes;
 
 use crate::{Argument, Code, Diagnostic, Location, Project, Severity, parse};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Origin {
     pub source: Location,
     pub expansion: Vec<ExpansionFrame>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExpansionFrame {
     Call(Location),
     Iteration { site: Location, value: String },
@@ -29,12 +31,30 @@ pub enum ExpansionFrame {
 pub struct Item {
     pub origin: Origin,
     pub subtypes: BTreeSet<String>,
+    map: Option<Arc<inline::SourceMap>>,
+    offset: usize,
     // Share the immutable subtree with the parse, including incomplete fields.
     syntax: rowan::GreenNode,
 }
 
 impl Item {
-    /// Offsets in this view are relative to the item's source range.
+    /// Map item-relative UTF-8 byte offsets in [Self::syntax] to the original
+    /// source and outermost-first calls. Spans crossing a call belong to its caller.
+    pub fn origin_at(&self, span: std::ops::Range<usize>) -> Origin {
+        let range = self.offset + span.start..self.offset + span.end;
+        if let Some(map) = &self.map {
+            return map.origin(range);
+        }
+        Origin {
+            source: Location {
+                path: self.origin.source.path.clone(),
+                range,
+            },
+            expansion: vec![],
+        }
+    }
+
+    /// Offsets are relative to the expanded item.
     pub fn syntax(&self) -> SyntaxNode {
         SyntaxNode::new_root(self.syntax.clone())
     }
@@ -44,6 +64,7 @@ impl Item {
 pub struct Definitions {
     /// Plain files that match at least one top-level kind, even when empty.
     pub matched_files: usize,
+    pub inline: InlineStats,
     pub items: Vec<Arc<Item>>,
     /// Kind, then game id. Retain duplicate declarations in source order.
     pub index: BTreeMap<String, BTreeMap<String, Vec<Arc<Item>>>>,
@@ -55,28 +76,78 @@ pub struct Definitions {
 pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
     let mut result = Definitions::default();
     let rules = project.rules(db);
+    let mut expander = inline::Expander {
+        db,
+        scripts: inline::scripts(db, project),
+        sites: Default::default(),
+        stats: Default::default(),
+        diagnostics: vec![],
+    };
     for &file in project.files(db) {
         let path = file.path(db);
-        if !crate::engine::is_augmented(path) {
-            plain::collect(&mut result, rules, path, parse(db, file).root());
+        if inline::script_name(path).is_some() {
+            continue;
+        }
+        let augmented_file = crate::engine::is_augmented(path);
+        let original = parse(db, file);
+        let source = file.text(db);
+        let (text, map) = expander
+            .file(source, path, original.root())
+            .map(|expanded| (expanded.text, Arc::new(expanded.map)))
+            .unzip();
+        let tree = text
+            .as_ref()
+            .map(|text| pdxscript::script::parse_syntax(text, crate::engine::mode(path)));
+        let tree = tree.as_ref().unwrap_or(original);
+        let start = result.diagnostics.len();
+        result
+            .diagnostics
+            .extend(crate::tree_diagnostics(path, tree));
+        if !augmented_file {
+            plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
         } else if path == project.entry(db) {
-            augmented(&mut result, rules, path, parse(db, file).root());
+            augmented(&mut result, rules, path, tree.root(), map.as_ref());
+        }
+        if let Some(map) = map {
+            for diagnostic in &mut result.diagnostics[start..] {
+                inline::locate(diagnostic, map.origin(diagnostic.location.range.clone()));
+            }
         }
     }
+    result.inline = expander.stats;
+    result.inline.distinct_sites = expander.sites.len();
+    result.inline.definitions = result
+        .index
+        .values()
+        .flat_map(|ids| ids.values().flatten())
+        .filter(|item| !item.origin.expansion.is_empty())
+        .count();
+    result.diagnostics.extend(expander.diagnostics);
     result
 }
 
 impl Definitions {
-    fn item(&mut self, path: &Path, node: &SyntaxNode, subtypes: BTreeSet<String>) -> Arc<Item> {
+    fn item(
+        &mut self,
+        map: Option<&Arc<inline::SourceMap>>,
+        path: &Path,
+        node: &SyntaxNode,
+        subtypes: BTreeSet<String>,
+    ) -> Arc<Item> {
         let item = Arc::new(Item {
             subtypes,
-            origin: Origin {
-                source: Location {
-                    path: path.into(),
-                    range: node.text_range().into(),
+            map: map.cloned(),
+            offset: node.text_range().start().into(),
+            origin: map.map_or_else(
+                || Origin {
+                    source: Location {
+                        path: path.into(),
+                        range: node.text_range().into(),
+                    },
+                    expansion: Vec::new(),
                 },
-                expansion: Vec::new(),
-            },
+                |map| map.origin(node.text_range().into()),
+            ),
             syntax: node.green().into_owned(),
         });
         self.items.push(item.clone());
@@ -172,6 +243,7 @@ fn augmented(
     rules: &Rules,
     path: &Path,
     root: pdxscript::script::syntax::Root,
+    map: Option<&Arc<inline::SourceMap>>,
 ) {
     let mut filename = path.file_stem().unwrap().to_owned();
     filename.push(".txt");
@@ -188,12 +260,17 @@ fn augmented(
             &mut result.diagnostics,
         );
         let (Some(kind), Some(key)) = (kind, spelling) else {
-            result.item(path, &node, Default::default());
+            result.item(map, path, &node, Default::default());
             continue;
         };
         let block = entry.and_then(|e| e.value()).and_then(plain::block);
         let fields = || block.iter().flat_map(|b| b.entries());
-        let item = result.item(path, &node, subtypes::classify(rules, kind, &key, fields()));
+        let item = result.item(
+            map,
+            path,
+            &node,
+            subtypes::classify(rules, kind, &key, fields()),
+        );
         if kind.base_type.is_none()
             && let Some(id) = plain::id(kind, &key, fields())
         {

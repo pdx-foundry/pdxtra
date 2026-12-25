@@ -12,7 +12,7 @@ use pdxscript::script::{Mode, Parse, Repair, parse_syntax};
 
 macro_rules! diagnostic_codes {
     ($($variant:ident => $name:literal),+ $(,)?) => {
-        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         pub enum Code { $($variant),+ }
 
         impl Code {
@@ -48,7 +48,7 @@ diagnostic_codes! {
     OperatorLessEntry => "operator-less-entry",
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Severity {
     Error,
     Warning,
@@ -56,7 +56,7 @@ pub enum Severity {
 }
 
 /// Use symbolic names only. Never include parser messages or source excerpts.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Argument {
     Id(String),
     SuggestedKind(String),
@@ -65,14 +65,14 @@ pub enum Argument {
     ScopeType(String),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Location {
     pub path: PathBuf,
     /// Zero-based, half-open UTF-8 byte offsets in the original input, including any BOM.
     pub range: Range<usize>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Diagnostic {
     pub code: Code,
     pub severity: Severity,
