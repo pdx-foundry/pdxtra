@@ -43429,7 +43429,7 @@
     {
       "path": "events/giga_010_pouchkinn.txt",
       "line": 40,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -43720,7 +43720,7 @@
     {
       "path": "events/giga_014_corrona_rebels.txt",
       "line": 2082,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "show_sound"
@@ -44059,7 +44059,7 @@
     {
       "path": "events/giga_018_celestial_printers.txt",
       "line": 62,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -44071,7 +44071,7 @@
     {
       "path": "events/giga_018_celestial_printers.txt",
       "line": 136,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
@@ -44710,7 +44710,7 @@
     {
       "path": "events/giga_034_eawaf_events.txt",
       "line": 617,
-      "code": "duplicate-field",
+      "code": "forbidden-field",
       "arguments": [
         {
           "field-name": "location"
