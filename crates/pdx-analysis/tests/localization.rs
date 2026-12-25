@@ -203,3 +203,45 @@ fn mutations_only_edit_independent_key_fields() {
     assert_eq!(sites[0].family, pdx_analysis::ReferenceFamily::Localization);
     assert_eq!(sites[0].id, "independent");
 }
+
+#[test]
+fn a_selector_uses_the_subtype_of_the_definition_it_names() {
+    let mut db = Database::default();
+    let source = "sizes: ship_size = {}
+        open: ship_size = { is_designable = yes }
+        closed: ship_size = { is_designable = no }
+        a: section_template = { key = \"NAME_OPEN\" ship_size = open }
+        b: section_template = { key = \"NAME_CLOSED\" ship_size = closed }
+        c: section_template = { key = \"NAME_DEFAULT\" ship_size = sizes }
+        d: section_template = { key = \"NAME_MISSING\" ship_size = absent }
+        e: section_template = { key = \"NAME_PARAMETER\" ship_size = $SIZE$ }";
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let loc = french(&db, "test", " other: \"x\"");
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script, loc],
+        pdx_rules::bundled(),
+    );
+    project.set_complete(&mut db).to(true);
+    let missing: Vec<_> = diagnostics(&db, project)
+        .iter()
+        .filter(|d| {
+            d.arguments
+                .contains(&ExpectedKind("localization_key".into()))
+        })
+        .filter_map(|d| match &d.arguments[0] {
+            Id(id) if id.starts_with("NAME_") => Some(id.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        missing,
+        [
+            "NAME_DEFAULT",
+            "NAME_MISSING",
+            "NAME_OPEN",
+            "NAME_PARAMETER"
+        ]
+    );
+}

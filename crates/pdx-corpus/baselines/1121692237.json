@@ -21,6 +21,21 @@
     },
     {
       "path": "common/agreement_term_values/giga_agreement_term_values.txt",
+      "line": 85,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_supertensiles_prospectorium_bonus_1_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
       "line": 107,
       "code": "unknown-reference",
       "arguments": [
@@ -36,11 +51,56 @@
     },
     {
       "path": "common/agreement_term_values/giga_agreement_term_values.txt",
+      "line": 107,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_supertensiles_prospectorium_bonus_2_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
       "line": 124,
       "code": "unknown-reference",
       "arguments": [
         {
           "id": "giga_supertensiles_prospectorium_bonus_3"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
+      "line": 124,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_supertensiles_prospectorium_bonus_3_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
+      "line": 142,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_naval_cap_katzen_protectorate_desc"
         },
         {
           "expected-kind": "localization_key"
@@ -25316,201 +25376,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/section_templates/giga_aeternum.txt",
-      "line": 2,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "AETERNUM_CITADEL_STARBASE_SECTION"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_blokkat.txt",
-      "line": 37,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "BLOKKAT_CUSTODIAN"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_blokkat.txt",
-      "line": 113,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "BLOKKAT_HARVESTER"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_blokkat.txt",
-      "line": 247,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "BLOKKAT_HARVESTER_PLAYER"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_blokkat.txt",
-      "line": 384,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "BLOKKAT_MOTHERSHIP"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_corrona.txt",
-      "line": 35,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "CORRONA_DRAGON"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 1,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_ARTILLERY"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 19,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_SWARMER"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 38,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_KAMIKAZE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 49,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_PANOPTICON"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 67,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_ENTHRALLER"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 78,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_FORTRESS"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_eawaf_sirens.txt",
-      "line": 142,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "GIGA_EAWAF_SIRENS_MEGASTRUCTURE_CORE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
       "path": "common/section_templates/giga_frameworld_stations.txt",
       "line": 3,
       "code": "unknown-reference",
@@ -25614,171 +25479,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 2,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_cow_cow_section"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 41,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_cow_bull_section"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 80,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_cow_hatchling_section"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 109,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_cow_calf_section"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 181,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_small_section_8"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 188,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_small_section_16"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 195,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_small_section_32"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 224,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_large_section_8"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 231,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_large_section_16"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_hypersiphon_ship_sections.txt",
-      "line": 238,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_hypersiphon_shroud_entity_large_section_32"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/section_templates/giga_katzen.txt",
-      "line": 593,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "KATZEN_SPACE_SUBMARINE_SUBMERGED"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
