@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+pdx-localization = { path = "../pdx-localization" }
 pdx-rules = { path = "../pdx-rules" }
 pdxscript-old = { package = "pdxscript", git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "259170dd1e52a74bec2b955c67ced4ca8a751881" }
 serde_json = "1"

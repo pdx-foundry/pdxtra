@@ -7128,6 +7128,78 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "localisation/braz_por/ORPHANED_l_braz_por.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/german/ORPHANED_l_german.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/polish/ORPHANED_l_polish.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/replace/french/ORPHANED_l_french.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/replace/russian/ORPHANED_l_russian.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/replace/simp_chinese/ORPHANED_l_simp_chinese.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/russian/ORPHANED_l_russian.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/simp_chinese/ORPHANED_l_simp_chinese.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/spanish/ORPHANED_l_spanish.yml",
+      "line": 1,
+      "code": "missing-localization-bom",
+      "arguments": [],
+      "class": "input-defect",
+      "link": null
     }
   ]
 }

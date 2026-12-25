@@ -20,6 +20,9 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(output.stderr.is_empty());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("peak memory"));
+    assert_eq!(stdout.matches("Time reading localization ").count(), 6);
+    assert!(stdout.contains("Time reading localization vanilla | 1 files |"));
+    assert!(stdout.contains("Localization l_english 2 keys"));
     assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
@@ -36,6 +39,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         .filter(|line| {
             ![
                 "Inline ",
+                "Localization ",
                 "Time ",
                 "Files ",
                 "Definitions ",

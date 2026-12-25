@@ -65,10 +65,7 @@ fn run() -> Result<bool, String> {
     let mut passed = true;
     for input in inputs {
         println!("{}", input.identity);
-        if input.id != "1419304439" {
-            passed &=
-                baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
-        }
+        passed &= baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
     }
     Ok(passed)
 }

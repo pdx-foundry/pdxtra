@@ -91,6 +91,11 @@ The command uses the default Steam library. For another library, set
 `STELLARIS_PATH` to its `steamapps/common/Stellaris` directory. The mods
 must be installed in the same library. Workspace tests use synthetic files.
 
+For each input, the report shows the time to read `.yml` files under
+`localisation/` and counts distinct usable keys per language across both
+ordinary and replacement files. Only sections with a language marker in
+the filename count. The read-only dependency contributes no baseline rows.
+
 The command parses `.txt` files under `common`, `events`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one

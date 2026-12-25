@@ -56,7 +56,12 @@ pub fn load_root_with_output(
     collect_plain(root, Path::new(""), &rules, output.as_deref(), &mut paths)?;
     paths.sort();
     for path in paths {
-        let text = fs::read_to_string(root.join(&path))?;
+        let text = String::from_utf8(fs::read(root.join(&path))?).map_err(|error| {
+            io::Error::new(
+                ErrorKind::InvalidData,
+                format!("{}: {}", path.display(), error.utf8_error()),
+            )
+        })?;
         files.push(File::new(db, path, text.into()));
     }
     Ok(Project::new(db, entry, files, rules))
@@ -82,7 +87,8 @@ fn collect_plain(
             {
                 continue;
             }
-            if path.starts_with("common/inline_scripts")
+            if path.starts_with("localisation")
+                || path.starts_with("common/inline_scripts")
                 || Path::new("common/inline_scripts").starts_with(&path)
                 || rules
                     .kinds
@@ -94,8 +100,9 @@ fn collect_plain(
             }
         } else if ty.is_file()
             && path.extension().is_none_or(|ext| ext != "pdx")
-            && ((path.starts_with("common/inline_scripts")
-                && path.extension().is_some_and(|ext| ext == "txt"))
+            && (pdx_localization::is_localization(&path)
+                || (path.starts_with("common/inline_scripts")
+                    && path.extension().is_some_and(|ext| ext == "txt"))
                 || rules
                     .kinds
                     .values()

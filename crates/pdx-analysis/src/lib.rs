@@ -27,6 +27,12 @@ macro_rules! diagnostic_codes {
 }
 
 diagnostic_codes! {
+    LocalizationMissingBom => "missing-localization-bom",
+    LocalizationLanguageMismatch => "localization-language-mismatch",
+    LocalizationBeforeHeader => "localization-before-header",
+    LocalizationMalformedEntry => "malformed-localization-entry",
+    LocalizationMultipleLanguages => "multiple-localization-languages",
+
     MissingClosingBrace => "missing-closing-brace",
     MissingValue => "missing-value",
     MissingName => "missing-name",
@@ -53,6 +59,19 @@ pub enum Severity {
     Error,
     Warning,
     Info,
+}
+
+impl From<pdx_localization::Problem> for Code {
+    fn from(problem: pdx_localization::Problem) -> Self {
+        use pdx_localization::Problem;
+        match problem {
+            Problem::MissingBom => Self::LocalizationMissingBom,
+            Problem::LanguageMismatch => Self::LocalizationLanguageMismatch,
+            Problem::BeforeHeader => Self::LocalizationBeforeHeader,
+            Problem::MalformedEntry => Self::LocalizationMalformedEntry,
+            Problem::MultipleLanguages => Self::LocalizationMultipleLanguages,
+        }
+    }
 }
 
 /// Use symbolic names only. Never include parser messages or source excerpts.
