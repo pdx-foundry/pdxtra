@@ -1,8 +1,8 @@
 {
-  "identity": "Acquisition of Technology | Workshop 2178603631 | manifest 8709092432317906822 | version 7.2.10.0",
+  "identity": "Acquisition of Technology | Workshop 2178603631 | manifest 5437084142399079653 | version 7.2.13.1",
   "providers": [
-    "Stellaris Corona Borealis v4.6.1 (25d2)",
-    "Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | manifest 1745783803238633632 | version 4.*"
+    "Stellaris Corona Borealis v4.6.2 (9281)",
+    "Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | manifest 6320560158551177761 | version 4.*"
   ],
   "rows": [
     {
@@ -532,7 +532,7 @@
     },
     {
       "path": "common/component_templates/!_aot_2_components_weapons_runic.txt",
-      "line": 7922,
+      "line": 7932,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -550,7 +550,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5134,
+      "line": 5142,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -568,7 +568,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5200,
+      "line": 5208,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -586,7 +586,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5266,
+      "line": 5274,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -604,7 +604,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5544,
+      "line": 5552,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -622,7 +622,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5610,
+      "line": 5618,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -640,7 +640,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5676,
+      "line": 5684,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -658,7 +658,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5835,
+      "line": 5843,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -676,7 +676,7 @@
     },
     {
       "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
-      "line": 5836,
+      "line": 5844,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -1005,21 +1005,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
-      "line": 158,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "bureaucrat_is_culture_worker"
-        },
-        {
-          "expected-kind": "scripted_trigger"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
@@ -1602,7 +1587,7 @@
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
-      "line": 58,
+      "line": 45,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -1617,7 +1602,7 @@
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
-      "line": 59,
+      "line": 46,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2610,7 +2595,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 209,
+      "line": 211,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2625,7 +2610,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 210,
+      "line": 212,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2640,7 +2625,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 211,
+      "line": 213,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2655,7 +2640,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 212,
+      "line": 214,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2670,7 +2655,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 213,
+      "line": 215,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -2685,7 +2670,7 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
-      "line": 276,
+      "line": 278,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3224,6 +3209,18 @@
       "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
+      "path": "common/starbase_types/aot_starbase_types.txt",
+      "line": 32,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "modules"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
       "path": "common/technology/z_aot_megastructures_tech.txt",
       "line": 405,
       "code": "unknown-reference",
@@ -3675,7 +3672,7 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 147,
+      "line": 138,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3690,7 +3687,7 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 218,
+      "line": 200,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3705,7 +3702,7 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 289,
+      "line": 262,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3720,7 +3717,7 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 360,
+      "line": 324,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3735,7 +3732,7 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 430,
+      "line": 386,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -3750,7 +3747,22 @@
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
-      "line": 501,
+      "line": 446,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 508,
       "code": "unknown-reference",
       "arguments": [
         {

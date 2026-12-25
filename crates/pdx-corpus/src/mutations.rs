@@ -782,19 +782,22 @@ mod tests {
 
 #[test]
 fn known_failures_are_specific_to_one_id_site_and_result() {
-    let row = "vanilla common/static_modifiers/08_static_modifiers_megacorp.txt:348 byte 8326 reference scripted_modifier | no new diagnostic";
+    let row = "2178603631 common/technology/z_aot_megastructures_tech.txt:798 byte 22531 reference scripted_modifier | no new diagnostic";
     assert_eq!(
-        known_failure("job_soldier_stability_add", row),
-        Some("PDX-112")
+        known_failure("deep_space_enigmatic_fortress_limit_add", row),
+        Some("PDX-116")
     );
     assert_eq!(known_failure("another", row), None);
     assert_eq!(
-        known_failure("job_soldier_stability_add", &row.replace("8326", "8327")),
+        known_failure(
+            "deep_space_enigmatic_fortress_limit_add",
+            &row.replace("22531", "22532")
+        ),
         None
     );
     assert_eq!(
         known_failure(
-            "job_soldier_stability_add",
+            "deep_space_enigmatic_fortress_limit_add",
             &row.replace("no new diagnostic", "multiple new diagnostics")
         ),
         None
