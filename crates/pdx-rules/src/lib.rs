@@ -90,9 +90,9 @@ mod tests {
                 .count()
         };
         assert_eq!(declarations("complex_enum["), 28);
-        assert_eq!(declarations("single_alias["), 36);
+        assert_eq!(declarations("single_alias["), 38);
         assert_eq!(rules.complex_enums.len(), 28);
-        assert_eq!(rules.single_aliases.len(), 36);
+        assert_eq!(rules.single_aliases.len(), 38);
         // 59 of the 222 enum keys are matchers outside an enums section.
         assert_eq!(declarations("enum["), 222);
         assert_eq!(rules.enums.len(), 163);
@@ -279,7 +279,7 @@ mod tests {
                 .clone()
                 .filter(|l| l.split_once(']').unwrap().1.trim_start().starts_with('='))
                 .count(),
-            2636
+            2646
         );
         let expected = (
             aliases.count(),
@@ -291,7 +291,7 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2638, 266, 7249));
+        assert_eq!(expected, (2648, 266, 7300));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
         let retained = bundled()
