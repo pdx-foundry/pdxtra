@@ -186,6 +186,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
+      "path": "common/button_effects/aot_button_effects.txt",
+      "line": 479,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/button_effects/aot_button_effects.txt",
+      "line": 519,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "common/country_types/aot_country_types.txt",
       "line": 16,
       "code": "unknown-reference",
@@ -452,6 +482,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
+      "path": "common/inline_scripts/megastructures/habitat/aot_habitat.txt",
+      "line": 56,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_orbital_debris"
+        },
+        {
+          "expected-kind": "planet_flag"
+        },
+        {
+          "actual-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
       "line": 158,
       "code": "unknown-reference",
@@ -477,6 +525,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/automated_buildings_base.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "local_spent_biomass"
+        },
+        {
+          "expected-kind": "variable"
+        },
+        {
+          "suggested-id": "global_spent_biomass"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/shared/automated_buildings_base.txt",
+      "line": 70,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "local_spent_biomass"
+        },
+        {
+          "expected-kind": "variable"
+        },
+        {
+          "suggested-id": "global_spent_biomass"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -530,6 +614,354 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/inline_scripts/zones/aot_habitat/tiered_special_zone.txt",
+      "line": 110,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "energy"
+        },
+        {
+          "expected-kind": "building_set"
+        },
+        {
+          "actual-kind": "zone_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech.txt",
+      "line": 25,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 67,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 67,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 144,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
+      "line": 144,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
+      "line": 67,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
+      "line": 144,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
+      "line": 38,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
+      "line": 87,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
+      "line": 136,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
+      "line": 181,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
+      "line": 58,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
+      "line": 59,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2328,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "omega_tech_researchable"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2466,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "omega_tech_researchable"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "common/megastructures/aot_custom_megastructures.txt",
       "line": 2798,
       "code": "unknown-field",
@@ -540,6 +972,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/megastructures/z_aot_megastructures.txt",
+      "line": 2141,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "omega_tech_researchable"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/pop_jobs/aot_special_jobs.txt",
@@ -567,6 +1014,120 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 626,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_base_dm_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 635,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "advanced_ascended_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "suggested-id": "advanced_ascended_habitat_2"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 677,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_base_dm_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 686,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "advanced_ascended_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "suggested-id": "advanced_ascended_habitat_2"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 729,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_base_dm_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 738,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "advanced_ascended_habitat"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "suggested-id": "advanced_ascended_habitat_2"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 1279,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "num_of_pops_on_planet"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
@@ -615,6 +1176,36 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 74,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
       "line": 242,
       "code": "unknown-reference",
       "arguments": [
@@ -627,6 +1218,66 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 320,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "dm_planetary_shield_01"
+        },
+        {
+          "expected-kind": "ambient_object_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 321,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ae_planetary_shield_01"
+        },
+        {
+          "expected-kind": "ambient_object_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 322,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "phanon_planetary_shield_01"
+        },
+        {
+          "expected-kind": "ambient_object_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 323,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "stellarite_planetary_shield_01"
+        },
+        {
+          "expected-kind": "ambient_object_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -1094,6 +1745,114 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 79,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 187,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 219,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 284,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 350,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
+      "line": 422,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fotd_seperatist_planet"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "common/scripted_triggers/z_aot_ship_size_triggers.txt",
       "line": 28,
       "code": "unknown-reference",
@@ -1182,6 +1941,222 @@
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5175,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_1"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5188,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_2"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5201,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_3"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5331,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_A"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5344,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_B"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5357,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_C"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5418,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_A"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5431,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_B"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5444,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_C"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5682,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_B"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5695,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_1"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 5708,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "forgotten_patrol_target_3"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
       "line": 6716,
       "code": "unknown-reference",
       "arguments": [
@@ -1194,6 +2169,216 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 13,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 64,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 81,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 102,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 119,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 155,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 168,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 185,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 206,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 223,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 244,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 261,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/star_classes/aot_starclasses.txt",
@@ -1218,6 +2403,396 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/technology/z_aot_megastructures_tech.txt",
+      "line": 405,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ascended_empire"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/technology/z_aot_megastructures_tech.txt",
+      "line": 427,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ascended_empire"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/technology/z_aot_megastructures_tech.txt",
+      "line": 828,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ascended_empire"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/technology/z_aot_phanon_building_tech.txt",
+      "line": 297,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "add_advanced_traits"
+        },
+        {
+          "expected-kind": "feature_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/technology/z_aot_ship_tech.txt",
+      "line": 25,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "doa_ascended_empire"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/technology/z_aot_stellarite_building_tech.txt",
+      "line": 197,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "add_advanced_traits"
+        },
+        {
+          "expected-kind": "feature_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 382,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 382,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 382,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 382,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation_arcology"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 147,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 218,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 289,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 360,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 430,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/z_acot_vanilla_zones_override.txt",
+      "line": 501,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -1562,6 +3137,75 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "events/!!_acot_alpha_matter_events_override.txt",
+      "line": 263,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "alpha_research_leader"
+        },
+        {
+          "expected-kind": "leader_flag"
+        }
+      ],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/!!_acot_exterminatus_events_override.txt",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "bombardment_cooldown"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 20,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_bombard_damage_delay"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_shield_reflect_damage_delay"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "events/!!_acot_orbital_defense_events_override.txt",
       "line": 188,
       "code": "unknown-reference",
@@ -1607,6 +3251,132 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 356,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_giga_damage_delay"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 415,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 426,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 843,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 869,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "events/!!_aot_planet_destruction_events.txt",
       "line": 1004,
       "code": "invalid-operator",
@@ -1617,6 +3387,195 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 1336,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_planet_destruction_events.txt",
+      "line": 1365,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/!!_aot_ship_events_override.txt",
+      "line": 161,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "precursor_colonizer_delta"
+        },
+        {
+          "expected-kind": "fleet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_dm_production_core_events.txt",
+      "line": 203,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_dm_production_core_events.txt",
+      "line": 224,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_dm_production_core_events.txt",
+      "line": 262,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_dm_production_core_events.txt",
+      "line": 283,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ongoing_production_core_study"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_phanon_digitizer_events.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "bombardment_cooldown"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_planetary_shields.txt",
+      "line": 49,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_ae_planetary_shield_01"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_planetary_shields.txt",
+      "line": 50,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_dm_planetary_shield_01"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_planetary_shields.txt",
+      "line": 51,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_stellarite_planetary_shield_01"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/aot_planetary_shields.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_phanon_planetary_shield_01"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "localisation/german/aot_00_events_l_german.yml",
