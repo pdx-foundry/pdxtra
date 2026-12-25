@@ -3605,6 +3605,54 @@
       "arguments": [],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "localisation/english/PreSelect_l_english.yml",
+      "line": 258,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "PreSelect.1001.numbers"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/french/PreSelect_l_french.yml",
+      "line": 243,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "PreSelect.1001.numbers"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/simp_chinese/PreSelect_l_simp_chinese.yml",
+      "line": 244,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "PreSelect.1001.numbers"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/spanish/PreSelect_l_spanish.yml",
+      "line": 216,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "PreSelect.1001.numbers"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     }
   ]
 }
