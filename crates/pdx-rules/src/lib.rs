@@ -1,4 +1,4 @@
-//! Typed Stellaris rules and registry metadata from DragonKnightOfBreeze/cwtools-stellaris-config.
+//! Typed Stellaris rules and registry metadata from yeager-j/cwtools-stellaris-config.
 
 mod expression;
 mod options;
@@ -93,9 +93,9 @@ mod tests {
         assert_eq!(declarations("single_alias["), 36);
         assert_eq!(rules.complex_enums.len(), 28);
         assert_eq!(rules.single_aliases.len(), 36);
-        // 59 of the 221 enum keys are matchers outside an enums section.
-        assert_eq!(declarations("enum["), 221);
-        assert_eq!(rules.enums.len(), 162);
+        // 59 of the 222 enum keys are matchers outside an enums section.
+        assert_eq!(declarations("enum["), 222);
+        assert_eq!(rules.enums.len(), 163);
         assert_eq!(rules.macros["inline_script"].len(), 2);
         assert!(rules.rows.contains_key("component_template"));
         assert!(rules.unions.contains_key("component_template_base"));
@@ -157,7 +157,7 @@ mod tests {
         }
         assert_eq!(fields[3].cardinality.min, 0);
         let subtypes = &rules.kinds["event"].subtypes;
-        for name in ["triggered", "hidden", "country", "planet"] {
+        for name in ["triggered", "hidden", "country", "planet", "advisor"] {
             assert!(subtypes.contains_key(name));
         }
         let country = &subtypes["country"];
@@ -279,7 +279,7 @@ mod tests {
                 .clone()
                 .filter(|l| l.split_once(']').unwrap().1.trim_start().starts_with('='))
                 .count(),
-            2633
+            2634
         );
         let expected = (
             aliases.count(),
@@ -291,7 +291,7 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2635, 266, 7206));
+        assert_eq!(expected, (2636, 266, 7248));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
         let retained = bundled()
@@ -320,7 +320,7 @@ mod tests {
             }
         }
         assert_eq!((aliases, types, cardinalities), expected);
-        assert_eq!(enum_keys, 221);
+        assert_eq!(enum_keys, 222);
     }
 
     #[test]

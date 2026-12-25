@@ -1,11 +1,13 @@
 # PDXtra
 
 Run these commands from the workspace root with stable Rust, rustfmt and Clippy.
-No game installation is required. Initialize the Stellaris rules submodule
-after cloning and update it when the pinned revision changes. The build
-embeds the rules so tests and the compiled tool can use them offline.
+No game installation is required. PDXtra embeds a pinned revision of
+[our Stellaris rules fork](https://github.com/yeager-j/cwtools-stellaris-config)
+for offline use. Run the submodule commands after cloning or when the source
+or revision changes. The sync step updates the remote in existing checkouts.
 
 ```sh
+git submodule sync -- crates/pdx-rules/cwtools-stellaris-config
 git submodule update --init
 cargo build --workspace
 cargo fmt --all --check
