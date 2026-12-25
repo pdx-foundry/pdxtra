@@ -1,4 +1,4 @@
-PDX-112 building_primitive_farm vanilla common/pop_jobs/06_event_jobs.txt:2060 byte 36282 reference building | no new diagnostic
+PDX-112 building_mineral_purification_plant vanilla common/pop_jobs/06_event_jobs.txt:2320 byte 40967 reference building | no new diagnostic
 PDX-112 col_fortress vanilla common/scripted_triggers/00_scripted_triggers_ai.txt:263 byte 5069 reference colony_type | no new diagnostic
 PDX-112 ENHANCED_FLAGELLA_LARGE vanilla common/mutations/mutations.txt:638 byte 15850 reference component_template | no new diagnostic
 PDX-113 grand_archive.7004 vanilla events/grand_archive_events.txt:6946 byte 150042 reference event.starbase | multiple new diagnostics

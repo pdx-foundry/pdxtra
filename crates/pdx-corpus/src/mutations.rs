@@ -739,19 +739,22 @@ mod tests {
 
 #[test]
 fn known_failures_are_specific_to_one_id_site_and_result() {
-    let row = "vanilla common/pop_jobs/06_event_jobs.txt:2060 byte 36282 reference building | no new diagnostic";
+    let row = "vanilla common/pop_jobs/06_event_jobs.txt:2320 byte 40967 reference building | no new diagnostic";
     assert_eq!(
-        known_failure("building_primitive_farm", row),
+        known_failure("building_mineral_purification_plant", row),
         Some("PDX-112")
     );
     assert_eq!(known_failure("another", row), None);
     assert_eq!(
-        known_failure("building_primitive_farm", &row.replace("36282", "36283")),
+        known_failure(
+            "building_mineral_purification_plant",
+            &row.replace("40967", "40968")
+        ),
         None
     );
     assert_eq!(
         known_failure(
-            "building_primitive_farm",
+            "building_mineral_purification_plant",
             &row.replace("no new diagnostic", "multiple new diagnostics")
         ),
         None
