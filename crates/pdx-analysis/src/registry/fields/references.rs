@@ -170,6 +170,12 @@ impl Checker<'_> {
                         | Expression::LocalisationSynced
                         | Expression::LocalisationInline,
                         RuleValue::Scalar(Expression::Scalar),
+                    )
+                    | (
+                        Expression::Kind { .. },
+                        RuleValue::Scalar(
+                            Expression::Scalar | Expression::Icon(_) | Expression::Filepath(_),
+                        ),
                     ) => true,
                     (
                         Expression::Value(_),

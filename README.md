@@ -184,6 +184,9 @@ The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
 The `localization` family edits a resolved key in a script value. It leaves
 translation files unchanged. Each family uses the same seed independently.
+A reference is skipped if its rule also accepts any text or an icon, if its
+call argument also declares the definition, or if the argument supplies several
+definition references. The sample then uses another site of the same kind.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 

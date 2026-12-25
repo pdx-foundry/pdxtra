@@ -1,6 +1,3 @@
-PDX-112 building_mineral_purification_plant vanilla common/pop_jobs/06_event_jobs.txt:2320 byte 40967 reference building | no new diagnostic
-PDX-113 grand_archive.7004 vanilla events/grand_archive_events.txt:6946 byte 150042 reference event.starbase | multiple new diagnostics
-PDX-112 grand_archive.7009 vanilla events/grand_archive_events.txt:8361 byte 184969 reference event.system | no new diagnostic
 PDX-112 job_soldier_stability_add vanilla common/static_modifiers/08_static_modifiers_megacorp.txt:348 byte 8326 reference scripted_modifier | no new diagnostic
 PDX-116 deep_space_enigmatic_fortress_limit_add 2178603631 common/technology/z_aot_megastructures_tech.txt:798 byte 22531 reference scripted_modifier | no new diagnostic
 PDX-112 zone_building_slots_add 1121692237 common/inline_scripts/zones/alderson/industrial_foundry_zone_alderson.txt:36 byte 564 reference scripted_modifier | no new diagnostic

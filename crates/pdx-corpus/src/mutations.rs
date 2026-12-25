@@ -24,6 +24,8 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         .iter()
         .map(|f| (f.path(db), f.text(db).as_ref()))
         .collect();
+    let definitions = definitions(db, project);
+    let declared = &definitions.index;
     let mut embedded = HashMap::new();
     let mut sites: Vec<_> = mutation_sites(db, project)
         .into_iter()
@@ -58,6 +60,21 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                     protect_arguments(&files, spelling, &frames[..=i], &mut embedded);
                     return None;
                 }
+                // The same argument can also declare the definition. An edit
+                // would rename both, so the reference would still resolve.
+                if reference.family == ReferenceFamily::Definition
+                    && let Some(items) = reference
+                        .expected
+                        .split('.')
+                        .next()
+                        .and_then(|kind| declared.get(kind)?.get(&reference.id))
+                    && items.iter().any(|item| {
+                        let mut frames = item.origin.expansion.iter();
+                        frames.any(|frame| matches!(frame, ExpansionFrame::Call(c) if c == call))
+                    })
+                {
+                    return None;
+                }
                 edit = argument_location(&files, call, parameter?, Some(&reference.id))?;
             }
             if files[&edit.path].get(edit.range.clone())? != reference.id {
@@ -74,8 +91,15 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     // Count declarations before removing them. Editing a shared argument
     // could rename both the declaration and its use.
     let mut uses = HashMap::new();
+    let mut definition_uses = HashMap::new();
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
+        if site.family == ReferenceFamily::Definition {
+            definition_uses
+                .entry(site.edit.clone())
+                .or_insert_with(HashSet::new)
+                .insert((site.report.path.clone(), site.report.range.clone()));
+        }
     }
     sites.retain(|site| {
         !site.family.is_declaration()
@@ -84,7 +108,10 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                     .iter()
                     .any(|r| r.start < site.edit.range.end && site.edit.range.start < r.end)
             })
-            && (site.family == ReferenceFamily::Definition || uses[&site.edit] == 1)
+            && match site.family {
+                ReferenceFamily::Definition => definition_uses[&site.edit].len() == 1,
+                _ => uses[&site.edit] == 1,
+            }
     });
     sites
 }
@@ -408,6 +435,22 @@ mod tests {
             sites[0].edit.path.to_str(),
             Some("common/inline_scripts/jobs.txt")
         );
+    }
+
+    #[test]
+    fn an_argument_that_declares_or_repeats_a_definition_is_not_sampled() {
+        let db = Database::default();
+        for body in [
+            "$target$ = { } tech_c = { prerequisites = { $target$ } }",
+            "tech_c = { prerequisites = { $target$ } } tech_d = { prerequisites = { $target$ } }",
+        ] {
+            let caller = "tech_a = {} inline_script = { script = make target = tech_a }";
+            let file = File::new(&db, PATH.into(), caller.into());
+            let script = File::new(&db, "common/inline_scripts/make.txt".into(), body.into());
+            let p = project(&db, vec![file, script]);
+            assert!(!resolved_references(&db, p).is_empty());
+            assert_eq!(references(&db, p), []);
+        }
     }
 
     #[test]
@@ -739,22 +782,19 @@ mod tests {
 
 #[test]
 fn known_failures_are_specific_to_one_id_site_and_result() {
-    let row = "vanilla common/pop_jobs/06_event_jobs.txt:2320 byte 40967 reference building | no new diagnostic";
+    let row = "vanilla common/static_modifiers/08_static_modifiers_megacorp.txt:348 byte 8326 reference scripted_modifier | no new diagnostic";
     assert_eq!(
-        known_failure("building_mineral_purification_plant", row),
+        known_failure("job_soldier_stability_add", row),
         Some("PDX-112")
     );
     assert_eq!(known_failure("another", row), None);
     assert_eq!(
-        known_failure(
-            "building_mineral_purification_plant",
-            &row.replace("40967", "40968")
-        ),
+        known_failure("job_soldier_stability_add", &row.replace("8326", "8327")),
         None
     );
     assert_eq!(
         known_failure(
-            "building_mineral_purification_plant",
+            "job_soldier_stability_add",
             &row.replace("no new diagnostic", "multiple new diagnostics")
         ),
         None
