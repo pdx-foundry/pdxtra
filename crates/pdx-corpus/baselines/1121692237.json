@@ -1,5 +1,8 @@
 {
   "identity": "Gigastructural Engineering | Workshop 1121692237 | manifest 3764723951477625648 | version 3.41.6",
+  "providers": [
+    "Stellaris Corona Borealis v4.6.1 (25d2)"
+  ],
   "rows": [
     {
       "path": "common/ascension_perks/giga_ascension_perk_medium_prio_overwrites.txt",
@@ -12,6 +15,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/buildings/giga_amb_buildings.txt",
+      "line": 51,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "building_giga_megaworkshop_acot_delta"
+        },
+        {
+          "expected-kind": "building"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_amb_buildings.txt",
+      "line": 121,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "building_giga_megaworkshop_hub_acot_delta"
+        },
+        {
+          "expected-kind": "building"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/buildings/giga_buildings.txt",
@@ -36,6 +69,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/bypass/ehof_giga_new_bypass.txt",
+      "line": 20,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "on_entering_ehof_wormhole_free"
+        },
+        {
+          "expected-kind": "on_action"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/colony_automation/01_giga_elysium_automation.txt",
+      "line": 16,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/component_templates/bulk_matter_components.txt",
@@ -170,6 +233,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/component_templates/giga_flusion_weapons.txt",
+      "line": 233,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/component_templates/giga_war_moon_components.txt",
       "line": 30,
       "code": "duplicate-field",
@@ -180,6 +258,141 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/decisions/giga_ai_helpers.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_giga_gas_giant_habitat_city"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_ai_helpers.txt",
+      "line": 67,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_giga_gas_giant_habitat_hive"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_ai_helpers.txt",
+      "line": 82,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_giga_gas_giant_habitat_nexus"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 790,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_elysium_ai_helpers.txt",
+      "line": 172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_elysium_ai_helpers.txt",
+      "line": 179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_elysium_ai_helpers.txt",
+      "line": 301,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_farming_uncapped"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_elysium_ai_helpers.txt",
+      "line": 400,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_generator_uncapped"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/decisions/giga_elysium_ai_helpers.txt",
+      "line": 499,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_mining_uncapped"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_elysium.txt",
@@ -279,6 +492,42 @@
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2054,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "physics_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2069,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2084,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "consumer_goods"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
       "line": 2102,
       "code": "missing-field",
       "arguments": [
@@ -288,6 +537,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2184,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "physics_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2199,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2214,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "consumer_goods"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -470,6 +755,138 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 82,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 83,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 123,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "physics_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 124,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 125,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 174,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 175,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 233,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 234,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 292,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "engineering_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_planetary_computer.txt",
+      "line": 293,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "society_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
       "path": "common/districts/giga_planets.txt",
       "line": 198,
       "code": "missing-field",
@@ -507,6 +924,36 @@
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
+      "line": 22,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
       "line": 136,
       "code": "missing-field",
       "arguments": [
@@ -528,6 +975,51 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 156,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 160,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 161,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_stellarite"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -555,6 +1047,36 @@
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
+      "line": 241,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 245,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
       "line": 394,
       "code": "missing-field",
       "arguments": [
@@ -578,6 +1100,81 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 414,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_voidbirch.txt",
+      "line": 418,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/economic_plans/giga_economic_plan.txt",
+      "line": 464,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "esc_tech_crystal_cannon_1"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/economic_plans/giga_economic_plan.txt",
+      "line": 475,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "esc_tech_psionic_weapons"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/economic_plans/giga_economic_plan.txt",
+      "line": 497,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "esc_tech_synthetic_lifeform_studies"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/edicts/giga_edicts.txt",
       "line": 154,
       "code": "invalid-value",
@@ -588,6 +1185,111 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 484,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BASE_COMBAT_COMPUTER_COLOSSUS_OE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 496,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_W_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 530,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_T_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 561,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_T_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 593,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_H_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 650,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_H_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 707,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "OMEGA_PRECURSOR_COLOSSUS_H_SECTION"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/inline_scripts/districts/frameworld/giga_frameworld_refinery.txt",
@@ -620,6 +1322,21 @@
       "arguments": [],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/giga_placeholders/ship_sizes.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "starbase_stations"
+        },
+        {
+          "expected-kind": "economic_category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/inline_scripts/jobs/promotion/giga_job_promotion.txt",
@@ -1426,6 +2143,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/megastructures/zz_b_orbital_elysium.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium_origin"
+        },
+        {
+          "expected-kind": "civic_or_origin.origin"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
       "line": 15,
       "code": "missing-closing-brace",
@@ -1831,6 +2563,66 @@
     },
     {
       "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_tech_stellar_ring_habitat"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
+      "line": 170,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_tech_stellar_ring_habitat"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
+      "line": 340,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_tech_stellar_ring_habitat"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
+      "line": 391,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_tech_stellar_ring_habitat"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
       "line": 459,
       "code": "invalid-token",
       "arguments": [],
@@ -2158,6 +2950,417 @@
       "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 5,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.000"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 11,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.100"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.307"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 21,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.200"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 22,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.401"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 45,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 59,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1001"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.302"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 61,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.402"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 68,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.106"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 75,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.300"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.303"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 78,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.304"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 79,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.305"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.306"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 87,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.300"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.108"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 96,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.301"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 113,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.400"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 146,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.501"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_flavorsystems_on_actions.txt",
+      "line": 27,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_flavor_systems.1107"
+        },
+        {
+          "expected-kind": "event"
+        },
+        {
+          "suggested-id": "giga_flavor_systems.1100"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 5,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_mega.1001"
+        },
+        {
+          "expected-kind": "event"
+        },
+        {
+          "suggested-id": "giga_mega.001"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 266,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.1000"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 267,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.100"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 270,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.101"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 271,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.1001"
+        },
+        {
+          "expected-kind": "event"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/planet_classes/giga_artillery_planet_classes.txt",
       "line": 1,
       "code": "missing-field",
@@ -2266,6 +3469,66 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/pop_jobs/giga_amb_jobs.txt",
+      "line": 418,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "planet_sr_miners"
+        },
+        {
+          "expected-kind": "economic_category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/pop_jobs/giga_amb_jobs.txt",
+      "line": 507,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "planet_sr_miners"
+        },
+        {
+          "expected-kind": "economic_category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/pop_jobs/giga_birch.txt",
+      "line": 252,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/pop_jobs/giga_birch.txt",
+      "line": 821,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/pop_jobs/giga_virtual_jobs.txt",
       "line": 318,
       "code": "unknown-field",
@@ -2302,6 +3565,66 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/scripted_actions/zz_gigas_scripted_action_overwrites.txt",
+      "line": 116,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "on_arkship_empty_spine"
+        },
+        {
+          "expected-kind": "on_action"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_bionic_implants"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/giga_frameworld_defensive_stations.txt",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/giga_frameworld_general_effects.txt",
+      "line": 536,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_planetary_outpost"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/scripted_effects/giga_frameworld_general_effects.txt",
       "line": 1118,
       "code": "invalid-value",
@@ -2312,6 +3635,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/scripted_effects/giga_hypersiphon_effects.txt",
+      "line": 554,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_hypersiphon_excess_buff_hp"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/giga_hypersiphon_effects.txt",
+      "line": 558,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_hypersiphon_excess_buff_damage"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/scripted_effects/giga_standard_candle_effects.txt",
@@ -2378,6 +3731,429 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/scripted_effects/z_giga_new_ehof_mega_overwrites.txt",
+      "line": 25,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ehof_megastructure_phase1_decommissioned"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "actual-kind": "ambient_object"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_mega_overwrites.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ehof_megastructure_phase2_decommissioned"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "actual-kind": "ambient_object"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_mega_overwrites.txt",
+      "line": 33,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ehof_megastructure_phase3_decommissioned"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "actual-kind": "ambient_object"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_mega_overwrites.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ehof_megastructure_phase4_decommissioned"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "actual-kind": "ambient_object"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_frameworld_district_incentives.txt",
+      "line": 161,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "brain_drone"
+        },
+        {
+          "expected-kind": "job"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_frameworld_district_incentives.txt",
+      "line": 162,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "calculator"
+        },
+        {
+          "expected-kind": "job"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_habitat_triggers.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_planetary_outpost"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 568,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "guardian_warden"
+        },
+        {
+          "expected-kind": "country_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 997,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "building_giga_pcc_chip_research"
+        },
+        {
+          "expected-kind": "building"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 1172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "auth_united_fleet"
+        },
+        {
+          "expected-kind": "authority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 235,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "StrikeCruiser"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 240,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "escortcarrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 262,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "StrikeCruiser"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 267,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "escortcarrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 280,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "StrikeCruiser"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 285,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "escortcarrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 300,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "escortcarrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 314,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "StrikeCruiser"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers_ships.txt",
+      "line": 319,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "escortcarrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/plugin_test_2.txt",
+      "line": 609,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fusion_suppressor_6"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "suggested-id": "fusion_suppressor_0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/plugin_test_2.txt",
+      "line": 610,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fusion_suppressor_7"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "suggested-id": "fusion_suppressor_0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 75,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 122,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 181,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_defensive_station"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/giga_frameworld_stations.txt",
+      "line": 270,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_planetary_outpost"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/ship_sizes/giga_hypersiphon_ships.txt",
       "line": 236,
       "code": "duplicate-field",
@@ -2390,6 +4166,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/situations/giga_frameworld_situations.txt",
+      "line": 283,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1003"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/solar_system_initializers/giga_aeternum_initializers.txt",
       "line": 40,
       "code": "missing-field",
@@ -2400,6 +4191,180 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 13,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_d_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 121,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_d_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 230,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_d_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_o_hyper_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1985,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "yellow_supergiant"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2048,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "yellow_stars"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2134,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "blue_supergiant"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2197,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "blue_stars"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2736,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "red_giant"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2869,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "blue_supergiant"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_origin_planetary_computer.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "d_depletedstripmine_deposit"
+        },
+        {
+          "expected-kind": "deposit"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/special_projects/giga_blokkat_projects.txt",
@@ -6627,6 +8592,21 @@
     },
     {
       "path": "common/star_classes/giga_star_classes.txt",
+      "line": 242,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "name"
+        },
+        {
+          "expected-kind": "planet_class.planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
       "line": 243,
       "code": "missing-field",
       "arguments": [
@@ -6636,6 +8616,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/star_classes/giga_star_classes.txt",
+      "line": 243,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "stars"
+        },
+        {
+          "expected-kind": "planet_class.planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/star_classes/void_birch_star_classes.txt",
@@ -6648,6 +8643,231 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_spaceport_module_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 78,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_precursor_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 79,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sigma_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_phanon_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 81,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_theta_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 121,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_spaceport_module_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 122,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_precursor_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 123,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sigma_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 124,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_phanon_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 125,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_theta_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 178,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_spaceport_module_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_precursor_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 180,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sigma_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 181,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_phanon_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/starbase_buildings/giga_starbase_buildings.txt",
+      "line": 182,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_theta_starbase_shipyard"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/technology/giga_01_physics.txt",
@@ -6710,6 +8930,183 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 197,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 199,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_dark_matter_power_core_dm"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 221,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "7"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 223,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_dark_matter_power_core_ae"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 231,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_dark_matter_power_core_ae"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 246,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "8"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 248,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_civil_phanon_application"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 257,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_civil_phanon_application"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 272,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "9"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 274,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_dark_matter_power_core_se"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/giga_15_alternative_mega_build.txt",
+      "line": 283,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_dark_matter_power_core_se"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/traits/giga_pouchkinn.txt",
       "line": 51,
       "code": "invalid-value",
@@ -6720,6 +9117,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zone_slots/gigas_zone_slots.txt",
+      "line": 263,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_energy_physics"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zone_slots/gigas_zone_slots.txt",
+      "line": 264,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_giga_qnm"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -6974,6 +9401,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "events/giga_002_menu.txt",
+      "line": 660,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "origin_eawafkaiser"
+        },
+        {
+          "expected-kind": "civic_or_origin.origin"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "events/giga_010_pouchkinn.txt",
       "line": 40,
       "code": "duplicate-field",
@@ -6984,6 +9426,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "events/giga_011_qso.txt",
+      "line": 3163,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "crisis.216"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        },
+        {
+          "suggested-id": "crisis.206"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
@@ -7032,6 +9492,312 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "nhsc_tech_arcenciel"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "nhsc_tech_wavemotiongun_1"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "nhsc_tech_wavemotiongun_1"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "nhsc_tech_wavemotiongun_3"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9021,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_pc_all_preference"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        },
+        {
+          "suggested-id": "trait_pc_ai_preference"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9023,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_bionic_implants"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9024,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_ancient_race"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9025,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_ancient_knowledge"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9026,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_master_mind"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9038,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_eternal_fleet"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9039,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_know_everything"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9040,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_solar_empire"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9125,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_pc_all_preference"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        },
+        {
+          "suggested-id": "trait_pc_ai_preference"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_bionic_implants"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9128,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_ancient_race"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9129,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_ancient_knowledge"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9130,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_master_mind"
+        },
+        {
+          "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9142,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_eternal_fleet"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9143,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_know_everything"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9144,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_solar_empire"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/giga_027_blokkat_expand.txt",

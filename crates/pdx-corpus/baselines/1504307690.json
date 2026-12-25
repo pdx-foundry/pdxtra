@@ -1,6 +1,2217 @@
 {
   "identity": "Ancient Cache of Technologies: Override | Workshop 1504307690 | manifest 8360087940036687704 | version 4.*",
+  "providers": [
+    "Stellaris Corona Borealis v4.6.1 (25d2)"
+  ],
   "rows": [
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 298,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FLAK_CANNON_PD_DM"
+        },
+        {
+          "expected-kind": "component_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 98,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 102,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 154,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 267,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fighters_behavior"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 261,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 330,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 390,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fighters_behavior"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 433,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_bombers_behavior"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 577,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_long_range"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 599,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_long_range"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 459,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_long_range"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 481,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_long_range"
+        },
+        {
+          "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 695,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ENIG_SENSOR_SHIP"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        },
+        {
+          "suggested-id": "EDI_SENSOR_SHIP"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 698,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_SHIP_THRUSTER_ENIG"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1004,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_50"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1060,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1061,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1062,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_PLATFORM_DEFENSIVE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1125,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1126,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_PLATFORM_DEFENSIVE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1209,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1210,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1211,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_PLATFORM_DEFENSIVE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1337,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1338,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1339,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_PLATFORM_DEFENSIVE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1641,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1642,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_PLATFORM_DEFENSIVE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1643,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1647,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_50"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1986,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1987,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1988,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1989,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1990,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 1991,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_50"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2327,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2328,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2329,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2330,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2331,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2332,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_50"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2668,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2669,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2670,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2671,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2672,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITAN_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2673,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_50"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2810,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DM_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2812,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_75"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2813,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_FULL_PENETRATION"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2823,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_large_stellarite_key"
+        },
+        {
+          "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2927,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_75"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/acot_leviathans_designs.txt",
+      "line": 2928,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AURA_BOSS_RESISTANCE_FULL_PENETRATION"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1231,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1232,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "AE_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1233,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1234,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1313,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1314,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "AE_BALANCE_COMBAT_COMPUTER"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1315,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1316,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1529,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1606,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1663,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1706,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1707,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/ai_ship_designs.txt",
+      "line": 1708,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_AE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 181,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 216,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 300,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 302,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 303,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 304,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BATTLESHIP_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 376,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 378,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 379,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 380,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "CRUISER_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 440,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 442,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 443,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 444,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DESTROYER_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 476,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENIGMATIC_DRIVE_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 478,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SHIP_THRUSTER_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 479,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SENSOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/event_ship_designs_sentinels.txt",
+      "line": 480,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "CORVETTE_DARK_MATTER_REACTOR_DM"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 204,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 274,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 332,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 358,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 468,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 566,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 636,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 720,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 830,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 928,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 998,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 1056,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/extra_dimensional_ship_designs.txt",
+      "line": 1082,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SHROUD_DRIVE"
+        },
+        {
+          "expected-kind": "component_template.utility_component_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 62,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_LASER_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 98,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_PLASMA_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 122,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_PARTICLE_LANCE_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 134,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AUTOLASER_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ENERGY_TORPEDO_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 205,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_DISRUPTOR_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 240,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ARC_EMITTER_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 322,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_MASS_ACCELERATOR_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 358,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_AUTOCANNON_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 393,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_ARTILLERY_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 417,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_MASS_ACCELERATOR_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 477,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_MISSILE_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 501,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_SWARMER_MISSILES_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 537,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_TORPEDO_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 584,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FLAK_CANNON_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 631,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_POINT_DEFENSE_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/mutations/mutations.txt",
+      "line": 679,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FIGHTERS_HANGAR_MUTATION_ENIG"
+        },
+        {
+          "expected-kind": "mutations"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_ai_crisis_scripted_effects.txt",
+      "line": 9,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_army_machine_light_ae"
+        },
+        {
+          "expected-kind": "army"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_ai_crisis_scripted_effects.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_army_machine_light_ae"
+        },
+        {
+          "expected-kind": "army"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 56,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 144,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_bio_titan_stage_2"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 149,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 263,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 416,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 491,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/acot_paladin_scripted_effects.txt",
+      "line": 694,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_fleet_no_upkeep_navalcap"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 236,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 242,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 424,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 430,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 587,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 593,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 599,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 605,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 657,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_xl_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 725,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 730,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 735,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 740,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_small_torpedo_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 758,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_xl_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 763,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_xl_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 768,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_paladin_xl_turret"
+        },
+        {
+          "expected-kind": "component_slot_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
     {
       "path": "common/ship_sizes/acot_biogenesis.txt",
       "line": 44,
@@ -38,6 +2249,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-108"
     },
     {
+      "path": "common/ship_sizes/acot_leviathans.txt",
+      "line": 622,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/ship_sizes/acot_leviathans.txt",
+      "line": 758,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_sr_dark_energy"
+        },
+        {
+          "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/ship_sizes/acot_paladin_ships.txt",
       "line": 62,
       "code": "duplicate-field",
@@ -48,6 +2289,201 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-108"
+    },
+    {
+      "path": "common/starbase_levels/acot_starbase_override_levels.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "starbase_level_acot_starbase_citadel_dm"
+        },
+        {
+          "expected-kind": "starbase_level"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 5,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 63,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 91,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 163,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 199,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 235,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 266,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 299,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "6"
+        },
+        {
+          "expected-kind": "technology_tier"
+        },
+        {
+          "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/acot_crisis_events_2.txt",
