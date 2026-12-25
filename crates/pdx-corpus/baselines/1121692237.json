@@ -263,7 +263,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -275,7 +275,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -287,7 +287,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -299,7 +299,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -311,7 +311,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -323,7 +323,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -335,7 +335,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -347,7 +347,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -359,7 +359,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -371,7 +371,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -383,7 +383,7 @@
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -590,6 +590,806 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/inline_scripts/districts/frameworld/giga_frameworld_refinery.txt",
+      "line": 3,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/giga_swap_dummy.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/generic_parts/parts/giga_switch.txt",
+      "line": 6,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/jobs/promotion/giga_job_promotion.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "promotion"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 4,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 8,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 8,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "factor"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 14,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 15,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "exists"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "NOT"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 18,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 20,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 20,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 21,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 22,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 29,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 29,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 29,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 29,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "multiplier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 30,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template.txt",
+      "line": 30,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 9,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 9,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "factor"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 15,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "exists"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 17,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "NOT"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 19,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 21,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 21,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 22,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 23,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 30,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 30,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 30,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 30,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "multiplier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 31,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_sphere/dyson_sphere_template_megaengineering.txt",
+      "line": 31,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/dyson_swarm/dyson_swarm_scale.txt",
+      "line": 17,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "use_planet_resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/giga_mega_bulk_matter_calculations.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "if"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/giga_mega_bulk_matter_cost.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 1,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 9,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 10,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 14,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 14,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 15,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/generic_parts/parts/giga_mega_alloy_cost.txt",
+      "line": 15,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "food"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 4,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 5,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 5,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "factor"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 7,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 8,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "exists"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 9,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "NOT"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 15,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 15,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 16,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "category"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 21,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 28,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 28,
+      "code": "missing-field",
+      "arguments": [
+        {
+          "field-name": "entity"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 28,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 28,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "multiplier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 29,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/matrioshka_brain/matrioshka_brain_template.txt",
+      "line": 29,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/pcc/giga_ai_research.txt",
+      "line": 11,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_resource_production"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/pcc/giga_ai_research.txt",
+      "line": 19,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_resource_production"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/pcc/giga_ai_research.txt",
+      "line": 27,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_resource_production"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/script_values/giga_count_resource_hundreds.txt",
+      "line": 8,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/script_values/giga_count_resource_hundreds.txt",
+      "line": 10,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/script_values/giga_count_resource_tens.txt",
+      "line": 8,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/script_values/giga_count_resource_tens.txt",
+      "line": 10,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/ships/giga_planet_killer_event_delegate.txt",
+      "line": 13,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "OK"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
       "line": 20,
       "code": "invalid-value",
@@ -626,6 +1426,398 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 15,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 24,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 33,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 42,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 51,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 60,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 69,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 92,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 101,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 110,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 119,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 128,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 137,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 146,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 169,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 178,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 187,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 196,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 205,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 214,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 223,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 247,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 256,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 265,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 274,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 283,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 292,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 301,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 324,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 333,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 342,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 351,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 360,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 369,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 378,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 401,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 410,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 419,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 428,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 437,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 446,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 455,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 478,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 487,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 496,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 505,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 514,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 523,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere_scaling.txt",
+      "line": 532,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
       "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
       "line": 302,
       "code": "missing-field",
@@ -644,6 +1836,326 @@
       "arguments": [],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 142,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 150,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 158,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 166,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 174,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 189,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 197,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 205,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 213,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 221,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 236,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 244,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 252,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 260,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 268,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 283,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 291,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 299,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 307,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 315,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 330,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 338,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 346,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 354,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 362,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 378,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 387,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 396,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 405,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 414,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 430,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 438,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 446,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 454,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 462,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 477,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 485,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 493,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 501,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 509,
+      "code": "missing-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
       "path": "common/planet_classes/giga_artillery_planet_classes.txt",
@@ -800,6 +2312,22 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/scripted_effects/giga_standard_candle_effects.txt",
+      "line": 7,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/scripted_effects/giga_standard_candle_effects.txt",
+      "line": 7,
+      "code": "unexpected-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
@@ -5156,6 +6684,294 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "common/technology/giga_07_repeatables_megastructures.txt",
+      "line": 642,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "weight_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/technology/giga_07_repeatables_megastructures.txt",
+      "line": 663,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "weight_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/traits/giga_pouchkinn.txt",
+      "line": 51,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "filepath"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_birch_zones.txt",
+      "line": 522,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_birch_zones.txt",
+      "line": 532,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_birch_zones.txt",
+      "line": 541,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_birch_zones.txt",
+      "line": 550,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "icon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 320,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 324,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 337,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 357,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 377,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 397,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "potential"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 399,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 416,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 420,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 433,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 450,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "potential"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 452,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 469,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 473,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 486,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 503,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_priority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/zones/giga_zones.txt",
+      "line": 507,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "ai_weight_coefficient"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "events/giga_010_pouchkinn.txt",

@@ -3,6 +3,18 @@
   "rows": [
     {
       "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
+      "line": 1819,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "factor"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
       "line": 2340,
       "code": "missing-field",
       "arguments": [
@@ -14,6 +26,174 @@
       "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "stray-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "stray-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_special_colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_special_colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "owner?"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "produces"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "upkeep"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "upkeep"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 847,
+      "code": "stray-closing-brace",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/districts/aot_ascended_habitat_districts.txt",
+      "line": 5,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
       "line": 14,
       "code": "unknown-field",
@@ -108,6 +288,137 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/inline_scripts/districts/BPV_district_slots2.txt",
+      "line": 9,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "triggered_district_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/aot_habitats/energy.txt",
+      "line": 2,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/aot_habitats/mining.txt",
+      "line": 2,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/aot_habitats/special_resource.txt",
+      "line": 2,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/districts/aot_vanilla_districts/base/aot_general_swap.txt",
+      "line": 4,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "is_capped_by_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/generic_parts/parts/aot_switch.txt",
+      "line": 6,
+      "code": "invalid-token",
+      "arguments": [],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
+      "line": 237,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "weight"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 11,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "always"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 19,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "value_field"
+        },
+        {
+          "expected-form": "yes"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 19,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "factor"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 19,
+      "code": "unknown-field",
+      "arguments": [
+        {
+          "field-name": "owner?"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -120,6 +431,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 1421,
+      "code": "duplicate-field",
+      "arguments": [
+        {
+          "field-name": "possible_precalc"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
