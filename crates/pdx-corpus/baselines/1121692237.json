@@ -9245,18 +9245,6 @@
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
-      "line": 4,
-      "code": "invalid-value",
-      "arguments": [
-        {
-          "expected-form": "block"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
-    },
-    {
-      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
       "line": 17,
       "code": "unknown-reference",
       "arguments": [
@@ -9269,18 +9257,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
-      "line": 20,
-      "code": "invalid-value",
-      "arguments": [
-        {
-          "expected-form": "block"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
@@ -9299,18 +9275,6 @@
     },
     {
       "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
-      "line": 36,
-      "code": "invalid-value",
-      "arguments": [
-        {
-          "expected-form": "block"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
-    },
-    {
-      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
       "line": 50,
       "code": "unknown-reference",
       "arguments": [
@@ -9323,18 +9287,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/megastructure_overclock_types/orbital_naval_logistics_office_overclocks.txt",
-      "line": 53,
-      "code": "invalid-value",
-      "arguments": [
-        {
-          "expected-form": "block"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
