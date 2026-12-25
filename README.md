@@ -131,8 +131,10 @@ for each input.
 
 ### Seeded reference mutations
 
-The local check also runs mutations. To skip baseline comparison and run
-only mutations, use the following command.
+The default command checks baselines and runs mutations. For a read-only
+baseline comparison without mutations, run
+`cargo run --release --locked -p pdx-corpus -- --baseline-only`.
+To skip baseline comparison and run only mutations, use the following command.
 
 ```sh
 cargo run --release --locked -p pdx-corpus -- --mutations-only --seed 81
@@ -171,8 +173,8 @@ failure or a new site fails the run. Remove the row when the check passes.
 
 Run `cargo run --locked -p pdx-corpus -- --write-baseline` to regenerate
 `crates/pdx-corpus/baselines/*.json`. Set `PDX_BASELINE_DIR` to use another
-directory for both commands. Matching rows retain their reviews. For each
-new row, replace the null class with `input-defect`, `rule-defect` (set
+directory for reading and writing baselines. Matching rows retain their
+reviews. For each new row, replace the null class with `input-defect`, `rule-defect` (set
 `link` to the upstream GitHub pull request) or `tool-defect` (link the Linear
 issue). Use `unresolved` only when engine evidence is needed to decide
 whether the rule or the script is wrong. Set `link` to the Linear research

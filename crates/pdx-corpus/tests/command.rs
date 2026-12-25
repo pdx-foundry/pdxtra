@@ -104,9 +104,31 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         }
         String::from_utf8(result.stdout).unwrap()
     };
+    let mut read_only = command("complete");
+    read_only
+        .env("PDX_BASELINE_DIR", &dir)
+        .arg("--baseline-only");
+    let result = read_only.output().unwrap();
+    assert!(!result.status.success());
+    assert!(
+        String::from_utf8(result.stderr)
+            .unwrap()
+            .contains("unclassified")
+    );
+
     compare(&baseline, Some("unclassified"));
     baseline["rows"][0]["class"] = "input-defect".into();
-    compare(&baseline, None);
+    let full = compare(&baseline, None);
+    assert_eq!(full.matches(" | seed 81 | ").count(), 5);
+    let result = read_only.output().unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let report = String::from_utf8(result.stdout).unwrap();
+    assert_eq!(report.matches("Rows ").count(), 5);
+    assert!(!report.contains("Mutation"));
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap(),
+        baseline.to_string()
+    );
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);
     compare(&baseline, None);
@@ -151,6 +173,27 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn baseline_only_rejects_other_modes_and_seeds() {
+    for args in [
+        &["--baseline-only", "--mutations-only"][..],
+        &["--mutations-only", "--baseline-only"],
+        &["--baseline-only", "--write-baseline"],
+        &["--write-baseline", "--baseline-only"],
+        &["--baseline-only", "--baseline-only"],
+        &["--baseline-only", "--seed", "81"],
+        &["--seed", "81", "--baseline-only"],
+    ] {
+        let output = command("missing-game").args(args).output().unwrap();
+        assert!(!output.status.success(), "{args:?}");
+        assert!(
+            String::from_utf8(output.stderr)
+                .unwrap()
+                .starts_with("Usage:")
+        );
+    }
 }
 
 #[test]
