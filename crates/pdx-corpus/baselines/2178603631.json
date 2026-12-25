@@ -437,8 +437,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/aot_button_effects.txt",
@@ -452,8 +452,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/colony_types/aot_colony_types.txt",
@@ -716,8 +716,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_ascended_habitat_districts.txt",
@@ -743,8 +743,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -755,8 +755,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -767,8 +767,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -779,8 +779,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -791,8 +791,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -803,8 +803,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -815,8 +815,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_sigma_solaripp_districts.txt",
@@ -827,8 +827,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/game_rules/zz_aot_rules.txt",
@@ -914,8 +914,8 @@
           "field-name": "triggered_district_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/districts/aot_habitats/energy.txt",
@@ -926,8 +926,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/districts/aot_habitats/mining.txt",
@@ -938,8 +938,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/districts/aot_habitats/special_resource.txt",
@@ -950,8 +950,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/districts/aot_vanilla_districts/base/aot_general_swap.txt",
@@ -962,8 +962,8 @@
           "field-name": "is_capped_by_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/jobs/zones/aot_technicians.txt",
@@ -1601,8 +1601,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -1616,8 +1616,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -1763,8 +1763,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/z_aot_precursor_megastructures_override.txt",
@@ -1880,8 +1880,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1898,8 +1898,8 @@
           "suggested-id": "advanced_ascended_habitat_2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1913,8 +1913,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1931,8 +1931,8 @@
           "suggested-id": "advanced_ascended_habitat_2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1946,8 +1946,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1964,8 +1964,8 @@
           "suggested-id": "advanced_ascended_habitat_2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1979,8 +1979,8 @@
           "expected-kind": "variable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
@@ -2039,8 +2039,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2054,8 +2054,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2822,8 +2822,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/z_aot_megastructures_tech.txt",
@@ -2837,8 +2837,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/z_aot_megastructures_tech.txt",
@@ -2852,8 +2852,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/z_aot_ship_tech.txt",
@@ -4616,8 +4616,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/!!_doa_ascended_technologies_events_override.txt",
@@ -4676,8 +4676,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/aot_dm_production_core_events.txt",
@@ -4691,8 +4691,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/aot_dm_production_core_events.txt",
@@ -4706,8 +4706,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/aot_dm_production_core_events.txt",
@@ -4721,8 +4721,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/aot_planetary_shields.txt",

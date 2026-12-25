@@ -1084,8 +1084,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1102,8 +1102,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1120,8 +1120,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1138,8 +1138,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1156,8 +1156,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1174,8 +1174,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1192,8 +1192,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1210,8 +1210,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -1228,8 +1228,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_weapons.txt",
@@ -1321,8 +1321,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1339,8 +1339,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1357,8 +1357,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1375,8 +1375,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1393,8 +1393,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1411,8 +1411,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -1429,8 +1429,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_weapons_distant_stars.txt",
@@ -6259,8 +6259,8 @@
           "field-name": "is_hero_ship"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-108"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/acot_biogenesis.txt",
@@ -6286,8 +6286,8 @@
           "field-name": "hero_ship_fleet_background"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-108"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/acot_edi.txt",
@@ -6355,8 +6355,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-108"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/starbase_levels/acot_starbase_override_levels.txt",
@@ -6727,8 +6727,8 @@
           "field-name": "effect"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-108"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/acot_crisis_events_2.txt",

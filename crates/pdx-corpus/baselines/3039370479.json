@@ -1297,8 +1297,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/PreSelect_options.txt",
@@ -1672,8 +1672,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/PreSelect_options.txt",
@@ -1687,8 +1687,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/PreSelect_gamestart_effects.txt",
@@ -3172,8 +3172,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/PreSelect_gamestart_effects.txt",
@@ -3205,8 +3205,8 @@
           "suggested-id": "PreSelect_alshigan_card"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/PreSelect_open_menu.txt",
@@ -3220,8 +3220,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/ZZZ_PreSelect_scripted_triggers.txt",

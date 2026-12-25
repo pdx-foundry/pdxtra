@@ -612,8 +612,8 @@
           "suggested-id": "Story7"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/archaeological_site_types/01_precursor_arc_sites.txt",
@@ -624,8 +624,8 @@
           "field-name": "situation_log_category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/armies/00_defense_armies.txt",
@@ -1158,8 +1158,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/01_pop_assembly_buildings.txt",
@@ -3462,8 +3462,8 @@
           "field-name": "convert_to"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/22_biogenesis_buildings.txt",
@@ -3474,8 +3474,8 @@
           "field-name": "category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/bypass/00_bypasses.txt",
@@ -3870,8 +3870,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3888,8 +3888,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3906,8 +3906,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3924,8 +3924,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3942,8 +3942,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3960,8 +3960,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3978,8 +3978,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -3996,8 +3996,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -4014,8 +4014,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_weapons.txt",
@@ -4056,8 +4056,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4074,8 +4074,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4092,8 +4092,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4110,8 +4110,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4128,8 +4128,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4146,8 +4146,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4164,8 +4164,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles.txt",
@@ -4182,8 +4182,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4200,8 +4200,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4218,8 +4218,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4236,8 +4236,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4254,8 +4254,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4272,8 +4272,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_utilities_roles_space_fauna.txt",
@@ -4290,8 +4290,8 @@
           "suggested-id": "ghost_signal_2_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/country_focus/card_categories/00_base_focus_categories.txt",
@@ -4335,8 +4335,8 @@
           "suggested-id": "exploration_focus_205_completed"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
@@ -4392,8 +4392,8 @@
           "expected-kind": "ambient_object_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/02_special_decisions.txt",
@@ -4407,8 +4407,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/02_special_decisions.txt",
@@ -4422,8 +4422,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/05_ancient_relics_decisions.txt",
@@ -4437,8 +4437,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/08_paragon_decisions.txt",
@@ -4626,8 +4626,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/14_wilderness_decisions.txt",
@@ -4749,8 +4749,8 @@
           "field-name": "drop_weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/deposits/07_federations_deposits.txt",
@@ -4761,8 +4761,8 @@
           "field-name": "ai_weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/deposits/15_biogenesis_deposits.txt",
@@ -4776,8 +4776,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/deposits/15_infernals_deposits.txt",
@@ -5058,8 +5058,8 @@
           "field-name": "modifier_category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
@@ -5082,8 +5082,8 @@
           "field-name": "modifier_category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
@@ -5094,8 +5094,8 @@
           "field-name": "modifier_category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/edicts/00_edicts.txt",
@@ -5370,8 +5370,8 @@
           "field-name": "situation_log_category"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5505,8 +5505,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/game_rules/00_rules.txt",
@@ -5553,8 +5553,8 @@
           "expected-kind": "star_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/game_rules/00_rules.txt",
@@ -5886,8 +5886,8 @@
           "field-name": "random_weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/governments/authorities/00_authorities.txt",
@@ -6018,8 +6018,8 @@
           "field-name": "value"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/governments/civics/01_special_civics.txt",
@@ -6030,8 +6030,8 @@
           "field-name": "random_weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/governments/civics/02_gestalt_civics.txt",
@@ -6042,8 +6042,8 @@
           "field-name": "random_weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ideologies/tenets/00_tenets.txt",
@@ -8205,8 +8205,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/paragon/council_weight_mult.txt",
@@ -8220,8 +8220,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/paragon/federation_weight_mult.txt",
@@ -8235,8 +8235,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/paragon/galcom_weight_mult.txt",
@@ -8250,8 +8250,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/paragon/governor_weight_mult.txt",
@@ -8265,8 +8265,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/paragon/pilot_weight_mult.txt",
@@ -8280,8 +8280,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/pop_faction_types/actions/embrace_faction.txt",
@@ -8355,8 +8355,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/pop_faction_types/demands/outraged.txt",
@@ -8370,8 +8370,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/pop_faction_types/demands/pleased.txt",
@@ -8385,8 +8385,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/pop_faction_types/demands/pleased.txt",
@@ -8400,8 +8400,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shroud/ideology_ethic_attraction.txt",
@@ -9135,8 +9135,8 @@
           "suggested-id": "built_dyson_sphere_swarm"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/missions/mission_categories/00_mission_categories.txt",
@@ -9435,8 +9435,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/missions/missions/02_contracts.txt",
@@ -9450,8 +9450,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/missions/missions/03_enclave_contracts.txt",
@@ -9755,8 +9755,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_categories/00_social_classes.txt",
@@ -9830,8 +9830,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_imperialist.txt",
@@ -9845,8 +9845,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_imperialist.txt",
@@ -9860,8 +9860,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_imperialist.txt",
@@ -9875,8 +9875,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_isolationist.txt",
@@ -9890,8 +9890,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_isolationist.txt",
@@ -9905,8 +9905,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_isolationist.txt",
@@ -9920,8 +9920,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_isolationist.txt",
@@ -9935,8 +9935,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_progressive.txt",
@@ -9950,8 +9950,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_progressive.txt",
@@ -9965,8 +9965,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_progressive.txt",
@@ -9980,8 +9980,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_progressive.txt",
@@ -9995,8 +9995,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_prosperity.txt",
@@ -10010,8 +10010,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_prosperity.txt",
@@ -10025,8 +10025,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_prosperity.txt",
@@ -10040,8 +10040,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_prosperity.txt",
@@ -10055,8 +10055,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_secret_societies.txt",
@@ -10700,8 +10700,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_supremacist.txt",
@@ -10715,8 +10715,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_supremacist.txt",
@@ -10730,8 +10730,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_supremacist.txt",
@@ -10745,8 +10745,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_technologist.txt",
@@ -10760,8 +10760,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_technologist.txt",
@@ -10775,8 +10775,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_technologist.txt",
@@ -10790,8 +10790,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_technologist.txt",
@@ -10805,8 +10805,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_totalitarian.txt",
@@ -10820,8 +10820,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_totalitarian.txt",
@@ -10835,8 +10835,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_totalitarian.txt",
@@ -10850,8 +10850,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_totalitarian.txt",
@@ -10865,8 +10865,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_xenoist.txt",
@@ -10880,8 +10880,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_xenoist.txt",
@@ -10895,8 +10895,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_xenoist.txt",
@@ -10910,8 +10910,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_faction_types/00_xenoist.txt",
@@ -10925,8 +10925,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/00_other_jobs.txt",
@@ -10940,8 +10940,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/06_event_jobs.txt",
@@ -10955,8 +10955,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/06_event_jobs.txt",
@@ -10970,8 +10970,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/06_event_jobs.txt",
@@ -10985,8 +10985,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/06_event_jobs.txt",
@@ -11000,8 +11000,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/08_overlord_jobs.txt",
@@ -11144,8 +11144,8 @@
           "suggested-id": "synth_queen_crisis_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/resolutions/04_resolutions_machine_age.txt",
@@ -11162,8 +11162,8 @@
           "suggested-id": "synth_queen_crisis_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/resolutions/05_resolutions_nomads.txt",
@@ -11180,8 +11180,8 @@
           "suggested-id": "synth_queen_crisis_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/resolutions/05_resolutions_nomads.txt",
@@ -11198,8 +11198,8 @@
           "suggested-id": "synth_queen_crisis_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/script_values/01_script_values_paragon.txt",
@@ -11651,8 +11651,8 @@
           "suggested-id": "guardian"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/01_start_of_game_effects.txt",
@@ -11669,8 +11669,8 @@
           "suggested-id": "guardian"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/02_machine_age_effects.txt",
@@ -11687,8 +11687,8 @@
           "suggested-id": "neighbor_t1_first_colony"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/biogenesis_effects.txt",
@@ -11960,8 +11960,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/espionage_event_effects.txt",
@@ -11975,8 +11975,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/espionage_event_effects.txt",
@@ -11990,8 +11990,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/extreme_frontiers_scripted_effects.txt",
@@ -12913,8 +12913,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/nomads_effects.txt",
@@ -12928,8 +12928,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/nomads_effects.txt",
@@ -12943,8 +12943,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/nomads_effects.txt",
@@ -12961,8 +12961,8 @@
           "suggested-id": "pilot_hyperspace_speciality"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/nomads_effects.txt",
@@ -13021,8 +13021,8 @@
           "expected-kind": "variable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/paragon_effects.txt",
@@ -13561,8 +13561,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/paragon_effects.txt",
@@ -13576,8 +13576,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/paragon_effects.txt",
@@ -14398,8 +14398,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14416,8 +14416,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14434,8 +14434,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14452,8 +14452,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14470,8 +14470,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14488,8 +14488,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14506,8 +14506,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14524,8 +14524,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14542,8 +14542,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14560,8 +14560,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14578,8 +14578,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14596,8 +14596,8 @@
           "suggested-id": "aianom_mineral_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14614,8 +14614,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14632,8 +14632,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14650,8 +14650,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14668,8 +14668,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14686,8 +14686,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14704,8 +14704,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14722,8 +14722,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14740,8 +14740,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14758,8 +14758,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14776,8 +14776,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14794,8 +14794,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14812,8 +14812,8 @@
           "suggested-id": "aianom_mineral_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14830,8 +14830,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14848,8 +14848,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14866,8 +14866,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14884,8 +14884,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14902,8 +14902,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14920,8 +14920,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14938,8 +14938,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14956,8 +14956,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14974,8 +14974,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -14992,8 +14992,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15010,8 +15010,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15028,8 +15028,8 @@
           "suggested-id": "aianom_mineral_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15046,8 +15046,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15064,8 +15064,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15082,8 +15082,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15100,8 +15100,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15118,8 +15118,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15136,8 +15136,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15154,8 +15154,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15172,8 +15172,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15190,8 +15190,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15208,8 +15208,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15226,8 +15226,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15244,8 +15244,8 @@
           "suggested-id": "aianom_mineral_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15262,8 +15262,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15280,8 +15280,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15298,8 +15298,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15316,8 +15316,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15334,8 +15334,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15352,8 +15352,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15370,8 +15370,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15388,8 +15388,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15406,8 +15406,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15424,8 +15424,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15442,8 +15442,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15460,8 +15460,8 @@
           "suggested-id": "aianom_energy_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15478,8 +15478,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15496,8 +15496,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15514,8 +15514,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15532,8 +15532,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15550,8 +15550,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15568,8 +15568,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15586,8 +15586,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15604,8 +15604,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15622,8 +15622,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15640,8 +15640,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15658,8 +15658,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15676,8 +15676,8 @@
           "suggested-id": "aianom_energy_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15694,8 +15694,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15712,8 +15712,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15730,8 +15730,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15748,8 +15748,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15766,8 +15766,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15784,8 +15784,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15802,8 +15802,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15820,8 +15820,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15838,8 +15838,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15856,8 +15856,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15874,8 +15874,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15892,8 +15892,8 @@
           "suggested-id": "aianom_energy_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15910,8 +15910,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15928,8 +15928,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15946,8 +15946,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15964,8 +15964,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -15982,8 +15982,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16000,8 +16000,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16018,8 +16018,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16036,8 +16036,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16054,8 +16054,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16072,8 +16072,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16090,8 +16090,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16108,8 +16108,8 @@
           "suggested-id": "aianom_energy_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16126,8 +16126,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16144,8 +16144,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16162,8 +16162,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16180,8 +16180,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16198,8 +16198,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16216,8 +16216,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16234,8 +16234,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16252,8 +16252,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16270,8 +16270,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16288,8 +16288,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16306,8 +16306,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16324,8 +16324,8 @@
           "suggested-id": "aianom_physics_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16342,8 +16342,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16360,8 +16360,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16378,8 +16378,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16396,8 +16396,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16414,8 +16414,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16432,8 +16432,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16450,8 +16450,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16468,8 +16468,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16486,8 +16486,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16504,8 +16504,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16522,8 +16522,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16540,8 +16540,8 @@
           "suggested-id": "aianom_physics_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16558,8 +16558,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16576,8 +16576,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16594,8 +16594,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16612,8 +16612,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16630,8 +16630,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16648,8 +16648,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16666,8 +16666,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16684,8 +16684,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16702,8 +16702,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16720,8 +16720,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16738,8 +16738,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16756,8 +16756,8 @@
           "suggested-id": "aianom_physics_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16774,8 +16774,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16792,8 +16792,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16810,8 +16810,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16828,8 +16828,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16846,8 +16846,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16864,8 +16864,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16882,8 +16882,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16900,8 +16900,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16918,8 +16918,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16936,8 +16936,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16954,8 +16954,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16972,8 +16972,8 @@
           "suggested-id": "aianom_physics_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -16990,8 +16990,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17008,8 +17008,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17026,8 +17026,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17044,8 +17044,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17062,8 +17062,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17080,8 +17080,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17098,8 +17098,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17116,8 +17116,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17134,8 +17134,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17152,8 +17152,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17170,8 +17170,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17188,8 +17188,8 @@
           "suggested-id": "aianom_society_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17206,8 +17206,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17224,8 +17224,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17242,8 +17242,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17260,8 +17260,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17278,8 +17278,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17296,8 +17296,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17314,8 +17314,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17332,8 +17332,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17350,8 +17350,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17368,8 +17368,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17386,8 +17386,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17404,8 +17404,8 @@
           "suggested-id": "aianom_society_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17422,8 +17422,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17440,8 +17440,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17458,8 +17458,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17476,8 +17476,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17494,8 +17494,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17512,8 +17512,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17530,8 +17530,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17548,8 +17548,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17566,8 +17566,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17584,8 +17584,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17602,8 +17602,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17620,8 +17620,8 @@
           "suggested-id": "aianom_society_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17638,8 +17638,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17656,8 +17656,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17674,8 +17674,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17692,8 +17692,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17710,8 +17710,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17728,8 +17728,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17746,8 +17746,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17764,8 +17764,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17782,8 +17782,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17800,8 +17800,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17818,8 +17818,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17836,8 +17836,8 @@
           "suggested-id": "aianom_society_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17854,8 +17854,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17872,8 +17872,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17890,8 +17890,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17908,8 +17908,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17926,8 +17926,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17944,8 +17944,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17962,8 +17962,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17980,8 +17980,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -17998,8 +17998,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18016,8 +18016,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18034,8 +18034,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18052,8 +18052,8 @@
           "suggested-id": "aianom_engineering_depo1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18070,8 +18070,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18088,8 +18088,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18106,8 +18106,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18124,8 +18124,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18142,8 +18142,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18160,8 +18160,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18178,8 +18178,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18196,8 +18196,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18214,8 +18214,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18232,8 +18232,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18250,8 +18250,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18268,8 +18268,8 @@
           "suggested-id": "aianom_engineering_depo2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18286,8 +18286,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18304,8 +18304,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18322,8 +18322,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18340,8 +18340,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18358,8 +18358,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18376,8 +18376,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18394,8 +18394,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18412,8 +18412,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18430,8 +18430,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18448,8 +18448,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18466,8 +18466,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18484,8 +18484,8 @@
           "suggested-id": "aianom_engineering_depo3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18502,8 +18502,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18520,8 +18520,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18538,8 +18538,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18556,8 +18556,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18574,8 +18574,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18592,8 +18592,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18610,8 +18610,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18628,8 +18628,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18646,8 +18646,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18664,8 +18664,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18682,8 +18682,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/01_scripted_loc.txt",
@@ -18700,8 +18700,8 @@
           "suggested-id": "aianom_engineering_depo4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/07_scripted_loc_first_contact_dlc.txt",
@@ -18715,8 +18715,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/07_scripted_loc_first_contact_dlc.txt",
@@ -18730,8 +18730,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/07_scripted_loc_first_contact_dlc.txt",
@@ -18745,8 +18745,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/07_scripted_loc_first_contact_dlc.txt",
@@ -18760,8 +18760,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -18790,8 +18790,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -18820,8 +18820,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -18850,8 +18850,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -18880,8 +18880,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19135,8 +19135,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19150,8 +19150,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19165,8 +19165,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19180,8 +19180,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19195,8 +19195,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19210,8 +19210,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19225,8 +19225,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/08_scripted_loc_paragon.txt",
@@ -19240,8 +19240,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/10_scripted_loc_machine_age.txt",
@@ -19255,8 +19255,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/11_scripted_loc_cosmic_storms.txt",
@@ -20002,8 +20002,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/12_scripted_loc_biogenesis.txt",
@@ -20017,8 +20017,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/12_scripted_loc_biogenesis.txt",
@@ -20032,8 +20032,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/12_scripted_loc_biogenesis.txt",
@@ -20047,8 +20047,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/13_scripted_loc_shroud.txt",
@@ -20122,8 +20122,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20137,8 +20137,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20152,8 +20152,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20167,8 +20167,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20182,8 +20182,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20197,8 +20197,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20212,8 +20212,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -20227,8 +20227,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
@@ -21115,8 +21115,8 @@
           "suggested-id": "celebration_voidspawn"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers.txt",
@@ -21130,8 +21130,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers.txt",
@@ -21148,8 +21148,8 @@
           "suggested-id": "lgate_guaranteed"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers_ai.txt",
@@ -21163,8 +21163,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers_ai.txt",
@@ -21178,8 +21178,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers_ai.txt",
@@ -21193,8 +21193,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/01_scripted_triggers_jobs.txt",
@@ -21208,8 +21208,8 @@
           "expected-kind": "pop_group_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
@@ -21247,8 +21247,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/02_scripted_triggers_machine_age.txt",
@@ -21262,8 +21262,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/03_scripted_triggers_paragon.txt",
@@ -21490,8 +21490,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/05_scripted_triggers_grand_archive.txt",
@@ -21724,8 +21724,8 @@
           "suggested-id": "guardian"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
@@ -21886,8 +21886,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/section_templates/space_monster.txt",
@@ -22123,8 +22123,8 @@
           "field-name": "acceleration"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/06_crystal_entities.txt",
@@ -22135,8 +22135,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/09_pirates_ships.txt",
@@ -22147,8 +22147,8 @@
           "field-name": "is_designable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/09_pirates_ships.txt",
@@ -22159,8 +22159,8 @@
           "field-name": "is_designable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/09_pirates_ships.txt",
@@ -22171,8 +22171,8 @@
           "field-name": "is_designable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/10_ai_ships.txt",
@@ -22183,8 +22183,8 @@
           "field-name": "acceleration"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/10_ai_ships.txt",
@@ -22195,8 +22195,8 @@
           "field-name": "acceleration"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/25_cosmogenesis.txt",
@@ -22207,8 +22207,8 @@
           "field-name": "enable_default_design"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/25_cosmogenesis.txt",
@@ -22219,8 +22219,8 @@
           "field-name": "enable_default_design"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/25_cosmogenesis.txt",
@@ -22231,8 +22231,8 @@
           "field-name": "enable_default_design"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/25_cosmogenesis.txt",
@@ -22243,8 +22243,8 @@
           "field-name": "enable_default_design"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/27_biogenesis_crisis.txt",
@@ -22315,8 +22315,8 @@
           "field-name": "class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/29_nomads_dlc_ships.txt",
@@ -22327,8 +22327,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/31_forceofwill_dlc_ships.txt",
@@ -22357,8 +22357,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/02_strategic_situations.txt",
@@ -23317,8 +23317,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/08_machine_age_situations.txt",
@@ -23359,8 +23359,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -23374,8 +23374,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -23419,8 +23419,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -23434,8 +23434,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -23650,8 +23650,8 @@
           "field-name": "primitive_system"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/unplugged_initializers.txt",
@@ -23662,8 +23662,8 @@
           "field-name": "has_ring"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/06_projects_nomads.txt",
@@ -23677,8 +23677,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/06_projects_nomads.txt",
@@ -23692,8 +23692,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/06_projects_nomads.txt",
@@ -23719,8 +23719,8 @@
           "field-name": "event_chain"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/06_projects_nomads.txt",
@@ -23731,8 +23731,8 @@
           "field-name": "event_chain"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/07_projects_forceofwill.txt",
@@ -23746,8 +23746,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/species_classes/00_species_classes.txt",
@@ -24541,8 +24541,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/species_rights/purge_types/00_purge_types.txt",
@@ -24556,8 +24556,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/starbase_buildings/00_starbase_buildings.txt",
@@ -24676,8 +24676,8 @@
           "field-name": "starbase_limit"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/starbase_modules/00_waystation_modules.txt",
@@ -24790,8 +24790,8 @@
           "field-name": "start_tech"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_eng_tech.txt",
@@ -24805,8 +24805,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_eng_weapon_tech.txt",
@@ -24817,8 +24817,8 @@
           "field-name": "start_tech"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_machine_age_tech.txt",
@@ -24841,8 +24841,8 @@
           "field-name": "weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_machine_age_tech.txt",
@@ -24853,8 +24853,8 @@
           "field-name": "weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_nomads_dlc_tech.txt",
@@ -24865,8 +24865,8 @@
           "field-name": "weight"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_phys_weapon_tech.txt",
@@ -24877,8 +24877,8 @@
           "field-name": "start_tech"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/technology/00_soc_tech.txt",
@@ -24913,8 +24913,8 @@
           "field-name": "is_dangerous"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/tradition_categories/02_flexible_dummy.txt",
@@ -25600,8 +25600,8 @@
           "field-name": "replace_traits"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_general_traits.txt",
@@ -25885,8 +25885,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -25900,8 +25900,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -25915,8 +25915,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -25990,8 +25990,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -26005,8 +26005,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -26020,8 +26020,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_generic_leader_traits.txt",
@@ -29092,8 +29092,8 @@
           "field-name": "allowed_archetypes"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/04_species_traits.txt",
@@ -30793,8 +30793,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/10_paragon_traits.txt",
@@ -30808,8 +30808,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/10_paragon_traits.txt",
@@ -30823,8 +30823,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/10_paragon_traits.txt",
@@ -32377,8 +32377,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/19_forceofwill_leader_traits.txt",
@@ -32542,8 +32542,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/war_goals/06_shroud_war_goals.txt",
@@ -32557,8 +32557,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/war_goals/06_shroud_war_goals.txt",
@@ -32572,8 +32572,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/war_goals/07_forceofwill_war_goals.txt",
@@ -33385,8 +33385,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/advisor_events.txt",
@@ -33400,8 +33400,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
@@ -33490,8 +33490,8 @@
           "suggested-id": "Story7"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/anomaly_events_2.txt",
@@ -33508,8 +33508,8 @@
           "suggested-id": "Story7"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/anomaly_events_2.txt",
@@ -33625,8 +33625,8 @@
           "field-name": "background_ethic"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/astral_planes_situation_events.txt",
@@ -33688,8 +33688,8 @@
           "expected-kind": "point_of_interest"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/biogenesis_events.txt",
@@ -33733,8 +33733,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/biogenesis_events.txt",
@@ -33745,8 +33745,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/caravaneer_events.txt",
@@ -33841,8 +33841,8 @@
           "suggested-id": "FLDrone_done_global"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/colony_events_2.txt",
@@ -33859,8 +33859,8 @@
           "suggested-id": "FLDrone_done_global"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/colony_events_2.txt",
@@ -33877,8 +33877,8 @@
           "suggested-id": "FLDrone_done_global"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/colony_events_3.txt",
@@ -34033,8 +34033,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34051,8 +34051,8 @@
           "suggested-id": "Story1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34069,8 +34069,8 @@
           "suggested-id": "Story2"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34087,8 +34087,8 @@
           "suggested-id": "Story3"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34105,8 +34105,8 @@
           "suggested-id": "Story4"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34123,8 +34123,8 @@
           "suggested-id": "Story5"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34141,8 +34141,8 @@
           "suggested-id": "Story6"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/country_events_1.txt",
@@ -34159,8 +34159,8 @@
           "suggested-id": "Story7"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_2.txt",
@@ -34174,8 +34174,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_2.txt",
@@ -34189,8 +34189,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_2.txt",
@@ -34204,8 +34204,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_2.txt",
@@ -34219,8 +34219,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_3.txt",
@@ -34231,8 +34231,8 @@
           "field-name": "trigger"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_trigger_events.txt",
@@ -34246,8 +34246,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_trigger_events.txt",
@@ -34261,8 +34261,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_trigger_events.txt",
@@ -34276,8 +34276,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/distant_stars_events_1.txt",
@@ -34348,8 +34348,8 @@
           "field-name": "location"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/distant_stars_events_1.txt",
@@ -34360,8 +34360,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/distant_stars_events_2.txt",
@@ -34486,8 +34486,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/federations_events_1.txt",
@@ -34528,8 +34528,8 @@
           "field-name": "trigger"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -34543,8 +34543,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -34558,8 +34558,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -34588,8 +34588,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -34645,8 +34645,8 @@
           "suggested-id": "focus_built_titans"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/focus_events_1.txt",
@@ -34663,8 +34663,8 @@
           "suggested-id": "focus_built_juggernaut"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/forceofwill_events.txt",
@@ -34966,8 +34966,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/grand_archive_events.txt",
@@ -35005,8 +35005,8 @@
           "field-name": "trigger"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/horizonsignal_events.txt",
@@ -35017,8 +35017,8 @@
           "field-name": "after"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -35128,8 +35128,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -35143,8 +35143,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_crisis_events.txt",
@@ -35182,8 +35182,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35323,8 +35323,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35341,8 +35341,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35359,8 +35359,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35377,8 +35377,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35395,8 +35395,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35413,8 +35413,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35431,8 +35431,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35449,8 +35449,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35467,8 +35467,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35485,8 +35485,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35503,8 +35503,8 @@
           "suggested-id": "dragon_mission_1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -36181,8 +36181,8 @@
           "suggested-id": "cyber_5_stage_2_fire"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/marauder_events.txt",
@@ -36196,8 +36196,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/marauder_events.txt",
@@ -36211,8 +36211,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/namarian_events.txt",
@@ -36238,8 +36238,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nemesis_operations_events_2.txt",
@@ -36343,8 +36343,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -36358,8 +36358,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -36373,8 +36373,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -36388,8 +36388,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -36403,8 +36403,8 @@
           "expected-kind": "fleet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -36415,8 +36415,8 @@
           "field-name": "after"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36430,8 +36430,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36445,8 +36445,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36460,8 +36460,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36475,8 +36475,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36490,8 +36490,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36505,8 +36505,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36520,8 +36520,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36553,8 +36553,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -36568,8 +36568,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -37150,8 +37150,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/observation_events.txt",
@@ -37165,8 +37165,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/observation_events.txt",
@@ -37180,8 +37180,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/observation_events.txt",
@@ -37195,8 +37195,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/observation_events.txt",
@@ -37213,8 +37213,8 @@
           "suggested-id": "mat_vs_spir_development"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37228,8 +37228,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37243,8 +37243,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37258,8 +37258,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37273,8 +37273,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37288,8 +37288,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37303,8 +37303,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37318,8 +37318,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37333,8 +37333,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37348,8 +37348,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37363,8 +37363,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37378,8 +37378,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37393,8 +37393,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37408,8 +37408,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37423,8 +37423,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37438,8 +37438,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37453,8 +37453,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_1.txt",
@@ -37468,8 +37468,8 @@
           "expected-kind": "deposit_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_2.txt",
@@ -37495,8 +37495,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/on_action_events_2.txt",
@@ -37510,8 +37510,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_1.txt",
@@ -37525,8 +37525,8 @@
           "expected-kind": "star_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_3.txt",
@@ -37540,8 +37540,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_3.txt",
@@ -37555,8 +37555,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_forceofwill.txt",
@@ -37567,8 +37567,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_forceofwill.txt",
@@ -37603,8 +37603,8 @@
           "suggested-id": "lost_maker_precursor_zroni"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_forceofwill.txt",
@@ -37621,8 +37621,8 @@
           "suggested-id": "lost_maker_precursor_adakkaria"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_forceofwill.txt",
@@ -37990,8 +37990,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38005,8 +38005,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38020,8 +38020,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38035,8 +38035,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38050,8 +38050,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38065,8 +38065,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38080,8 +38080,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38095,8 +38095,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -38128,8 +38128,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38143,8 +38143,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38158,8 +38158,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38173,8 +38173,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38188,8 +38188,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38203,8 +38203,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38218,8 +38218,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38233,8 +38233,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38248,8 +38248,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38263,8 +38263,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38278,8 +38278,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38293,8 +38293,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38308,8 +38308,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38323,8 +38323,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38338,8 +38338,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38353,8 +38353,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38368,8 +38368,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38383,8 +38383,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38398,8 +38398,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38413,8 +38413,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38428,8 +38428,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38443,8 +38443,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38458,8 +38458,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38473,8 +38473,8 @@
           "expected-kind": "leader_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/origin_events_paragon.txt",
@@ -38488,8 +38488,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/overlord_enclaves_events.txt",
@@ -38554,8 +38554,8 @@
           "field-name": "event_window_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38566,8 +38566,8 @@
           "field-name": "event_picture_background"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38578,8 +38578,8 @@
           "field-name": "event_window_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38590,8 +38590,8 @@
           "field-name": "event_picture_background"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38602,8 +38602,8 @@
           "field-name": "event_window_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38614,8 +38614,8 @@
           "field-name": "event_picture_background"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_3.txt",
@@ -38626,8 +38626,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events_4.txt",
@@ -38896,8 +38896,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/precursor_events.txt",
@@ -38911,8 +38911,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/precursor_events.txt",
@@ -38926,8 +38926,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/precursor_events.txt",
@@ -38941,8 +38941,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/precursor_events_cosmic_storms.txt",
@@ -38968,8 +38968,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39244,8 +39244,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39259,8 +39259,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39274,8 +39274,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39289,8 +39289,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39304,8 +39304,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39319,8 +39319,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39334,8 +39334,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39349,8 +39349,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39364,8 +39364,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39436,8 +39436,8 @@
           "field-name": "is_triggered_only"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -39571,8 +39571,8 @@
           "field-name": "after"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/situation_events.txt",
@@ -39583,8 +39583,8 @@
           "field-name": "immediate"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/situation_events.txt",
@@ -39598,8 +39598,8 @@
           "expected-kind": "situation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/situation_events.txt",
@@ -39655,8 +39655,8 @@
           "suggested-id": "Story1"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/story_events.txt",
@@ -39670,8 +39670,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/story_events.txt",
@@ -39685,8 +39685,8 @@
           "expected-kind": "relation_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/strange_worlds_events.txt",
@@ -39709,8 +39709,8 @@
           "field-name": "location"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/strange_worlds_events.txt",
@@ -39778,8 +39778,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/strange_worlds_events.txt",
@@ -39847,8 +39847,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/strange_worlds_events.txt",
@@ -39862,8 +39862,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/strange_worlds_observation_events.txt",
@@ -39889,8 +39889,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/tutorial_events.txt",
@@ -39904,8 +39904,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/uplifting_events.txt",
@@ -40003,8 +40003,8 @@
           "field-name": "after"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "localisation/languages.yml",
