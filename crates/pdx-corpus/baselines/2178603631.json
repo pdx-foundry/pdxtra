@@ -989,24 +989,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
-      "path": "common/inline_scripts/megastructures/habitat/aot_habitat.txt",
-      "line": 56,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_orbital_debris"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "carrier_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
       "line": 237,
       "code": "duplicate-field",
@@ -1808,66 +1790,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
-      "path": "common/message_types/situation_messages.txt",
-      "line": 1,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "MESSAGE_TOAST_PRODUCTION_CORE_SITUATION_STARTED_TITLE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/message_types/support_pylons_mesages.txt",
-      "line": 1,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "MESSAGE_TOAST_SUPPORT_PYLON_ACTIVATED_TITLE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/message_types/support_pylons_mesages.txt",
-      "line": 10,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "MESSAGE_TOAST_SUPPORT_PYLON_DEACTIVATED_TITLE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/message_types/support_pylons_mesages.txt",
-      "line": 19,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "MESSAGE_TOAST_HABITAT_UPGRADED_TITLE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
       "path": "common/pop_jobs/aot_special_jobs.txt",
       "line": 1421,
       "code": "duplicate-field",
@@ -1963,7 +1885,7 @@
           "id": "is_base_dm_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -1978,7 +1900,7 @@
           "id": "advanced_ascended_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         },
         {
           "suggested-id": "advanced_ascended_habitat_2"
@@ -1996,7 +1918,7 @@
           "id": "is_base_dm_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -2011,7 +1933,7 @@
           "id": "advanced_ascended_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         },
         {
           "suggested-id": "advanced_ascended_habitat_2"
@@ -2029,7 +1951,7 @@
           "id": "is_base_dm_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -2044,7 +1966,7 @@
           "id": "advanced_ascended_habitat"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         },
         {
           "suggested-id": "advanced_ascended_habitat_2"
@@ -2684,114 +2606,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 79,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 187,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 219,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 284,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 350,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_planets.txt",
-      "line": 422,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "fotd_seperatist_planet"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/scripted_triggers/z_aot_ship_size_triggers.txt",
       "line": 28,
       "code": "unknown-reference",
@@ -2955,222 +2769,6 @@
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5175,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_1"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5188,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_2"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5201,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_3"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5331,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_A"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5344,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_B"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5357,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_C"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5418,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_A"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5431,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_B"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5444,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_C"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5682,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_B"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5695,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_1"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
-      "line": 5708,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "forgotten_patrol_target_3"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
       "line": 6716,
       "code": "unknown-reference",
       "arguments": [
@@ -3266,21 +2864,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/technology/z_aot_phanon_building_tech.txt",
-      "line": 297,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "add_advanced_traits"
-        },
-        {
-          "expected-kind": "feature_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/technology/z_aot_ship_tech.txt",
       "line": 25,
       "code": "unknown-reference",
@@ -3290,21 +2873,6 @@
         },
         {
           "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/technology/z_aot_stellarite_building_tech.txt",
-      "line": 197,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "add_advanced_traits"
-        },
-        {
-          "expected-kind": "feature_flag"
         }
       ],
       "class": "unresolved",
@@ -4988,60 +4556,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
-      "path": "events/!!_acot_exterminatus_events_override.txt",
-      "line": 23,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "bombardment_cooldown"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_acot_orbital_defense_events_override.txt",
-      "line": 20,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "acot_bombard_damage_delay"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_acot_orbital_defense_events_override.txt",
-      "line": 83,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "acot_shield_reflect_damage_delay"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/!!_acot_orbital_defense_events_override.txt",
       "line": 188,
       "code": "unknown-reference",
@@ -5087,132 +4601,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
-      "path": "events/!!_acot_orbital_defense_events_override.txt",
-      "line": 356,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "acot_giga_damage_delay"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 60,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 71,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 415,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 426,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 843,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 869,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/!!_aot_planet_destruction_events.txt",
       "line": 1004,
       "code": "invalid-operator",
@@ -5223,42 +4611,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 1336,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 1365,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "machine_lair"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/!!_aot_ship_events_override.txt",
@@ -5381,24 +4733,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "events/aot_phanon_digitizer_events.txt",
-      "line": 18,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "bombardment_cooldown"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        },
-        {
-          "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/aot_planetary_shields.txt",
       "line": 49,
       "code": "unknown-reference",
@@ -5407,7 +4741,7 @@
           "id": "has_ae_planetary_shield_01"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -5422,7 +4756,7 @@
           "id": "has_dm_planetary_shield_01"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -5437,7 +4771,7 @@
           "id": "has_stellarite_planetary_shield_01"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
@@ -5452,7 +4786,7 @@
           "id": "has_phanon_planetary_shield_01"
         },
         {
-          "expected-kind": "carrier_flag"
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "unresolved",
