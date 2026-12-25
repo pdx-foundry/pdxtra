@@ -216,6 +216,168 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/component_templates/!_aot_2_components_weapons_runic.txt",
+      "line": 7922,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5134,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_s_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_s_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5200,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_m_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_m_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5266,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5544,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_s_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_s_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5610,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_m_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_m_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5676,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_se_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_se_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5835,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_pe_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_pe_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/!_aot_3_components_weapons_sigma.txt",
+      "line": 5836,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_pe_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_pe_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/country_types/aot_country_types.txt",
       "line": 16,
       "code": "unknown-reference",
@@ -525,6 +687,168 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_m_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_m_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_s_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_s_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_m_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_m_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_s_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_s_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_m_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_m_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/resources/convert_to_food.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_s_re_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_s_re_upkeep_alloys"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/automated_buildings_base.txt",
@@ -1862,6 +2186,21 @@
         },
         {
           "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/ship_sizes/aot_juggernauts.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ascended_juggernaut_size_multiplier"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
