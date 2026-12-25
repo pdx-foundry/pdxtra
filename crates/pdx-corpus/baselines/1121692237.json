@@ -1368,6 +1368,60 @@
     },
     {
       "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 508,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITANIC_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "TITANIC_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 509,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITANIC_09"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "TITANIC_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 510,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITANIC_10"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "TITANIC_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
       "line": 530,
       "code": "unknown-reference",
       "arguments": [
@@ -1376,6 +1430,39 @@
         },
         {
           "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 531,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon1"
+        },
+        {
+          "expected-kind": "section_slot"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 540,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITANIC_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "TITANIC_01"
         }
       ],
       "class": "unresolved",
@@ -1398,6 +1485,39 @@
     },
     {
       "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 562,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon2"
+        },
+        {
+          "expected-kind": "section_slot"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 571,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TITANIC_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "TITANIC_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
       "line": 593,
       "code": "unknown-reference",
       "arguments": [
@@ -1406,6 +1526,417 @@
         },
         {
           "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 594,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon3"
+        },
+        {
+          "expected-kind": "section_slot"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 609,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_01"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 610,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_02"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 611,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_03"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 612,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_04"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 613,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_05"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 614,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_06"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 615,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_07"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 616,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 617,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_09"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 618,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_10"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 619,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_11"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 620,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_12"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 621,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_13"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 622,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_14"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 623,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_15"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 624,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_16"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 625,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_17"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 626,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_18"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 627,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_19"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 628,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_20"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 629,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_21"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 630,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_22"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
         }
       ],
       "class": "unresolved",
@@ -1428,6 +1959,417 @@
     },
     {
       "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 651,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon4"
+        },
+        {
+          "expected-kind": "section_slot"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 666,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_01"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 667,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_02"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 668,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_03"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 669,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_04"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 670,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_05"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 671,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_06"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 672,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_07"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 673,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 674,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_09"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 675,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_10"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 676,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_11"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 677,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_12"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 678,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_13"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 679,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_14"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 680,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_15"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 681,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_16"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 682,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_17"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 683,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_18"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 684,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_19"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 685,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_20"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 686,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_21"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 687,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_22"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
       "line": 707,
       "code": "unknown-reference",
       "arguments": [
@@ -1436,6 +2378,417 @@
         },
         {
           "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 708,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon5"
+        },
+        {
+          "expected-kind": "section_slot"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 723,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_01"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 724,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_02"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 725,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_03"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 726,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_04"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 727,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_05"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 728,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_06"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 729,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_07"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 730,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_08"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 731,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_09"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 732,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_10"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 733,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_11"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 734,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_12"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 735,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_13"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_03"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 736,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_14"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_04"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 737,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_15"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_05"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 738,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_16"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_06"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 739,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_17"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_07"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 740,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_18"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_08"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 741,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_19"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_09"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 742,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_20"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_10"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 743,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_21"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_01"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/global_ship_designs/giga_aeternum_acot.txt",
+      "line": 744,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HANGER_22"
+        },
+        {
+          "expected-kind": "component_slot"
+        },
+        {
+          "suggested-id": "HANGAR_02"
         }
       ],
       "class": "unresolved",
