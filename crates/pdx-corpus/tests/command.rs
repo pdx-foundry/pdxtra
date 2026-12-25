@@ -156,3 +156,17 @@ fn missing_inputs_give_one_error_with_the_search_path() {
         assert!(error.contains(name) && error.contains(path), "{error}");
     }
 }
+
+#[test]
+fn mutations_only_skips_baselines_and_reports_each_checked_input() {
+    let output = command("complete")
+        .args(["--mutations-only", "--seed", "42"])
+        .env("PDX_BASELINE_DIR", "does-not-exist")
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.matches("Mutations ").count(), 5);
+    assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
+    assert!(!stdout.contains("Rows "));
+}

@@ -18,6 +18,7 @@ const MODS: [(&str, &str); 5] = [
 
 mod baseline;
 mod memory;
+mod mutations;
 
 struct Input {
     id: &'static str,
@@ -50,11 +51,25 @@ fn main() -> ExitCode {
 
 fn run() -> Result<bool, String> {
     let mut args = env::args_os().skip(1);
-    let write = match args.next() {
-        None => false,
-        Some(arg) if arg == "--write-baseline" && args.next().is_none() => true,
-        _ => return Err("Usage: pdx-corpus [--write-baseline]".into()),
-    };
+    let usage = "Usage: pdx-corpus [--write-baseline | [--mutations-only] [--seed N]]";
+    let mut write = false;
+    let mut only = false;
+    let mut seed = None;
+    while let Some(arg) = args.next() {
+        if arg == "--write-baseline" && !write && !only && seed.is_none() {
+            write = true;
+        } else if arg == "--mutations-only" && !only && !write {
+            only = true;
+        } else if arg == "--seed" && seed.is_none() && !write {
+            seed = Some(
+                args.next()
+                    .and_then(|s| s.to_str()?.parse::<u64>().ok())
+                    .ok_or(usage)?,
+            );
+        } else {
+            return Err(usage.into());
+        }
+    }
     let inputs = identify(game_path()?)?;
     let dir = env::var_os("PDX_BASELINE_DIR")
         .map(PathBuf::from)
@@ -65,7 +80,14 @@ fn run() -> Result<bool, String> {
     let mut passed = true;
     for input in inputs {
         println!("{}", input.identity);
-        passed &= baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
+        if !only {
+            passed &=
+                baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
+        }
+        if !write && input.id != "1419304439" {
+            passed &= mutations::run(&input, seed.unwrap_or(81))
+                .map_err(|e| format!("{}: {e}", input.id))?;
+        }
     }
     Ok(passed)
 }

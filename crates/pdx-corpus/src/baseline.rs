@@ -68,18 +68,42 @@ struct Scan {
     languages: BTreeMap<String, HashSet<String>>,
 }
 
-fn collect(root: &Path, dir: &Path, scan: &mut Scan) -> io::Result<()> {
+pub(super) fn scripts(
+    input: &Input,
+    mut visit: impl FnMut(&Path, &[u8]) -> io::Result<()>,
+) -> io::Result<()> {
+    for folder in [
+        "common",
+        "events",
+        "flags",
+        "map",
+        "prescripted_countries",
+        "unchecked_defines",
+    ] {
+        let path = input.root.join(folder);
+        if path.try_exists()? {
+            visit_files(&input.root, &path, &mut visit)?;
+        }
+    }
+    Ok(())
+}
+
+fn visit_files(
+    root: &Path,
+    dir: &Path,
+    visit: &mut impl FnMut(&Path, &[u8]) -> io::Result<()>,
+) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
         let kind = entry.file_type()?;
         if kind.is_dir() {
-            collect(root, &path, scan)?;
+            visit_files(root, &path, visit)?;
             continue;
         }
         let relative = path.strip_prefix(root).unwrap();
         if kind.is_file() && pdx_localization::is_localization(relative) {
-            check_localization(relative, &fs::read(&path)?, scan);
+            visit(relative, &fs::read(&path)?)?;
             continue;
         }
         if !kind.is_file()
@@ -92,7 +116,7 @@ fn collect(root: &Path, dir: &Path, scan: &mut Scan) -> io::Result<()> {
         }
         let bytes = fs::read(&path)
             .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", relative.display())))?;
-        check_script(relative, &bytes, scan)?;
+        visit(relative, &bytes)?;
     }
     Ok(())
 }
@@ -288,7 +312,10 @@ fn read_localization(input: &Input, scan: &mut Scan) -> io::Result<()> {
     let start = Instant::now();
     let localization = input.root.join("localisation");
     if localization.try_exists()? {
-        collect(&input.root, &localization, scan)?;
+        visit_files(&input.root, &localization, &mut |path, bytes| {
+            check_localization(path, bytes, scan);
+            Ok(())
+        })?;
     }
     report_localization(input, scan, start.elapsed());
     scan.languages.clear();
@@ -327,19 +354,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
         eprintln!("{}: inputs changed", input.id);
         return Ok(false);
     }
-    for folder in [
-        "common",
-        "events",
-        "flags",
-        "map",
-        "prescripted_countries",
-        "unchecked_defines",
-    ] {
-        let path = input.root.join(folder);
-        if path.try_exists()? {
-            collect(&input.root, &path, &mut scan)?;
-        }
-    }
+    scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
