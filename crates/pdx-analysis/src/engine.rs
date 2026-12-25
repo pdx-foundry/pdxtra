@@ -21,6 +21,10 @@ pub struct Project {
     pub files: Vec<File>,
     #[returns(ref)]
     pub rules: Arc<Rules>,
+    /// Enable reference errors only for the game itself or a project with
+    /// all vanilla definitions. Defaults to false for standalone mods.
+    #[default]
+    pub complete: bool,
 }
 
 // Parse borrows the input. Keep that revision's text alive with its cached tree.
@@ -82,7 +86,12 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     }
     let definitions = crate::definitions(db, project);
     let mut results = definitions.diagnostics.clone();
-    crate::registry::fields::check(definitions, project.rules(db), &mut results);
+    crate::registry::fields::check(
+        definitions,
+        project.rules(db),
+        *project.complete(db),
+        &mut results,
+    );
     for &file in files {
         let path = file.path(db);
         if pdx_localization::is_localization(path) {

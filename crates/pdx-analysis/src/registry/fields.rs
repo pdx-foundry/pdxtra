@@ -1,3 +1,4 @@
+mod references;
 mod values;
 use super::{Definitions, Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
@@ -5,8 +6,14 @@ use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
 use std::collections::BTreeMap;
 
-pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diagnostic>) {
+pub(crate) fn check(
+    definitions: &Definitions,
+    rules: &Rules,
+    complete: bool,
+    out: &mut Vec<Diagnostic>,
+) {
     let aliases = alias_index(rules);
+    let index = references::index(rules, definitions, complete);
     for (kind, ids) in &definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
@@ -18,7 +25,8 @@ pub(crate) fn check(definitions: &Definitions, rules: &Rules, out: &mut Vec<Diag
                 aliases: &aliases,
                 out,
                 rules,
-                definitions,
+                index: &index,
+                complete,
                 default: rules.kinds[kind]
                     .severity
                     .as_deref()
@@ -159,7 +167,8 @@ struct Checker<'a> {
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
-    definitions: &'a Definitions,
+    index: &'a references::Index<'a>,
+    complete: bool,
     default: Severity,
     out: &'a mut Vec<Diagnostic>,
 }
@@ -198,7 +207,7 @@ impl<'r> Checker<'r> {
                 prefix,
                 reference,
                 suffix,
-            } => self.computed(reference, key.strip_prefix(prefix)?.strip_suffix(suffix)?),
+            } => self.computed(reference, references::inner_id(key, prefix, suffix)?),
             Expression::Enum(name) => Some(
                 if self
                     .rules
@@ -212,16 +221,7 @@ impl<'r> Checker<'r> {
                 },
             ),
             Expression::Kind { name, subtype } => {
-                let known = self
-                    .definitions
-                    .index
-                    .get(name)
-                    .and_then(|ids| ids.get(key))
-                    .is_some_and(|items| {
-                        items
-                            .iter()
-                            .any(|item| subtype.as_ref().is_none_or(|s| item.subtypes.contains(s)))
-                    });
+                let known = self.known(name, subtype.as_deref(), key);
                 Some(if known { Known } else { Shape })
             }
             Expression::Scalar
@@ -250,12 +250,13 @@ impl<'r> Checker<'r> {
         let mut indices = Vec::new();
         let mut forms = Vec::new();
         for category in categories {
-            // Scripted calls and scope links cannot be distinguished yet.
-            if matches!(*category, "trigger" | "effect") {
-                continue;
-            }
             if let Some(aliases) = self.aliases.get(category) {
                 for &(key, rule) in &aliases.computed {
+                    if matches!(*category, "trigger" | "effect")
+                        && !(self.complete && self.reference_key(key))
+                    {
+                        continue;
+                    }
                     let Some(rank) = self.computed(key, name) else {
                         continue;
                     };
@@ -315,9 +316,7 @@ impl<'r> Checker<'r> {
             let matching: Vec<_> = forms
                 .iter()
                 .copied()
-                .filter(|rule| {
-                    values::accepts(self.rules, &resolve(self.rules, rule).value, &value)
-                })
+                .filter(|rule| self.accepts_form(rule, &value))
                 .collect();
             if matching.is_empty() {
                 let mut arguments = Vec::new();
@@ -363,6 +362,9 @@ impl<'r> Checker<'r> {
                         .into_iter()
                         .collect(),
                 );
+            }
+            if self.complete {
+                self.entry_references(entry, rule);
             }
             let rule = resolve(self.rules, rule);
             if matches!(rule.value, RuleValue::Block(_)) {
@@ -421,7 +423,7 @@ impl<'r> Checker<'r> {
         &self,
         rule: &'a Rule,
         mut rules: Vec<&'a Rule>,
-    ) -> (Vec<Field<'a>>, Vec<&'a str>)
+    ) -> (Vec<Field<'a>>, Vec<&'a str>, Vec<&'a Rule>)
     where
         'r: 'a,
     {
@@ -453,7 +455,12 @@ impl<'r> Checker<'r> {
             }
             true
         });
-        (fields(rules), categories)
+        let bare = rules
+            .iter()
+            .copied()
+            .filter(|rule| rule.key.is_none())
+            .collect();
+        (fields(rules), categories, bare)
     }
 
     fn block(&mut self, node: &SyntaxNode, rule: &Rule, owner: Span) {
@@ -473,7 +480,7 @@ impl<'r> Checker<'r> {
                 .filter(|r| !matches!(r.key, Some(Expression::Subtype(_))))
                 .collect();
         }
-        let (mut fields, categories) = self.block_fields(rule, rules);
+        let (mut fields, categories, bare) = self.block_fields(rule, rules);
         let open = categories.iter().any(|category| {
             matches!(*category, "trigger" | "effect")
                 || self
@@ -482,13 +489,17 @@ impl<'r> Checker<'r> {
                     .is_some_and(|a| !a.computed.is_empty())
         });
         let mut dynamic = false;
-        for child in node.children() {
+        let mut children_iter = node.children();
+        while let Some(child) = children_iter.next() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 dynamic = true;
                 continue;
             }
             if child.kind() == Kind::Scalar {
                 if has_parameterized_operator(&child) {
+                    // The operator and operand belong to this field, not the bare list.
+                    children_iter.next();
+                    children_iter.next();
                     let name = plain::text(&child);
                     for field in &mut fields {
                         if field
@@ -499,6 +510,8 @@ impl<'r> Checker<'r> {
                             field.possible += 1;
                         }
                     }
+                } else if self.complete && !bare.is_empty() {
+                    self.bare_reference(&bare, &child);
                 }
                 continue;
             }
@@ -580,6 +593,17 @@ impl<'r> Checker<'r> {
                     ambiguous => {
                         for &i in ambiguous {
                             fields[i].possible += 1;
+                        }
+                        if self.complete
+                            && ambiguous
+                                .iter()
+                                .any(|&i| self.reference_key(fields[i].rule.key.as_ref().unwrap()))
+                        {
+                            let forms = ambiguous
+                                .iter()
+                                .flat_map(|&i| fields[i].alternatives.iter().copied())
+                                .collect();
+                            self.check_forms(forms, None, &entry, span, &name);
                         }
                         continue;
                     }

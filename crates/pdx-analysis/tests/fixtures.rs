@@ -44,7 +44,9 @@ fn run_fixture(
     } else {
         vec![]
     };
-    let project = Project::new(&db, path.clone(), files, pdx_rules::bundled());
+    let project = Project::builder(path.clone(), files, pdx_rules::bundled())
+        .complete(directory.ends_with("unknown-reference"))
+        .new(&db);
     let expected_path = match project.files(&db).as_slice() {
         [file] if pdx_localization::is_localization(file.path(&db)) => file.path(&db).clone(),
         _ => path,

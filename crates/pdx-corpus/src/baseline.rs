@@ -36,6 +36,9 @@ struct Key {
 #[derive(Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "kebab-case")]
 enum Symbol {
+    ExpectedKind(String),
+    ActualKind(String),
+    SuggestedId(String),
     Id(String),
     FieldName(String),
     ExpectedForm(String),
@@ -217,7 +220,7 @@ fn report_inline(stats: &pdx_analysis::InlineStats) {
     );
 }
 
-fn analyze(scan: &mut Scan) {
+fn analyze(scan: &mut Scan, complete: bool) {
     if scan.files.is_empty() {
         report_inline(&Default::default());
         report_subtypes(&Default::default());
@@ -225,12 +228,13 @@ fn analyze(scan: &mut Scan) {
         return;
     }
     let db = &scan.db;
-    let project = Project::new(
-        db,
+    let project = Project::builder(
         "src/mod.pdx".into(),
         scan.files.clone(),
         pdx_rules::bundled(),
-    );
+    )
+    .complete(complete)
+    .new(db);
     let sources: BTreeMap<_, _> = scan
         .files
         .iter()
@@ -245,6 +249,9 @@ fn analyze(scan: &mut Scan) {
             .cloned()
             .map(|arg| match arg {
                 Argument::ExpectedForm(form) => Symbol::ExpectedForm(form),
+                Argument::ExpectedKind(s) => Symbol::ExpectedKind(s),
+                Argument::ActualKind(s) => Symbol::ActualKind(s),
+                Argument::SuggestedId(s) => Symbol::SuggestedId(s),
                 Argument::Id(id) => Symbol::Id(id),
                 Argument::FieldName(name) => Symbol::FieldName(name),
                 Argument::ScopeType(scope) => Symbol::ScopeType(scope),
@@ -323,6 +330,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
     for folder in [
         "common",
         "events",
+        "flags",
         "map",
         "prescripted_countries",
         "unchecked_defines",
@@ -340,7 +348,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
     );
     read_localization(input, &mut scan)?;
     let start = Instant::now();
-    analyze(&mut scan);
+    analyze(&mut scan, input.id == "vanilla");
     println!(
         "Time checking {} | {:.3}s",
         input.id,
@@ -442,7 +450,7 @@ mod tests {
     fn scan(bytes: &[u8]) -> Scan {
         let mut scan = Scan::default();
         check_script(Path::new("events/test.txt"), bytes, &mut scan).unwrap();
-        analyze(&mut scan);
+        analyze(&mut scan, false);
         scan
     }
 

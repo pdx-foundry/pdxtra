@@ -115,6 +115,7 @@ fn message(d: &Diagnostic) -> String {
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }
+        UnknownReference => "Unknown definition reference.".into(),
         UnknownKind => match d.arguments.first() {
             Some(Argument::SuggestedKind(kind)) => {
                 format!("Unknown registry kind. Did you mean '{kind}'?")
