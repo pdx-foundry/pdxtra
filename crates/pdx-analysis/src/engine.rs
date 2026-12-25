@@ -4,7 +4,7 @@ use pdx_rules::Rules;
 use pdxscript::script::{Mode, Parse, parse_syntax};
 use salsa::Database;
 
-use crate::{Code, Diagnostic, Location, Severity, tree_diagnostics};
+use crate::{Code, Diagnostic, Location, Severity};
 
 #[salsa::input]
 pub struct File {
@@ -45,12 +45,17 @@ fn parse_file(db: &dyn Database, file: File) -> Parsed {
     if let Some(stale) = incremental::take_stale_parse(file) {
         return stale;
     }
-    let mode = if is_augmented(file.path(db)) {
+    Parsed::new(file.text(db).clone(), |text| {
+        parse_syntax(text, mode(file.path(db)))
+    })
+}
+
+pub(crate) fn mode(path: &std::path::Path) -> Mode {
+    if is_augmented(path) {
         Mode::Augmented
     } else {
         Mode::Plain
-    };
-    Parsed::new(file.text(db).clone(), |text| parse_syntax(text, mode))
+    }
 }
 
 pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
@@ -75,14 +80,10 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
             related: Vec::new(),
         }];
     }
-    let mut results: Vec<_> = files
-        .iter()
-        .flat_map(|&file| tree_diagnostics(file.path(db), parse(db, file)))
-        .collect();
     let definitions = crate::definitions(db, project);
-    results.extend(definitions.diagnostics.iter().cloned());
+    let mut results = definitions.diagnostics.clone();
     crate::registry::fields::check(definitions, project.rules(db), &mut results);
-    results
+    crate::registry::inline::group(results)
 }
 
 /// A plan borrowed from the same database revision as its diagnostics.

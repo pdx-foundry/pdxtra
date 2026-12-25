@@ -82,20 +82,24 @@ fn collect_plain(
             {
                 continue;
             }
-            if rules
-                .kinds
-                .values()
-                .flat_map(|kind| &kind.paths)
-                .any(|base| path.starts_with(base) || Path::new(base).starts_with(&path))
+            if path.starts_with("common/inline_scripts")
+                || Path::new("common/inline_scripts").starts_with(&path)
+                || rules
+                    .kinds
+                    .values()
+                    .flat_map(|kind| &kind.paths)
+                    .any(|base| path.starts_with(base) || Path::new(base).starts_with(&path))
             {
                 collect_plain(root, &path, rules, output, files)?;
             }
         } else if ty.is_file()
             && path.extension().is_none_or(|ext| ext != "pdx")
-            && rules
-                .kinds
-                .values()
-                .any(|kind| !kind.paths.is_empty() && kind.matches_path(&path))
+            && ((path.starts_with("common/inline_scripts")
+                && path.extension().is_some_and(|ext| ext == "txt"))
+                || rules
+                    .kinds
+                    .values()
+                    .any(|kind| !kind.paths.is_empty() && kind.matches_path(&path)))
         {
             files.push(path);
         }

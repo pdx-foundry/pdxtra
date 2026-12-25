@@ -43,3 +43,15 @@ fn missing_entry_is_a_configuration_error_but_bad_encoding_is_an_io_error() {
         ErrorKind::InvalidData
     );
 }
+
+#[test]
+fn loads_nested_inline_scripts_without_registry_rules() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    fs::create_dir_all(root.join("common/inline_scripts/jobs")).unwrap();
+    fs::write(root.join("common/inline_scripts/jobs/add.txt"), "x = yes").unwrap();
+    let db = Database::default();
+    let project = load(&db, &root, Default::default()).unwrap();
+    assert_eq!(project.files(&db).len(), 1);
+}

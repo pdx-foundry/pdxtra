@@ -156,8 +156,28 @@ fn report_subtypes(result: &pdx_analysis::Definitions) {
     }
 }
 
+fn report_inline(stats: &pdx_analysis::InlineStats) {
+    println!(
+        "Inline calls expanded {} ({} distinct sites) | not expanded {} (missing script {}, missing parameter {}, invalid call {}, depth limit {}, work limit {}) | definitions from calls {}",
+        stats.expanded,
+        stats.distinct_sites,
+        stats.missing_script
+            + stats.missing_parameter
+            + stats.invalid_call
+            + stats.depth_limit
+            + stats.work_limit,
+        stats.missing_script,
+        stats.missing_parameter,
+        stats.invalid_call,
+        stats.depth_limit,
+        stats.work_limit,
+        stats.definitions
+    );
+}
+
 fn analyze(scan: &mut Scan) {
     if scan.files.is_empty() {
+        report_inline(&Default::default());
         report_subtypes(&Default::default());
         println!("Files matched 0 | unmatched 0");
         return;
@@ -200,6 +220,7 @@ fn analyze(scan: &mut Scan) {
         });
     }
     let result = definitions(db, project);
+    report_inline(&result.inline);
     report_subtypes(result);
     println!(
         "Files matched {} | unmatched {}",

@@ -30,12 +30,20 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         5
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
+    assert_eq!(stdout.matches("Inline calls expanded ").count(), 5);
     let identities = stdout
         .lines()
         .filter(|line| {
-            !["Time ", "Files ", "Definitions ", "Subtype ", "Rows "]
-                .iter()
-                .any(|prefix| line.starts_with(prefix))
+            ![
+                "Inline ",
+                "Time ",
+                "Files ",
+                "Definitions ",
+                "Subtype ",
+                "Rows ",
+            ]
+            .iter()
+            .any(|prefix| line.starts_with(prefix))
         })
         .collect::<Vec<_>>()
         .join("\n");

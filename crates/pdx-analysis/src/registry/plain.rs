@@ -47,7 +47,13 @@ pub(super) fn id(
     }
 }
 
-pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root: Root) {
+pub(super) fn collect(
+    result: &mut Definitions,
+    rules: &Rules,
+    path: &Path,
+    root: Root,
+    map: Option<&super::Arc<super::inline::SourceMap>>,
+) {
     let mut matched = false;
     for kind in rules.kinds.values().filter(|kind| kind.matches_path(path)) {
         matched = true;
@@ -58,6 +64,7 @@ pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root
             let key = stem.to_string_lossy();
             if let Some(id) = id(kind, &key, root.entries()) {
                 let item = result.item(
+                    map,
                     path,
                     root.syntax(),
                     subtypes::classify(rules, kind, &key, root.entries()),
@@ -94,6 +101,7 @@ pub(super) fn collect(result: &mut Definitions, rules: &Rules, path: &Path, root
                 && let Some(id) = id(kind, &key, block.entries())
             {
                 let item = result.item(
+                    map,
                     path,
                     entry.syntax(),
                     subtypes::classify(rules, kind, &key, block.entries()),

@@ -1,0 +1,231 @@
+use pdx_analysis::{
+    Argument, Code, Database, ExpansionFrame, File, Project, Setter, definitions, diagnostics,
+};
+
+const CALLER: &str = "common/technology/test.txt";
+const SCRIPT: &str = "common/inline_scripts/jobs/researcher_add.txt";
+
+fn project(db: &Database, inputs: &[(&str, &str)]) -> Project {
+    let files = inputs
+        .iter()
+        .map(|&(path, text)| File::new(db, path.into(), text.into()))
+        .collect();
+    Project::new(db, "src/mod.pdx".into(), files, pdx_rules::bundled())
+}
+
+#[test]
+fn nested_field_has_both_calls_and_original_script_span() {
+    let db = Database::default();
+    let source = "tech_probe = { planet_modifier = { inline_script = { script = outer NAME = researcher_add } } }";
+    let outer = "inline_script = { script = jobs/$NAME$ AMOUNT = 0.1 }";
+    let script = "planet_researchers_upkeep_mult = $AMOUNT$";
+    let p = project(
+        &db,
+        &[
+            (CALLER, source),
+            ("common/inline_scripts/outer.txt", outer),
+            (SCRIPT, script),
+        ],
+    );
+    let item = &definitions(&db, p).index["technology"]["tech_probe"][0];
+    let text = item.syntax().to_string();
+    let field = "planet_researchers_upkeep_mult = 0.1";
+    assert_eq!(text.matches(field).count(), 1);
+    let start = text.find(field).unwrap();
+    let origin = item.origin_at(start..start + field.len());
+    assert_eq!(origin.source.path.to_str(), Some(SCRIPT));
+    assert_eq!(origin.source.range, 0..script.len());
+    let [ExpansionFrame::Call(first), ExpansionFrame::Call(second)] = &origin.expansion[..] else {
+        panic!("{origin:?}")
+    };
+    assert_eq!(
+        &source[first.range.clone()],
+        "inline_script = { script = outer NAME = researcher_add }"
+    );
+    assert_eq!(second.range, 0..outer.len());
+}
+
+#[test]
+fn root_calls_select_regions_and_insert_definitions_in_order() {
+    let db = Database::default();
+    let p = project(
+        &db,
+        &[
+            (
+                CALLER,
+                r#"inline_script = jobs/researcher_add
+tech_middle = {}
+inline_script = { script = jobs/researcher_add FIELDS = "area = physics tier = 1" }"#,
+            ),
+            (
+                SCRIPT,
+                "[[FIELDS] tech_present = { $FIELDS$ } ] [[!FIELDS] tech_absent = {} ]",
+            ),
+        ],
+    );
+    let defs = definitions(&db, p);
+    assert_eq!(defs.inline.definitions, 2);
+    assert_eq!(defs.inline.expanded, 2);
+    for (item, key) in defs
+        .items
+        .iter()
+        .zip(["tech_absent", "tech_middle", "tech_present"])
+    {
+        assert_eq!(item, &defs.index["technology"][key][0]);
+    }
+    assert!(
+        defs.items[2]
+            .syntax()
+            .to_string()
+            .contains("area = physics tier = 1")
+    );
+}
+
+#[test]
+fn only_unresolved_calls_keep_required_fields_uncertain() {
+    let db = Database::default();
+    let source = "tech_probe = { inline_script = jobs/researcher_add }";
+    for (script, count) in [
+        ("area = physics", 4),
+        ("inline_script = missing", 0),
+        ("inline_script = $PATH$", 0),
+    ] {
+        let p = project(&db, &[(CALLER, source), (SCRIPT, script)]);
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), count, "{errors:?}");
+        for error in errors {
+            assert_eq!(error.code, Code::MissingField);
+            assert_ne!(error.arguments, [Argument::FieldName("area".into())]);
+        }
+    }
+}
+
+#[test]
+fn repeated_script_errors_are_grouped_at_the_original_key() {
+    let db = Database::default();
+    let script = "[[X] ignored = yes ] area = physics tier = 1 category = { computing } cost = 3 weight = 1 bogus = yes";
+    let call = "inline_script = jobs/researcher_add";
+    for count in 1..=2 {
+        let source = (0..count)
+            .map(|i| format!("tech_{i} = {{ {call} }}\n"))
+            .collect::<String>();
+        let p = project(&db, &[(CALLER, &source), (SCRIPT, script)]);
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        let d = &errors[0];
+        assert_eq!(d.code, Code::UnknownField);
+        let (site, calls) = if count == 1 {
+            (&d.related[0], std::slice::from_ref(&d.location))
+        } else {
+            (&d.location, &d.related[..])
+        };
+        assert_eq!(site.path.to_str(), Some(SCRIPT));
+        assert_eq!(&script[site.range.clone()], "bogus");
+        assert_eq!(calls.len(), count);
+        for location in calls {
+            assert_eq!(&source[location.range.clone()], call);
+        }
+    }
+}
+
+#[test]
+fn cycle_stops_at_limit_and_unused_templates_are_not_checked() {
+    let db = Database::default();
+    let call = "inline_script = jobs/researcher_add";
+    let p = project(
+        &db,
+        &[
+            (CALLER, call),
+            (SCRIPT, call),
+            ("common/inline_scripts/unused.txt", "x ="),
+        ],
+    );
+    assert_eq!(definitions(&db, p).inline.depth_limit, 1);
+    assert_eq!(diagnostics(&db, p).len(), 1);
+    assert_eq!(diagnostics(&db, p)[0].code, Code::NestingLimit);
+}
+
+#[test]
+fn editing_one_script_refreshes_both_callers() {
+    let setup = |db: &Database, script: &str| {
+        project(
+            db,
+            &[
+                (CALLER, "tech_a = { inline_script = jobs/researcher_add }"),
+                (
+                    "common/technology/b.txt",
+                    "tech_b = { inline_script = jobs/researcher_add }",
+                ),
+                (SCRIPT, script),
+            ],
+        )
+    };
+    let mut db = Database::default();
+    let p = setup(&db, "");
+    let script = p.files(&db)[2];
+    for text in ["area = physics", "bogus = yes", "area = society", ""] {
+        script.set_text(&mut db).to(text.into());
+        let fresh = Database::default();
+        let expected = setup(&fresh, text);
+        assert_eq!(definitions(&db, p), definitions(&fresh, expected));
+        assert_eq!(diagnostics(&db, p), diagnostics(&fresh, expected));
+    }
+}
+
+#[test]
+fn adjacent_calls_keep_distinct_sites_and_embedded_quotes() {
+    let db = Database::default();
+    let call = r#"inline_script = { script = jobs/researcher_add FIELDS = "area = \"physics\"" }"#;
+    let source = format!("tech_a = {{ {call} {call} }}");
+    let p = project(
+        &db,
+        &[
+            (CALLER, &source),
+            (SCRIPT, "[[FIELDS] $FIELDS$ cost = @[ 2 * 3 ] ]"),
+        ],
+    );
+    let defs = definitions(&db, p);
+    assert_eq!(defs.inline.distinct_sites, 2);
+    let text = defs.items[0].syntax().to_string();
+    assert_eq!(
+        text.matches(r#"area = "physics" cost = @[ 2 * 3 ]"#)
+            .count(),
+        2,
+        "{text}"
+    );
+    assert!(!text.contains("] ]"));
+}
+
+#[test]
+fn invalid_calls_remain_visible_to_field_checks() {
+    let db = Database::default();
+    let source = "tech_probe = { inline_script > jobs/researcher_add inline_script = { script = jobs/researcher_add script = jobs/researcher_add } }";
+    let p = project(&db, &[(CALLER, source), (SCRIPT, "area = physics")]);
+    let defs = definitions(&db, p);
+    assert_eq!(defs.inline.invalid_call, 2);
+    assert_eq!(defs.inline.expanded, 0);
+    assert!(
+        defs.items[0]
+            .syntax()
+            .to_string()
+            .contains("inline_script >")
+    );
+}
+
+#[test]
+fn branching_cycle_cannot_exhaust_the_next_calls_budget() {
+    let db = Database::default();
+    let call = "inline_script = jobs/researcher_add\n";
+    let source = format!("{call}inline_script = ok");
+    let p = project(
+        &db,
+        &[
+            (CALLER, &source),
+            (SCRIPT, &call.repeat(3)),
+            ("common/inline_scripts/ok.txt", "tech_after = {}"),
+        ],
+    );
+    let defs = definitions(&db, p);
+    assert!(defs.inline.work_limit > 0);
+    assert!(defs.index["technology"].contains_key("tech_after"));
+}
