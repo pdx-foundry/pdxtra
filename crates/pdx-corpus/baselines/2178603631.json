@@ -110,48 +110,12 @@
       "link": null
     },
     {
-      "path": "common/game_rules/zz_aot_rules.txt",
-      "line": 7,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/game_rules/zz_aot_rules.txt",
-      "line": 8,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/megastructures/aot_custom_megastructures.txt",
       "line": 2798,
       "code": "unknown-field",
       "arguments": [
         {
           "field-name": "SWAP_STATE"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/megastructures/z_aot_precursor_megastructures_override.txt",
-      "line": 1675,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
         }
       ],
       "class": null,
@@ -194,180 +158,12 @@
       "link": null
     },
     {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 249,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 250,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 251,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 252,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 253,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 254,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 255,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_acot_alpha_matter_events_override.txt",
-      "line": 256,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "events/!!_aot_planet_destruction_events.txt",
       "line": 1004,
       "code": "invalid-operator",
       "arguments": [
         {
           "expected-form": "="
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 12,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 13,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 14,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 237,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 238,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "events/!!_aot_precursor_databank_events_override.txt",
-      "line": 239,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "desc"
         }
       ],
       "class": null,
