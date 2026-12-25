@@ -11,6 +11,7 @@ pub(crate) fn check(
     rules: &Rules,
     complete: bool,
     out: &mut Vec<Diagnostic>,
+    mut sites: Option<&mut Vec<crate::ResolvedReference>>,
 ) {
     let aliases = alias_index(rules);
     let index = references::index(rules, definitions, complete);
@@ -24,6 +25,7 @@ pub(crate) fn check(
                 item,
                 aliases: &aliases,
                 out,
+                sites: sites.as_deref_mut(),
                 rules,
                 index: &index,
                 complete,
@@ -171,6 +173,7 @@ struct Checker<'a> {
     complete: bool,
     default: Severity,
     out: &'a mut Vec<Diagnostic>,
+    sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 
 type Span = std::ops::Range<usize>;
@@ -347,6 +350,7 @@ impl<'r> Checker<'r> {
             }
         }
         let start = self.out.len();
+        let site_start = self.sites.as_ref().map_or(0, |s| s.len());
         let mut best = None;
         for rule in &forms {
             if let Some(field) = occurrence
@@ -374,6 +378,7 @@ impl<'r> Checker<'r> {
                 return;
             }
             let diagnostics = self.out.split_off(start);
+            let sites = self.sites.as_mut().map(|s| s.split_off(site_start));
             let score = (
                 diagnostics
                     .iter()
@@ -381,11 +386,17 @@ impl<'r> Checker<'r> {
                     .count(),
                 diagnostics.len(),
             );
-            if best.as_ref().is_none_or(|(previous, _)| score < *previous) {
-                best = Some((score, diagnostics));
+            if best
+                .as_ref()
+                .is_none_or(|(previous, _, _)| score < *previous)
+            {
+                best = Some((score, diagnostics, sites));
             }
         }
-        if let Some((_, diagnostics)) = best {
+        if let Some((_, diagnostics, sites)) = best {
+            if let (Some(out), Some(sites)) = (&mut self.sites, sites) {
+                out.extend(sites);
+            }
             self.out.extend(diagnostics);
         }
     }

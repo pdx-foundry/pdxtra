@@ -66,6 +66,26 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
     parse_file(db, file).borrow_dependent()
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedReference {
+    pub expected: String,
+    pub id: String,
+    pub origin: crate::Origin,
+}
+
+/// Collect successful checks only on demand, without retaining them on every edit.
+pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
+    let mut sites = Vec::new();
+    crate::registry::fields::check(
+        crate::definitions(db, project),
+        project.rules(db),
+        *project.complete(db),
+        &mut Vec::new(),
+        Some(&mut sites),
+    );
+    sites
+}
+
 #[salsa::tracked(returns(ref))]
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let files = project.files(db);
@@ -91,6 +111,7 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
         project.rules(db),
         *project.complete(db),
         &mut results,
+        None,
     );
     for &file in files {
         let path = file.path(db);

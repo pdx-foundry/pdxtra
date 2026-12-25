@@ -1,0 +1,382 @@
+use super::{Input, baseline};
+use pdx_analysis::{
+    Code, Database, Diagnostic, File, Location, Project, Setter, definitions, diagnostics,
+    resolved_references,
+};
+use std::{
+    collections::{BTreeMap, HashMap},
+    io,
+    time::Instant,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Site {
+    kind: String,
+    edit: Location,
+    report: Location,
+}
+
+fn references(db: &Database, project: Project) -> Vec<Site> {
+    let files: BTreeMap<_, _> = project
+        .files(db)
+        .iter()
+        .map(|f| (f.path(db), f.text(db)))
+        .collect();
+    resolved_references(db, project)
+        .into_iter()
+        .filter_map(|reference| {
+            let report = reference.origin.source;
+            let mut edit = report.clone();
+            // Follow forwarded parameters back through nested calls. Only
+            // mutate IDs with a contiguous spelling in a physical file.
+            for frame in reference.origin.expansion.iter().rev() {
+                let spelling = files[&edit.path].get(edit.range.clone())?;
+                if spelling == reference.id {
+                    break;
+                }
+                let pdx_analysis::ExpansionFrame::Call(call) = frame else {
+                    return None;
+                };
+                let param = spelling.strip_prefix('$')?.strip_suffix('$')?;
+                let source = &files[&call.path][call.range.clone()];
+                let range = argument_range(source, param, &reference.id)?;
+                edit = Location {
+                    path: call.path.clone(),
+                    range: call.range.start + range.start..call.range.start + range.end,
+                };
+            }
+            if files[&edit.path].get(edit.range.clone())? != reference.id {
+                return None;
+            }
+            Some(Site {
+                kind: reference.expected,
+                edit,
+                report,
+            })
+        })
+        .collect()
+}
+
+fn argument_range(source: &str, param: &str, id: &str) -> Option<std::ops::Range<usize>> {
+    use pdxscript::script::{Mode, parse_syntax, syntax::Value};
+    let tree = parse_syntax(source, Mode::Plain);
+    let Value::Block(block) = tree.root().entries().next()?.value()? else {
+        return None;
+    };
+    let arg = block
+        .entries()
+        .filter(|e| {
+            e.key()
+                .is_some_and(|k| k.syntax().to_string().trim_matches('"') == param)
+        })
+        .last()?;
+    let range: std::ops::Range<usize> = arg.value()?.syntax().text_range().into();
+    let value = &source[range.clone()];
+    let inner = value.trim_matches('"');
+    if inner.starts_with('$') && inner.ends_with('$') {
+        let start = range.start + usize::from(value.starts_with('"'));
+        return Some(start..start + inner.len());
+    }
+    let mut hits = value.match_indices(id);
+    let start = range.start + hits.next()?.0;
+    hits.next().is_none().then_some(start..start + id.len())
+}
+
+fn select(mut sites: Vec<Site>, mut seed: u64) -> Vec<Site> {
+    sites.sort_by(|a, b| {
+        (&a.kind, &a.edit.path, a.edit.range.start, a.edit.range.end).cmp(&(
+            &b.kind,
+            &b.edit.path,
+            b.edit.range.start,
+            b.edit.range.end,
+        ))
+    });
+    sites.dedup_by(|a, b| a.kind == b.kind && a.edit == b.edit);
+    sites
+        .chunk_by(|a, b| a.kind == b.kind)
+        .map(|group| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let index = ((seed as u128 * group.len() as u128) >> 64) as usize;
+            group[index].clone()
+        })
+        .collect()
+}
+
+fn project(db: &Database, files: Vec<File>) -> Project {
+    Project::builder("src/mod.pdx".into(), files, pdx_rules::bundled())
+        .complete(true)
+        .new(db)
+}
+
+pub(super) fn run(input: &Input, seed: u64) -> io::Result<bool> {
+    let start = Instant::now();
+    let mut db = Database::default();
+    let mut files = vec![];
+    baseline::scripts(input, |path, bytes| {
+        if let Ok(text) = str::from_utf8(bytes) {
+            files.push(File::new(&db, path.into(), text.into()));
+        }
+        Ok(())
+    })?;
+    files.sort_by(|a, b| a.path(&db).cmp(b.path(&db)));
+    let p = project(&db, files);
+    let sites = select(references(&db, p), seed);
+    let count = sites.len();
+    let passed = check(
+        &mut db,
+        p,
+        input.id,
+        "reference",
+        Code::UnknownReference,
+        sites,
+    );
+    println!(
+        "Mutations {} | {count} | seed {seed} | {:.3}s",
+        input.id,
+        start.elapsed().as_secs_f64()
+    );
+    Ok(passed)
+}
+
+fn check(
+    db: &mut Database,
+    p: Project,
+    input: &str,
+    family: &str,
+    code: Code,
+    sites: Vec<Site>,
+) -> bool {
+    if sites.is_empty() {
+        return true;
+    }
+    let before = diagnostics(db, p).clone();
+    let mut passed = true;
+    let mut suffix = "_pdx_missing".to_owned();
+    while definitions(db, p)
+        .index
+        .values()
+        .any(|ids| ids.keys().any(|id| id.ends_with(&suffix)))
+    {
+        suffix.push('x');
+    }
+    for (i, site) in sites.into_iter().enumerate() {
+        let file = *p
+            .files(db)
+            .iter()
+            .find(|f| f.path(db) == &site.edit.path)
+            .unwrap();
+        let original = file.text(db).clone();
+        let mut changed = original.to_string();
+        changed.insert_str(site.edit.range.end, &suffix);
+        file.set_text(db).to(changed.into());
+        let after = diagnostics(db, p);
+        let mut result = assess(&before, after, &site, suffix.len(), code);
+        if i == 0 {
+            let fresh = Database::default();
+            let files = p
+                .files(db)
+                .iter()
+                .map(|f| File::new(&fresh, f.path(db).clone(), f.text(db).clone()))
+                .collect();
+            let rebuilt = Project::builder(p.entry(db).clone(), files, p.rules(db).clone())
+                .complete(*p.complete(db))
+                .new(&fresh);
+            if diagnostics(&fresh, rebuilt) != after {
+                result = "fresh engine disagrees";
+            }
+        }
+        file.set_text(db).to(original.clone());
+        let line = 1 + original[..site.edit.range.start].matches('\n').count();
+        let path = site.edit.path.to_string_lossy().replace('\\', "/");
+        let row = format!(
+            "{input} {path}:{line} byte {} {family} {} | {result}",
+            site.edit.range.start, site.kind
+        );
+        let id = &original[site.edit.range.clone()];
+        if let Some(ticket) = known_failure(id, &row) {
+            println!("Mutation {row} (known failure {ticket})");
+        } else {
+            println!("Mutation {row}");
+            passed &= result == "pass";
+        }
+    }
+    passed
+}
+
+// Match the original spelling, physical site, family, kind and exact failure.
+// A different failure at the same site must still fail the run.
+fn known_failure(id: &str, row: &str) -> Option<&'static str> {
+    include_str!("../known-mutations.txt")
+        .lines()
+        .find_map(|line| {
+            let (ticket, rest) = line.split_once(' ')?;
+            ticket.strip_prefix("PDX-")?.parse::<u64>().ok()?;
+            let (name, expected) = rest.split_once(' ')?;
+            (id == name && row == expected).then_some(ticket)
+        })
+}
+
+fn assess(
+    before: &[Diagnostic],
+    after: &[Diagnostic],
+    site: &Site,
+    len: usize,
+    code: Code,
+) -> &'static str {
+    // Shift pre-existing ranges through the insertion, including call context.
+    let shift = |loc: &mut Location| {
+        if loc.path == site.edit.path {
+            if loc.range.start >= site.edit.range.end {
+                loc.range.start += len;
+            }
+            if loc.range.end >= site.edit.range.end {
+                loc.range.end += len;
+            }
+        }
+    };
+    let mut remaining = HashMap::new();
+    for mut d in before.iter().cloned() {
+        shift(&mut d.location);
+        d.related.iter_mut().for_each(shift);
+        *remaining.entry(d).or_insert(0usize) += 1;
+    }
+    let mut new = after.iter().filter(|d| {
+        if let Some(n) = remaining.get_mut(*d)
+            && *n > 0
+        {
+            *n -= 1;
+            false
+        } else {
+            true
+        }
+    });
+    let Some(d) = new.next() else {
+        return "no new diagnostic";
+    };
+    if new.next().is_some() {
+        return "multiple new diagnostics";
+    }
+    if d.code != code {
+        return "wrong code";
+    }
+    let mut expected = site.report.clone();
+    shift(&mut expected);
+    if d.location != expected && !d.related.contains(&expected) {
+        return "wrong location";
+    }
+    "pass"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const PATH: &str = "common/technology/probe.txt";
+
+    fn fixture(db: &Database, ids: &str) -> Project {
+        let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
+        project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn selection_is_independent_of_discovery_order() {
+        let db = Database::default();
+        let p = fixture(&db, "tech_a tech_b tech_a");
+        let mut sites = references(&db, p);
+        assert_eq!(sites.len(), 3);
+        let first = select(references(&db, p), 81);
+        sites.reverse();
+        assert_eq!(first, select(sites, 81));
+        assert_eq!(first.len(), 1);
+        assert_ne!(first, select(references(&db, p), 82));
+    }
+
+    #[test]
+    fn detects_silent_misplaced_and_multiple_diagnostics() {
+        let db = Database::default();
+        let p = fixture(&db, "tech_a tech_b");
+        let site = references(&db, p).remove(0);
+        let before = diagnostics(&db, p);
+        for (ids, expected) in [
+            ("tech_a tech_b", "no new diagnostic"),
+            ("tech_a tech_x", "wrong location"),
+            ("tech_x tech_y", "multiple new diagnostics"),
+            ("tech_x tech_b", "pass"),
+        ] {
+            let changed = fixture(&db, ids);
+            assert_eq!(
+                assess(
+                    before,
+                    diagnostics(&db, changed),
+                    &site,
+                    0,
+                    Code::UnknownReference
+                ),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn disabling_reference_checks_after_collection_fails_the_run() {
+        let mut db = Database::default();
+        let p = fixture(&db, "tech_a");
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        p.set_complete(&mut db).to(false);
+        assert!(!check(
+            &mut db,
+            p,
+            "test",
+            "reference",
+            Code::UnknownReference,
+            sites
+        ));
+    }
+
+    #[test]
+    fn edits_inline_literals_and_call_arguments_and_restores_both() {
+        let mut db = Database::default();
+        let caller = "tech_a = {} tech_b = { inline_script = { script = req other = tech_a target = tech_a } }";
+        let body = "prerequisites = { tech_b $target$ }";
+        let file = File::new(&db, PATH.into(), caller.into());
+        let script = File::new(&db, "common/inline_scripts/req.txt".into(), body.into());
+        let p = project(&db, vec![file, script]);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 2);
+        assert_eq!(sites[0].edit.path, script.path(&db).clone());
+        assert_eq!(sites[1].edit.path, file.path(&db).clone());
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "reference",
+            Code::UnknownReference,
+            sites
+        ));
+        assert_eq!(&**file.text(&db), caller);
+        assert_eq!(&**script.text(&db), body);
+    }
+}
+
+#[test]
+fn known_failures_are_specific_to_one_id_site_and_result() {
+    let row = "vanilla common/pop_jobs/06_event_jobs.txt:2060 byte 36282 reference building | no new diagnostic";
+    assert_eq!(
+        known_failure("building_primitive_farm", row),
+        Some("PDX-112")
+    );
+    assert_eq!(known_failure("another", row), None);
+    assert_eq!(
+        known_failure("building_primitive_farm", &row.replace("36282", "36283")),
+        None
+    );
+    assert_eq!(
+        known_failure(
+            "building_primitive_farm",
+            &row.replace("no new diagnostic", "multiple new diagnostics")
+        ),
+        None
+    );
+}

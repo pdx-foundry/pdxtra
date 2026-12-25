@@ -83,7 +83,7 @@ remaining local changes.
 
 ## Check the local corpus
 
-Run `cargo run --locked -p pdx-corpus` to print the Stellaris version and
+Run `cargo run --release --locked -p pdx-corpus` to print the Stellaris version and
 checksum and each mod's Workshop ID, installed manifest ID and descriptor
 version. Ancient Cache of Technologies is a read-only dependency.
 
@@ -118,6 +118,38 @@ time per input, total elapsed time and peak memory. If an identity differs,
 it reports `inputs changed` and skips comparison for that input. New, missing
 or unclassified diagnostics fail the check. The report counts rows by class
 for each input.
+
+### Seeded reference mutations
+
+The local check also runs mutations. To skip baseline comparison and run
+only mutations, use the following command.
+
+```sh
+cargo run --release --locked -p pdx-corpus -- --mutations-only --seed 81
+```
+
+The default seed is 81. Use another unsigned 64-bit integer to sample other
+sites. For vanilla and each checked mod, the runner sorts resolved sites by
+expected kind (including subtype), path and byte range, then selects one
+site per kind. It checks references within each input independently. For
+mods, this enables reference checks just for the experiment. Existing
+errors from missing dependencies do not count as new diagnostics.
+
+Each edit appends an unused suffix to one ID in memory. Inline references
+must have a literal spelling in the script or a call argument. The runner
+restores the original text after each check. Exactly one new
+`unknown-reference` must point to the edited site, including the script
+location attached to an inline call. The first edit per input must also
+give the same diagnostics in a fresh engine. The report lists each result,
+then the count and elapsed time per input. Hosted CI uses synthetic tests.
+Writing baselines skips mutations.
+
+Review exceptions in `crates/pdx-corpus/known-mutations.txt`. Each row
+names a Linear ticket, the original ID and the exact failing report.
+The runner still edits these sites and prints their results. A different
+failure or a new site fails the run. Remove the row when the check passes.
+
+### Update the baseline
 
 Run `cargo run --locked -p pdx-corpus -- --write-baseline` to regenerate
 `crates/pdx-corpus/baselines/*.json`. Set `PDX_BASELINE_DIR` to use another

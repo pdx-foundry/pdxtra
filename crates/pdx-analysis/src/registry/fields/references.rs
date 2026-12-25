@@ -157,7 +157,7 @@ impl Checker<'_> {
         }
     }
 
-    fn missing(&self, expr: &Expression, node: &SyntaxNode) -> Option<Missing> {
+    fn missing(&mut self, expr: &Expression, node: &SyntaxNode) -> Option<Missing> {
         let expr = match expr {
             Expression::Alias { key, .. } => key.as_ref(),
             other => other,
@@ -189,13 +189,22 @@ impl Checker<'_> {
         if !self.checks_kind(name) {
             return None;
         }
+        let expected = || {
+            subtype
+                .as_ref()
+                .map_or_else(|| name.clone(), |s| format!("{name}.{s}"))
+        };
         if self.known(name, subtype.as_deref(), id) {
+            if let Some(sites) = &mut self.sites {
+                sites.push(crate::ResolvedReference {
+                    expected: expected(),
+                    id: id.into(),
+                    origin: self.item.origin_at(start..start + id.len()),
+                });
+            }
             return None;
         }
-        let expected = subtype
-            .as_ref()
-            .map_or_else(|| name.clone(), |s| format!("{name}.{s}"));
-        let mut arguments = vec![Argument::Id(id.into()), Argument::ExpectedKind(expected)];
+        let mut arguments = vec![Argument::Id(id.into()), Argument::ExpectedKind(expected())];
         if let Some((other, _)) = self
             .index
             .iter()
