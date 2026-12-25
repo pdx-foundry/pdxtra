@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -14,7 +14,38 @@ mod enums;
 mod plain;
 mod subtypes;
 
-use crate::{Argument, Code, Diagnostic, Location, Project, Severity, parse};
+use crate::{Argument, Code, Diagnostic, File, Location, Project, Severity, parse};
+
+// Patterns, swaps and aliases borrow the same rule revision. Prepare them
+// once so a fresh check does not rescan all rules for every file.
+struct Tables<'a> {
+    patterns: Vec<enums::Pattern<'a>>,
+    swaps: Vec<(&'a str, &'a RegistryKind)>,
+    aliases: BTreeMap<&'a str, fields::Aliases<'a>>,
+    links: fields::Links,
+}
+
+self_cell::self_cell! {
+    struct RuleTables {
+        owner: Arc<Rules>,
+        #[covariant]
+        dependent: Tables,
+    }
+}
+
+#[salsa::tracked(returns(ref), no_eq)]
+fn rule_tables(db: &dyn Database, project: Project) -> RuleTables {
+    RuleTables::new(project.rules(db).clone(), |rules| Tables {
+        patterns: enums::patterns(rules),
+        swaps: rules
+            .kinds
+            .values()
+            .filter_map(|kind| Some((kind.base_type.as_deref()?, kind)))
+            .collect(),
+        aliases: fields::alias_index(rules),
+        links: fields::Links::new(rules),
+    })
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Origin {
@@ -70,76 +101,165 @@ pub struct Definitions {
     /// Kind, then game id. Retain duplicate declarations in source order.
     pub index: BTreeMap<String, BTreeMap<String, Vec<Arc<Item>>>>,
     pub enum_members: enums::Members,
-    pub(crate) enum_declarations: BTreeMap<String, std::collections::HashSet<Location>>,
+    pub(crate) enum_declarations: BTreeMap<String, HashSet<Location>>,
     pub output: OutputPlan,
     pub diagnostics: Vec<Diagnostic>,
 }
 
+#[derive(Debug, Default, PartialEq, Eq)]
+struct FileDefinitions {
+    definitions: Definitions,
+    sites: HashSet<Location>,
+    expansion_errors: Vec<Diagnostic>,
+}
+
+// Expanding a file reads the text of each script it calls, including nested
+// calls. Salsa can then invalidate those callers when the script changes.
 #[salsa::tracked(returns(ref))]
-pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
-    let mut result = Definitions::default();
-    let rules = project.rules(db);
-    let patterns = enums::patterns(rules);
-    for pattern in &patterns {
-        result
-            .enum_members
-            .insert(pattern.name.into(), BTreeSet::new());
+fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefinitions {
+    let path = file.path(db);
+    if pdx_localization::is_localization(path) || inline::script_name(path).is_some() {
+        return FileDefinitions::default();
     }
+
+    let rules = project.rules(db);
     let mut expander = inline::Expander {
         db,
         project,
-        scripts: inline::scripts(db, project),
         sites: Default::default(),
         stats: Default::default(),
         diagnostics: vec![],
     };
-    for &file in project.files(db) {
-        let path = file.path(db);
-        if pdx_localization::is_localization(path) || inline::script_name(path).is_some() {
-            continue;
+    let original = parse(db, file);
+    let (text, map) = expander
+        .file(file.text(db), path, original.root())
+        .map(|expanded| (expanded.text, Arc::new(expanded.map)))
+        .unzip();
+    let tree = text
+        .as_ref()
+        .map(|text| pdxscript::script::parse_syntax(text, crate::engine::mode(path)));
+    let tree = tree.as_ref().unwrap_or(original);
+    let mut result = Definitions {
+        diagnostics: crate::tree_diagnostics(path, tree),
+        inline: expander.stats,
+        ..Default::default()
+    };
+
+    if !crate::engine::is_augmented(path) {
+        for pattern in &rule_tables(db, project).borrow_dependent().patterns {
+            pattern.collect(path, tree.root(), map.as_deref(), &mut result);
         }
-        let augmented_file = crate::engine::is_augmented(path);
-        let original = parse(db, file);
-        let source = file.text(db);
-        let (text, map) = expander
-            .file(source, path, original.root())
-            .map(|expanded| (expanded.text, Arc::new(expanded.map)))
-            .unzip();
-        let tree = text
-            .as_ref()
-            .map(|text| pdxscript::script::parse_syntax(text, crate::engine::mode(path)));
-        let tree = tree.as_ref().unwrap_or(original);
-        let start = result.diagnostics.len();
-        result
-            .diagnostics
-            .extend(crate::tree_diagnostics(path, tree));
-        if !augmented_file {
-            for pattern in &patterns {
-                pattern.collect(path, tree.root(), map.as_deref(), &mut result);
-            }
-            plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
-        } else if path == project.entry(db) {
-            augmented(&mut result, rules, path, tree.root(), map.as_ref());
-        }
-        if let Some(map) = map {
-            for diagnostic in &mut result.diagnostics[start..] {
-                inline::locate(diagnostic, map.origin(diagnostic.location.range.clone()));
-            }
+        plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
+    } else if path == project.entry(db) {
+        augmented(&mut result, rules, path, tree.root(), map.as_ref());
+    }
+    if let Some(map) = map {
+        for diagnostic in &mut result.diagnostics {
+            inline::locate(diagnostic, map.origin(diagnostic.location.range.clone()));
         }
     }
-    result.inline = expander.stats;
-    result.inline.distinct_sites = expander.sites.len();
+    FileDefinitions {
+        definitions: result,
+        sites: expander.sites,
+        expansion_errors: expander.diagnostics,
+    }
+}
+
+// Report tree diagnostics for all files before the expansion limits, as in
+// the project index. Most edits only need this much of the combined result.
+pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
+    let mut expansion_errors = Vec::new();
+    for &file in project.files(db) {
+        let part = file_definitions(db, project, file);
+        diagnostics.extend_from_slice(&part.definitions.diagnostics);
+        expansion_errors.extend_from_slice(&part.expansion_errors);
+    }
+    diagnostics.extend(expansion_errors);
+    diagnostics
+}
+
+#[salsa::tracked(returns(ref))]
+pub(crate) fn enum_members(db: &dyn Database, project: Project) -> enums::Members {
+    let mut members = enums::Members::new();
+    for pattern in &rule_tables(db, project).borrow_dependent().patterns {
+        members.insert(pattern.name.into(), BTreeSet::new());
+    }
+    for &file in project.files(db) {
+        let part = file_definitions(db, project, file);
+        for (name, values) in &part.definitions.enum_members {
+            members
+                .get_mut(name)
+                .unwrap()
+                .extend(values.iter().cloned());
+        }
+    }
+    members
+}
+
+#[salsa::tracked(returns(ref))]
+pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
+    let mut result = Definitions {
+        enum_members: enum_members(db, project).clone(),
+        diagnostics: definition_diagnostics(db, project),
+        ..Default::default()
+    };
+    let mut sites = HashSet::new();
+    for &file in project.files(db) {
+        let part = file_definitions(db, project, file);
+        result.merge_file_index(&part.definitions);
+        sites.extend(&part.sites);
+    }
+    // Nested calls can reach the same physical site from different files.
+    result.inline.distinct_sites = sites.len();
     result.inline.definitions = result
         .index
         .values()
         .flat_map(|ids| ids.values().flatten())
         .filter(|item| !item.origin.expansion.is_empty())
         .count();
-    result.diagnostics.extend(expander.diagnostics);
     result
 }
 
 impl Definitions {
+    fn merge_file_index(&mut self, file: &Self) {
+        // Diagnostics and enum members have their own project queries.
+        let Self {
+            matched_files,
+            items,
+            index,
+            enum_declarations,
+            output,
+            inline,
+            diagnostics: _,
+            enum_members: _,
+        } = file;
+        self.matched_files += matched_files;
+        self.items.extend_from_slice(items);
+        for (kind, ids) in index {
+            let index = self.index.entry(kind.clone()).or_default();
+            for (id, items) in ids {
+                index
+                    .entry(id.clone())
+                    .or_default()
+                    .extend_from_slice(items);
+            }
+        }
+        for (name, declarations) in enum_declarations {
+            self.enum_declarations
+                .entry(name.clone())
+                .or_default()
+                .extend(declarations.iter().cloned());
+        }
+        for (path, items) in output {
+            self.output
+                .entry(path.clone())
+                .or_default()
+                .extend_from_slice(items);
+        }
+        self.inline.add_calls(inline);
+    }
+
     fn item(
         &mut self,
         map: Option<&Arc<inline::SourceMap>>,

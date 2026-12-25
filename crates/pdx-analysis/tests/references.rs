@@ -325,6 +325,58 @@ fn libraries_supply_names_and_subtypes_without_importing_source() {
 }
 
 #[test]
+fn duplicate_ids_union_subtypes_and_refresh_on_edit() {
+    let mut db = Database::default();
+    let source = "probe: test = { grant = { target = pre_shared_suf } } shared: technology = {}";
+    let (p, file) = project(&db, source, "shared = { rare = yes }", true);
+    for (other, rare) in [
+        ("shared = { rare = yes }", true),
+        ("shared = {}", false),
+        ("shared = { rare = yes }", true),
+    ] {
+        file.set_text(&mut db).to(other.into());
+        let facts = pdx_analysis::facts(&db, p);
+        assert_eq!(facts.ids["technology"]["shared"].contains("rare"), rare);
+        assert_eq!(
+            diagnostics(&db, p)
+                .iter()
+                .any(|d| d.code == Code::UnknownReference),
+            !rare
+        );
+    }
+}
+
+#[test]
+fn subtype_suggestions_use_matching_declarations_across_libraries() {
+    let mut db = Database::default();
+    let source = "probe: test = { grant = { target = pre_tech_c_suf } }";
+    let (p, _) = project(&db, source, "tech_c = {} tech_a = {}", true);
+    let (a, _) = project(&db, "", "tech_a = { rare = yes }", false);
+    let (b, _) = project(&db, "", "tech_b = { rare = yes }", false);
+    let first = ("a".into(), pdx_analysis::facts(&db, a).into());
+    let second = ("b".into(), pdx_analysis::facts(&db, b).into());
+
+    for (libraries, suggestion) in [
+        (vec![second.clone(), first], "tech_a"),
+        (vec![second], "tech_b"),
+    ] {
+        p.set_dependencies(&mut db).to(libraries);
+        let error = diagnostics(&db, p)
+            .iter()
+            .find(|d| d.code == Code::UnknownReference)
+            .unwrap();
+        assert_eq!(
+            error.arguments,
+            [
+                Id("tech_c".into()),
+                ExpectedKind("technology.rare".into()),
+                SuggestedId(suggestion.into()),
+            ]
+        );
+    }
+}
+
+#[test]
 fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
     use pdx_analysis::{facts, resolved_references};
     let mut db = Database::default();
