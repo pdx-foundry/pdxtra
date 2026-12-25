@@ -1,5 +1,9 @@
 {
   "identity": "Acquisition of Technology | Workshop 2178603631 | manifest 8709092432317906822 | version 7.2.10.0",
+  "providers": [
+    "Stellaris Corona Borealis v4.6.1 (25d2)",
+    "Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | manifest 1745783803238633632 | version 4.*"
+  ],
   "rows": [
     {
       "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
@@ -182,6 +186,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-111"
     },
     {
+      "path": "common/country_types/aot_country_types.txt",
+      "line": 16,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_star_commander"
+        },
+        {
+          "expected-kind": "ship_size.starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/districts/aot_ascended_habitat_districts.txt",
       "line": 5,
       "code": "unknown-field",
@@ -288,6 +307,81 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/game_rules/zz_aot_rules.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "the_vat_1"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/game_rules/zz_aot_rules.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "the_vat_2"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/game_rules/zz_aot_rules.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "the_vat_3"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/game_rules/zz_aot_rules.txt",
+      "line": 31,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "the_vat_4"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/buildings/civilian/parts/super_assembly/machine.txt",
+      "line": 10,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gestation_colony"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/inline_scripts/districts/BPV_district_slots2.txt",
@@ -445,6 +539,621 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 101,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_o_star_modifier"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_doa_ascended_empire"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_doa_hive_ascended_empire"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "civic_doa_machine_ascended_empire"
+        },
+        {
+          "expected-kind": "civic_or_origin.civic"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
+      "line": 242,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "situation_acot_ascension"
+        },
+        {
+          "expected-kind": "situation_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 130,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_automated_dread"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 164,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fe_titan"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 167,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_ancient_cruiser"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 168,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_progenitor_titan"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 169,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "offspring_precursor_titan"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 170,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_ancient_escort"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_automated_dread"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 174,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Dreadnought"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 175,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "supportship"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 176,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SCX_Dreadnought"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 177,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_dreadnought"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 178,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_a"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_b"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 180,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_c"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 181,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_d"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 182,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_e"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 183,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_f"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 184,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_g"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 185,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "rs_heavy_dreadnought_type_h"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 200,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fe_goliath"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 202,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_automated_dread_super"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 204,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_aegis_guard"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 205,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_gatekeeper_warden"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 206,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sbtg_progenitor_avatar"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 207,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_reclaimer_guardian"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 209,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_planet_behemoth"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 210,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Carrier"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 211,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "dcv"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 212,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Flagship"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 213,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ultradreadnought"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 276,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "offspring_precursor_titan"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_ship_size_triggers.txt",
+      "line": 28,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_reclaimer_guardian"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 683,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_food_biology"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 776,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_energy_physics"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 786,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_minerals_engineering"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 796,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_food_biology"
+        },
+        {
+          "expected-kind": "zone"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
       "line": 3100,
       "code": "duplicate-field",
@@ -479,6 +1188,393 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 13,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_industry"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_industry"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 17,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_foundry"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_foundry"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 21,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_factory"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_factory"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 25,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_research"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_research"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_factory"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_factory"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 33,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_trade"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_trade"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_mineral"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_minerals"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 41,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_energy"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 45,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_food"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_food"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 54,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_foundry"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_foundry"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 58,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DE_foundry"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_aot_PE_foundry"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 70,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_factory"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_factory"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 74,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DE_factory"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_aot_PE_factory"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 86,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_mineral"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_minerals"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 90,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DE_mineral"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_aot_PE_mineral"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 102,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_energy"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DE_energy"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_aot_PE_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 118,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DM_food"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_acot_DM_food"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 122,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_aot_DE_food"
+        },
+        {
+          "expected-kind": "zone"
+        },
+        {
+          "suggested-id": "zone_aot_PE_food"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 188,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "siphonlife"
+        },
+        {
+          "expected-kind": "bombardment_stance"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 189,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "contingency"
+        },
+        {
+          "expected-kind": "bombardment_stance"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!!_acot_orbital_defense_events_override.txt",
+      "line": 190,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "infestation"
+        },
+        {
+          "expected-kind": "bombardment_stance"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/!!_aot_planet_destruction_events.txt",

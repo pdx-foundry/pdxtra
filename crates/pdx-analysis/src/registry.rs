@@ -78,6 +78,7 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
     let rules = project.rules(db);
     let mut expander = inline::Expander {
         db,
+        project,
         scripts: inline::scripts(db, project),
         sites: Default::default(),
         stats: Default::default(),

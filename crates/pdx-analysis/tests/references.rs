@@ -262,3 +262,63 @@ fn reference_severity_uses_field_overrides_and_kind_defaults() {
         [Severity::Warning, Severity::Info, Severity::Info]
     );
 }
+
+#[test]
+fn libraries_supply_names_and_subtypes_without_importing_source() {
+    use pdx_analysis::{definitions, facts, resolved_references};
+    let mut db = Database::default();
+    let (game, _) = project(
+        &db,
+        "broken: test = { prerequisites = { nonexistent } }",
+        "base = {} shared = {}",
+        true,
+    );
+    let script = File::new(
+        &db,
+        "common/inline_scripts/lib/req.txt".into(),
+        "hidden = yes".into(),
+    );
+    let mut files = game.files(&db).clone();
+    files.push(script);
+    game.set_files(&mut db).to(files);
+    assert!(
+        diagnostics(&db, game)
+            .iter()
+            .any(|d| d.code == Code::UnknownReference)
+    );
+    let (a, _) = project(&db, "", "shared = { rare = yes } tech_a = {}", false);
+    let (b, _) = project(&db, "", "tech_b = {}", false);
+    let mut deps = vec![
+        ("a".into(), facts(&db, a).into()),
+        ("b".into(), facts(&db, b).into()),
+    ];
+    let source = "probe: test = { prerequisites = { base tech_a tech_b tech_c inline_script = lib/req } grant = { target = pre_shared_suf } }";
+    let (p, _) = project(&db, source, "shared = {}", false);
+    p.set_dependencies(&mut db).to(deps.clone());
+    assert!(resolved_references(&db, p).is_empty());
+    let vanilla = facts(&db, game);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    let before = diagnostics(&db, p).clone();
+    let errors: Vec<_> = before
+        .iter()
+        .filter(|d| d.code == Code::UnknownReference)
+        .collect();
+    assert_eq!(errors.len(), 1);
+    assert_eq!(
+        errors[0].arguments,
+        [
+            Id("tech_c".into()),
+            ExpectedKind("technology".into()),
+            SuggestedId("tech_a".into())
+        ]
+    );
+    assert_eq!(resolved_references(&db, p).len(), 4);
+    assert_eq!(definitions(&db, p).inline.external_script, 1);
+    assert_eq!(definitions(&db, p).inline.expanded, 0);
+    let exported = facts(&db, p);
+    assert!(exported.inline_scripts.is_empty());
+    assert_eq!(exported.ids["technology"].len(), 1);
+    deps.reverse();
+    p.set_dependencies(&mut db).to(deps);
+    assert_eq!(&before, diagnostics(&db, p));
+}

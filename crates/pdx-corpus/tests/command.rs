@@ -20,6 +20,18 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(output.stderr.is_empty());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("peak memory"));
+    assert_eq!(stdout.matches("Time extracting vanilla facts").count(), 1);
+    assert!(!dir.join("1419304439.json").exists());
+    let acquisition: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(dir.join("2178603631.json")).unwrap()).unwrap();
+    assert_eq!(acquisition["providers"][0], "Stellaris Test v1.2.3 (abcd)");
+    assert!(
+        acquisition["providers"][1]
+            .as_str()
+            .unwrap()
+            .contains("10000000000000000005")
+    );
+    assert_eq!(acquisition["rows"], serde_json::json!([]));
     assert_eq!(stdout.matches("Time reading localization ").count(), 6);
     assert!(stdout.contains("Time reading localization vanilla | 1 files |"));
     assert!(stdout.contains("Localization l_english 2 keys"));
@@ -98,6 +110,9 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     let mut changed = baseline.clone();
     changed["rows"] = serde_json::json!([]);
     compare(&changed, Some("unexpected"));
+    changed["providers"][0] = "Stellaris changed".into();
+    compare(&changed, Some("1121692237: inputs changed"));
+    changed["providers"] = baseline["providers"].clone();
     changed["identity"] = baseline["identity"]
         .as_str()
         .unwrap()
@@ -167,6 +182,12 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.matches("Mutations ").count(), 5);
+    assert!(
+        stdout
+            .lines()
+            .any(|line| line.starts_with("Mutation 2178603631 ")
+                && line.ends_with("reference technology | pass"))
+    );
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
     assert!(!stdout.contains("Rows "));
 }

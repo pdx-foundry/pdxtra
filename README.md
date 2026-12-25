@@ -94,7 +94,12 @@ must be installed in the same library. Workspace tests use synthetic files.
 For each input, the report shows the time to read `.yml` files under
 `localisation/` and counts distinct usable keys per language across both
 ordinary and replacement files. Only sections with a language marker in
-the filename count. The read-only dependency contributes no baseline rows.
+the filename count.
+
+The runner extracts IDs, subtypes and inline script paths once from vanilla
+and supplies them to all four mods. Acquisition of Technology also receives
+the facts of Ancient Cache of Technologies. The dependency contributes no
+baseline rows. The report includes the time to extract vanilla facts.
 
 The command parses `.txt` files under `common`, `events`, `flags`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
@@ -103,7 +108,9 @@ registry kind, how many match none, and how many definitions it found per
 kind. The inline script report counts expansions (including nested calls),
 distinct source sites expanded at least once, unresolved calls by reason,
 and definitions inserted by calls. Only scripts in the current project
-under `common/inline_scripts` are available. A call can expand up to 16
+under `common/inline_scripts` can expand. The report counts calls to
+scripts known only by their external paths separately from missing scripts.
+A call can expand up to 16
 levels deep and perform up to 4,096 expansions including nested calls.
 Unresolved calls keep their enclosing block uncertain for required fields.
 
@@ -131,9 +138,8 @@ cargo run --release --locked -p pdx-corpus -- --mutations-only --seed 81
 The default seed is 81. Use another unsigned 64-bit integer to sample other
 sites. For vanilla and each checked mod, the runner sorts resolved sites by
 expected kind (including subtype), path and byte range, then selects one
-site per kind. It checks references within each input independently. For
-mods, this enables reference checks just for the experiment. Existing
-errors from missing dependencies do not count as new diagnostics.
+site per kind. It uses the same vanilla and dependency facts as the baseline
+check. Existing errors from missing dependencies do not count as new diagnostics.
 
 Each edit appends an unused suffix to one ID in memory. Inline references
 must have a literal spelling in the script or a call argument. The runner

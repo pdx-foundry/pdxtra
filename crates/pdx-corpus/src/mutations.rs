@@ -1,11 +1,10 @@
-use super::{Input, baseline};
+use super::Input;
 use pdx_analysis::{
     Code, Database, Diagnostic, File, Location, Project, Setter, definitions, diagnostics,
     resolved_references,
 };
 use std::{
     collections::{BTreeMap, HashMap},
-    io,
     time::Instant,
 };
 
@@ -104,40 +103,32 @@ fn select(mut sites: Vec<Site>, mut seed: u64) -> Vec<Site> {
         .collect()
 }
 
+#[cfg(test)]
 fn project(db: &Database, files: Vec<File>) -> Project {
     Project::builder("src/mod.pdx".into(), files, pdx_rules::bundled())
         .complete(true)
         .new(db)
 }
 
-pub(super) fn run(input: &Input, seed: u64) -> io::Result<bool> {
+pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
-    let mut db = Database::default();
-    let mut files = vec![];
-    baseline::scripts(input, |path, bytes| {
-        if let Ok(text) = str::from_utf8(bytes) {
-            files.push(File::new(&db, path.into(), text.into()));
-        }
-        Ok(())
-    })?;
-    files.sort_by(|a, b| a.path(&db).cmp(b.path(&db)));
-    let p = project(&db, files);
-    let sites = select(references(&db, p), seed);
+    let sites = select(references(db, p), seed);
     let count = sites.len();
-    let passed = check(
-        &mut db,
-        p,
-        input.id,
-        "reference",
-        Code::UnknownReference,
-        sites,
-    );
+    let passed = check(db, p, input.id, "reference", Code::UnknownReference, sites);
     println!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
     );
-    Ok(passed)
+    passed
+}
+
+fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
+    let mut suffix = "_pdx_missing".to_owned();
+    while ids.clone().any(|id| id.ends_with(&suffix)) {
+        suffix.push('x');
+    }
+    suffix
 }
 
 fn check(
@@ -153,14 +144,12 @@ fn check(
     }
     let before = diagnostics(db, p).clone();
     let mut passed = true;
-    let mut suffix = "_pdx_missing".to_owned();
-    while definitions(db, p)
-        .index
-        .values()
-        .any(|ids| ids.keys().any(|id| id.ends_with(&suffix)))
-    {
-        suffix.push('x');
-    }
+    let local = definitions(db, p).index.values().flat_map(|ids| ids.keys());
+    let external = p
+        .libraries(db)
+        .flat_map(|facts| facts.ids.values())
+        .flat_map(|ids| ids.keys());
+    let suffix = unused_suffix(local.chain(external));
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)
@@ -182,6 +171,8 @@ fn check(
                 .collect();
             let rebuilt = Project::builder(p.entry(db).clone(), files, p.rules(db).clone())
                 .complete(*p.complete(db))
+                .vanilla(p.vanilla(db).clone())
+                .dependencies(p.dependencies(db).clone())
                 .new(&fresh);
             if diagnostics(&fresh, rebuilt) != after {
                 result = "fresh engine disagrees";
