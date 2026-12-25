@@ -179,6 +179,246 @@
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "building_sets"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "building_sets_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "destroy_trigger"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "destroy_trigger_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "potential"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "potential_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "resources"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "resources_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
+      "line": 771,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "triggered_planet_modifier_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/buildings/~z_aot_delta_buildings_override.txt",
       "line": 847,
       "code": "stray-closing-brace",
       "arguments": [],
@@ -214,6 +454,81 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/colony_types/aot_colony_types.txt",
+      "line": 11,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_habitat_dm_tt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/colony_types/aot_colony_types.txt",
+      "line": 39,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_habitat_phanon_tt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/colony_types/aot_colony_types.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_habitat_stellarite_tt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/colony_types/aot_colony_types.txt",
+      "line": 91,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_phanon_macripp_tt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/colony_types/aot_colony_types.txt",
+      "line": 120,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_sigma_solaripp_tt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/component_templates/!_aot_2_components_weapons_runic.txt",
@@ -403,6 +718,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/districts/aot_ascended_habitat_districts.txt",
+      "line": 66,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_miner_drone_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -642,6 +972,21 @@
       "arguments": [],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-111"
+    },
+    {
+      "path": "common/inline_scripts/jobs/zones/aot_technicians.txt",
+      "line": 186,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_energy_drone_effect_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/inline_scripts/megastructures/habitat/aot_habitat.txt",
@@ -936,6 +1281,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "modifier"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/inline_scripts/shared/normal_buildings_base.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "modifier_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/inline_scripts/zones/aot_habitat/tiered_special_zone.txt",
@@ -1298,6 +1673,126 @@
       "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2891,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_delta_habitat_major_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2900,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_alpha_habitat_major_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2909,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_phanon_habitat_major_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2918,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_sigma_habitat_major_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2929,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_delta_habitat_minor_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2938,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_alpha_habitat_minor_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2947,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_phanon_habitat_minor_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/aot_custom_megastructures.txt",
+      "line": 2956,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "aot_sigma_habitat_minor_orbital_MEGASTRUCTURE_DETAILS"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "common/megastructures/z_aot_megastructures.txt",
       "line": 2141,
       "code": "unknown-reference",
@@ -1311,6 +1806,81 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/z_aot_precursor_megastructures_override.txt",
+      "line": 1724,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "requires_technology_precursor_gateway"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/message_types/situation_messages.txt",
+      "line": 1,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MESSAGE_TOAST_PRODUCTION_CORE_SITUATION_STARTED_TITLE"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/message_types/support_pylons_mesages.txt",
+      "line": 1,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MESSAGE_TOAST_SUPPORT_PYLON_ACTIVATED_TITLE"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/message_types/support_pylons_mesages.txt",
+      "line": 10,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MESSAGE_TOAST_SUPPORT_PYLON_DEACTIVATED_TITLE"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/message_types/support_pylons_mesages.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MESSAGE_TOAST_HABITAT_UPGRADED_TITLE"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/pop_jobs/aot_special_jobs.txt",
@@ -2192,6 +2762,156 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/section_templates/!!aot_fe_hyperion_titan_override.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FE_MAT_HYPERION_KEY"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/!!aot_fe_hyperion_titan_override.txt",
+      "line": 150,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FE_SPIRIT_HYPERION_KEY"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/!!aot_fe_hyperion_titan_override.txt",
+      "line": 305,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FE_PHOBE_HYPERION_KEY"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/!!aot_fe_hyperion_titan_override.txt",
+      "line": 440,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FE_PHILE_HYPERION_KEY"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/!!aot_fe_hyperion_titan_override.txt",
+      "line": 573,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ACOT_FE_MACHINE_HYPERION_KEY"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/aot_juggernaut.txt",
+      "line": 1,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "CORE_ASCENDED_JUGGERNAUT_SECTION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/enigmatic_fortress_platform.txt",
+      "line": 2569,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "CORE_FE_ENIGMATIC_PLATFORM_SECTION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/enigmatic_fortress_platform.txt",
+      "line": 2629,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "LARGE_FE_ENIGMATIC_PLATFORM_SECTION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/enigmatic_fortress_platform.txt",
+      "line": 2704,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MEDIUM_FE_ENIGMATIC_PLATFORM_SECTION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/section_templates/enigmatic_fortress_platform.txt",
+      "line": 2779,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SMALL_FE_ENIGMATIC_PLATFORM_SECTION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "common/ship_sizes/aot_juggernauts.txt",
       "line": 34,
       "code": "unknown-reference",
@@ -2835,18 +3555,33 @@
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
-      "line": 24,
+      "line": 7,
       "code": "unknown-reference",
       "arguments": [
         {
-          "id": "urban_automation"
+          "id": "xhk_aot_zone_dummy"
         },
         {
-          "expected-kind": "building_set"
+          "expected-kind": "localization_key"
         }
       ],
       "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_aot_zone_dummy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2865,6 +3600,21 @@
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "urban_automation"
+        },
+        {
+          "expected-kind": "building_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/00_aot_vanilla_zones.txt",
       "line": 382,
       "code": "unknown-reference",
       "arguments": [
@@ -3042,6 +3792,126 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "habitat_zone_dummy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "habitat_zone_dummy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 14,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_acot_energyman_effect_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 40,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_ae_energyman_effect_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 66,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_phanon_energyman_effect_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_habitat_zones.txt",
+      "line": 90,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "job_stellarite_energyman_effect_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_macripp_and_soalripp.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "macripp_zone_dummy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/aot_macripp_and_soalripp.txt",
+      "line": 3,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "macripp_zone_dummy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3135,6 +4005,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 11,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_industry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 11,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_industry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 13,
       "code": "unknown-reference",
       "arguments": [
@@ -3150,6 +4050,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_foundry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_foundry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3171,6 +4101,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_factory"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_factory_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 21,
       "code": "unknown-reference",
       "arguments": [
@@ -3186,6 +4146,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_research"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_research_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3207,6 +4197,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 27,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_fortress"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 27,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_fortress_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 29,
       "code": "unknown-reference",
       "arguments": [
@@ -3222,6 +4242,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 31,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_trade"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 31,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_trade_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3243,6 +4293,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_minerals"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_minerals_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 37,
       "code": "unknown-reference",
       "arguments": [
@@ -3258,6 +4338,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 39,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_energy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 39,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_energy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3279,6 +4389,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_food"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "zone_acot_DM_food_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 45,
       "code": "unknown-reference",
       "arguments": [
@@ -3294,6 +4434,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_foundry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_foundry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3315,6 +4485,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 56,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_foundry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 56,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_foundry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 58,
       "code": "unknown-reference",
       "arguments": [
@@ -3330,6 +4530,96 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_foundry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_foundry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 64,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_foundry"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 64,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_foundry_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 68,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_factory"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 68,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_factory_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3351,6 +4641,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 72,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_factory"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 72,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_factory_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 74,
       "code": "unknown-reference",
       "arguments": [
@@ -3366,6 +4686,96 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 76,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_factory"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 76,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_factory_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_factory"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_factory_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 84,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_mineral"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 84,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_mineral_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3387,6 +4797,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 88,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_mineral"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 88,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_mineral_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 90,
       "code": "unknown-reference",
       "arguments": [
@@ -3402,6 +4842,96 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 92,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_mineral"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 92,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_mineral_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 96,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_mineral"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 96,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_mineral_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 100,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_energy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 100,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_energy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3423,6 +4953,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 104,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_energy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 104,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_energy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 106,
       "code": "unknown-reference",
       "arguments": [
@@ -3438,6 +4998,96 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 108,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_energy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 108,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_energy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 112,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_energy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 112,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_energy_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 116,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_food"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 116,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DM_food_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3459,6 +5109,36 @@
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 120,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_food"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 120,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_DE_food_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
       "line": 122,
       "code": "unknown-reference",
       "arguments": [
@@ -3474,6 +5154,66 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 124,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_food"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 124,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_PE_food_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 128,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_food"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/zones/zzzz_aot_conversion_zones.txt",
+      "line": 128,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xhk_acot_zone_SE_food_desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/!!_acot_alpha_matter_events_override.txt",
@@ -3779,6 +5519,51 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "events/!!_doa_ascended_technologies_events_override.txt",
+      "line": 7,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "doa_acot_ascension.5.name"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/!!_doa_ascended_technologies_events_override.txt",
+      "line": 8,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "doa_acot_ascension.5.desc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/!!_doa_ascended_technologies_events_override.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "doa_acot_ascension.5.a"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "events/aot_dm_production_core_events.txt",
       "line": 203,
       "code": "unknown-reference",
@@ -3917,10 +5702,94 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "localisation/braz_por/aot_00_events_l_braz_por.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/english/aot_00_events_l_english.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/french/aot_00_events_l_french.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/german/aot_00_events_l_german.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "localisation/german/aot_00_events_l_german.yml",
       "line": 158,
       "code": "malformed-localization-entry",
       "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/japanese/aot_00_events_l_japanese.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/korean/aot_00_events_l_korean.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/polish/aot_00_events_l_polish.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
       "class": "input-defect",
       "link": null
     },
@@ -3985,6 +5854,30 @@
       "line": 11,
       "code": "malformed-localization-entry",
       "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/simp_chinese/aot_00_events_l_simp_chinese.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "localisation/spanish/aot_00_events_l_spanish.yml",
+      "line": 33,
+      "code": "conflicting-localization",
+      "arguments": [
+        {
+          "id": "alpha_diy_events.4.name"
+        }
+      ],
       "class": "input-defect",
       "link": null
     }

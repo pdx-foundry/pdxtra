@@ -8,7 +8,7 @@ pub fn is_localization(path: &Path) -> bool {
 }
 
 /// Lookup layer selected by the file path.
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 pub enum Layer {
     Ordinary,
     Replacement,

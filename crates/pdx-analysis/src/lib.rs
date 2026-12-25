@@ -1,6 +1,8 @@
 //! Structured diagnostics shared by command-line and editor clients.
 mod registry;
 pub use registry::*;
+mod localization;
+pub use localization::{Localization, localization};
 mod engine;
 pub use engine::*;
 pub use salsa::{DatabaseImpl as Database, Setter};
@@ -27,6 +29,8 @@ macro_rules! diagnostic_codes {
 }
 
 diagnostic_codes! {
+    LocalizationConflict => "conflicting-localization",
+    IncompleteLocalization => "incomplete-localization",
     LocalizationMissingBom => "missing-localization-bom",
     LocalizationLanguageMismatch => "localization-language-mismatch",
     LocalizationBeforeHeader => "localization-before-header",

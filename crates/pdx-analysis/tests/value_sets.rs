@@ -110,7 +110,7 @@ fn a_known_precursor_also_satisfies_a_star_flag_read() {
     p.set_complete(&mut db).to(true);
     let errors: Vec<_> = diagnostics(&db, p)
         .iter()
-        .filter(|d| d.code == Code::UnknownReference)
+        .filter(|d| d.code == Code::UnknownReference && d.severity == Severity::Error)
         .collect();
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].arguments[0], Id("missing".into()));

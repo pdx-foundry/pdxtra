@@ -145,7 +145,7 @@ fn bundled_rules_distinguish_building_sets_and_faction_actions_from_definitions(
         .new(&db);
     let errors: Vec<_> = diagnostics(&db, p)
         .iter()
-        .filter(|d| d.code == Code::UnknownReference)
+        .filter(|d| d.code == Code::UnknownReference && d.severity == Severity::Error)
         .map(|d| &source[d.location.range.clone()])
         .collect();
     assert_eq!(errors, ["missing_action", "missing_building"]);

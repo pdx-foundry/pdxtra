@@ -35,7 +35,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert_eq!(acquisition["rows"], serde_json::json!([]));
     assert_eq!(stdout.matches("Time reading localization ").count(), 6);
     assert!(stdout.contains("Time reading localization vanilla | 1 files |"));
-    assert!(stdout.contains("Localization l_english 2 keys"));
+    assert!(stdout.contains("Localization l_english 10 keys"));
     assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
@@ -64,6 +64,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
                 "Scripted variable ",
                 "Inline ",
                 "Localization ",
+                "Missing localization ",
                 "Time ",
                 "Files ",
                 "Definitions ",
@@ -244,6 +245,7 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
                 && line.ends_with("reference technology | pass"))
     );
     assert!(stdout.contains("complex-enum policy_flag | pass"));
+    assert!(stdout.contains("localization localization_key | pass"));
     assert_eq!(
         stdout
             .matches("scripted-variable scripted_variable | pass")

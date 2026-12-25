@@ -97,6 +97,7 @@ enum Expected {
         category: Option<String>,
     },
     Enum(String),
+    Localization,
 }
 
 impl Checker<'_> {
@@ -131,6 +132,30 @@ impl Checker<'_> {
         {
             self.report_missing(self.severity(rule, false), error);
         }
+        // A design can be a localization key, a definition or an open
+        // scope. In that case any replacement still matches the scope.
+        if forms.len() > 1
+            && forms.iter().any(|r| {
+                matches!(
+                    resolve(self.rules, r).value,
+                    RuleValue::Scalar(
+                        Expression::Localisation
+                            | Expression::LocalisationInline
+                            | Expression::LocalisationSynced
+                    )
+                )
+            })
+            && forms.iter().any(|r| {
+                matches!(
+                    resolve(self.rules, r).value,
+                    RuleValue::Scalar(
+                        Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField
+                    )
+                )
+            })
+        {
+            return;
+        }
         // A reader can also accept a definition, e.g. has_star_flag accepts
         // a precursor. A known alternative makes this a poor mutation site.
         if let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value
@@ -139,7 +164,11 @@ impl Checker<'_> {
                 .iter()
                 .any(|form| match (expr, &resolve(self.rules, form).value) {
                     (
-                        Expression::Enum(_) | Expression::Value(_),
+                        Expression::Enum(_)
+                        | Expression::Value(_)
+                        | Expression::Localisation
+                        | Expression::LocalisationSynced
+                        | Expression::LocalisationInline,
                         RuleValue::Scalar(Expression::Scalar),
                     ) => true,
                     (
@@ -155,6 +184,11 @@ impl Checker<'_> {
     }
 
     fn report_missing(&mut self, severity: Severity, error: Missing) {
+        let severity = if matches!(error.expected, Expected::Localization) {
+            Severity::Error
+        } else {
+            severity
+        };
         self.out.push(super::Problem {
             severity,
             details: super::Details::Reference(error),
@@ -209,6 +243,64 @@ impl Checker<'_> {
             Expression::Alias { key, .. } => key.as_ref(),
             other => other,
         };
+        let localization = matches!(
+            expr,
+            Expression::Localisation
+                | Expression::LocalisationSynced
+                | Expression::LocalisationInline
+        );
+        // Only values use the localization forms. A rule key can also have
+        // this spelling, but key checks receive no value alternatives.
+        if localization && !forms.is_empty() {
+            let lookup = self.localization?;
+            let raw = node.to_string();
+            let quoted = raw.starts_with('"');
+            let id = raw.trim_matches('"');
+            let start = usize::from(node.text_range().start()) + usize::from(quoted);
+            if values::deferred(id)
+                || (quoted
+                    && crate::engine::is_augmented(
+                        &self.item.origin_at(start..start + id.len()).source.path,
+                    ))
+            {
+                return None;
+            }
+            match lookup.missing(id) {
+                Some(crate::Code::UnknownReference) => {
+                    return Some(Missing {
+                        start,
+                        id: id.into(),
+                        expected: Expected::Localization,
+                    });
+                }
+                Some(code) => self.report(
+                    start..start + id.len(),
+                    code,
+                    Severity::Warning,
+                    lookup.arguments(id, false),
+                    vec![],
+                ),
+                // A component set's key also declares its ID. Renaming it
+                // would change both the declaration and its inferred keys.
+                None if self.sites.is_some()
+                    && !self.name_field.is_some_and(|field| {
+                        node.parent()
+                            .and_then(Entry::cast)
+                            .and_then(|e| e.key())
+                            .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case(field))
+                    }) =>
+                {
+                    self.record(
+                        crate::localization::KEY.into(),
+                        id,
+                        start,
+                        ReferenceFamily::Localization,
+                    )
+                }
+                None => {}
+            }
+            return None;
+        }
         if !self.reference_key(expr) {
             return None;
         }
@@ -337,6 +429,7 @@ impl Checker<'_> {
     pub(super) fn reference_arguments(&self, missing: Missing) -> Vec<Argument> {
         let id = &missing.id;
         match missing.expected {
+            Expected::Localization => self.localization.unwrap().arguments(id, true),
             Expected::Enum(name) => {
                 let folded = id.to_ascii_lowercase();
                 let suggestion = self.enums[&name]

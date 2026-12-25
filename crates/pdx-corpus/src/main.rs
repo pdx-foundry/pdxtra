@@ -84,7 +84,7 @@ fn run() -> Result<bool, String> {
     let scan_input = if baselines {
         baseline::scan_baseline
     } else {
-        baseline::load_scripts
+        baseline::load_project
     };
     let mutation_seed =
         matches!(mode, Mode::Full | Mode::MutationsOnly).then_some(seed.unwrap_or(81));
@@ -105,9 +105,6 @@ fn run() -> Result<bool, String> {
     for input in &inputs {
         println!("{}", input.identity);
         if input.id == dependency.id {
-            if baselines {
-                baseline::report_dependency(input).map_err(|e| e.to_string())?;
-            }
             continue;
         }
         let mut providers = vec![];
@@ -117,7 +114,7 @@ fn run() -> Result<bool, String> {
         let mut dependencies = vec![];
         if input.id == "2178603631" {
             providers.push(dependency.identity.clone());
-            let scan = baseline::load_scripts(dependency)
+            let scan = baseline::load_project(dependency)
                 .map_err(|e| format!("{}: {e}", dependency.id))?;
             let project = Project::new(
                 &scan.db,
@@ -145,6 +142,15 @@ fn run() -> Result<bool, String> {
                 .map_err(|e| format!("{}: {e}", input.id))?;
         }
         if input.id == "vanilla" {
+            if baselines {
+                for (kind, [required, optional, unmarked]) in
+                    pdx_analysis::missing_localization_counts(&scan.db, project)
+                {
+                    println!(
+                        "Missing localization {kind} | required {required} | optional {optional} | unmarked {unmarked}"
+                    );
+                }
+            }
             pdx_analysis::definitions(&scan.db, project);
             let start = std::time::Instant::now();
             vanilla = Some(pdx_analysis::facts(&scan.db, project).into());

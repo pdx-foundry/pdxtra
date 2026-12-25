@@ -59,6 +59,17 @@ and absolute value bars. The escaped form `@\[ ... ]` also works. The checker
 defers unresolved parameters and reports missing variable names only in a
 complete project. The command-line checker has no vanilla facts yet.
 
+In a complete project, localization fields require a usable key in any
+language. Quoted values in plain script are keys too. A library that supplies
+only an incomplete entry gives a warning. Conflicting translations in the same
+language and layer point to both entries. The ordinary and replacement layers
+are independent.
+
+The checker substitutes the definition ID for `$` in localization patterns
+on its kind and matching subtypes. Missing required keys are errors. Unmarked
+patterns give warnings and optional patterns are silent. The corpus report
+counts missing vanilla keys for all three options by kind.
+
 ## Select a rule revision
 
 Projects use the bundled Stellaris 4.6.0 rules by default. To select a local
@@ -111,7 +122,7 @@ ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
 The runner extracts IDs, subtypes, complex enum members, script-set names,
-global scripted variable forms and inline script paths once from vanilla
+localization keys and languages, global scripted variable forms and inline script paths once from vanilla
 and supplies them to all four mods. Acquisition of Technology also receives
 the facts of Ancient Cache of Technologies. The dependency contributes no
 baseline rows. The report includes the time to extract vanilla facts.
@@ -171,7 +182,8 @@ Setters in the project, vanilla or dependencies supply names. Reads and
 clears do not. Script parameters and saved event targets are deferred.
 The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
-Each family uses the same seed independently.
+The `localization` family edits a resolved key in a script value. It leaves
+translation files unchanged. Each family uses the same seed independently.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 
