@@ -306,7 +306,16 @@ impl Checker<'_> {
         }
         let raw = node.to_string();
         let text = raw.trim_matches('"');
-        if values::deferred(text) {
+        // Only the part before @ names a script-set value.
+        let named = match (expr, text.split_once('@')) {
+            (Expression::Value(_) | Expression::ValueSet(_), Some((name, _)))
+                if !name.is_empty() =>
+            {
+                name
+            }
+            _ => text,
+        };
+        if values::deferred(named) {
             return None;
         }
         let mut start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));

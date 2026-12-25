@@ -171,3 +171,35 @@ fn a_literal_or_scope_alternative_does_not_need_a_setter() {
         .collect();
     assert_eq!(names, ["missing_exile"]);
 }
+
+#[test]
+fn uncertain_blocks_supply_literal_setters_but_no_reads() {
+    let mut db = Database::default();
+    let source = "e: scripted_effect = {
+        $TARGET$ = {
+            set_country_flag = in_parameter_block
+            if = { limit = { has_country_flag = unknown_in_block } set_country_flag = nested }
+            set_country_flag = built_$NAME$
+        }
+        random_list = { $WEIGHT$ = { set_country_flag = weighted } }
+        [[OPTIONAL] set_country_flag = in_region has_country_flag = unknown_in_region ]
+        set_country_flag = suffixed@$OWNER$
+    }
+    t: scripted_trigger = {
+        has_country_flag = in_parameter_block
+        has_country_flag = nested
+        has_country_flag = weighted
+        has_country_flag = in_region
+        has_country_flag = suffixed
+        has_country_flag = built_x
+        has_country_flag = unknown_name@$OWNER$
+    }";
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let names: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.arguments.contains(&ExpectedKind("country_flag".into())))
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(names, ["built_x", "unknown_name"]);
+}
