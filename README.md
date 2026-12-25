@@ -104,14 +104,23 @@ The baseline records invalid UTF-8 and byte differences at the first differing
 line, and document differences at line 1. The command reports lossless parse
 time per input, total elapsed time and peak memory. If an identity differs,
 it reports `inputs changed` and skips comparison for that input. New, missing
-or unclassified diagnostics fail the check.
+or unclassified diagnostics fail the check. The report counts rows by class
+for each input.
 
 Run `cargo run --locked -p pdx-corpus -- --write-baseline` to regenerate
 `crates/pdx-corpus/baselines/*.json`. Set `PDX_BASELINE_DIR` to use another
 directory for both commands. Matching rows retain their reviews. For each
 new row, replace the null class with `input-defect`, `rule-defect` (set
 `link` to the upstream GitHub pull request) or `tool-defect` (link the Linear
-issue). Keep source and localized text out of the files. Run the check again
+issue). Use `unresolved` only when engine evidence is needed to decide
+whether the rule or the script is wrong. Set `link` to the Linear research
+issue. Without that link the check fails. Never use this class by default.
+
+A release requires zero error-level rows classified as `unresolved`,
+`tool-defect` or `rule-defect`. The local corpus check allows these rows
+with the required links. The release check is planned for M15.
+
+Keep source and localized text out of the files. Run the check again
 and obtain owner approval for each cause of added rows before merge. One
 approval covers all rows of that cause. Keep input updates
 separate from code changes and regenerate them with the unchanged tool.

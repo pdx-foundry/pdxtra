@@ -29,10 +29,11 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         stdout.matches("Subtype event.triggered&hidden 0\n").count(),
         5
     );
+    assert_eq!(stdout.matches("Rows ").count(), 5);
     let identities = stdout
         .lines()
         .filter(|line| {
-            !["Time ", "Files ", "Definitions ", "Subtype "]
+            !["Time ", "Files ", "Definitions ", "Subtype ", "Rows "]
                 .iter()
                 .any(|prefix| line.starts_with(prefix))
         })
@@ -56,7 +57,7 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         row,
         &serde_json::json!({"path":"events/sub/example.txt","line":2,"code":"stray-closing-brace","arguments":[],"class":null,"link":null})
     );
-    row["class"] = "input-defect".into();
+
     let compare = |data: &serde_json::Value, problem: Option<&str>| {
         std::fs::write(&file, data.to_string()).unwrap();
         let result = command("complete")
@@ -73,7 +74,10 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         if let Some(problem) = problem {
             assert!(errors.contains(problem), "{errors}");
         }
+        String::from_utf8(result.stdout).unwrap()
     };
+    compare(&baseline, Some("unclassified"));
+    baseline["rows"][0]["class"] = "input-defect".into();
     compare(&baseline, None);
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);
@@ -104,6 +108,17 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         baseline["rows"][0]["class"] = class.into();
         compare(&baseline, Some(problem));
     }
+    baseline["rows"][0]["class"] = "unresolved".into();
+    compare(&baseline, Some("missing Linear issue"));
+    baseline["rows"][0]["link"] = "https://github.com/example/rules/pull/1".into();
+    compare(&baseline, Some("missing Linear issue"));
+    baseline["rows"][0]["link"] = "https://linear.app/example/issue/".into();
+    compare(&baseline, Some("missing Linear issue"));
+    baseline["rows"][0]["link"] = "https://linear.app/example/issue/PDX-1".into();
+    let report = compare(&baseline, None);
+    assert!(report.contains("Rows 1121692237 | input-defect 0 | rule-defect 0 | tool-defect 0 | unresolved 1 | unclassified 0"));
+    assert!(cmd.output().unwrap().status.success());
+    assert_eq!(read(), baseline);
     std::fs::remove_dir_all(dir).unwrap();
 }
 
