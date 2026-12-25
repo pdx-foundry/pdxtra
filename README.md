@@ -96,7 +96,7 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count. The read-only dependency contributes no baseline rows.
 
-The command parses `.txt` files under `common`, `events`, `map`,
+The command parses `.txt` files under `common`, `events`, `flags`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one
 registry kind, how many match none, and how many definitions it found per

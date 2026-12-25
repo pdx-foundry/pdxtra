@@ -166,6 +166,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/bypass/00_bypasses.txt",
+      "line": 218,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "on_entering_quantum_catapult"
+        },
+        {
+          "expected-kind": "on_action"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/component_templates/00_biogenesis_weapons.txt",
       "line": 6642,
       "code": "duplicate-field",
@@ -212,6 +227,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/country_types/00_country_types.txt",
+      "line": 910,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "action_stratified_technological_enlightenment"
+        },
+        {
+          "expected-kind": "diplomatic_action"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/country_types/00_country_types.txt",
+      "line": 911,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "action_stop_stratified_technological_enlightenment"
+        },
+        {
+          "expected-kind": "diplomatic_action"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/decisions/08_paragon_decisions.txt",
@@ -2449,6 +2494,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/name_lists/MACHINE3.txt",
+      "line": 118,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "perfected_perfected_clone_army"
+        },
+        {
+          "expected-kind": "army"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/name_lists/PLANT2.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "general"
+        },
+        {
+          "expected-kind": "army"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/named_colors/01_trait_colors.txt",
       "line": 65,
       "code": "operator-less-entry",
@@ -2685,6 +2760,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/scripted_actions/03_arkships.txt",
+      "line": 678,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "on_arkship_empty_spine"
+        },
+        {
+          "expected-kind": "on_action"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/scripted_effects/00_scripted_effects.txt",
       "line": 7773,
       "code": "invalid-operator",
@@ -2755,6 +2845,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 8110,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shroud_forged.321"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 8129,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shroud_forged.321"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/00_scripted_effects.txt",
@@ -2885,6 +3005,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/scripted_effects/paragon_effects.txt",
+      "line": 1638,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "paragon.5265"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
       "line": 627,
       "code": "missing-field",
@@ -2919,6 +3054,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 121,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_pc_nanotech_preference"
+        },
+        {
+          "expected-kind": "trait"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/section_templates/leviathans.txt",
@@ -3507,6 +3657,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "common/special_projects/06_projects_nomads.txt",
+      "line": 1593,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "arkship.1175"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/special_projects/06_projects_nomads.txt",
@@ -4650,6 +4815,21 @@
     },
     {
       "path": "events/first_contact_dlc_events.txt",
+      "line": 7148,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
       "line": 7982,
       "code": "duplicate-field",
       "arguments": [
@@ -4671,6 +4851,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 1234,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "any_negative"
+        },
+        {
+          "expected-kind": "trait"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 1240,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "any_negative"
+        },
+        {
+          "expected-kind": "trait"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/forceofwill_events.txt",

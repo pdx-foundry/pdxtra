@@ -1,0 +1,4 @@
+tech_probe: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 prerequisites = { tech_target } }
+tech_target: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }
+1: technology_tier = {}
+computing: technology_category = { icon = test }

@@ -10,7 +10,7 @@ pub(super) fn block(value: Value) -> Option<Block> {
     }
 }
 
-fn matches_key(kind: &RegistryKind, key: &str) -> bool {
+pub(super) fn matches_key(kind: &RegistryKind, key: &str) -> bool {
     !key.starts_with('@')
         && key != "inline_script"
         && kind
@@ -39,12 +39,37 @@ pub(super) fn id(
         return Some(String::new());
     }
     let value = fields
-        .find(|e| e.key().is_some_and(|k| text(k.syntax()) == *field))?
+        .find(|e| {
+            e.key()
+                .is_some_and(|k| text(k.syntax()).eq_ignore_ascii_case(field))
+        })?
         .value()?;
     match value {
         Value::Scalar(s) => Some(text(s.syntax())),
         _ => None,
     }
+}
+
+pub(super) fn definition_entries(kind: &RegistryKind, mut entries: Vec<Entry>) -> Vec<Entry> {
+    for skip in &kind.skip_root_key {
+        let levels = if skip.children().is_empty() {
+            std::slice::from_ref(skip)
+        } else {
+            skip.children()
+        };
+        for level in levels.iter().filter_map(Rule::literal_value) {
+            let mut nested = Vec::new();
+            for entry in entries {
+                if (level == "any" || entry.key().is_some_and(|k| text(k.syntax()) == level))
+                    && let Some(block) = entry.value().and_then(block)
+                {
+                    nested.extend(block.entries());
+                }
+            }
+            entries = nested;
+        }
+    }
+    entries
 }
 
 pub(super) fn collect(
@@ -73,26 +98,7 @@ pub(super) fn collect(
             }
             continue;
         }
-        let mut entries: Vec<_> = root.entries().collect();
-        for skip in &kind.skip_root_key {
-            let levels = if skip.children().is_empty() {
-                std::slice::from_ref(skip)
-            } else {
-                skip.children()
-            };
-            for level in levels.iter().filter_map(Rule::literal_value) {
-                let mut nested = Vec::new();
-                for entry in entries {
-                    if (level == "any" || entry.key().is_some_and(|k| text(k.syntax()) == level))
-                        && let Some(block) = entry.value().and_then(block)
-                    {
-                        nested.extend(block.entries());
-                    }
-                }
-                entries = nested;
-            }
-        }
-        for entry in entries {
+        for entry in definition_entries(kind, root.entries().collect()) {
             let Some(key) = entry.key().map(|k| text(k.syntax())) else {
                 continue;
             };

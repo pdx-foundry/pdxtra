@@ -41,6 +41,7 @@ diagnostic_codes! {
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",
     UnknownField => "unknown-field",
+    UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
@@ -77,6 +78,9 @@ impl From<pdx_localization::Problem> for Code {
 /// Use symbolic names only. Never include parser messages or source excerpts.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Argument {
+    ExpectedKind(String),
+    ActualKind(String),
+    SuggestedId(String),
     Id(String),
     SuggestedKind(String),
     FieldName(String),

@@ -26,7 +26,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
-    assert!(stdout.contains("Files matched 1 | unmatched 1\nDefinitions technology 2\n"));
+    assert!(stdout.contains("Files matched 3 | unmatched 1\nDefinitions technology 2\n"));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
         stdout.matches("Subtype event.triggered&hidden 0\n").count(),
