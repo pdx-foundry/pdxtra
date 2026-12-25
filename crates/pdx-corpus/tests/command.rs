@@ -99,7 +99,7 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     compare(&baseline, Some("unclassified"));
     for (class, problem) in [
         ("tool-defect", "missing Linear issue"),
-        ("rule-defect", "missing upstream pull request"),
+        ("rule-defect", "missing config pull request"),
     ] {
         baseline["rows"][0]["class"] = class.into();
         compare(&baseline, Some(problem));

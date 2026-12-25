@@ -281,7 +281,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
                     s.starts_with("https://github.com/") && s.contains("/pull/")
                 }) =>
             {
-                Some("missing upstream pull request")
+                Some("missing config pull request")
             }
             _ => None,
         };

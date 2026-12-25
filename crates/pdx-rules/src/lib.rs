@@ -1,4 +1,4 @@
-//! Typed Stellaris rules and registry metadata from DragonKnightOfBreeze/cwtools-stellaris-config.
+//! Typed Stellaris rules and registry metadata from yeager-j/cwtools-stellaris-config.
 
 mod expression;
 mod options;
