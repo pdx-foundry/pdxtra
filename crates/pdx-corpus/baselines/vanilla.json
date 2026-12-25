@@ -30698,6 +30698,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/scripted_effects/paragon_effects.txt",
+      "line": 3004,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        },
+        {
+          "expected-form": "random"
+        },
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
       "path": "common/scripted_effects/psionic_auras_scripted_effects.txt",
       "line": 387,
       "code": "unknown-reference",
@@ -40596,11 +40614,41 @@
     },
     {
       "path": "common/solar_system_initializers/example.txt",
+      "line": 54,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Name set from an effect"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/solar_system_initializers/example.txt",
       "line": 72,
       "code": "unknown-reference",
       "arguments": [
         {
           "id": "Example Planet"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/solar_system_initializers/example.txt",
+      "line": 119,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "init_effect example name"
         },
         {
           "expected-kind": "localization_key"
@@ -53906,6 +53954,51 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "events/anomaly_events_2.txt",
+      "line": 3786,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Small Crystal Entity Blue"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/anomaly_events_2.txt",
+      "line": 3790,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Small Crystal Entity Blue"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/anomaly_events_2.txt",
+      "line": 3794,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Small Crystal Entity Blue"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "events/assimilation_events.txt",
       "line": 23,
       "code": "unknown-reference",
@@ -54974,6 +55067,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "events/distant_stars_events_2.txt",
+      "line": 3192,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_frozen"
+        },
+        {
+          "expected-kind": "planet_class.habitable_planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
       "path": "events/distant_stars_events_3.txt",
       "line": 840,
       "code": "unknown-reference",
@@ -55659,6 +55767,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 2461,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 2474,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 2488,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -57255,6 +57399,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 9495,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
     },
     {
       "path": "events/nomads_events_1.txt",

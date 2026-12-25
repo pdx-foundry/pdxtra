@@ -1895,6 +1895,66 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/scripted_effects/aot_phanon_effects.txt",
+      "line": 192,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "DEATH: GOLD EDITION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/aot_phanon_effects.txt",
+      "line": 309,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "AGONIZING DEATH: PLATINUM EDITION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/aot_phanon_effects.txt",
+      "line": 431,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "HORRIBLE DEATH: DIAMOND EDITION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/aot_phanon_effects.txt",
+      "line": 553,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "TORMENTING DEATH: MASTER EDITION"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
       "line": 101,
       "code": "unknown-reference",

@@ -66,6 +66,9 @@ impl Checker<'_> {
                         members.iter().any(|member| member.eq_ignore_ascii_case(&s))
                     })
             }),
+            E::Scope(_) | E::ScopeGroup(_) | E::ScopeField => {
+                text.is_some_and(|s| self.links.matches(&s.to_ascii_lowercase()))
+            }
             E::Scalar
             | E::Kind { .. }
             | E::Localisation
@@ -75,9 +78,6 @@ impl Checker<'_> {
             | E::Icon(_)
             | E::Value(_)
             | E::ValueSet(_)
-            | E::Scope(_)
-            | E::ScopeGroup(_)
-            | E::ScopeField
             | E::ValueField(_)
             | E::IntValueField(_)
             | E::ComplexEnum(_) => text.is_some(),

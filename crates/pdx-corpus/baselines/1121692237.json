@@ -1032,6 +1032,141 @@
     },
     {
       "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 256,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 257,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural_gestalt"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 301,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 302,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural_gestalt"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 303,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_mac"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 307,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_refinery"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 346,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 347,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural_gestalt"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
+      "line": 348,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_mac"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/buildings/giga_elysium_other_buildings.txt",
       "line": 660,
       "code": "unknown-reference",
       "arguments": [
@@ -7632,6 +7767,51 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/giga_elysium_machine_capital_modifiers.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_gestation"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/giga_elysium_machine_capital_modifiers.txt",
+      "line": 33,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_gestation"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/giga_elysium_machine_capital_modifiers.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_gestation"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/inline_scripts/buildings/elysium/giga_elysium_machine_capital_modifiers.txt",
@@ -14482,6 +14662,21 @@
     },
     {
       "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
+      "line": 289,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Processing Ring"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
       "line": 302,
       "code": "missing-field",
       "arguments": [
@@ -14538,6 +14733,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/megastructures/zz_e_neutronium_gigaforge.txt",
+      "line": 70,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_magnetar"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/megastructures/zz_e_planetary_drive_yard.txt",
       "line": 114,
       "code": "unknown-reference",
@@ -14590,6 +14800,66 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/zz_e_ring_world.txt",
+      "line": 303,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_ring_world.txt",
+      "line": 322,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_ring_world.txt",
+      "line": 541,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_ring_world.txt",
+      "line": 560,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/megastructures/zz_e_sentry_array.txt",
@@ -14742,6 +15012,201 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/zz_e_titanic_ringworld.txt",
+      "line": 266,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_titanic_ringworld.txt",
+      "line": 285,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_titanic_ringworld.txt",
+      "line": 521,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_e_titanic_ringworld.txt",
+      "line": 540,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_alderson_disk.txt",
+      "line": 264,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Alderson Slice"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_behemoth_ringworld.txt",
+      "line": 285,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_behemoth_ringworld.txt",
+      "line": 306,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_behemoth_ringworld.txt",
+      "line": 544,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_behemoth_ringworld.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_gargantuan_ringworld.txt",
+      "line": 285,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_gargantuan_ringworld.txt",
+      "line": 307,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_gargantuan_ringworld.txt",
+      "line": 544,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/megastructures/zz_i_gargantuan_ringworld.txt",
+      "line": 566,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ring Section"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
@@ -15098,6 +15563,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/megastructures/zz_i_nidavellir_forge.txt",
+      "line": 81,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_magnetar"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_o_birch_world.txt",
+      "line": 213,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Birch World"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/megastructures/zzz_blokkat_megas.txt",
@@ -19291,6 +19786,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/script_values/giga_elysium_values.txt",
+      "line": 326,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_gestation"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/script_values/giga_script_values.txt",
       "line": 322,
       "code": "unknown-reference",
@@ -19550,11 +20060,71 @@
     },
     {
       "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
+      "line": 156,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lux Aeternum"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
       "line": 175,
       "code": "unknown-reference",
       "arguments": [
         {
           "id": "Suojelija"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
+      "line": 375,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Aeternal Aiondia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
+      "line": 2527,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Alicenehkä"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
+      "line": 2537,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Alicenehkä"
         },
         {
           "expected-kind": "localization_key"
@@ -19616,6 +20186,1758 @@
     },
     {
       "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 422,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkuasi"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 423,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkong"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 424,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkutos"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 425,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "MrBlokkly"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 426,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Dwayne 'The Blokk' Johnson"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 427,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkoomy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 428,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokki'tas, the Mineralizer"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 429,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokklim"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 430,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkivist"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 431,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "blokkats"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 432,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nerukkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 433,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkitae Blokkerian"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 434,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BlokkGR"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 435,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Phenkk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Phonok"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 436,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkhive"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 437,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkleiner"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkoth"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 439,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokky Blade"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 440,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkbei"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 441,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkiler"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 442,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokholl"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 443,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkimous"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 444,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Philokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 445,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkepard"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 446,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkarat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 447,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Diym"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Diam"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 448,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkonio"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 449,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Chabloc"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 450,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokktani"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 451,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blookly"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 452,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokktoneux"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 453,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bloklank"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 454,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkiblokkcherfan"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 455,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tiyak"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Riak"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 456,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Deiblokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 457,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blooky"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 458,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkamity"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 459,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "If you are a Paluush and see this, screw you!"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 460,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "B-Blokkvin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 461,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkino"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 462,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokknwn"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 463,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkian"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 464,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Henrokkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 465,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokketium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 466,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkmax"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 467,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "N-Blunkker"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 468,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Garokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 469,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkaniks"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 470,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkybara"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 471,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Hye-Blokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 472,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokklise"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 473,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkaneer"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 474,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Aeroblokkolfos"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 475,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 476,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Chirublokku"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 477,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkon"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Vokkon"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 478,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkrupted"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 479,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Placeholder Blokkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 480,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkimir"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 481,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkeroni"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 482,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkaton"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 483,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokki"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 484,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Dasblok"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 485,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bluk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Black"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 486,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Raymond Jenkins"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 487,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokko"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 488,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Mineralizer"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 489,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Babablokky"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 490,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkerre"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 491,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kablokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 492,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Plokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Plov"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 493,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Klokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Kosk"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 494,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Kosk"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 495,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Elokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Ejok"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 496,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkiwiny"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 497,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Derblokken"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 498,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Zeblokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 499,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tublokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 500,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GalaxisBlokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 501,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "SacraBlokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 502,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Brother Mischief"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 503,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Aurora Blokkatus"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 504,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Mille"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Mike"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 505,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nyo"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Nyx"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 506,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Sallenblokk BlokkSmith"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 507,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Jedi"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Giedi"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 509,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkmo"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 528,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkazoi"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 548,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokktrx"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 565,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkshield"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 585,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokknelope"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 605,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokksauna"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 625,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkiel"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 642,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkitae"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 662,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokk-Dog"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 682,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkeff"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 702,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Traceblok"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 722,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Breadkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 742,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkloris Von Kattensblokk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 762,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "LaN"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Bas"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 779,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Procyon Lotor"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 805,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Captain Abyss"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 831,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkestro"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 857,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkimous"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 876,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Baron Blokk Von Kat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 895,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkepsii"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 914,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BloBlokkad"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 933,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkofett"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 952,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkutos"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 971,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BlokkR0se"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 990,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "BlokKnight"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 1013,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kaozi 2 - Player of Kazoos"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 1033,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "PIEBLOKK"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 1054,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tempestkat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
       "line": 2015,
       "code": "unknown-reference",
       "arguments": [
@@ -19663,6 +21985,264 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 1905,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "New Zeichester"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2145,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meowkins"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2146,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Elwin"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Emdin"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2147,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Itch"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Watch"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2148,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gustavien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2149,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Audrikat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2150,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kibbles"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2151,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Atar"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Adar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2152,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katlinin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2153,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Elowini"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2154,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kibbli"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Kibbin"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2155,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pawldrin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2156,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Rex"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Res"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2157,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kitti Luft"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 2158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kat"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Katz"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_eawaf.txt",
+      "line": 90,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faustian"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "common/scripted_effects/giga_eawaf.txt",
       "line": 480,
       "code": "unknown-reference",
@@ -19696,6 +22276,246 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 391,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Beacon of Infinity"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 439,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Palatial District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 522,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Trade District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 610,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Industrial District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 702,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Agrarian District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 769,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Beacon of Stability"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 832,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Eternal Bastion"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 885,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Beacon of Perpetuity"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 949,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Auxilliary Resource Center"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 992,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Sustenance District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 1127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Manufacturing District"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 86,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kittengrad"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 227,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lionsburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 368,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Frankfurr"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 509,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu-Katown"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 649,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "New Katown"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
       "line": 652,
       "code": "unknown-reference",
@@ -19709,6 +22529,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 818,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "New Bundengrad"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
@@ -19739,6 +22574,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 915,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzen Schattenstaat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 983,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "New Teho"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
@@ -21560,6 +24425,2160 @@
     },
     {
       "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 386,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Flusion"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 390,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzenland"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 394,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Reitsport-Bei-Krieg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 398,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Potradus"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 402,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nienet"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 406,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Paluushia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 410,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Forcinia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 414,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ruspiayama"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 418,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Vicke"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Mike"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 422,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Teratre"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 426,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Vertrois"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 430,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Veene"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Serene"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 434,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tiegland"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Xenon"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Xeno"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 446,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ledigen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 450,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Magmoon"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 454,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Glaka"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 458,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Denerth"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Meneth"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 462,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nesar"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Aesir"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 466,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Altaselon"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 470,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Folia"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Doria"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 474,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Creeo"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Breek"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 478,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Mlekane"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 498,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tyaur"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Tau"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 507,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Steam-Kommentatortränensee"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 519,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Steam-Kommentatorland"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 528,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Temland"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 537,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meopaholzen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 546,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meowriana"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 550,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Fliegenhafen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 554,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Augedessturm"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 558,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Großbrandenpurr"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 562,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Weltraumkatzhaus"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 566,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Eispfoteburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 569,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Cocoville"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 570,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nova Flusionia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 571,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Katown"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 572,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Bundengrad"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 573,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Teho"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 574,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Lutecien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 575,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Uranstadt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 576,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Neu Großlaurendaar"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 577,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Felinida"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 578,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kattail's Haven"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 579,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Minoulis"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 580,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Eloni"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 581,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Zweiblio"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 582,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Rhawn"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 583,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzenhaus"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 584,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Süßes Zuhause"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 585,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Fellkugel"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 586,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meokins"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 587,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Treiblio"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 588,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzenila"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 589,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Derkatez"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 590,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kattailand"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 591,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kittykat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 592,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Cattenip"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 593,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Furrbalia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 594,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blasteria"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 595,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gatoshores"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 596,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Nordikat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 597,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Cuddlezone"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 598,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Itchilia"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Eychilia"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 599,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ataria"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Gaaria"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 600,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lionita"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 601,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meopin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meterhills"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 603,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lynxsi"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 604,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Felinda"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Aclinda"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 605,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Skratcha"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 606,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bobka"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 607,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Frankat"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 608,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kittenland"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 609,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Elowinien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 610,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ataraxien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 611,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pouchkinnien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 612,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ninien"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Nixies"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 613,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meteorien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 614,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Itchien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 615,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bavawria"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 616,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Purremberg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 617,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Cutelogne"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 618,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pawlatinate"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 619,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Sobak"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Sabik"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 620,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Cattenbadden"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 621,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pawquitaine"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 622,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzwald"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 623,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Purrlin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 624,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Frankfurr"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 625,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meownich"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 626,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzhausen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 627,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Erfurt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 628,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Germewring"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 629,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Raftown"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 630,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ceceburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 631,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Leopzig"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 632,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ninaachen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 633,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Henrielberg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 634,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katopia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 635,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Chonkberg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 636,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzenberg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 637,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Weimiau"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 638,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Weimeow"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 639,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Schnurrfurt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 640,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Laurnfeld"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 641,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gundurstadt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 642,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Growlziwiesen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 643,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Clawtzfeld"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 644,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Strobeldorf"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 645,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Feliningen"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 646,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bismeowrk"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 647,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Furrburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 648,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzsburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 649,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gortburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 650,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kattingsburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 651,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meownich"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 652,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Furrmund"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 653,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Puffienzwei"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 654,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kleinjublien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 655,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzausbau"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 656,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Hochrokalien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 657,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Tigerinsburg"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 658,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katrisien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 659,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzewut"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 660,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Miaukajak"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 661,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kauenmi"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 662,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Schnurrenstadt"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 663,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Binichpelzigia"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 664,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzeinbindung"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 665,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kattrand"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 666,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Rattenweiteroben"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 667,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Soldatenheim"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 668,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Karamellisiert"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 669,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Dasdingausdemschrankunterdertreppe"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 670,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Lüttentempestien"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 671,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Mitternachtsstrahl"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 672,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Eisernefront"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 673,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bohemeowa"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 674,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Würfelhass"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 1508,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Flottenstaatsisch"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
       "line": 1588,
       "code": "unknown-reference",
       "arguments": [
@@ -21590,6 +26609,54 @@
     },
     {
       "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 2492,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Downtown Roqual"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 2620,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Malibourough"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 2743,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kronken"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Kraken"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
       "line": 3031,
       "code": "unknown-reference",
       "arguments": [
@@ -22127,6 +27194,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 3351,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "U-Boot"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 3359,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "U-Boot"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/scripted_effects/giga_katzen_effects.txt",
@@ -22951,6 +28048,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "common/scripted_effects/giga_primitives.txt",
+      "line": 585,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
+      "path": "common/scripted_effects/giga_primitives.txt",
+      "line": 602,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
+      "path": "common/scripted_effects/giga_primitives.txt",
+      "line": 860,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
+    },
+    {
       "path": "common/scripted_effects/giga_qso_effects.txt",
       "line": 39,
       "code": "unknown-reference",
@@ -23099,6 +28232,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_effects/giga_scripted_effects.txt",
+      "line": 4707,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Bulk Matter Cache"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/scripted_effects/giga_standard_candle_effects.txt",
@@ -24858,6 +30006,21 @@
     },
     {
       "path": "common/scripted_triggers/giga_planet_class_triggers.txt",
+      "line": 61,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dwarf_gas_giant"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_planet_class_triggers.txt",
       "line": 289,
       "code": "unknown-reference",
       "arguments": [
@@ -24930,6 +30093,435 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 376,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_d_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 377,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 393,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_orange_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 403,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_white_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 404,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_fu_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_f_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 413,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_ae_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 422,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_k_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 423,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_g_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 424,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_c_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 425,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_s_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 426,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_blue_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 427,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_green_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 428,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 437,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_m_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_k_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 439,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_g_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 440,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_f_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 441,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_a_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 442,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_b_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 443,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_azure_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 444,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 445,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_green_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 446,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_purple_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 447,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_m_hyper_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 457,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_o_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 458,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_o_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/giga_scripted_triggers.txt",
+      "line": 459,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_o_hyper_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/scripted_triggers/giga_scripted_triggers.txt",
@@ -25310,6 +30902,438 @@
         },
         {
           "suggested-id": "fusion_suppressor_0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 151,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_l_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 153,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_y_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 154,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_c_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 155,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_g_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 156,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_k_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_s_giant_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_m_giant_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 160,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_b_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 161,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_a_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 162,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_f_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 163,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_g_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 164,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_k_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 165,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_m_super_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 167,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_m_hyper_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 168,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_azure_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 169,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 170,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_green_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 171,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_w_purple_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_protostar_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 173,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_blue_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 174,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_green_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 175,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_lbv_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 176,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_red_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 177,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_orange_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 178,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_tt_white_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_ae_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 371,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_l_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_giga_stars_triggers.txt",
+      "line": 372,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_y_star"
+        },
+        {
+          "expected-kind": "planet_class"
+        },
+        {
+          "suggested-id": "pc_a_star"
         }
       ],
       "class": "unresolved",
@@ -29945,6 +35969,21 @@
       "arguments": [
         {
           "id": "Edge of Eternity"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_origin_equatorial_shipyard.txt",
+      "line": 49,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Processing Ring"
         },
         {
           "expected-kind": "localization_key"
@@ -42338,6 +48377,186 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1143,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sc_acot_void_star"
+        },
+        {
+          "expected-kind": "star_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sc_acot_void_star"
+        },
+        {
+          "expected-kind": "star_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1208,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sc_acot_void_star"
+        },
+        {
+          "expected-kind": "star_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1244,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sc_acot_void_star"
+        },
+        {
+          "expected-kind": "star_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1273,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sc_acot_void_star"
+        },
+        {
+          "expected-kind": "star_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1296,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1311,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured_unstable"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1317,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1325,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured_ae"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1331,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured_unstable"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1333,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1339,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured_ae_unstable"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "events/ehof_giga_new_on_action_events.txt",
       "line": 228,
       "code": "unknown-reference",
@@ -42891,6 +49110,39 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 2296,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gatzian"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Gatria"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 2298,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Gatzo Ascendancy"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 2407,
       "code": "unknown-reference",
       "arguments": [
@@ -42951,6 +49203,36 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 2719,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 2730,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 2754,
       "code": "unknown-reference",
       "arguments": [
@@ -42963,6 +49245,39 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 2893,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzen"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Kathea"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 2894,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Meopian Continuum"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -43008,6 +49323,81 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3231,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient Planetcraft"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3242,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3253,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3468,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pouchkinnian"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3469,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pouchkinnian Research Network"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -43062,6 +49452,36 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 3948,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3959,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Ancient AI Planetoid"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 3982,
       "code": "unknown-reference",
       "arguments": [
@@ -43106,6 +49526,21 @@
         },
         {
           "suggested-id": "Directors"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 4130,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Pouchkinnian Finality"
+        },
+        {
+          "expected-kind": "localization_key"
         }
       ],
       "class": "unresolved",
@@ -43308,6 +49743,66 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
+      "line": 836,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kaiser's Boundless Will"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 852,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Kaiser's Undying Will"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 1639,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Stellarisches Katzimperium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 1666,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Perpetuum Katzimperium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
       "line": 2671,
       "code": "unknown-reference",
       "arguments": [
@@ -43350,6 +49845,66 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 8011,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "United Flusionian States"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 8012,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Flusionian"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 8278,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Großkatzenartig Imperium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 8330,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Galaktisches Katzimperium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_012_katzen.txt",
@@ -43401,6 +49956,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 20032,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_plush"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/giga_012_katzen_ai.txt",
@@ -43812,6 +50382,21 @@
     },
     {
       "path": "events/giga_021_blokkat_hidden.txt",
+      "line": 1124,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Empty Void"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_021_blokkat_hidden.txt",
       "line": 1627,
       "code": "unknown-reference",
       "arguments": [
@@ -43839,6 +50424,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 503,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Empty Void"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
@@ -43971,6 +50571,21 @@
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9018,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "PROGENITOR"
+        },
+        {
+          "expected-kind": "species_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
       "line": 9021,
       "code": "unknown-reference",
       "arguments": [
@@ -44049,6 +50664,36 @@
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9035,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Stellarborne"
+        },
+        {
+          "expected-kind": "name_list"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9036,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "auth_sofe_ancients"
+        },
+        {
+          "expected-kind": "authority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
       "line": 9038,
       "code": "unknown-reference",
       "arguments": [
@@ -44106,6 +50751,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9122,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "PROGENITOR"
+        },
+        {
+          "expected-kind": "species_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
@@ -44187,6 +50847,36 @@
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9139,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Stellarborne"
+        },
+        {
+          "expected-kind": "name_list"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 9140,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "auth_sofe_ancients"
+        },
+        {
+          "expected-kind": "authority"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
       "line": 9142,
       "code": "unknown-reference",
       "arguments": [
@@ -44232,6 +50922,51 @@
     },
     {
       "path": "events/giga_027_blokkat_expand.txt",
+      "line": 849,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "CE-1461 Dismantlement Zone"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 895,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Empty Void"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 941,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Blokkwork Pylon"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
       "line": 943,
       "code": "invalid-operator",
       "arguments": [
@@ -44271,6 +51006,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 1322,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Empty Void"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_033_hypersiphon.txt",
@@ -44421,6 +51171,108 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 1304,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Siren"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Sirens"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 1471,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faust"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Fauns"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 1543,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Adagio"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 1553,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Aria"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Aid"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 1563,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Sonata"
+        },
+        {
+          "expected-kind": "localization_key"
+        },
+        {
+          "suggested-id": "Sosta"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 1684,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Hello There"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 3995,
       "code": "unknown-reference",
       "arguments": [
@@ -44433,6 +51285,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4114,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Katzenartig Imperium"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -44499,6 +51366,21 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 4197,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Grand Faustian Convocation"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 4307,
       "code": "unknown-reference",
       "arguments": [
@@ -44522,6 +51404,21 @@
       "arguments": [
         {
           "id": "Kaiserin"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4309,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Griffonian Empire"
         },
         {
           "expected-kind": "localization_key"
@@ -44562,6 +51459,21 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 4388,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faustwide Socialist Republic"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 4469,
       "code": "unknown-reference",
       "arguments": [
@@ -44582,6 +51494,21 @@
       "arguments": [
         {
           "id": "Supreme Soviet"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4471,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Revolutionary Faust"
         },
         {
           "expected-kind": "localization_key"
@@ -44622,6 +51549,21 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 4553,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faustian Federation"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 4663,
       "code": "unknown-reference",
       "arguments": [
@@ -44642,6 +51584,21 @@
       "arguments": [
         {
           "id": "Empress"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4665,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Grand Empire of Aquileia-Wingbardy"
         },
         {
           "expected-kind": "localization_key"
@@ -44681,6 +51638,21 @@
         },
         {
           "suggested-id": "Directors"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4764,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faustian Corporation"
+        },
+        {
+          "expected-kind": "localization_key"
         }
       ],
       "class": "unresolved",
@@ -44733,6 +51705,21 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 4854,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Dread Scourge"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 4891,
       "code": "unknown-reference",
       "arguments": [
@@ -44768,6 +51755,21 @@
       "arguments": [
         {
           "id": "Machine Lord"
+        },
+        {
+          "expected-kind": "localization_key"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 4967,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "Faustian Directory"
         },
         {
           "expected-kind": "localization_key"
@@ -45513,6 +52515,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
+      "line": 1296,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "scalar"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-112"
     },
     {
       "path": "events/giga_202_origins_birch.txt",

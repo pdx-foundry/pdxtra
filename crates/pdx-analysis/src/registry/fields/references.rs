@@ -132,8 +132,8 @@ impl Checker<'_> {
         {
             self.report_missing(self.severity(rule, false), error);
         }
-        // A design can be a localization key, a definition or an open
-        // scope. In that case any replacement still matches the scope.
+        // A design can be a localization key, a definition or a scope. A value
+        // that reads as a scope needs neither a key nor a definition.
         if forms.len() > 1
             && forms.iter().any(|r| {
                 matches!(
