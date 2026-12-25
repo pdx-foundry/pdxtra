@@ -2084,8 +2084,8 @@
           "expected-kind": "ambient_object_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2099,8 +2099,8 @@
           "expected-kind": "ambient_object_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2114,8 +2114,8 @@
           "expected-kind": "ambient_object_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2129,8 +2129,8 @@
           "expected-kind": "ambient_object_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -4736,8 +4736,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/aot_planetary_shields.txt",
@@ -4751,8 +4751,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/aot_planetary_shields.txt",
@@ -4766,8 +4766,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/aot_planetary_shields.txt",
@@ -4781,8 +4781,8 @@
           "expected-kind": "planet_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "localisation/braz_por/aot_00_events_l_braz_por.yml",
