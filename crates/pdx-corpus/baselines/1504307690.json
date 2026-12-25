@@ -5,6 +5,168 @@
   ],
   "rows": [
     {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 4987,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 5217,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 5442,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 5661,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 5878,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 6105,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 6321,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 6664,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 6889,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
       "path": "common/component_templates/00_biogenesis_weapons.txt",
       "line": 29,
       "code": "unknown-reference",
@@ -78,6 +240,132 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 426,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 663,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 893,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 1110,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 1325,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 1550,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/component_templates/00_utilities_roles.txt",
+      "line": 1764,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ghost_signal_1_flag"
+        },
+        {
+          "expected-kind": "global_flag"
+        },
+        {
+          "suggested-id": "ghost_signal_2_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/component_templates/00_weapons_distant_stars.txt",
@@ -2484,6 +2772,36 @@
     },
     {
       "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 10,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artillery_spinal"
+        },
+        {
+          "expected-kind": "ship_role"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 174,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artillery_spinal"
+        },
+        {
+          "expected-kind": "ship_role"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
       "line": 236,
       "code": "unknown-reference",
       "arguments": [
@@ -2514,6 +2832,21 @@
     },
     {
       "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 362,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artillery_spinal"
+        },
+        {
+          "expected-kind": "ship_role"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
       "line": 424,
       "code": "unknown-reference",
       "arguments": [
@@ -2541,6 +2874,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/section_templates/acot_special_paladin_designs.txt",
+      "line": 550,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artillery_spinal"
+        },
+        {
+          "expected-kind": "ship_role"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/section_templates/acot_special_paladin_designs.txt",
@@ -2799,6 +3147,150 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-108"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 444,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_1"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 457,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_2"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 470,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_3"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 483,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_4"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 496,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_5"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 509,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_6"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 522,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_7"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/solar_system_initializers/acot_leviathan_initializers.txt",
+      "line": 535,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "patrol_8"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/starbase_levels/acot_starbase_override_levels.txt",
@@ -3231,6 +3723,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_crisis_events_3.txt",
+      "line": 20,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "events/acot_crisis_events_3.txt",
+      "line": 74,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "machine_lair"
+        },
+        {
+          "expected-kind": "carrier_flag"
+        },
+        {
+          "actual-kind": "planet_flag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/acot_enclaves_override_events.txt",

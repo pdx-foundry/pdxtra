@@ -1,5 +1,5 @@
 use super::{Checker, plain, resolve, values};
-use crate::{Argument, Code, Definitions};
+use crate::{Argument, Code, Definitions, ReferenceFamily};
 use pdx_rules::{Expression, Rule, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Scalar, SyntaxNode, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -67,6 +67,7 @@ struct Missing {
 impl Checker<'_> {
     pub(super) fn reference_key(&self, expr: &Expression) -> bool {
         match expr {
+            Expression::Value(_) | Expression::ValueSet(_) => true,
             Expression::Kind { name, .. } => self.checks_kind(name),
             Expression::Enum(name) => self.enums.contains_key(name.as_str()),
             Expression::Template { reference, .. } => self.reference_key(reference),
@@ -110,22 +111,28 @@ impl Checker<'_> {
     pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
         if let Some(expr) = &rule.key
             && let Some(key) = entry.key()
-            && let Some(error) = self.missing(expr, key.syntax())
+            && let Some(error) = self.check_reference(expr, key.syntax(), &[])
         {
             self.report_missing(rule, error);
         }
-        // An unrestricted scalar alternative accepts any replacement. This
-        // value cannot establish an enum reference for mutation testing.
+        // A reader can also accept a definition, e.g. has_star_flag accepts
+        // a precursor. A known alternative makes this a poor mutation site.
         if let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value
-            && !(matches!(expr, Expression::Enum(_))
-                && forms.iter().any(|form| {
-                    matches!(
-                        resolve(self.rules, form).value,
-                        RuleValue::Scalar(Expression::Scalar)
-                    )
-                }))
             && let Some(Value::Scalar(value)) = entry.value()
-            && let Some(error) = self.missing(expr, value.syntax())
+            && !forms
+                .iter()
+                .any(|form| match (expr, &resolve(self.rules, form).value) {
+                    (
+                        Expression::Enum(_) | Expression::Value(_),
+                        RuleValue::Scalar(Expression::Scalar),
+                    ) => true,
+                    (
+                        Expression::Value(_),
+                        RuleValue::Scalar(Expression::Kind { name, subtype }),
+                    ) => self.known(name, subtype.as_deref(), &plain::text(value.syntax())),
+                    _ => false,
+                })
+            && let Some(error) = self.check_reference(expr, value.syntax(), forms)
         {
             self.report_missing(rule, error);
         }
@@ -158,7 +165,7 @@ impl Checker<'_> {
             if let RuleValue::Scalar(expr) = form
                 && self.accepts_form(rule, &value)
             {
-                let Some(error) = self.missing(expr, node) else {
+                let Some(error) = self.check_reference(expr, node, rules) else {
                     return;
                 };
                 first.get_or_insert((*rule, error));
@@ -169,7 +176,12 @@ impl Checker<'_> {
         }
     }
 
-    fn missing(&mut self, expr: &Expression, node: &SyntaxNode) -> Option<Missing> {
+    fn check_reference(
+        &mut self,
+        expr: &Expression,
+        node: &SyntaxNode,
+        forms: &[&Rule],
+    ) -> Option<Missing> {
         let expr = match expr {
             Expression::Alias { key, .. } => key.as_ref(),
             other => other,
@@ -196,13 +208,43 @@ impl Checker<'_> {
             _ => (expr, text),
         };
         match expr {
+            Expression::Value(set) | Expression::ValueSet(set) => {
+                if !matches!(set.as_str(), "event_target" | "global_event_target") {
+                    let name = id.split('@').next().unwrap();
+                    // Value readers all match by shape. Membership can only
+                    // distinguish them after later setters have been seen.
+                    let mut alternatives = Vec::new();
+                    if matches!(expr, Expression::Value(_)) {
+                        for form in forms {
+                            if let RuleValue::Scalar(Expression::Value(other)) =
+                                &resolve(self.rules, form).value
+                                && other != set
+                            {
+                                if matches!(other.as_str(), "event_target" | "global_event_target")
+                                {
+                                    return None;
+                                }
+                                alternatives.push(other.clone());
+                            }
+                        }
+                    }
+                    self.names.push(super::names::Occurrence {
+                        alternatives,
+                        set: set.clone(),
+                        name: name.into(),
+                        write: matches!(expr, Expression::ValueSet(_)),
+                        origin: self.item.origin_at(start..start + name.len()),
+                    });
+                }
+                None
+            }
             Expression::Kind { name, subtype } => {
                 self.lookup(name, subtype.as_deref(), id, start, None)
             }
             Expression::Enum(name) => {
                 let members = self.enums.get(name.as_str())?;
                 if members.contains_key(&id.to_ascii_lowercase()) {
-                    self.record(name.clone(), id, start, true);
+                    self.record(name.clone(), id, start, ReferenceFamily::ComplexEnum);
                     return None;
                 }
                 let mut arguments = vec![
@@ -228,10 +270,10 @@ impl Checker<'_> {
         }
     }
 
-    fn record(&mut self, expected: String, id: &str, start: usize, complex_enum: bool) {
+    fn record(&mut self, expected: String, id: &str, start: usize, family: ReferenceFamily) {
         if let Some(sites) = &mut self.sites {
             sites.push(crate::ResolvedReference {
-                complex_enum,
+                family,
                 expected,
                 id: id.into(),
                 origin: self.item.origin_at(start..start + id.len()),
@@ -273,7 +315,7 @@ impl Checker<'_> {
         };
         if self.known(name, subtype, id) {
             if self.sites.is_some() {
-                self.record(expected(), id, start, false);
+                self.record(expected(), id, start, ReferenceFamily::Definition);
             }
             return None;
         }
