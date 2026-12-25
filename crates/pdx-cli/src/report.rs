@@ -131,6 +131,7 @@ fn message(d: &Diagnostic) -> String {
             _ => "Missing field.".into(),
         },
         DuplicateField => "Field specified more than once.".into(),
+        ForbiddenField => "This field is not allowed here.".into(),
         InvalidOperator => "Expected '='.".into(),
         InvalidValue => {
             let forms = d
