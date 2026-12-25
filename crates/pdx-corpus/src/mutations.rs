@@ -4,7 +4,7 @@ use pdx_analysis::{
     diagnostics, resolved_references,
 };
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     time::Instant,
 };
 
@@ -22,6 +22,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         .iter()
         .map(|f| (f.path(db), f.text(db)))
         .collect();
+    let mut embedded = HashSet::new();
     let mut sites: Vec<_> = resolved_references(db, project)
         .into_iter()
         .filter_map(|reference| {
@@ -37,9 +38,24 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 let pdx_analysis::ExpansionFrame::Call(call) = frame else {
                     return None;
                 };
-                let param = spelling.strip_prefix('$')?.strip_suffix('$')?;
                 let source = &files[&call.path][call.range.clone()];
-                let range = argument_range(source, param, &reference.id)?;
+                // An argument can also build a flag like selected_$RELIC$.
+                // Editing the relic would then change several references.
+                if reference.family == ReferenceFamily::Value
+                    && !(spelling.starts_with('$') && spelling.ends_with('$'))
+                {
+                    for param in spelling.split('$').skip(1).step_by(2) {
+                        if let Some(range) = argument_range(source, param, None) {
+                            embedded.insert(Location {
+                                path: call.path.clone(),
+                                range: call.range.start + range.start..call.range.start + range.end,
+                            });
+                        }
+                    }
+                    return None;
+                }
+                let param = spelling.strip_prefix('$')?.strip_suffix('$')?;
+                let range = argument_range(source, param, Some(&reference.id))?;
                 edit = Location {
                     path: call.path.clone(),
                     range: call.range.start + range.start..call.range.start + range.end,
@@ -62,11 +78,14 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
     }
-    sites.retain(|site| site.family == ReferenceFamily::Definition || uses[&site.edit] == 1);
+    sites.retain(|site| {
+        !embedded.contains(&site.edit)
+            && (site.family == ReferenceFamily::Definition || uses[&site.edit] == 1)
+    });
     sites
 }
 
-fn argument_range(source: &str, param: &str, id: &str) -> Option<std::ops::Range<usize>> {
+fn argument_range(source: &str, param: &str, id: Option<&str>) -> Option<std::ops::Range<usize>> {
     use pdxscript::script::{Mode, parse_syntax, syntax::Value};
     let tree = parse_syntax(source, Mode::Plain);
     let Value::Block(block) = tree.root().entries().next()?.value()? else {
@@ -82,10 +101,11 @@ fn argument_range(source: &str, param: &str, id: &str) -> Option<std::ops::Range
     let range: std::ops::Range<usize> = arg.value()?.syntax().text_range().into();
     let value = &source[range.clone()];
     let inner = value.trim_matches('"');
-    if inner.starts_with('$') && inner.ends_with('$') {
+    if id.is_none() || (inner.starts_with('$') && inner.ends_with('$')) {
         let start = range.start + usize::from(value.starts_with('"'));
         return Some(start..start + inner.len());
     }
+    let id = id?;
     let mut hits = value.match_indices(id);
     let start = range.start + hits.next()?.0;
     hits.next().is_none().then_some(start..start + id.len())
@@ -384,6 +404,34 @@ mod tests {
         let sites = references(&db, p);
         assert_eq!(sites.len(), 1);
         assert_eq!(sites[0].kind, "resource");
+    }
+
+    #[test]
+    fn an_argument_embedded_in_a_flag_is_not_an_isolated_definition_edit() {
+        let db = Database::default();
+        let rules=pdx_rules::Rules::load(&[("test.cwt",r#"
+            types = { type[relic] = { path = "game/common/relics" } type[job] = { path = "game/common/jobs" } }
+            job = { read = value[country_flag] set = value_set[country_flag] key = <relic> }
+        "#)]).unwrap();
+        let files = [
+            ("common/relics/test.txt", "orb = {}"),
+            (
+                "common/jobs/test.txt",
+                "a = { set = selected_orb inline_script = { script = job item = orb } }",
+            ),
+            (
+                "common/inline_scripts/job.txt",
+                "key = $item$ read = selected_$item$",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = Project::builder("src/mod.pdx".into(), files, rules.into())
+            .complete(true)
+            .new(&db);
+        assert_eq!(resolved_references(&db, p).len(), 2);
+        assert!(references(&db, p).is_empty());
     }
 
     #[test]
