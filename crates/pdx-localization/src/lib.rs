@@ -35,14 +35,19 @@ pub struct Entry<'a> {
 impl<'a> Entry<'a> {
     /// Names and source ranges inside simple dollar-delimited references.
     pub fn references(&self) -> impl Iterator<Item = (&'a str, Range<usize>)> + '_ {
-        self.text.split('$').skip(1).step_by(2).filter_map(|name| {
-            let range = self.text.substr_range(name)?;
-            if range.end == self.text.len() || name.is_empty() || name.contains(char::is_whitespace)
-            {
-                return None;
+        let mut rest = self.text;
+        std::iter::from_fn(move || {
+            loop {
+                let (_, tail) = rest.split_once('$')?;
+                let (name, after) = tail.split_once('$')?;
+                if name.is_empty() || name.contains(char::is_whitespace) {
+                    rest = tail;
+                    continue;
+                }
+                rest = after;
+                let start = self.text_range.end - tail.len();
+                return Some((name, start..start + name.len()));
             }
-            let start = self.text_range.start + range.start;
-            Some((name, start..start + name.len()))
         })
     }
 }
@@ -61,6 +66,7 @@ pub enum Problem {
 #[derive(Default, Debug)]
 pub struct Localization<'a> {
     pub entries: Vec<Entry<'a>>,
+    /// Named malformed entries in matching sections, without usable text.
     pub incomplete: Vec<Key<'a>>,
     pub diagnostics: Vec<(Problem, Range<usize>)>,
 }
@@ -78,11 +84,32 @@ fn quoted(value: &str) -> Option<&str> {
     let text = value.strip_prefix('"')?;
     // Quotes inside the value are literal. Ignore quotes in a trailing comment.
     for (i, _) in text.match_indices('"') {
-        if comment_or_empty(space(&text[i + 1..])) {
+        let slashes = text[..i].bytes().rev().take_while(|&b| b == b'\\').count();
+        if slashes % 2 == 0 && comment_or_empty(space(&text[i + 1..])) {
             return Some(&text[..i]);
         }
     }
     None
+}
+
+// Stellaris 4.6.1 language markers from localisation/languages.yml.
+fn has_marker(filename: &str, language: &str) -> bool {
+    const LANGUAGES: &[&str] = &[
+        "l_english",
+        "l_french",
+        "l_german",
+        "l_spanish",
+        "l_polish",
+        "l_braz_por",
+        "l_russian",
+        "l_simp_chinese",
+        "l_japanese",
+        "l_korean",
+    ];
+    LANGUAGES.contains(&language)
+        && filename
+            .match_indices(language)
+            .any(|(i, _)| !filename[i + language.len()..].starts_with(char::is_alphanumeric))
 }
 
 /// Read a project-relative file, recovering at each physical line boundary.
@@ -120,7 +147,7 @@ pub fn read<'a>(path: &Path, source: &'a str) -> Localization<'a> {
                     .push((Problem::MultipleLanguages, header.clone()));
                 warned = true;
             }
-            let matches = filename.contains(name);
+            let matches = has_marker(filename, name);
             if !matches {
                 result.diagnostics.push((Problem::LanguageMismatch, header));
             }

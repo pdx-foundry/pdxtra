@@ -106,3 +106,31 @@ empty:0 ""
         source.rfind('"').unwrap()
     );
 }
+
+#[test]
+fn partial_language_markers_do_not_supply_keys() {
+    for (file, language) in [
+        ("demo_l_englishman.yml", "l_english"),
+        ("demo_l_braz_por.yml", "l_braz"),
+    ] {
+        let source = format!("﻿{language}:\nkey: \"x\"");
+        let result = read(Path::new(file), &source);
+        assert!(result.entries.is_empty());
+        assert_eq!(result.diagnostics[0].0, Problem::LanguageMismatch);
+    }
+}
+
+#[test]
+fn escaped_quotes_and_literal_dollars_preserve_later_references() {
+    let source = r#"﻿l_english:
+bad: "unfinished\"
+good: "Costs $5 and uses $KEY$ \" # literal"
+"#;
+    let result = read(Path::new(PATH), source);
+    assert_eq!(result.incomplete[0].name, "bad");
+    let entry = &result.entries[0];
+    assert!(entry.text.ends_with("# literal"));
+    let (name, range) = entry.references().next().unwrap();
+    assert_eq!(name, "KEY");
+    assert_eq!(&source[range], name);
+}

@@ -99,7 +99,12 @@ fn check_localization(relative: &Path, bytes: &[u8], scan: &mut Scan) {
     let mut record = |code: &str, offset: usize| {
         scan.keys.push(Key {
             path: relative.to_string_lossy().replace('\\', "/"),
-            line: 1 + bytes[..offset].iter().filter(|&&b| b == b'\n').count(),
+            line: 1
+                + (0..offset)
+                    .filter(|&i| {
+                        bytes[i] == b'\n' || (bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'))
+                    })
+                    .count(),
             code: code.into(),
             arguments: vec![],
         })
@@ -278,16 +283,21 @@ fn read_localization(input: &Input, scan: &mut Scan) -> io::Result<()> {
     if localization.try_exists()? {
         collect(&input.root, &localization, scan)?;
     }
+    report_localization(input, scan, start.elapsed());
+    scan.languages.clear();
+    Ok(())
+}
+
+fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
     println!(
         "Time reading localization {} | {} files | {:.3}s",
         input.id,
         scan.localization_files,
-        start.elapsed().as_secs_f64()
+        elapsed.as_secs_f64()
     );
-    for (language, keys) in std::mem::take(&mut scan.languages) {
+    for (language, keys) in &scan.languages {
         println!("Localization {language} {} keys", keys.len());
     }
-    Ok(())
 }
 
 pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
@@ -414,6 +424,20 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn localization_rows_count_each_physical_line_once() {
+        let mut scan = Scan::default();
+        check_localization(
+            Path::new("localisation/l_english.yml"),
+            "﻿l_english:\rbroken\r\nmore\nlast".as_bytes(),
+            &mut scan,
+        );
+        assert_eq!(
+            scan.keys.iter().map(|k| k.line).collect::<Vec<_>>(),
+            [2, 3, 4]
+        );
+    }
 
     fn scan(bytes: &[u8]) -> Scan {
         let mut scan = Scan::default();

@@ -56,7 +56,12 @@ pub fn load_root_with_output(
     collect_plain(root, Path::new(""), &rules, output.as_deref(), &mut paths)?;
     paths.sort();
     for path in paths {
-        let text = fs::read_to_string(root.join(&path))?;
+        let text = String::from_utf8(fs::read(root.join(&path))?).map_err(|error| {
+            io::Error::new(
+                ErrorKind::InvalidData,
+                format!("{}: {}", path.display(), error.utf8_error()),
+            )
+        })?;
         files.push(File::new(db, path, text.into()));
     }
     Ok(Project::new(db, entry, files, rules))
