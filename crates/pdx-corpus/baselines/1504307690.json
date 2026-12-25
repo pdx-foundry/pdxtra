@@ -80,6 +80,201 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/component_templates/00_weapons_distant_stars.txt",
+      "line": 127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_distant_stars.txt",
+      "line": 142,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_distant_stars.txt",
+      "line": 157,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_distant_stars.txt",
+      "line": 175,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_pointdefence.txt",
+      "line": 333,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1781,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1832,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1883,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_nanite"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 112,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 145,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 187,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 231,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 269,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
       "line": 298,
       "code": "unknown-reference",
@@ -89,6 +284,21 @@
         },
         {
           "expected-kind": "component_set"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 300,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
         }
       ],
       "class": "unresolved",
@@ -186,6 +396,126 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 27,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 54,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 81,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 109,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 136,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 164,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 193,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 221,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 261,
       "code": "unknown-reference",
       "arguments": [
@@ -201,6 +531,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 276,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 330,
       "code": "unknown-reference",
       "arguments": [
@@ -209,6 +554,21 @@
         },
         {
           "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 343,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_enigmatic"
+        },
+        {
+          "expected-kind": "component_tag"
         }
       ],
       "class": "unresolved",
@@ -269,6 +629,81 @@
         },
         {
           "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 46,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_corrosive"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 76,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_corrosive"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 104,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_corrosive"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 157,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_corrosive"
+        },
+        {
+          "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 219,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "weapon_type_acot_corrosive"
+        },
+        {
+          "expected-kind": "component_tag"
         }
       ],
       "class": "unresolved",

@@ -290,6 +290,9 @@ fn analyze(scan: &mut Scan, project: Project) {
         });
     }
     let result = definitions(db, project);
+    for (name, members) in &result.enum_members {
+        println!("Complex enum {name} | {}", members.len());
+    }
     report_inline(&result.inline);
     report_subtypes(result);
     println!(

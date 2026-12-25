@@ -1,0 +1,167 @@
+use pdx_analysis::{
+    Argument::*, Code, Database, Facts, File, Project, Setter, diagnostics, facts,
+    resolved_references,
+};
+use pdx_rules::Rules;
+
+const RULES: &str = r#"
+types = { type[test] = {} }
+enums = {
+    complex_enum[policy_flag] = {
+        path = "game/common/policies"
+        name = { option = { policy_flags = { enum_name } } }
+    }
+    complex_enum[option_name] = {
+        path = "game/common/policies"
+        name = { option = { name = enum_name } }
+    }
+    complex_enum[policy_key] = {
+        path = "game/common/policies"
+        start_from_root = yes
+        name = { enum_name = {} }
+    }
+    complex_enum[asset] = { path = "game/gfx/models" name = { name = enum_name } }
+}
+test = {
+    flag = enum[policy_flag]
+    keys = { enum[policy_key] = bool }
+    options = { enum[option_name] }
+}
+"#;
+
+fn project(db: &Database, files: &[(&str, &str)]) -> Project {
+    let files = files
+        .iter()
+        .map(|&(path, text)| File::new(db, path.into(), text.into()))
+        .collect();
+    Project::new(
+        db,
+        "mod.pdx".into(),
+        files,
+        Rules::load(&[("test.cwt", RULES)]).unwrap().into(),
+    )
+}
+
+#[test]
+fn collects_expanded_lists_keys_and_values_and_checks_inner_spans() {
+    let mut db = Database::default();
+    let source =
+        r#"probe: test = { flag = "opne" keys = { trade = yes } options = { allow deny } }"#;
+    let p = project(
+        &db,
+        &[
+            ("mod.pdx", source),
+            (
+                "common/policies/nested/test.txt",
+                "trade = { inline_script = choice }",
+            ),
+            (
+                "common/inline_scripts/choice.txt",
+                r#"option = { name = "allow" policy_flags = { open closed open } }"#,
+            ),
+            (
+                "common/policies_extra/test.txt",
+                "other = { option = { name = deny policy_flags = { opne } } }",
+            ),
+            ("gfx/models/test.txt", "model = { name = ship }"),
+        ],
+    );
+    let members = facts(&db, p).enum_members;
+    assert_eq!(
+        members["policy_flag"],
+        ["open".into(), "closed".into()].into()
+    );
+    assert_eq!(members["option_name"], ["allow".into()].into());
+    assert_eq!(members["policy_key"], ["trade".into()].into());
+    assert!(!members.contains_key("asset"));
+    assert!(diagnostics(&db, p).is_empty());
+    p.set_complete(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors.iter().all(|d| d.code == Code::UnknownReference));
+    assert_eq!(&source[errors[0].location.range.clone()], "opne");
+    assert_eq!(
+        errors[0].arguments,
+        [
+            Id("opne".into()),
+            ExpectedKind("policy_flag".into()),
+            SuggestedId("open".into())
+        ]
+    );
+    assert_eq!(&source[errors[1].location.range.clone()], "deny");
+    assert_eq!(resolved_references(&db, p).len(), 2);
+}
+
+#[test]
+fn libraries_supply_members_without_reexport_and_empty_sets_are_unchecked() {
+    let mut db = Database::default();
+    let p = project(
+        &db,
+        &[(
+            "mod.pdx",
+            "probe: test = { flag = OPEN keys = { trad = yes } options = { dependency } }",
+        )],
+    );
+    let mut dependency = Facts::default();
+    dependency
+        .enum_members
+        .insert("option_name".into(), ["dependency".into()].into());
+    p.set_dependencies(&mut db)
+        .to(vec![("lib".into(), dependency.into())]);
+    assert!(resolved_references(&db, p).is_empty());
+    p.set_vanilla(&mut db).to(Some(Facts::default().into()));
+    assert!(diagnostics(&db, p).is_empty());
+    let mut vanilla = Facts::default();
+    vanilla
+        .enum_members
+        .insert("policy_flag".into(), ["open".into()].into());
+    vanilla
+        .enum_members
+        .insert("policy_key".into(), ["trade".into()].into());
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [
+            Id("trad".into()),
+            ExpectedKind("policy_key".into()),
+            SuggestedId("trade".into())
+        ]
+    );
+    assert_eq!(resolved_references(&db, p).len(), 2);
+    assert!(
+        facts(&db, p)
+            .enum_members
+            .values()
+            .all(|names| names.is_empty())
+    );
+}
+
+#[test]
+fn mutations_skip_declarations_and_values_with_unrestricted_alternatives() {
+    let db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[planet] = { path = "game/common/planets" } }
+        enums = {
+            complex_enum[set] = { path = "game/common/planets" name = { set = enum_name } }
+        }
+        planet = { set = enum[set] uses = enum[set] uses = scalar required = enum[set] }
+    "#,
+    )])
+    .unwrap();
+    let source = r#"one = { set = "habitat" uses = habitat required = habitat }"#;
+    let file = File::new(&db, "common/planets/test.txt".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    assert!(diagnostics(&db, p).is_empty());
+    let sites = resolved_references(&db, p);
+    assert_eq!(sites.len(), 1, "{sites:?}");
+    assert_eq!(
+        sites[0].origin.source.range.start,
+        source.rfind("habitat").unwrap()
+    );
+}

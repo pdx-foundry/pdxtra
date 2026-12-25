@@ -20,6 +20,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(output.stderr.is_empty());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("peak memory"));
+    assert!(stdout.contains("Complex enum policy_flag | 1\n"));
     assert_eq!(stdout.matches("Time extracting vanilla facts").count(), 1);
     assert!(!dir.join("1419304439.json").exists());
     let acquisition: serde_json::Value =
@@ -38,7 +39,9 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
-    assert!(stdout.contains("Files matched 3 | unmatched 1\nDefinitions technology 2\n"));
+    assert!(stdout.contains(
+        "Files matched 4 | unmatched 1\nDefinitions policy 1\nDefinitions technology 2\n"
+    ));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
         stdout.matches("Subtype event.triggered&hidden 0\n").count(),
@@ -50,6 +53,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         .lines()
         .filter(|line| {
             ![
+                "Complex enum ",
                 "Inline ",
                 "Localization ",
                 "Time ",
@@ -188,6 +192,7 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
             .any(|line| line.starts_with("Mutation 2178603631 ")
                 && line.ends_with("reference technology | pass"))
     );
+    assert!(stdout.contains("complex-enum policy_flag | pass"));
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
     assert!(!stdout.contains("Rows "));
 }

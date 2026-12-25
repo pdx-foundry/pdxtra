@@ -10,6 +10,7 @@ use std::{
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Site {
+    complex_enum: bool,
     kind: String,
     edit: Location,
     report: Location,
@@ -21,7 +22,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         .iter()
         .map(|f| (f.path(db), f.text(db)))
         .collect();
-    resolved_references(db, project)
+    let mut sites: Vec<_> = resolved_references(db, project)
         .into_iter()
         .filter_map(|reference| {
             let report = reference.origin.source;
@@ -48,12 +49,21 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 return None;
             }
             Some(Site {
+                complex_enum: reference.complex_enum,
                 kind: reference.expected,
                 edit,
                 report,
             })
         })
-        .collect()
+        .collect();
+    // One inline argument can supply both a tag and a resource key. Such an edit cannot
+    // produce the single diagnostic required by an enum mutation.
+    let mut uses = HashMap::new();
+    for site in &sites {
+        *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
+    }
+    sites.retain(|site| !site.complex_enum || uses[&site.edit] == 1);
+    sites
 }
 
 fn argument_range(source: &str, param: &str, id: &str) -> Option<std::ops::Range<usize>> {
@@ -113,12 +123,24 @@ fn project(db: &Database, files: Vec<File>) -> Project {
 pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
     // Keep the reference sample stable when adding scripted call sites.
-    let (calls, other) = references(db, p)
+    let (enums, rest): (Vec<_>, Vec<_>) = references(db, p)
+        .into_iter()
+        .partition(|site| site.complex_enum);
+    let enums = select(enums, seed);
+    let (calls, other) = rest
         .into_iter()
         .partition(|site| matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect"));
     let sites = select(other, seed);
     let calls = select(calls, seed);
-    let count = sites.len() + calls.len();
+    let count = sites.len() + calls.len() + enums.len();
+    let enums_passed = check(
+        db,
+        p,
+        input.id,
+        "complex-enum",
+        Code::UnknownReference,
+        enums,
+    );
     let passed = check(db, p, input.id, "reference", Code::UnknownReference, sites);
     let calls_passed = check(
         db,
@@ -133,12 +155,15 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         input.id,
         start.elapsed().as_secs_f64()
     );
-    passed && calls_passed
+    passed && calls_passed && enums_passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
     let mut suffix = "_pdx_missing".to_owned();
-    while ids.clone().any(|id| id.ends_with(&suffix)) {
+    while ids
+        .clone()
+        .any(|id| id.to_ascii_lowercase().ends_with(&suffix))
+    {
         suffix.push('x');
     }
     suffix
@@ -162,7 +187,10 @@ fn check(
         .libraries(db)
         .flat_map(|facts| facts.ids.values())
         .flat_map(|ids| ids.keys());
-    let suffix = unused_suffix(local.chain(external));
+    let members = std::iter::once(&definitions(db, p).enum_members)
+        .chain(p.libraries(db).map(|f| &f.enum_members))
+        .flat_map(|m| m.values().flatten());
+    let suffix = unused_suffix(local.chain(external).chain(members));
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)
@@ -281,6 +309,66 @@ mod tests {
     fn fixture(db: &Database, ids: &str) -> Project {
         let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
         project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn shared_inline_arguments_are_not_single_enum_edits() {
+        let db = Database::default();
+        let files = [
+            ("common/job_tags/tags.txt", "food minerals"),
+            (
+                "common/pop_jobs/test.txt",
+                "inline_script = { script = jobs tag = food }",
+            ),
+            (
+                "common/inline_scripts/jobs.txt",
+                "a = { tags = { $tag$ minerals } } b = { tags = { $tag$ } }",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = project(&db, files);
+        assert_eq!(resolved_references(&db, p).len(), 3);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].kind, "job_tag");
+        assert_eq!(
+            sites[0].edit.path.to_str(),
+            Some("common/inline_scripts/jobs.txt")
+        );
+    }
+
+    #[test]
+    fn an_argument_used_as_a_tag_and_a_resource_only_keeps_the_resource_sample() {
+        let db = Database::default();
+        let rules = pdx_rules::Rules::load(&[("test.cwt", r#"
+            types = { type[resource] = { path = "game/common/resources" } type[job] = { path = "game/common/jobs" } }
+            enums = { complex_enum[tag] = { path = "game/common/tags" start_from_root = yes name = { enum_name } } }
+            job = { tag = enum[tag] production = <resource> }
+        "#)]).unwrap();
+        let files = [
+            ("common/resources/test.txt", "unity = {}"),
+            ("common/tags/test.txt", "unity"),
+            (
+                "common/jobs/test.txt",
+                "a = { inline_script = { script = job value = unity } }",
+            ),
+            (
+                "common/inline_scripts/job.txt",
+                "tag = $value$ production = $value$",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = Project::builder("src/mod.pdx".into(), files, rules.into())
+            .complete(true)
+            .new(&db);
+        assert_eq!(resolved_references(&db, p).len(), 2);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].kind, "resource");
     }
 
     #[test]
