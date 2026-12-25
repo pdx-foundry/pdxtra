@@ -18,6 +18,8 @@ pub struct InlineStats {
     pub expanded: usize,
     /// Original call sites expanded at least once.
     pub distinct_sites: usize,
+    /// Calls known only by library path, with no body to expand.
+    pub external_script: usize,
     pub missing_script: usize,
     pub missing_parameter: usize,
     pub invalid_call: usize,
@@ -37,7 +39,7 @@ pub(crate) fn script_name(path: &Path) -> Option<String> {
     )
 }
 
-pub(super) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, File> {
+pub(crate) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, File> {
     project
         .files(db)
         .iter()
@@ -278,6 +280,7 @@ fn arguments(entry: &Entry) -> Option<(String, Arguments)> {
 
 pub(super) struct Expander<'a> {
     pub db: &'a dyn Database,
+    pub project: Project,
     pub scripts: BTreeMap<String, File>,
     pub sites: std::collections::HashSet<Location>,
     pub stats: InlineStats,
@@ -323,7 +326,15 @@ impl Expander<'_> {
                 continue;
             }
             let Some(&file) = self.scripts.get(&path) else {
-                self.stats.missing_script += 1;
+                if self
+                    .project
+                    .libraries(self.db)
+                    .any(|facts| facts.inline_scripts.contains(&path))
+                {
+                    self.stats.external_script += 1;
+                } else {
+                    self.stats.missing_script += 1;
+                }
                 continue;
             };
             let site = result.map.template.as_ref().unwrap().original(span.clone());

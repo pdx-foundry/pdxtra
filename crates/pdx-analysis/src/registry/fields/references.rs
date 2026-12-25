@@ -1,23 +1,29 @@
 use super::{Checker, plain, resolve, values};
-use crate::{Argument, Code, Definitions, Item};
+use crate::{Argument, Code, Definitions};
 use pdx_rules::{Expression, Rule, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Scalar, SyntaxNode, Value};
-use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
+use std::collections::{BTreeMap, BTreeSet};
 
-type Ids = BTreeMap<String, Vec<Arc<Item>>>;
-pub(super) type Index<'a> = BTreeMap<&'a str, Cow<'a, Ids>>;
+pub(crate) type Index = BTreeMap<String, BTreeMap<String, BTreeSet<String>>>;
 
-// A named swap can be referenced by its base kind. Only copy the maps
-// that need extra names so we never check or emit the parent twice.
-pub(super) fn index<'a>(rules: &Rules, definitions: &'a Definitions, complete: bool) -> Index<'a> {
-    let mut index: Index = definitions
-        .index
-        .iter()
-        .map(|(name, ids)| (name.as_str(), Cow::Borrowed(ids)))
-        .collect();
+pub(crate) fn index(rules: &Rules, definitions: &Definitions, complete: bool) -> Index {
+    let mut index = Index::new();
+    for (kind, ids) in &definitions.index {
+        let names = index.entry(kind.clone()).or_default();
+        for (id, items) in ids {
+            names.insert(
+                id.clone(),
+                items
+                    .iter()
+                    .flat_map(|item| item.subtypes.iter().cloned())
+                    .collect(),
+            );
+        }
+    }
     if !complete {
         return index;
     }
+    // Named swaps can also be referenced by their base kind.
     for kind in rules.kinds.values() {
         let Some(base) = kind.base_type.as_deref() else {
             continue;
@@ -39,10 +45,9 @@ pub(super) fn index<'a>(rules: &Rules, definitions: &'a Definitions, complete: b
                     index
                         .get_mut(base)
                         .unwrap()
-                        .to_mut()
                         .entry(id)
                         .or_default()
-                        .push(item.clone());
+                        .extend(item.subtypes.iter().cloned());
                 }
             }
         }
@@ -128,14 +133,12 @@ impl Checker<'_> {
     }
 
     pub(super) fn known(&self, name: &str, subtype: Option<&str>, id: &str) -> bool {
-        self.index
-            .get(name)
-            .and_then(|ids| ids.get(id))
-            .is_some_and(|items| {
-                items
-                    .iter()
-                    .any(|item| subtype.is_none_or(|s| item.subtypes.contains(s)))
-            })
+        self.indexes.iter().any(|index| {
+            index
+                .get(name)
+                .and_then(|ids| ids.get(id))
+                .is_some_and(|types| subtype.is_none_or(|s| types.contains(s)))
+        })
     }
 
     pub(super) fn bare_reference(&mut self, rules: &[&Rule], node: &SyntaxNode) {
@@ -205,17 +208,20 @@ impl Checker<'_> {
             return None;
         }
         let mut arguments = vec![Argument::Id(id.into()), Argument::ExpectedKind(expected())];
-        if let Some((other, _)) = self
-            .index
+        if let Some(other) = self
+            .indexes
             .iter()
-            .find(|(other, ids)| **other != name && ids.contains_key(id))
+            .flat_map(|index| index.iter())
+            .filter(|(other, ids)| *other != name && ids.contains_key(id))
+            .map(|(kind, _)| kind)
+            .min()
         {
-            arguments.push(Argument::ActualKind((*other).into()));
+            arguments.push(Argument::ActualKind(other.clone()));
         }
         if let Some((_, suggestion)) = self
-            .index
-            .get(name.as_str())
-            .into_iter()
+            .indexes
+            .iter()
+            .filter_map(|index| index.get(name))
             .flat_map(|ids| ids.keys())
             .filter(|candidate| {
                 candidate.len().abs_diff(id.len()) <= 2

@@ -1,4 +1,5 @@
 mod references;
+pub(crate) use references::{Index, index};
 mod values;
 use super::{Definitions, Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
@@ -10,11 +11,15 @@ pub(crate) fn check(
     definitions: &Definitions,
     rules: &Rules,
     complete: bool,
+    libraries: Vec<&crate::Facts>,
     out: &mut Vec<Diagnostic>,
     mut sites: Option<&mut Vec<crate::ResolvedReference>>,
 ) {
     let aliases = alias_index(rules);
-    let index = references::index(rules, definitions, complete);
+    let local = index(rules, definitions, complete);
+    let indexes: Vec<_> = std::iter::once(&local)
+        .chain(libraries.iter().map(|facts| &facts.ids))
+        .collect();
     for (kind, ids) in &definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
@@ -27,7 +32,7 @@ pub(crate) fn check(
                 out,
                 sites: sites.as_deref_mut(),
                 rules,
-                index: &index,
+                indexes: &indexes,
                 complete,
                 default: rules.kinds[kind]
                     .severity
@@ -169,7 +174,7 @@ struct Checker<'a> {
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
-    index: &'a references::Index<'a>,
+    indexes: &'a [&'a references::Index],
     complete: bool,
     default: Severity,
     out: &'a mut Vec<Diagnostic>,

@@ -13,6 +13,34 @@ pub struct File {
     pub text: Arc<str>,
 }
 
+/// Reference data exported by one project. Inline paths use call spelling.
+///
+/// ```compile_fail
+/// let mut facts = pdx_analysis::Facts::default();
+/// facts.ids.entry("technology".into()).or_default()
+///     .insert("tech_a".into(), "{ cost = 100 }".to_string());
+/// ```
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Facts {
+    /// Kind, then ID, then the union of its declared subtypes.
+    pub ids: crate::registry::fields::Index,
+    pub inline_scripts: std::collections::BTreeSet<String>,
+}
+
+/// Export only this project's own declarations and script paths.
+pub fn facts(db: &dyn Database, project: Project) -> Facts {
+    Facts {
+        ids: crate::registry::fields::index(
+            project.rules(db),
+            crate::definitions(db, project),
+            true,
+        ),
+        inline_scripts: crate::registry::inline::scripts(db, project)
+            .into_keys()
+            .collect(),
+    }
+}
+
 #[salsa::input]
 pub struct Project {
     #[returns(ref)]
@@ -21,10 +49,31 @@ pub struct Project {
     pub files: Vec<File>,
     #[returns(ref)]
     pub rules: Arc<Rules>,
-    /// Enable reference errors only for the game itself or a project with
-    /// all vanilla definitions. Defaults to false for standalone mods.
+    #[default]
+    #[returns(ref)]
+    /// Supplying vanilla enables reference checks for a mod.
+    pub vanilla: Option<Arc<Facts>>,
+    #[default]
+    #[returns(ref)]
+    /// Named libraries augment lookup. They do not enable checks on their own.
+    pub dependencies: Vec<(String, Arc<Facts>)>,
+    /// Set for the game itself. Supplying vanilla also enables checking.
     #[default]
     pub complete: bool,
+}
+
+impl Project {
+    fn checks_references(self, db: &dyn Database) -> bool {
+        *self.complete(db) || self.vanilla(db).is_some()
+    }
+
+    /// Search vanilla first, then each named dependency.
+    pub fn libraries(self, db: &dyn Database) -> impl Iterator<Item = &Facts> + Clone {
+        self.vanilla(db)
+            .iter()
+            .chain(self.dependencies(db).iter().map(|(_, facts)| facts))
+            .map(Arc::as_ref)
+    }
 }
 
 // Parse borrows the input. Keep that revision's text alive with its cached tree.
@@ -79,7 +128,8 @@ pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedR
     crate::registry::fields::check(
         crate::definitions(db, project),
         project.rules(db),
-        *project.complete(db),
+        project.checks_references(db),
+        project.libraries(db).collect(),
         &mut Vec::new(),
         Some(&mut sites),
     );
@@ -109,7 +159,8 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     crate::registry::fields::check(
         definitions,
         project.rules(db),
-        *project.complete(db),
+        project.checks_references(db),
+        project.libraries(db).collect(),
         &mut results,
         None,
     );

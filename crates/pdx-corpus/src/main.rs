@@ -1,3 +1,4 @@
+use pdx_analysis::Project;
 use std::collections::HashMap;
 use std::env;
 use std::fs::{self, File};
@@ -77,16 +78,70 @@ fn run() -> Result<bool, String> {
     if write {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     }
+    let mut vanilla = None;
+    let dependency = inputs
+        .iter()
+        .find(|input| input.id == "1419304439")
+        .unwrap();
     let mut passed = true;
-    for input in inputs {
+    for input in &inputs {
         println!("{}", input.identity);
-        if !only {
-            passed &=
-                baseline::check(&input, &dir, write).map_err(|e| format!("{}: {e}", input.id))?;
+        if input.id == dependency.id {
+            if !only {
+                baseline::report_dependency(input).map_err(|e| e.to_string())?;
+            }
+            continue;
         }
-        if !write && input.id != "1419304439" {
-            passed &= mutations::run(&input, seed.unwrap_or(81))
+        let mut providers = vec![];
+        if vanilla.is_some() {
+            providers.push(inputs[0].identity.clone());
+        }
+        let mut dependencies = vec![];
+        if input.id == "2178603631" {
+            providers.push(dependency.identity.clone());
+            let scan = baseline::load_scripts(dependency)
+                .map_err(|e| format!("{}: {e}", dependency.id))?;
+            let project = Project::new(
+                &scan.db,
+                "src/mod.pdx".into(),
+                scan.files,
+                pdx_rules::bundled(),
+            );
+            dependencies.push((
+                "Ancient Cache of Technologies".into(),
+                pdx_analysis::facts(&scan.db, project).into(),
+            ));
+        }
+        let mut scan = if only {
+            baseline::load_scripts(input)
+        } else {
+            baseline::scan_baseline(input)
+        }
+        .map_err(|e| format!("{}: {e}", input.id))?;
+        let project = Project::builder(
+            "src/mod.pdx".into(),
+            scan.files.clone(),
+            pdx_rules::bundled(),
+        )
+        .complete(input.id == "vanilla")
+        .vanilla(vanilla.clone())
+        .dependencies(dependencies)
+        .new(&scan.db);
+        if !only {
+            passed &= baseline::check(input, &dir, providers, write, &mut scan, project)
                 .map_err(|e| format!("{}: {e}", input.id))?;
+        }
+        if input.id == "vanilla" {
+            pdx_analysis::definitions(&scan.db, project);
+            let start = std::time::Instant::now();
+            vanilla = Some(pdx_analysis::facts(&scan.db, project).into());
+            println!(
+                "Time extracting vanilla facts | {:.3}s",
+                start.elapsed().as_secs_f64()
+            );
+        }
+        if !write {
+            passed &= mutations::run(input, seed.unwrap_or(81), &mut scan.db, project);
         }
     }
     Ok(passed)

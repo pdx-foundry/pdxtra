@@ -14,6 +14,8 @@ use super::Input;
 #[derive(Serialize, Deserialize)]
 struct Baseline {
     identity: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    providers: Vec<String>,
     rows: Vec<Row>,
 }
 
@@ -59,10 +61,10 @@ enum Defect {
 }
 
 #[derive(Default)]
-struct Scan {
+pub(super) struct Scan {
     keys: Vec<Key>,
-    db: Database,
-    files: Vec<File>,
+    pub db: Database,
+    pub files: Vec<File>,
     parse_time: Duration,
     localization_files: usize,
     languages: BTreeMap<String, HashSet<String>>,
@@ -227,14 +229,16 @@ fn report_subtypes(result: &pdx_analysis::Definitions) {
 
 fn report_inline(stats: &pdx_analysis::InlineStats) {
     println!(
-        "Inline calls expanded {} ({} distinct sites) | not expanded {} (missing script {}, missing parameter {}, invalid call {}, depth limit {}, work limit {}) | definitions from calls {}",
+        "Inline calls expanded {} ({} distinct sites) | not expanded {} (external script {}, missing script {}, missing parameter {}, invalid call {}, depth limit {}, work limit {}) | definitions from calls {}",
         stats.expanded,
         stats.distinct_sites,
-        stats.missing_script
+        stats.external_script
+            + stats.missing_script
             + stats.missing_parameter
             + stats.invalid_call
             + stats.depth_limit
             + stats.work_limit,
+        stats.external_script,
         stats.missing_script,
         stats.missing_parameter,
         stats.invalid_call,
@@ -244,7 +248,7 @@ fn report_inline(stats: &pdx_analysis::InlineStats) {
     );
 }
 
-fn analyze(scan: &mut Scan, complete: bool) {
+fn analyze(scan: &mut Scan, project: Project) {
     if scan.files.is_empty() {
         report_inline(&Default::default());
         report_subtypes(&Default::default());
@@ -252,13 +256,6 @@ fn analyze(scan: &mut Scan, complete: bool) {
         return;
     }
     let db = &scan.db;
-    let project = Project::builder(
-        "src/mod.pdx".into(),
-        scan.files.clone(),
-        pdx_rules::bundled(),
-    )
-    .complete(complete)
-    .new(db);
     let sources: BTreeMap<_, _> = scan
         .files
         .iter()
@@ -334,42 +331,75 @@ fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
     }
 }
 
-pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
+pub(super) fn report_dependency(input: &Input) -> io::Result<()> {
+    read_localization(input, &mut Scan::default())
+}
+
+pub(super) fn load_scripts(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
-    if input.id == "1419304439" {
-        // Report available dependency keys without baselining its diagnostics.
-        read_localization(input, &mut scan)?;
-        return Ok(true);
+    scripts(input, |path, bytes| {
+        if let Ok(text) = str::from_utf8(bytes) {
+            scan.files
+                .push(File::new(&scan.db, path.into(), text.into()));
+        }
+        Ok(())
+    })?;
+    scan.sort_files();
+    Ok(scan)
+}
+
+impl Scan {
+    fn sort_files(&mut self) {
+        self.files
+            .sort_by(|a, b| a.path(&self.db).cmp(b.path(&self.db)));
     }
-    let file = dir.join(format!("{}.json", input.id));
-    let baseline: Baseline = match fs::read(&file) {
-        Ok(bytes) => serde_json::from_slice(&bytes)?,
-        Err(e) if write && e.kind() == io::ErrorKind::NotFound => Baseline {
-            identity: input.identity.clone(),
-            rows: vec![],
-        },
-        Err(e) => return Err(io::Error::new(e.kind(), format!("{}: {e}", file.display()))),
-    };
-    if !write && baseline.identity != input.identity {
-        eprintln!("{}: inputs changed", input.id);
-        return Ok(false);
-    }
+}
+
+pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
+    let mut scan = Scan::default();
     scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
+    scan.sort_files();
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
         scan.files.len(),
         scan.parse_time.as_secs_f64()
     );
+
     read_localization(input, &mut scan)?;
+    Ok(scan)
+}
+
+pub fn check(
+    input: &Input,
+    dir: &Path,
+    providers: Vec<String>,
+    write: bool,
+    scan: &mut Scan,
+    project: Project,
+) -> io::Result<bool> {
+    let file = dir.join(format!("{}.json", input.id));
+    let baseline: Baseline = match fs::read(&file) {
+        Ok(bytes) => serde_json::from_slice(&bytes)?,
+        Err(e) if write && e.kind() == io::ErrorKind::NotFound => Baseline {
+            identity: input.identity.clone(),
+            providers: vec![],
+            rows: vec![],
+        },
+        Err(e) => return Err(io::Error::new(e.kind(), format!("{}: {e}", file.display()))),
+    };
+    if !write && (baseline.identity != input.identity || baseline.providers != providers) {
+        eprintln!("{}: inputs changed", input.id);
+        return Ok(false);
+    }
     let start = Instant::now();
-    analyze(&mut scan, input.id == "vanilla");
+    analyze(scan, project);
     println!(
         "Time checking {} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
     );
-    let mut keys = scan.keys;
+    let mut keys = std::mem::take(&mut scan.keys);
     keys.sort();
     // Different repairs on one line can have identical keys. Match each once.
     let mut expected = BTreeMap::new();
@@ -430,6 +460,7 @@ pub fn check(input: &Input, dir: &Path, write: bool) -> io::Result<bool> {
     if write {
         let updated = Baseline {
             identity: input.identity.clone(),
+            providers,
             rows,
         };
         fs::write(file, serde_json::to_string_pretty(&updated)? + "\n")?;
@@ -465,7 +496,13 @@ mod tests {
     fn scan(bytes: &[u8]) -> Scan {
         let mut scan = Scan::default();
         check_script(Path::new("events/test.txt"), bytes, &mut scan).unwrap();
-        analyze(&mut scan, false);
+        let project = Project::new(
+            &scan.db,
+            "src/mod.pdx".into(),
+            scan.files.clone(),
+            pdx_rules::bundled(),
+        );
+        analyze(&mut scan, project);
         scan
     }
 
