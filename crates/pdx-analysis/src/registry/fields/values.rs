@@ -1,59 +1,157 @@
-use super::plain;
-use pdx_rules::{Expression as E, Range, RuleValue, Rules};
-use pdxscript::script::syntax::{Kind, Value};
+use super::{Checker, plain, references::inner_id, resolve};
+use crate::registry::variables::{Resolved, VariableForm};
+use pdx_rules::{Expression as E, Range, Rule, RuleValue};
+use pdxscript::script::syntax::{Kind, SyntaxNode, Value};
 
-pub(super) fn accepts(rules: &Rules, form: &RuleValue, value: &Value) -> bool {
-    let text = match value {
-        Value::Scalar(s) => {
-            let text = plain::text(s.syntax());
-            if deferred(&text) {
-                return true;
+impl Checker<'_> {
+    pub(super) fn variable_at(&self, node: &SyntaxNode) -> Option<&Resolved> {
+        let offset = self.item.offset + usize::from(node.text_range().start());
+        self.variables.get(&offset)
+    }
+
+    fn scalar(&self, node: &SyntaxNode) -> Resolved {
+        if let Some(value) = self.variable_at(node) {
+            return value.clone();
+        }
+        let text = plain::text(node);
+        if deferred(&text) {
+            Resolved::Deferred
+        } else {
+            Resolved::Literal(text)
+        }
+    }
+
+    pub(super) fn accepts_form(&self, rule: &Rule, value: &Value) -> bool {
+        let form = &resolve(self.rules, rule).value;
+        let text = match value {
+            Value::Scalar(s) => match self.scalar(s.syntax()) {
+                Resolved::Deferred => return true,
+                Resolved::Invalid => return false,
+                Resolved::Form(actual) => return accepts_form_only(self.rules, form, Some(actual)),
+                Resolved::Number => return accepts_form_only(self.rules, form, None),
+                Resolved::Literal(text) => Some(text),
+            },
+            _ => None,
+        };
+        let RuleValue::Scalar(expr) = form else {
+            return text.is_none();
+        };
+        match expr {
+            E::Template {
+                prefix,
+                reference,
+                suffix,
+            } if self.complete && self.reference_key(reference) => {
+                text.is_some_and(|s| inner_id(&s, prefix, suffix).is_some())
             }
-            Some(text)
+            E::Colour(kind) => self.colour(value, Some(kind)),
+            E::ColourField => self.colour(value, None),
+            E::Literal(word) => text.is_some_and(|s| s.eq_ignore_ascii_case(word)),
+            E::Bool => {
+                text.is_some_and(|s| s.eq_ignore_ascii_case("yes") || s.eq_ignore_ascii_case("no"))
+            }
+            E::Int(range) => text
+                .and_then(|s| s.parse::<i64>().ok())
+                .is_some_and(|n| in_range(n, range)),
+            E::Float(range) => text
+                .and_then(|s| s.parse::<f64>().ok())
+                .is_some_and(|n| n.is_finite() && in_range(n, range)),
+            E::PercentageField => text
+                .as_deref()
+                .and_then(|s| s.strip_suffix('%'))
+                .is_some_and(|s| s.parse::<f64>().is_ok_and(f64::is_finite)),
+            E::Enum(name) => text.is_some_and(|s| {
+                self.rules.complex_enums.contains_key(name)
+                    || self.rules.enums.get(name).is_none_or(|members| {
+                        members.iter().any(|member| member.eq_ignore_ascii_case(&s))
+                    })
+            }),
+            E::Scalar
+            | E::Kind { .. }
+            | E::Localisation
+            | E::LocalisationSynced
+            | E::LocalisationInline
+            | E::Filepath(_)
+            | E::Icon(_)
+            | E::Value(_)
+            | E::ValueSet(_)
+            | E::Scope(_)
+            | E::ScopeGroup(_)
+            | E::ScopeField
+            | E::ValueField(_)
+            | E::IntValueField(_)
+            | E::ComplexEnum(_) => text.is_some(),
+            _ => true,
         }
-        _ => None,
+    }
+
+    fn colour(&self, value: &Value, expected: Option<&str>) -> bool {
+        let Value::HeadedBlock(headed) = value else {
+            return false;
+        };
+        let (Some(header), Some(block)) = (headed.header(), headed.block()) else {
+            return false;
+        };
+        let kind = plain::text(header.syntax());
+        if !matches!(kind.as_str(), "rgb" | "hsv") || expected.is_some_and(|name| name != kind) {
+            return false;
+        }
+        let mut count = 0;
+        for item in block.items() {
+            if item.kind() != Kind::Scalar {
+                return false;
+            }
+            count += 1;
+            let channel = match self.scalar(&item) {
+                Resolved::Deferred | Resolved::Number | Resolved::Form(VariableForm::Int) => {
+                    continue;
+                }
+                Resolved::Form(VariableForm::Float) if kind == "hsv" => continue,
+                Resolved::Form(_) | Resolved::Invalid => return false,
+                Resolved::Literal(text) => text,
+            };
+            // Vanilla uses brightness above 1 for luminous planets.
+            let valid = match kind.as_str() {
+                "rgb" => channel.parse::<u8>().is_ok(),
+                "hsv" => channel
+                    .parse::<f64>()
+                    .is_ok_and(|n| n.is_finite() && n >= 0.0 && (count == 3 || n <= 1.0)),
+                _ => false,
+            };
+            if !valid {
+                return false;
+            }
+        }
+        (3..=4).contains(&count)
+    }
+}
+
+// A library fact can disprove a form, but cannot establish a range or an exact spelling.
+// None denotes a numeric result that could be either integral or fractional.
+fn accepts_form_only(
+    rules: &pdx_rules::Rules,
+    expected: &RuleValue,
+    actual: Option<VariableForm>,
+) -> bool {
+    use VariableForm::*;
+    let RuleValue::Scalar(expr) = expected else {
+        return false;
     };
-    let RuleValue::Scalar(expr) = form else {
-        return text.is_none();
-    };
+    let possible = |form| actual.map_or(form != Other, |known| known == form);
     match expr {
-        E::Colour(kind) => colour(value, Some(kind)),
-        E::ColourField => colour(value, None),
-        E::Literal(word) => text.is_some_and(|s| s.eq_ignore_ascii_case(word)),
-        E::Bool => {
-            text.is_some_and(|s| s.eq_ignore_ascii_case("yes") || s.eq_ignore_ascii_case("no"))
-        }
-        E::Int(range) => text
-            .and_then(|s| s.parse::<i64>().ok())
-            .is_some_and(|n| in_range(n, range)),
-        E::Float(range) => text
-            .and_then(|s| s.parse::<f64>().ok())
-            .is_some_and(|n| n.is_finite() && in_range(n, range)),
-        E::PercentageField => text
-            .as_deref()
-            .and_then(|s| s.strip_suffix('%'))
-            .is_some_and(|s| s.parse::<f64>().is_ok_and(f64::is_finite)),
-        E::Enum(name) => text.is_some_and(|s| {
+        E::Colour(_) | E::ColourField => false,
+        E::Int(_) => possible(Int),
+        E::Float(_) => possible(Int) || possible(Float),
+        E::Bool | E::PercentageField => possible(Other),
+        E::Literal(text) => possible(VariableForm::of(text)),
+        E::Enum(name) => {
             rules.complex_enums.contains_key(name)
                 || rules.enums.get(name).is_none_or(|members| {
-                    members.iter().any(|member| member.eq_ignore_ascii_case(&s))
+                    members
+                        .iter()
+                        .any(|member| possible(VariableForm::of(member)))
                 })
-        }),
-        E::Scalar
-        | E::Kind { .. }
-        | E::Localisation
-        | E::LocalisationSynced
-        | E::LocalisationInline
-        | E::Filepath(_)
-        | E::Icon(_)
-        | E::Value(_)
-        | E::ValueSet(_)
-        | E::Scope(_)
-        | E::ScopeGroup(_)
-        | E::ScopeField
-        | E::ValueField(_)
-        | E::IntValueField(_)
-        | E::ComplexEnum(_) => text.is_some(),
+        }
         _ => true,
     }
 }
@@ -71,40 +169,4 @@ fn in_range<T: PartialOrd + Copy>(n: T, range: &Option<Range<T>>) -> bool {
             .is_none_or(|min| n > min || (!r.min_exclusive && n == min))
             && r.max.is_none_or(|max| n <= max)
     })
-}
-
-fn colour(value: &Value, expected: Option<&str>) -> bool {
-    let Value::HeadedBlock(headed) = value else {
-        return false;
-    };
-    let (Some(header), Some(block)) = (headed.header(), headed.block()) else {
-        return false;
-    };
-    let kind = plain::text(header.syntax());
-    if !matches!(kind.as_str(), "rgb" | "hsv") || expected.is_some_and(|name| name != kind) {
-        return false;
-    }
-    let mut count = 0;
-    for item in block.items() {
-        if item.kind() != Kind::Scalar {
-            return false;
-        }
-        count += 1;
-        let channel = plain::text(&item);
-        if deferred(&channel) {
-            continue;
-        }
-        // Vanilla uses brightness above 1 for luminous planets.
-        let valid = match kind.as_str() {
-            "rgb" => channel.parse::<u8>().is_ok(),
-            "hsv" => channel
-                .parse::<f64>()
-                .is_ok_and(|n| n.is_finite() && n >= 0.0 && (count == 3 || n <= 1.0)),
-            _ => false,
-        };
-        if !valid {
-            return false;
-        }
-    }
-    (3..=4).contains(&count)
 }

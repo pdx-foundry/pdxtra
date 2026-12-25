@@ -40,7 +40,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
     assert!(stdout.contains(
-        "Files matched 4 | unmatched 1\nDefinitions policy 1\nDefinitions technology 2\n"
+        "Files matched 5 | unmatched 1\nDefinitions policy 1\nDefinitions technology 2\n"
     ));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
@@ -48,12 +48,20 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         5
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
+    assert_eq!(
+        stdout
+            .matches("Scripted variable uses resolved only by vanilla | ")
+            .count(),
+        4
+    );
+    assert!(stdout.contains("Scripted variable uses resolved only by vanilla | 2\n"));
     assert_eq!(stdout.matches("Inline calls expanded ").count(), 5);
     let identities = stdout
         .lines()
         .filter(|line| {
             ![
                 "Complex enum ",
+                "Scripted variable ",
                 "Inline ",
                 "Localization ",
                 "Time ",
@@ -236,6 +244,12 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
                 && line.ends_with("reference technology | pass"))
     );
     assert!(stdout.contains("complex-enum policy_flag | pass"));
+    assert_eq!(
+        stdout
+            .matches("scripted-variable scripted_variable | pass")
+            .count(),
+        1
+    );
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
     assert!(!stdout.contains("Rows "));
 }

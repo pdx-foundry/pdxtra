@@ -397,6 +397,12 @@ pub fn check(
     }
     let start = Instant::now();
     analyze(scan, project);
+    if project.vanilla(&scan.db).is_some() {
+        println!(
+            "Scripted variable uses resolved only by vanilla | {}",
+            pdx_analysis::vanilla_scripted_variable_uses(&scan.db, project)
+        );
+    }
     println!(
         "Time checking {} | {:.3}s",
         input.id,

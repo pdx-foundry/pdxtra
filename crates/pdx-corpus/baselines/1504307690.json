@@ -6,6 +6,771 @@
   "rows": [
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 913,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t1_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 914,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t1_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 958,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t1_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 959,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t1_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1003,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t1_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1004,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t1_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1049,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t2_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1050,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1094,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t2_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1095,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1139,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t2_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1140,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1185,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t3_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1186,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t3_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1228,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t3_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1229,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t3_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1271,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t3_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1272,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t3_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1316,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t4_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1317,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t4_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1364,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t4_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1365,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t4_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1412,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t4_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1413,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t4_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1461,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1462,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1509,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1510,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1557,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1558,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1606,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t6_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1607,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t6_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1657,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t6_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1658,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t6_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1708,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t6_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1709,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t6_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1763,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t7_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1764,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t7_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1814,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t7_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1815,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t7_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1865,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t7_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1866,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t7_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1915,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1956,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 1997,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t2_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2048,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2049,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_s_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2126,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_m_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2204,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t5_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
+      "line": 2205,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shield_l_t5_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_utilities.txt",
       "line": 4987,
       "code": "unknown-reference",
       "arguments": [
@@ -429,6 +1194,21 @@
     },
     {
       "path": "common/component_templates/00_weapons_pointdefence.txt",
+      "line": 310,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_dm_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_pointdefence.txt",
       "line": 333,
       "code": "unknown-reference",
       "arguments": [
@@ -437,6 +1217,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1758,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_dm_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -459,6 +1254,21 @@
     },
     {
       "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1809,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_dm_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
       "line": 1832,
       "code": "unknown-reference",
       "arguments": [
@@ -467,6 +1277,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_weapons_projectile.txt",
+      "line": 1860,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_dm_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -593,6 +1418,141 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 338,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_dm_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "armor_l_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 341,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_dm_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
+      "line": 342,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "armor_l_dm_upkeep_alloy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 25,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 26,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 79,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
       "line": 80,
       "code": "unknown-reference",
@@ -602,6 +1562,57 @@
         },
         {
           "expected-kind": "resource"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 80,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 84,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_alloys"
         }
       ],
       "class": "unresolved",
@@ -669,6 +1680,75 @@
     },
     {
       "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 258,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 259,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 262,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 263,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
       "line": 267,
       "code": "unknown-reference",
       "arguments": [
@@ -677,6 +1757,315 @@
         },
         {
           "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 309,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 310,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 313,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 314,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "s_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 353,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 354,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 357,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 358,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 397,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 398,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 401,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_leviathan_sphere_boss.txt",
+      "line": 402,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_dm_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 49,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_dm_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_dm_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 60,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_dm_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_paladin.txt",
+      "line": 68,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_dm_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 16,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -699,6 +2088,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 54,
       "code": "unknown-reference",
       "arguments": [
@@ -707,6 +2111,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 70,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -729,6 +2148,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 98,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 109,
       "code": "unknown-reference",
       "arguments": [
@@ -737,6 +2171,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 125,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -759,6 +2208,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 153,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 164,
       "code": "unknown-reference",
       "arguments": [
@@ -767,6 +2231,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 182,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "al_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -789,6 +2268,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 210,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 221,
       "code": "unknown-reference",
       "arguments": [
@@ -797,6 +2291,54 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 248,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 259,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 260,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -819,6 +2361,72 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 261,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_sr2_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 262,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_sr2_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 265,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 266,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 276,
       "code": "unknown-reference",
       "arguments": [
@@ -827,6 +2435,54 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 323,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 328,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 329,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -849,6 +2505,72 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 330,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_sr2_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 331,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_sr2_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 334,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 335,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 343,
       "code": "unknown-reference",
       "arguments": [
@@ -857,6 +2579,21 @@
         },
         {
           "expected-kind": "component_tag"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 361,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -879,6 +2616,21 @@
     },
     {
       "path": "common/component_templates/acot_components_weapons_contingency.txt",
+      "line": 406,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_contingency.txt",
       "line": 433,
       "code": "unknown-reference",
       "arguments": [
@@ -887,6 +2639,339 @@
         },
         {
           "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 78,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 127,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "l_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 175,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "s_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_dm_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 180,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_dm_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 183,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_dm_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 184,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_dm_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "m_t1_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 226,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 230,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 231,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 232,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 235,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 236,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "xl_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "xl_t5_upkeep_alloys"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 292,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 296,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 297,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_cost"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 298,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_sr_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 301,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_upkeep_energy"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_energy"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_edi.txt",
+      "line": 302,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "titanic_ae_upkeep_alloys"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        },
+        {
+          "suggested-id": "titanic_t6_upkeep_alloys"
         }
       ],
       "class": "unresolved",
@@ -917,6 +3002,21 @@
         },
         {
           "expected-kind": "ship_behavior"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_swarm.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "m_ae_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
         }
       ],
       "class": "unresolved",
@@ -1026,6 +3126,156 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_addition.txt",
+      "line": 217,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "g_enig_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_addition.txt",
+      "line": 284,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "g_enig_power_cost"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 56,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost11"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 114,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost22"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 172,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost44"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 230,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost88"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 288,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost14"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 346,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost28"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 404,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost57"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/component_templates/acot_components_weapons_vanilla_mutations.txt",
+      "line": 462,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "cost114"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/global_ship_designs/acot_leviathans_designs.txt",

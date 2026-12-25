@@ -8662,6 +8662,30 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/megastructure_overclock_types/01_overclock_types.txt",
+      "line": 92,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
+    },
+    {
+      "path": "common/megastructure_overclock_types/01_overclock_types.txt",
+      "line": 163,
+      "code": "invalid-value",
+      "arguments": [
+        {
+          "expected-form": "block"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/8"
+    },
+    {
       "path": "common/megastructures/01_dyson_sphere.txt",
       "line": 450,
       "code": "unknown-reference",
@@ -10383,6 +10407,21 @@
       "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
     },
     {
+      "path": "common/script_values/01_script_values_paragon.txt",
+      "line": 370,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "max_unlocked_council_positions"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/script_values/08_script_values_nomads.txt",
       "line": 642,
       "code": "unknown-reference",
@@ -10426,6 +10465,51 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
+    },
+    {
+      "path": "common/script_values/09_script_values_forceofwill.txt",
+      "line": 1337,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tenet_disarmament_stability_1"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/script_values/09_script_values_forceofwill.txt",
+      "line": 1346,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tenet_disarmament_stability_2"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/script_values/09_script_values_forceofwill.txt",
+      "line": 1355,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tenet_disarmament_stability_3"
+        },
+        {
+          "expected-kind": "scripted_variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_actions/03_arkships.txt",

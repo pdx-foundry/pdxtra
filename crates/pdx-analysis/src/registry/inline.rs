@@ -10,7 +10,31 @@ use std::{collections::BTreeMap, ops::Range, path::Path};
 const MAX_DEPTH: usize = 16;
 // Bound branching recursion independently for each call in a project file.
 const MAX_EXPANSIONS: usize = 4096;
-type Arguments = BTreeMap<String, String>;
+
+struct Argument {
+    text: String,
+    source: Option<ArgumentSource>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ArgumentSource {
+    location: Location,
+    // Byte positions in the unescaped text where a backslash was removed.
+    escapes: Vec<usize>,
+}
+
+impl ArgumentSource {
+    fn location(&self, span: Range<usize>) -> Location {
+        let offset =
+            |at| self.location.range.start + at + self.escapes.partition_point(|&q| q < at);
+        Location {
+            path: self.location.path.clone(),
+            range: offset(span.start)..offset(span.end),
+        }
+    }
+}
+
+type Arguments = BTreeMap<String, Argument>;
 
 #[derive(Debug, Default, PartialEq, Eq)]
 /// Counts call executions, including repeated calls inside templates.
@@ -78,7 +102,13 @@ pub(crate) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, F
 struct Edit {
     output: Range<usize>,
     input: Range<usize>,
-    script: Option<Box<SourceMap>>,
+    replacement: Option<Replacement>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Replacement {
+    Script(Box<SourceMap>),
+    Argument(ArgumentSource),
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -119,24 +149,38 @@ impl SourceMap {
         }
     }
 
-    pub(super) fn origin(&self, span: Range<usize>) -> Origin {
+    fn containing(&self, span: &Range<usize>) -> Option<(&Replacement, Range<usize>)> {
         let n = self.edits.partition_point(|e| e.output.start <= span.start);
-        if n > 0 {
-            let edit = &self.edits[n - 1];
-            if let Some(script) = &edit.script
-                && edit.output.contains(&span.start)
-                && span.end <= edit.output.end
-            {
-                let mut origin =
-                    script.origin(span.start - edit.output.start..span.end - edit.output.start);
-                origin.expansion.insert(
-                    0,
-                    ExpansionFrame::Call(
-                        self.template.as_ref().unwrap().original(edit.input.clone()),
-                    ),
-                );
-                return origin;
-            }
+        let edit = self.edits.get(n.checked_sub(1)?)?;
+        if !edit.output.contains(&span.start) || span.end > edit.output.end {
+            return None;
+        }
+        Some((
+            edit.replacement.as_ref()?,
+            span.start - edit.output.start..span.end - edit.output.start,
+        ))
+    }
+
+    // Keep the call and template locations for grouping. A name supplied by a
+    // parameter can additionally point to the exact bytes in the argument.
+    pub(super) fn argument(&self, span: Range<usize>) -> Option<Location> {
+        if let Some((replacement, range)) = self.containing(&span) {
+            return match replacement {
+                Replacement::Script(script) => script.argument(range),
+                Replacement::Argument(arg) => Some(arg.location(range)),
+            };
+        }
+        let template = self.template.as_ref()?;
+        template.argument(self.offset(span.start, false)..self.offset(span.end, true))
+    }
+
+    pub(super) fn origin(&self, span: Range<usize>) -> Origin {
+        if let Some((Replacement::Script(script), range)) = self.containing(&span) {
+            let mut origin = script.origin(range);
+            origin
+                .expansion
+                .insert(0, ExpansionFrame::Call(self.original(span)));
+            return origin;
         }
         Origin {
             source: self.original(span),
@@ -156,17 +200,17 @@ impl Expanded {
         &mut self,
         source: &str,
         input: Range<usize>,
-        replacement: &str,
-        script: Option<Box<SourceMap>>,
+        text: &str,
+        replacement: Option<Replacement>,
     ) {
         let cursor = self.map.edits.last().map_or(0, |edit| edit.input.end);
         self.text.push_str(&source[cursor..input.start]);
         let start = self.text.len();
-        self.text.push_str(replacement);
+        self.text.push_str(text);
         self.map.edits.push(Edit {
             output: start..self.text.len(),
             input,
-            script,
+            replacement,
         });
     }
 
@@ -195,9 +239,9 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
             cursor += 2;
             continue;
         }
-        if !quoted && rest.starts_with("@[") {
+        if !quoted && (rest.starts_with("@[") || rest.starts_with(r"@\[")) {
             math_depth += 1;
-            cursor += 2;
+            cursor += if rest.starts_with("@[") { 2 } else { 3 };
             continue;
         }
         if !quoted && math_depth > 0 && rest.starts_with(']') {
@@ -245,15 +289,27 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
             && let Some(end) = after.find('$')
             && let Some(value) = args.get(&after[..end])
         {
-            if quoted {
+            let input = cursor..cursor + end + 2;
+            if quoted && value.text.contains('"') {
+                let text = value.text.replace('"', r#"\""#);
+                let original = value
+                    .source
+                    .as_ref()
+                    .filter(|arg| arg.location.range.len() == text.len())
+                    .map(|arg| {
+                        Replacement::Argument(ArgumentSource {
+                            location: arg.location.clone(),
+                            escapes: vec![],
+                        })
+                    });
+                result.replace(source, input, &text, original);
+            } else {
                 result.replace(
                     source,
-                    cursor..cursor + end + 2,
-                    &value.replace('"', r#"\""#),
-                    None,
+                    input,
+                    &value.text,
+                    value.source.clone().map(Replacement::Argument),
                 );
-            } else {
-                result.replace(source, cursor..cursor + end + 2, value, None);
             }
             cursor += end + 2;
             continue;
@@ -267,15 +323,39 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
     result
 }
 
-fn argument_text(value: Value) -> String {
-    let text = value.syntax().to_string();
-    match text.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
-        Some(inner) => inner.replace(r#"\""#, "\""),
-        None => text,
-    }
+fn argument(value: Value, map: &SourceMap) -> Argument {
+    let mut range: Range<usize> = value.syntax().text_range().into();
+    let raw = value.syntax().to_string();
+    let mut escapes = Vec::new();
+    let text = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+        Some(inner) => {
+            range.start += 1;
+            range.end -= 1;
+            for (i, _) in inner.match_indices(r#"\""#) {
+                escapes.push(i - escapes.len());
+            }
+            inner.replace(r#"\""#, "\"")
+        }
+        None => raw,
+    };
+    // Only a literal or one contiguous forwarded argument has a byte-for-byte source.
+    let location = if let Some(location) = map.argument(range.clone()) {
+        (location.range.len() == range.len()).then_some(location)
+    } else {
+        let i = map
+            .edits
+            .partition_point(|edit| edit.output.end <= range.start);
+        let literal = map
+            .edits
+            .get(i)
+            .is_none_or(|edit| edit.output.start >= range.end);
+        literal.then(|| map.original(range))
+    };
+    let source = location.map(|location| ArgumentSource { location, escapes });
+    Argument { text, source }
 }
 
-fn arguments(entry: &Entry) -> Option<(String, Arguments)> {
+fn arguments(entry: &Entry, map: &SourceMap) -> Option<(String, Arguments)> {
     if entry.operator()?.syntax().text() != "=" {
         return None;
     }
@@ -294,9 +374,9 @@ fn arguments(entry: &Entry) -> Option<(String, Arguments)> {
                 {
                     return None;
                 }
-                args.insert(name, argument_text(value));
+                args.insert(name, argument(value, map));
             }
-            args.remove("script")?
+            args.remove("script")?.text
         }
         _ => return None,
     };
@@ -341,7 +421,8 @@ impl Expander<'_> {
                 continue;
             }
             cursor = span.end;
-            let Some((path, args)) = arguments(&entry) else {
+            let Some((path, args)) = arguments(&entry, result.map.template.as_ref().unwrap())
+            else {
                 self.stats.invalid_call += 1;
                 continue;
             };
@@ -393,7 +474,7 @@ impl Expander<'_> {
                 source,
                 span,
                 &format!("{}\n", nested.text),
-                Some(Box::new(nested.map)),
+                Some(Replacement::Script(Box::new(nested.map))),
             );
         }
         result.finish(source);

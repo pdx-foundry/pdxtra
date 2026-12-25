@@ -1,7 +1,7 @@
 use super::{Checker, index, level, names};
 use crate::{
-    Definitions, Diagnostic, File, Project, ResolvedReference, Severity, definitions,
-    registry::{file_definitions, rule_tables},
+    Diagnostic, File, Project, ResolvedReference, Severity,
+    registry::{file_definitions, rule_tables, variables},
 };
 use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
@@ -50,24 +50,32 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 struct FileFields {
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
+    variables: variables::Report,
 }
 
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
-    let definitions = &file_definitions(db, project, file).definitions;
-    if definitions.index.is_empty() {
-        return FileFields::default();
-    }
-    check_bodies(db, project, complete, definitions, None)
+    check_bodies(db, project, file, complete, None)
 }
 
 fn check_bodies(
     db: &dyn Database,
     project: Project,
+    file: File,
     complete: bool,
-    definitions: &Definitions,
     mut sites: Option<&mut Vec<ResolvedReference>>,
 ) -> FileFields {
+    let part = file_definitions(db, project, file);
+    let mut checked = FileFields::default();
+    let check = match (complete, sites.as_deref_mut()) {
+        (false, _) => variables::Check::FormsOnly,
+        (true, Some(sites)) => variables::Check::Mutations(sites),
+        (true, None) => variables::Check::Diagnostics(&mut checked.variables),
+    };
+    let variables = part.variables.resolve(db, project, file, check);
+    if part.definitions.index.is_empty() {
+        return checked;
+    }
     let prepared = rule_tables(db, project);
     let rules = prepared.borrow_owner();
     let tables = prepared.borrow_dependent();
@@ -75,8 +83,7 @@ fn check_bodies(
     let indexes: Vec<_> = std::iter::once(index(db, project, complete))
         .chain(project.libraries(db).map(|facts| &facts.ids))
         .collect();
-    let mut checked = FileFields::default();
-    for (kind, ids) in &definitions.index {
+    for (kind, ids) in &part.definitions.index {
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
         };
@@ -91,6 +98,7 @@ fn check_bodies(
             for item in items {
                 let checker = Checker {
                     item,
+                    variables: &variables,
                     names: &mut names,
                     aliases: &tables.aliases,
                     links: &tables.links,
@@ -109,6 +117,18 @@ fn check_bodies(
         }
     }
     checked
+}
+
+/// Count uses in expanded script that have no project or dependency declaration.
+pub fn vanilla_scripted_variable_uses(db: &dyn Database, project: Project) -> usize {
+    if project.vanilla(db).is_none() {
+        return 0;
+    }
+    project
+        .files(db)
+        .iter()
+        .map(|&file| file_fields(db, project, file, true).variables.vanilla_only)
+        .sum()
 }
 
 // Reader edits do not change the project-wide set of names.
@@ -162,6 +182,7 @@ pub(crate) fn diagnostics(
     let mut reads = Vec::new();
     for &file in project.files(db) {
         let checked = file_fields(db, project, file, complete);
+        out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
         if !checked.names.is_empty() {
             reads.extend(file_reads(db, project, file));
@@ -185,20 +206,16 @@ pub(crate) fn mutation_sites(
     complete: bool,
 ) -> Vec<ResolvedReference> {
     let mut sites = Vec::new();
-    let checked = check_bodies(
-        db,
-        project,
-        complete,
-        definitions(db, project),
-        Some(&mut sites),
-    );
-    let local = names::setters(checked.names.iter().flat_map(|group| &group.entries));
+    let mut occurrences = Vec::new();
+    for &file in project.files(db) {
+        let checked = check_bodies(db, project, file, complete, Some(&mut sites));
+        occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
+    }
+    let local = names::setters(occurrences.iter());
     let sources = names::sources(&local, project.libraries(db));
     sites.extend(
-        checked
-            .names
+        occurrences
             .into_iter()
-            .flat_map(|group| group.entries)
             .filter_map(|entry| entry.into_site(&sources)),
     );
     sites

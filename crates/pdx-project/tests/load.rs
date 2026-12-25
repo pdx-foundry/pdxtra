@@ -99,3 +99,23 @@ fn multiple_languages_warn_without_blocking_builds() {
     assert!(warnings[0].arguments.is_empty());
     assert!(pdx_analysis::checked_mod(&db, project).is_some());
 }
+
+#[test]
+fn scripted_variables_are_loaded_without_a_registry_kind() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    let dir = root.join("common/scripted_variables/nested");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("globals.txt"), "@half = 0.5").unwrap();
+    fs::write(dir.join("ignored.md"), "@skip = yes").unwrap();
+    let db = Database::default();
+    let project = load(&db, root, Default::default()).unwrap();
+    assert_eq!(project.files(&db).len(), 1);
+    assert_eq!(pdx_analysis::definitions(&db, project).matched_files, 1);
+    assert_eq!(
+        pdx_analysis::facts(&db, project).scripted_variables,
+        [("half".into(), Some(pdx_analysis::VariableForm::Float))].into()
+    );
+    assert!(diagnostics(&db, project).is_empty());
+}

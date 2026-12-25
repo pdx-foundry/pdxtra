@@ -13,6 +13,8 @@ pub use inline::InlineStats;
 mod enums;
 mod plain;
 mod subtypes;
+pub(crate) mod variables;
+pub use variables::{VariableForm, scripted_variable_names};
 
 use crate::{Argument, Code, Diagnostic, File, Location, Project, Severity, parse};
 
@@ -94,7 +96,7 @@ impl Item {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Definitions {
-    /// Plain files that match at least one top-level kind, even when empty.
+    /// Plain files that match a top-level kind or supply scripted variables, even when empty.
     pub matched_files: usize,
     pub inline: InlineStats,
     pub items: Vec<Arc<Item>>,
@@ -109,6 +111,7 @@ pub struct Definitions {
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileDefinitions {
     definitions: Definitions,
+    variables: variables::FileVariables,
     sites: HashSet<Location>,
     expansion_errors: Vec<Diagnostic>,
 }
@@ -139,6 +142,11 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         .as_ref()
         .map(|text| pdxscript::script::parse_syntax(text, crate::engine::mode(path)));
     let tree = tree.as_ref().unwrap_or(original);
+    let variables = if text.as_deref().unwrap_or(file.text(db)).contains('@') {
+        variables::collect(tree.root(), map.as_ref())
+    } else {
+        variables::FileVariables::default()
+    };
     let mut result = Definitions {
         diagnostics: crate::tree_diagnostics(path, tree),
         inline: expander.stats,
@@ -160,6 +168,7 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     }
     FileDefinitions {
         definitions: result,
+        variables,
         sites: expander.sites,
         expansion_errors: expander.diagnostics,
     }
@@ -380,8 +389,13 @@ fn augmented(
 ) {
     let mut filename = path.file_stem().unwrap().to_owned();
     filename.push(".txt");
+    let mut locals = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
+        if entry.as_ref().and_then(variables::declaration).is_some() {
+            locals.push(result.item(map, path, &node, Default::default()));
+            continue;
+        }
         let key = entry.as_ref().and_then(Entry::key);
         let spelling = key.as_ref().map(|k| plain::text(k.syntax()));
         let kind = augmented_kind(
@@ -415,6 +429,13 @@ fn augmented(
                 .entry(PathBuf::from(directory).join(&filename))
                 .or_default()
                 .push(item);
+        }
+    }
+    // Each generated file needs its own copy of the source file's local declarations.
+    if !locals.is_empty() {
+        for items in result.output.values_mut() {
+            items.extend_from_slice(&locals);
+            items.sort_by_key(|item| item.offset);
         }
     }
 }

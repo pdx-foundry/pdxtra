@@ -1,10 +1,12 @@
 use super::Input;
 use pdx_analysis::{
-    Code, Database, Diagnostic, File, Location, Project, ReferenceFamily, Setter, definitions,
-    diagnostics, mutation_sites,
+    Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
+    definitions, diagnostics, mutation_sites,
 };
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
+    ops::Range,
+    path::PathBuf,
     time::Instant,
 };
 
@@ -20,9 +22,9 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     let files: BTreeMap<_, _> = project
         .files(db)
         .iter()
-        .map(|f| (f.path(db), f.text(db)))
+        .map(|f| (f.path(db), f.text(db).as_ref()))
         .collect();
-    let mut embedded = HashSet::new();
+    let mut embedded = HashMap::new();
     let mut sites: Vec<_> = mutation_sites(db, project)
         .into_iter()
         .filter_map(|reference| {
@@ -30,38 +32,33 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
             let mut edit = report.clone();
             // Follow forwarded parameters back through nested calls. Only
             // mutate IDs with a contiguous spelling in a physical file.
-            for frame in reference.origin.expansion.iter().rev() {
+            let frames = &reference.origin.expansion;
+            for (i, frame) in frames.iter().enumerate().rev() {
                 let spelling = files[&edit.path].get(edit.range.clone())?;
                 if spelling == reference.id {
                     break;
                 }
-                let pdx_analysis::ExpansionFrame::Call(call) = frame else {
+                let ExpansionFrame::Call(call) = frame else {
                     return None;
                 };
-                let source = &files[&call.path][call.range.clone()];
-                // An argument can also build a flag like selected_$RELIC$.
-                // Editing the relic would then change several references.
+                let parameter = spelling
+                    .strip_prefix('$')
+                    .and_then(|s| s.strip_suffix('$'))
+                    .filter(|s| !s.contains('$'));
+                // An argument can also build part of a flag or variable name.
+                // Editing it would then change several references.
                 if matches!(
                     reference.family,
-                    ReferenceFamily::Value | ReferenceFamily::ValueSetter
-                ) && !(spelling.starts_with('$') && spelling.ends_with('$'))
+                    ReferenceFamily::Value
+                        | ReferenceFamily::ValueSetter
+                        | ReferenceFamily::ScriptedVariable
+                        | ReferenceFamily::ScriptedVariableDeclaration
+                ) && parameter.is_none()
                 {
-                    for param in spelling.split('$').skip(1).step_by(2) {
-                        if let Some(range) = argument_range(source, param, None) {
-                            embedded.insert(Location {
-                                path: call.path.clone(),
-                                range: call.range.start + range.start..call.range.start + range.end,
-                            });
-                        }
-                    }
+                    protect_arguments(&files, spelling, &frames[..=i], &mut embedded);
                     return None;
                 }
-                let param = spelling.strip_prefix('$')?.strip_suffix('$')?;
-                let range = argument_range(source, param, Some(&reference.id))?;
-                edit = Location {
-                    path: call.path.clone(),
-                    range: call.range.start + range.start..call.range.start + range.end,
-                };
+                edit = argument_location(&files, call, parameter?, Some(&reference.id))?;
             }
             if files[&edit.path].get(edit.range.clone())? != reference.id {
                 return None;
@@ -74,21 +71,60 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
             })
         })
         .collect();
-    // Count setter uses before removing them. Editing a shared argument
-    // would rename the setter too, keeping the reader valid.
+    // Count declarations before removing them. Editing a shared argument
+    // could rename both the declaration and its use.
     let mut uses = HashMap::new();
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
     }
     sites.retain(|site| {
-        site.family != ReferenceFamily::ValueSetter
-            && !embedded.contains(&site.edit)
+        !site.family.is_declaration()
+            && !embedded.get(&site.edit.path).is_some_and(|spans| {
+                spans
+                    .iter()
+                    .any(|r| r.start < site.edit.range.end && site.edit.range.start < r.end)
+            })
             && (site.family == ReferenceFamily::Definition || uses[&site.edit] == 1)
     });
     sites
 }
 
-fn argument_range(source: &str, param: &str, id: Option<&str>) -> Option<std::ops::Range<usize>> {
+type Files<'a> = BTreeMap<&'a PathBuf, &'a str>;
+
+// A parameter may be forwarded under another name before it becomes part
+// of a larger ID. Protect the original argument, including any @ prefix.
+fn protect_arguments(
+    files: &Files<'_>,
+    spelling: &str,
+    frames: &[ExpansionFrame],
+    embedded: &mut HashMap<PathBuf, HashSet<Range<usize>>>,
+) {
+    let Some((ExpansionFrame::Call(call), outer)) = frames.split_last() else {
+        return;
+    };
+    for param in spelling.split('$').skip(1).step_by(2) {
+        if let Some(arg) = argument_location(files, call, param, None) {
+            protect_arguments(files, &files[&arg.path][arg.range.clone()], outer, embedded);
+            embedded.entry(arg.path).or_default().insert(arg.range);
+        }
+    }
+}
+
+fn argument_location(
+    files: &Files<'_>,
+    call: &Location,
+    param: &str,
+    id: Option<&str>,
+) -> Option<Location> {
+    let source = &files[&call.path][call.range.clone()];
+    let range = argument_range(source, param, id)?;
+    Some(Location {
+        path: call.path.clone(),
+        range: call.range.start + range.start..call.range.start + range.end,
+    })
+}
+
+fn argument_range(source: &str, param: &str, id: Option<&str>) -> Option<Range<usize>> {
     use pdxscript::script::{Mode, parse_syntax, syntax::Value};
     let tree = parse_syntax(source, Mode::Plain);
     let Value::Block(block) = tree.root().entries().next()?.value()? else {
@@ -101,7 +137,7 @@ fn argument_range(source: &str, param: &str, id: Option<&str>) -> Option<std::op
                 .is_some_and(|k| k.syntax().to_string().trim_matches('"') == param)
         })
         .last()?;
-    let range: std::ops::Range<usize> = arg.value()?.syntax().text_range().into();
+    let range: Range<usize> = arg.value()?.syntax().text_range().into();
     let value = &source[range.clone()];
     let inner = value.trim_matches('"');
     if id.is_none() || (inner.starts_with('$') && inner.ends_with('$')) {
@@ -145,52 +181,36 @@ fn project(db: &Database, files: Vec<File>) -> Project {
 
 pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
-    // Keep the reference sample stable when adding scripted call sites.
-    let (values, rest): (Vec<_>, Vec<_>) = references(db, p)
-        .into_iter()
-        .partition(|site| site.family == ReferenceFamily::Value);
-    let values = select(values, seed);
-    let (enums, rest): (Vec<_>, Vec<_>) = rest
-        .into_iter()
-        .partition(|site| site.family == ReferenceFamily::ComplexEnum);
-    let enums = select(enums, seed);
-    let (calls, other) = rest
-        .into_iter()
-        .partition(|site| matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect"));
-    let sites = select(other, seed);
-    let calls = select(calls, seed);
-    let count = sites.len() + calls.len() + enums.len() + values.len();
-    let values_passed = check(
-        db,
-        p,
-        input.id,
-        "flag-reader",
-        Code::UnknownReference,
-        values,
-    );
-    let enums_passed = check(
-        db,
-        p,
-        input.id,
-        "complex-enum",
-        Code::UnknownReference,
-        enums,
-    );
-    let passed = check(db, p, input.id, "reference", Code::UnknownReference, sites);
-    let calls_passed = check(
-        db,
-        p,
-        input.id,
-        "scripted-call",
-        Code::UnknownReference,
-        calls,
-    );
+    // Seed each family separately so that adding one preserves the other samples.
+    let mut families = BTreeMap::new();
+    for site in references(db, p) {
+        let family = match site.family {
+            ReferenceFamily::ScriptedVariable => "scripted-variable",
+            ReferenceFamily::Value => "flag-reader",
+            ReferenceFamily::ComplexEnum => "complex-enum",
+            ReferenceFamily::Definition
+                if matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect") =>
+            {
+                "scripted-call"
+            }
+            ReferenceFamily::Definition => "reference",
+            ReferenceFamily::ValueSetter | ReferenceFamily::ScriptedVariableDeclaration => continue,
+        };
+        families.entry(family).or_insert_with(Vec::new).push(site);
+    }
+    let mut count = 0;
+    let mut passed = true;
+    for (family, candidates) in families {
+        let sites = select(candidates, seed);
+        count += sites.len();
+        passed &= check(db, p, input.id, family, Code::UnknownReference, sites);
+    }
     println!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
     );
-    passed && calls_passed && enums_passed && values_passed
+    passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
@@ -228,7 +248,14 @@ fn check(
     let values = std::iter::once(pdx_analysis::value_sets(db, p))
         .chain(p.libraries(db).map(|f| &f.values))
         .flat_map(|sets| sets.values().flatten());
-    let suffix = unused_suffix(local.chain(external).chain(members).chain(values));
+    let variables = pdx_analysis::scripted_variable_names(db, p);
+    let suffix = unused_suffix(
+        local
+            .chain(external)
+            .chain(members)
+            .chain(values)
+            .chain(variables),
+    );
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)
@@ -452,7 +479,11 @@ mod tests {
             ("common/relics/test.txt", "orb = {}"),
             (
                 "common/jobs/test.txt",
-                "a = { set = selected_orb inline_script = { script = job item = orb } }",
+                "a = { set = selected_orb inline_script = { script = outer relic = orb } }",
+            ),
+            (
+                "common/inline_scripts/outer.txt",
+                "inline_script = { script = job item = $relic$ }",
             ),
             (
                 "common/inline_scripts/job.txt",
@@ -488,6 +519,114 @@ mod tests {
             Code::UnknownReference,
             sites
         ));
+    }
+
+    #[test]
+    fn scripted_variable_mutations_preserve_prefixes_math_and_forwarded_arguments() {
+        let mut db = Database::default();
+        let source = "@level = 2 @level_pdx_missing = 9
+            tech = { cost = @level weight = @[level * 4 + level]
+                     inline_script = { script = outer N = @level } }";
+        let files = [
+            (PATH, source),
+            (
+                "common/inline_scripts/outer.txt",
+                "inline_script = { script = inner X = $N$ }",
+            ),
+            ("common/inline_scripts/inner.txt", "levels = $X$"),
+        ]
+        .map(|(path, text)| File::new(&db, path.into(), text.into()));
+        let p = project(&db, files.to_vec());
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 4, "{sites:?}");
+        for site in &sites {
+            assert_eq!(site.kind, "scripted_variable");
+            assert_eq!(site.family, ReferenceFamily::ScriptedVariable);
+            assert_eq!(site.edit.path, *files[0].path(&db));
+            assert_eq!(&source[site.edit.range.clone()], "level");
+        }
+        assert_eq!(
+            sites[0].edit.range.start,
+            source.find("cost = @level").unwrap() + "cost = @".len()
+        );
+        assert_eq!(
+            sites[1].edit.range.start,
+            source.find("[level").unwrap() + 1
+        );
+        assert_eq!(sites[3].edit.range.start, source.rfind("level").unwrap());
+        assert_eq!(sites[3].report.path, *files[2].path(&db));
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scripted-variable",
+            Code::UnknownReference,
+            sites
+        ));
+        assert_eq!(files[0].text(&db).as_ref(), source);
+    }
+
+    #[test]
+    fn a_variable_argument_used_twice_is_not_an_isolated_mutation() {
+        let db = Database::default();
+        let files = [
+            (
+                PATH,
+                "@level = 2 tech = { inline_script = { script = levels N = level } }",
+            ),
+            (
+                "common/inline_scripts/levels.txt",
+                "cost = @$N$ weight = @[$N$ * 2]",
+            ),
+        ]
+        .map(|(path, text)| File::new(&db, path.into(), text.into()));
+        let p = project(&db, files.to_vec());
+        assert_eq!(resolved_references(&db, p).len(), 2);
+        assert!(references(&db, p).is_empty());
+    }
+
+    #[test]
+    fn a_variable_argument_shared_with_its_declaration_cannot_be_mutated() {
+        let db = Database::default();
+        let files = [
+            (
+                PATH,
+                "tech = { inline_script = { script = levels N = level } }",
+            ),
+            ("common/inline_scripts/levels.txt", "@$N$ = 2 cost = @$N$"),
+        ]
+        .map(|(path, text)| File::new(&db, path.into(), text.into()));
+        let p = project(&db, files.to_vec());
+        assert_eq!(resolved_references(&db, p).len(), 1);
+        assert!(references(&db, p).is_empty());
+    }
+
+    #[test]
+    fn a_variable_argument_used_in_a_longer_name_is_not_an_isolated_edit() {
+        let db = Database::default();
+        for (argument, script) in [
+            ("level", "cost = @$X$ weight = @other_$X$"),
+            ("@level", "cost = $X$ weight = $X$_extra"),
+        ] {
+            for target in ["outer", "fields"] {
+                let source = format!(
+                    "@level = 2 @other_level = 3 @level_extra = 4
+                    tech = {{ inline_script = {{ script = {target} X = {argument} }} }}"
+                );
+                let files = [
+                    (PATH, source.as_str()),
+                    (
+                        "common/inline_scripts/outer.txt",
+                        "inline_script = { script = fields X = $X$ }",
+                    ),
+                    ("common/inline_scripts/fields.txt", script),
+                ]
+                .map(|(path, text)| File::new(&db, path.into(), text.into()));
+                let p = project(&db, files.to_vec());
+                assert_eq!(resolved_references(&db, p).len(), 2);
+                assert!(references(&db, p).is_empty(), "{source}");
+            }
+        }
     }
 
     #[test]
