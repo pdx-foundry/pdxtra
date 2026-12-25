@@ -322,3 +322,75 @@ fn libraries_supply_names_and_subtypes_without_importing_source() {
     p.set_dependencies(&mut db).to(deps);
     assert_eq!(&before, diagnostics(&db, p));
 }
+
+#[test]
+fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
+    use pdx_analysis::{facts, resolved_references};
+    let mut db = Database::default();
+    let project = |db: &Database, text: &str| {
+        let file = File::new(db, "mod.pdx".into(), text.into());
+        Project::new(db, "mod.pdx".into(), vec![file], pdx_rules::bundled())
+    };
+    let game = project(&db, "is_regular_empire: scripted_trigger = {}");
+    let dependency = project(&db, "grant_bonus: scripted_effect = {}");
+    let source = r#"
+        shared: scripted_effect = {}
+        shared: scripted_trigger = {}
+        probe: scripted_trigger = {
+            is_nomadic = no
+            is_regular_empire = yes
+            owner = { is_ai = no }
+            is_nomadik = no
+            grant_bonus = yes
+            shared = { arbitrary = yes }
+            $TRIGGER$ = yes
+            ROOT.owner = {}
+            PREVPREV.fromfrom.this = {}
+            event_target:probe = {}
+            hidden:colony.controller? = {}
+            parameter:probe.owner = {}
+            root.ownre = {}
+        }
+        run: scripted_effect = {
+            shared = yes
+            grant_bonus = { unchecked = {} }
+            grant_bonuz = yes
+        }
+    "#;
+    let p = project(&db, source);
+    assert!(diagnostics(&db, p).is_empty());
+    let vanilla = facts(&db, game);
+    let dep = facts(&db, dependency);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    p.set_dependencies(&mut db)
+        .to(vec![("dep".into(), dep.into())]);
+    let mut errors = diagnostics(&db, p).clone();
+    errors.sort_by_key(|error| error.location.range.start);
+    assert_eq!(errors.len(), 4, "{errors:?}");
+    for (error, (id, kind, extra)) in errors.iter().zip([
+        (
+            "is_nomadik",
+            "scripted_trigger",
+            Some(SuggestedId("is_nomadic".into())),
+        ),
+        (
+            "grant_bonus",
+            "scripted_trigger",
+            Some(ActualKind("scripted_effect".into())),
+        ),
+        ("root.ownre", "scripted_trigger", None),
+        (
+            "grant_bonuz",
+            "scripted_effect",
+            Some(SuggestedId("grant_bonus".into())),
+        ),
+    ]) {
+        assert_eq!(error.code, Code::UnknownReference);
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&source[error.location.range.clone()], id);
+        let mut args = vec![Id(id.into()), ExpectedKind(kind.into())];
+        args.extend(extra);
+        assert_eq!(error.arguments, args);
+    }
+    assert_eq!(resolved_references(&db, p).len(), 4);
+}

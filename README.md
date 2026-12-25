@@ -138,14 +138,16 @@ cargo run --release --locked -p pdx-corpus -- --mutations-only --seed 81
 The default seed is 81. Use another unsigned 64-bit integer to sample other
 sites. For vanilla and each checked mod, the runner sorts resolved sites by
 expected kind (including subtype), path and byte range, then selects one
-site per kind. It uses the same vanilla and dependency facts as the baseline
+site per kind. The `scripted-call` family samples scripted trigger and effect
+keys separately so it does not change the seeded `reference` sample.
+The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 
 Each edit appends an unused suffix to one ID in memory. Inline references
 must have a literal spelling in the script or a call argument. The runner
 restores the original text after each check. Exactly one new
 `unknown-reference` must point to the edited site, including the script
-location attached to an inline call. The first edit per input must also
+location attached to an inline call. The first edit per family and input must also
 give the same diagnostics in a fresh engine. The report lists each result,
 then the count and elapsed time per input. Hosted CI uses synthetic tests.
 Writing baselines skips mutations.
