@@ -607,6 +607,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/ideologies/tenets/00_tenets.txt",
+      "line": 4138,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "show_only_custom_tooltip"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/ideologies/tenets/00_tenets.txt",
+      "line": 5729,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "potential"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/inline_scripts/districts/ai_urban_district_extra_weighting.txt",
       "line": 13,
       "code": "duplicate-field",
@@ -2760,6 +2790,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 166,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "set_timed_ideology_flag"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 303,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "set_timed_ideology_flag"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
       "path": "common/scripted_actions/03_arkships.txt",
       "line": 678,
       "code": "unknown-reference",
@@ -3032,6 +3092,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "common/scripted_triggers/00_scripted_triggers.txt",
+      "line": 5024,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "any_ideological_rival_country"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
       "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
       "line": 120,
       "code": "invalid-operator",
@@ -3069,6 +3144,156 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 309,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 313,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 317,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 321,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 325,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 329,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 333,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 337,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 341,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
+    },
+    {
+      "path": "common/scripted_triggers/10_scripted_triggers_forceofwill.txt",
+      "line": 345,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_free_slot_for_building"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "rule-defect",
+      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/7"
     },
     {
       "path": "common/section_templates/leviathans.txt",
@@ -4419,6 +4644,36 @@
     },
     {
       "path": "events/astral_planes_events.txt",
+      "line": 1307,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "name"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/astral_planes_events.txt",
+      "line": 4356,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "allow"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/astral_planes_events.txt",
       "line": 5350,
       "code": "duplicate-field",
       "arguments": [
@@ -4476,6 +4731,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/biogenesis_events.txt",
+      "line": 3810,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ai_chance"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/biogenesis_events.txt",

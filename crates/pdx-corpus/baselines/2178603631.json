@@ -453,6 +453,21 @@
     },
     {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
+      "line": 158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "bureaucrat_is_culture_worker"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
       "line": 237,
       "code": "duplicate-field",
       "arguments": [
@@ -1164,6 +1179,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-109"
+    },
+    {
+      "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
+      "line": 6716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "moon"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/star_classes/aot_starclasses.txt",

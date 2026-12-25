@@ -5,6 +5,81 @@
   ],
   "rows": [
     {
+      "path": "common/component_templates/00_biogenesis_weapons.txt",
+      "line": 29,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_is_precursor_ship"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_weapons.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_is_precursor_ship"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_biogenesis_weapons.txt",
+      "line": 137,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_is_precursor_ship"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_utilities_afterburners.txt",
+      "line": 41,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ship_can_use_afterburners"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/component_templates/00_utilities_afterburners.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "ship_can_use_afterburners"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/component_templates/acot_biogenesis_crisis_components.txt",
       "line": 298,
       "code": "unknown-reference",
@@ -2325,6 +2400,21 @@
     },
     {
       "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 13,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
       "line": 34,
       "code": "unknown-reference",
       "arguments": [
@@ -2336,6 +2426,21 @@
         },
         {
           "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -2361,6 +2466,21 @@
     },
     {
       "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
       "line": 91,
       "code": "unknown-reference",
       "arguments": [
@@ -2372,6 +2492,21 @@
         },
         {
           "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 99,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -2397,6 +2532,21 @@
     },
     {
       "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 135,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
       "line": 163,
       "code": "unknown-reference",
       "arguments": [
@@ -2408,6 +2558,21 @@
         },
         {
           "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 171,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -2433,6 +2598,21 @@
     },
     {
       "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 207,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
       "line": 235,
       "code": "unknown-reference",
       "arguments": [
@@ -2444,6 +2624,21 @@
         },
         {
           "suggested-id": "0"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 243,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -2469,6 +2664,21 @@
     },
     {
       "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 274,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/technology/acot_override_crisis_tech.txt",
       "line": 299,
       "code": "unknown-reference",
       "arguments": [
@@ -2486,6 +2696,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/technology/acot_override_crisis_tech.txt",
+      "line": 307,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_fallen_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_crisis_events_1.txt",
+      "line": 115,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_default_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "events/acot_crisis_events_2.txt",
       "line": 99,
       "code": "duplicate-field",
@@ -2496,6 +2736,111 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-108"
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 254,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_playable_country"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 267,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merg_is_default_empire"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 594,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_playable_country"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 920,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "is_playable_country"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_enclaves_override_events.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_has_tier_4_start"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_enclaves_override_events.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_has_tier_5_start"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "events/acot_enclaves_override_events.txt",
+      "line": 38,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_has_advanced_tiered_start"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     }
   ]
 }
