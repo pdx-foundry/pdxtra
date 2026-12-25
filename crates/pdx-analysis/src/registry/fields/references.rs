@@ -324,6 +324,9 @@ impl Checker<'_> {
         };
         match expr {
             Expression::Value(set) | Expression::ValueSet(set) => {
+                if matches!(expr, Expression::Value(_)) && self.other_form_fits(forms, text) {
+                    return None;
+                }
                 if !matches!(set.as_str(), "event_target" | "global_event_target") {
                     let name = id.split('@').next().unwrap();
                     // Value readers all match by shape. Membership can only
@@ -370,6 +373,20 @@ impl Checker<'_> {
             }
             _ => None,
         }
+    }
+
+    // Value readers accept any name. A literal or scope link in another form
+    // identifies the value without a setter.
+    fn other_form_fits(&self, forms: &[&Rule], text: &str) -> bool {
+        forms
+            .iter()
+            .any(|form| match &resolve(self.rules, form).value {
+                RuleValue::Scalar(Expression::Literal(word)) => word.eq_ignore_ascii_case(text),
+                RuleValue::Scalar(
+                    Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField,
+                ) => self.links.matches(&text.to_ascii_lowercase()),
+                _ => false,
+            })
     }
 
     fn record(&mut self, expected: String, id: &str, start: usize, family: ReferenceFamily) {

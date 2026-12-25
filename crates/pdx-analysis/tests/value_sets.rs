@@ -150,3 +150,24 @@ fn keyed_and_bare_readers_try_each_set_before_reporting_the_first() {
     assert_eq!(sites.len(), 2);
     assert!(sites.iter().all(|site| site.expected == "second"));
 }
+
+#[test]
+fn a_literal_or_scope_alternative_does_not_need_a_setter() {
+    let mut db = Database::default();
+    let source = "e: scripted_effect = {
+        exile_leader_as = known_exile
+        set_leader = known_exile
+        set_leader = last_created_leader
+        set_leader = event_target:saved_leader
+        set_leader = from.leader
+        set_leader = missing_exile
+    }";
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let names: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.arguments.contains(&ExpectedKind("exiled_leader".into())))
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(names, ["missing_exile"]);
+}

@@ -2598,36 +2598,6 @@
     },
     {
       "path": "common/decisions/giga_decisions.txt",
-      "line": 1043,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:solakia_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/giga_decisions.txt",
-      "line": 1145,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:solakia_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/giga_decisions.txt",
       "line": 1235,
       "code": "unknown-reference",
       "arguments": [
@@ -19505,21 +19475,6 @@
     },
     {
       "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
-      "line": 132,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:birch_alice"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
       "line": 153,
       "code": "unknown-reference",
       "arguments": [
@@ -19648,21 +19603,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/scripted_effects/giga_corrona_effects.txt",
-      "line": 2140,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_governor"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/scripted_effects/giga_eawaf.txt",
       "line": 480,
       "code": "unknown-reference",
@@ -19697,81 +19637,6 @@
     },
     {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 57,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_sks_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 198,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_republic_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 339,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_realm_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 480,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_junta_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 625,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:flusion_douclaw"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
       "line": 652,
       "code": "unknown-reference",
       "arguments": [
@@ -19780,21 +19645,6 @@
         },
         {
           "expected-kind": "star_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 794,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:flusion_loris"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -19825,21 +19675,6 @@
         },
         {
           "expected-kind": "global_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
-      "line": 959,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:flusion_dietrich"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -21692,66 +21527,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/scripted_effects/giga_katzen_effects.txt",
-      "line": 1603,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:flusion_kimitz"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_katzen_effects.txt",
-      "line": 2469,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:solakia_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_katzen_effects.txt",
-      "line": 2605,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:laurandar_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/giga_katzen_effects.txt",
-      "line": 2728,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:kronk_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/scripted_effects/giga_katzen_effects.txt",
@@ -43431,21 +43206,6 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
-      "line": 2414,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_alice_clatz_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
       "line": 2415,
       "code": "unknown-reference",
       "arguments": [
@@ -43506,21 +43266,6 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
-      "line": 2997,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_meopa_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
       "line": 2998,
       "code": "unknown-reference",
       "arguments": [
@@ -43559,21 +43304,6 @@
         },
         {
           "expected-kind": "global_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 3603,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_pouchkinn_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -43680,66 +43410,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 4260,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_pouchkinn_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 4582,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_pouchkinn_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 4648,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_pouchkinn_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 4698,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fe_pouchkinn_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -43920,21 +43590,6 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
-      "line": 378,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_012_katzen.txt",
       "line": 688,
       "code": "unknown-reference",
       "arguments": [
@@ -43968,21 +43623,6 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
-      "line": 3738,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_governor"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_012_katzen.txt",
       "line": 4410,
       "code": "unknown-reference",
       "arguments": [
@@ -44006,21 +43646,6 @@
         },
         {
           "expected-kind": "leader_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_012_katzen.txt",
-      "line": 7887,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:solakia_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -44106,21 +43731,6 @@
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
-      "line": 2531,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:solakia_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
       "line": 5516,
       "code": "unknown-reference",
       "arguments": [
@@ -44193,21 +43803,6 @@
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
-      "line": 12480,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:ufs_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
       "line": 12481,
       "code": "unknown-reference",
       "arguments": [
@@ -44253,201 +43848,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
-      "line": 13042,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:laurn_aaron"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 179,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_junta_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 205,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_junta_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 219,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_sks_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 245,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_sks_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 259,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_realm_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 285,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_realm_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 299,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_republic_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 325,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_republic_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 783,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_sks_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 865,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_republic_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 929,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_junta_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_016_flavor.txt",
-      "line": 1027,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:katzen_realm_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/giga_017_aeternum.txt",
@@ -44817,21 +44217,6 @@
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
-      "line": 1052,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:angry_blokkat_leader_portrait"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_021_blokkat_player_can_see.txt",
       "line": 1193,
       "code": "unknown-reference",
       "arguments": [
@@ -44879,21 +44264,6 @@
         },
         {
           "suggested-id": "blokkat_joinblokkats_stage_1_researched"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_021_blokkat_player_can_see.txt",
-      "line": 7623,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:blokkat_current_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -45351,66 +44721,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 1601,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eawaf_adagio_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 2366,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eawaf_aria_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 2377,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eawaf_sonata_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 2388,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eawaf_adagio_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 3995,
       "code": "unknown-reference",
       "arguments": [
@@ -45419,21 +44729,6 @@
         },
         {
           "expected-kind": "global_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 4073,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -45474,21 +44769,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 4167,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 4195,
       "code": "unknown-reference",
       "arguments": [
@@ -45516,21 +44796,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 4279,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -45567,21 +44832,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 4359,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 4386,
       "code": "unknown-reference",
       "arguments": [
@@ -45609,21 +44859,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 4441,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -45657,21 +44892,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 4523,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 4551,
       "code": "unknown-reference",
       "arguments": [
@@ -45702,21 +44922,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 4635,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 4663,
       "code": "unknown-reference",
       "arguments": [
@@ -45744,21 +44949,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 4734,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -45813,21 +45003,6 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
-      "line": 4826,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
       "line": 4852,
       "code": "unknown-reference",
       "arguments": [
@@ -45866,21 +45041,6 @@
         },
         {
           "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 4939,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:giga_eaw_un_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -46203,21 +45363,6 @@
     },
     {
       "path": "events/giga_103_urmazin.txt",
-      "line": 67,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:ehof_trader_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_103_urmazin.txt",
       "line": 688,
       "code": "unknown-reference",
       "arguments": [
@@ -46445,21 +45590,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
-      "path": "events/giga_191_annihilator.txt",
-      "line": 274,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:annihilator_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/giga_191_compound_fleet_orders.txt",
       "line": 292,
       "code": "unknown-reference",
@@ -46679,21 +45809,6 @@
         },
         {
           "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/giga_202_origins_birch.txt",
-      "line": 1210,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",

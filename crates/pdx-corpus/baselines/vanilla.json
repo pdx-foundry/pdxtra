@@ -10765,21 +10765,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
-      "path": "common/inline_scripts/fotd/create_seperatists_fleet.txt",
-      "line": 17,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:fotd_patrol_admiral_target"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/inline_scripts/grand_archive/collection/stage_3_reward_option.txt",
       "line": 5,
       "code": "unknown-reference",
@@ -28399,21 +28384,6 @@
     },
     {
       "path": "common/scripted_effects/00_scripted_effects.txt",
-      "line": 6889,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/00_scripted_effects.txt",
       "line": 7437,
       "code": "unknown-reference",
       "arguments": [
@@ -28627,21 +28597,6 @@
     },
     {
       "path": "common/scripted_effects/01_start_of_game_effects.txt",
-      "line": 5372,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/01_start_of_game_effects.txt",
       "line": 5429,
       "code": "unknown-reference",
       "arguments": [
@@ -28686,21 +28641,6 @@
         },
         {
           "suggested-id": "guardian"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/02_machine_age_effects.txt",
-      "line": 852,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -28977,51 +28917,6 @@
         },
         {
           "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/enclave_effects.txt",
-      "line": 46,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:mercenary_enclave_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/enclave_effects.txt",
-      "line": 219,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/enclave_effects.txt",
-      "line": 288,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -29427,36 +29322,6 @@
         },
         {
           "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/federations_event_effects.txt",
-      "line": 1418,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/first_contact_dlc_effects.txt",
-      "line": 408,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -30119,51 +29984,6 @@
         },
         {
           "expected-kind": "carrier_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/nomads_effects.txt",
-      "line": 404,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/nomads_effects.txt",
-      "line": 818,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:contestant_admiral"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/nomads_effects.txt",
-      "line": 912,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -30845,21 +30665,6 @@
         },
         {
           "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/pre_ftl_scripted_effects.txt",
-      "line": 3213,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -31838,21 +31643,6 @@
         },
         {
           "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 3142,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:mindwarden_enclave_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -45782,186 +45572,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 140,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 173,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 331,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 364,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 522,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 555,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 694,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 850,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 996,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 1187,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 1332,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/leviathans_system_initializers.txt",
-      "line": 1477,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/solar_system_initializers/marauder_initializers.txt",
       "line": 25,
       "code": "unknown-reference",
@@ -46001,66 +45611,6 @@
         },
         {
           "expected-kind": "cluster_id"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/megacorp_intializers.txt",
-      "line": 190,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/megacorp_intializers.txt",
-      "line": 339,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/megacorp_intializers.txt",
-      "line": 426,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/solar_system_initializers/megacorp_intializers.txt",
-      "line": 508,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -58955,36 +58505,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "events/ancient_relics_arcsite_events_1.txt",
-      "line": 7038,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:missing_archaeologist"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/ancient_relics_arcsite_events_1.txt",
-      "line": 7044,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:missing_archaeologist"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/ancient_relics_arcsite_events_2.txt",
       "line": 8597,
       "code": "invalid-operator",
@@ -59010,21 +58530,6 @@
     },
     {
       "path": "events/anomaly_events_1.txt",
-      "line": 5303,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/anomaly_events_1.txt",
       "line": 5397,
       "code": "missing-field",
       "arguments": [
@@ -59046,36 +58551,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/anomaly_events_1.txt",
-      "line": 5842,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/anomaly_events_1.txt",
-      "line": 6090,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/anomaly_events_2.txt",
@@ -59108,21 +58583,6 @@
         },
         {
           "suggested-id": "Story7"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/anomaly_events_4.txt",
-      "line": 3035,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:trapped_in_storm"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -59292,21 +58752,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/astral_rifts_1_events.txt",
-      "line": 5401,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:volcano_returned_scientist"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/biogenesis_crisis_events.txt",
@@ -59955,21 +59400,6 @@
     },
     {
       "path": "events/crisis_events_3.txt",
-      "line": 1043,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:contingency_ruler"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/crisis_events_3.txt",
       "line": 1466,
       "code": "invalid-operator",
       "arguments": [
@@ -60105,36 +59535,6 @@
     },
     {
       "path": "events/distant_stars_events_1.txt",
-      "line": 5083,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:warform_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/distant_stars_events_1.txt",
-      "line": 5158,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:warform_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/distant_stars_events_1.txt",
       "line": 6606,
       "code": "unknown-reference",
       "arguments": [
@@ -60158,21 +59558,6 @@
         },
         {
           "expected-kind": "point_of_interest"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/distant_stars_events_1.txt",
-      "line": 6924,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:captain_reth"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -60266,36 +59651,6 @@
         },
         {
           "expected-kind": "point_of_interest"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/distant_stars_events_2.txt",
-      "line": 1207,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/distant_stars_events_2.txt",
-      "line": 1566,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:mardak_vol_haters_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -60557,36 +59912,6 @@
         },
         {
           "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/first_contact_dlc_situation_events.txt",
-      "line": 6485,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/first_contact_dlc_situation_events.txt",
-      "line": 7625,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
         }
       ],
       "class": "unresolved",
@@ -60909,81 +60234,6 @@
     },
     {
       "path": "events/game_start.txt",
-      "line": 1189,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/game_start.txt",
-      "line": 1260,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/game_start.txt",
-      "line": 1475,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/game_start.txt",
-      "line": 1621,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/game_start.txt",
-      "line": 1657,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/game_start.txt",
       "line": 2216,
       "code": "missing-field",
       "arguments": [
@@ -61020,21 +60270,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/gray_goo_events.txt",
-      "line": 2407,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/gray_goo_events.txt",
@@ -61938,21 +61173,6 @@
     },
     {
       "path": "events/machine_age_crisis_events.txt",
-      "line": 14709,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/machine_age_crisis_events.txt",
       "line": 15540,
       "code": "unknown-reference",
       "arguments": [
@@ -61965,21 +61185,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/machine_age_crisis_events.txt",
-      "line": 15548,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/machine_age_events_2.txt",
@@ -64737,21 +63942,6 @@
     },
     {
       "path": "events/overlord_enclaves_events.txt",
-      "line": 3260,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
       "line": 4236,
       "code": "unknown-field",
       "arguments": [
@@ -64773,81 +63963,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 8578,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:shrouded_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/overlord_subject_events.txt",
-      "line": 2229,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:admiral_oligarchy"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/overlord_subject_events.txt",
-      "line": 2254,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:admiral_democracy"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/overlord_subject_events.txt",
-      "line": 2354,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:admiral_democracy"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/overlord_subject_events.txt",
-      "line": 2360,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:admiral_oligarchy"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/paragon_events.txt",
@@ -66794,21 +65909,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
-      "path": "events/synthetic_dawn_events.txt",
-      "line": 2349,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "last_created_leader"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/toxoids_events.txt",
       "line": 3410,
       "code": "unknown-reference",
@@ -67146,21 +66246,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/utopia_shroud_events.txt",
-      "line": 8769,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "event_target:chosen_one"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "localisation/languages.yml",
