@@ -56,13 +56,11 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
             })
         })
         .collect();
-    // One inline argument can supply several tags. Such an edit cannot
+    // One inline argument can supply both a tag and a resource key. Such an edit cannot
     // produce the single diagnostic required by an enum mutation.
     let mut uses = HashMap::new();
     for site in &sites {
-        if site.complex_enum {
-            *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
-        }
+        *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
     }
     sites.retain(|site| !site.complex_enum || uses[&site.edit] == 1);
     sites
@@ -339,6 +337,38 @@ mod tests {
             sites[0].edit.path.to_str(),
             Some("common/inline_scripts/jobs.txt")
         );
+    }
+
+    #[test]
+    fn an_argument_used_as_a_tag_and_a_resource_only_keeps_the_resource_sample() {
+        let db = Database::default();
+        let rules = pdx_rules::Rules::load(&[("test.cwt", r#"
+            types = { type[resource] = { path = "game/common/resources" } type[job] = { path = "game/common/jobs" } }
+            enums = { complex_enum[tag] = { path = "game/common/tags" start_from_root = yes name = { enum_name } } }
+            job = { tag = enum[tag] production = <resource> }
+        "#)]).unwrap();
+        let files = [
+            ("common/resources/test.txt", "unity = {}"),
+            ("common/tags/test.txt", "unity"),
+            (
+                "common/jobs/test.txt",
+                "a = { inline_script = { script = job value = unity } }",
+            ),
+            (
+                "common/inline_scripts/job.txt",
+                "tag = $value$ production = $value$",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = Project::builder("src/mod.pdx".into(), files, rules.into())
+            .complete(true)
+            .new(&db);
+        assert_eq!(resolved_references(&db, p).len(), 2);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].kind, "resource");
     }
 
     #[test]
