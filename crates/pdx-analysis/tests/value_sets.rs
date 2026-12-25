@@ -1,0 +1,117 @@
+use pdx_analysis::{
+    Argument::*, Code, Database, File, Project, Setter, Severity, diagnostics, facts,
+    resolved_references,
+};
+
+fn project(db: &Database, source: &str) -> Project {
+    let file = File::new(db, "src/mod.pdx".into(), source.into());
+    Project::new(db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled())
+}
+
+#[test]
+fn only_setters_define_names_and_only_in_their_set() {
+    let mut db = Database::default();
+    let source = r#"
+    reads: scripted_trigger = {
+        has_country_flag = echo_heard
+        has_planet_flag = echo_heard
+        has_country_flag = "echo_herd"
+        has_country_flag = rebel_empire_@prev
+        has_country_flag = cleared
+        has_country_flag = prefix_$NAME$
+    }
+    writes: scripted_effect = {
+        from = { set_country_flag = echo_heard }
+        set_country_flag = rebel_empire_@root
+        remove_country_flag = cleared
+    }"#;
+    let p = project(&db, source);
+    assert!(diagnostics(&db, p).is_empty());
+    p.set_complete(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 4, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.code, Code::UnknownReference);
+        assert_eq!(error.severity, Severity::Error);
+        let name = &source[error.location.range.clone()];
+        let mut expected = vec![Id(name.into())];
+        match name {
+            "echo_heard" => expected.extend([
+                ExpectedKind("planet_flag".into()),
+                ActualKind("country_flag".into()),
+            ]),
+            "echo_herd" => expected.extend([
+                ExpectedKind("country_flag".into()),
+                SuggestedId("echo_heard".into()),
+            ]),
+            "cleared" => expected.push(ExpectedKind("country_flag".into())),
+            _ => panic!("{error:?}"),
+        }
+        assert_eq!(error.arguments, expected);
+    }
+    assert_eq!(resolved_references(&db, p).len(), 2);
+}
+
+#[test]
+fn libraries_supply_names_without_reexporting_them() {
+    let mut db = Database::default();
+    let vanilla = project(
+        &db,
+        "a: scripted_effect = { set_country_flag = only_vanilla }",
+    );
+    let dependency = project(
+        &db,
+        "b: scripted_effect = { set_country_flag = only_dependency }",
+    );
+    let p = project(
+        &db,
+        "c: scripted_trigger = { has_country_flag = only_vanilla has_country_flag = only_dependency }",
+    );
+    let base = facts(&db, vanilla);
+    let extra = facts(&db, dependency);
+    p.set_vanilla(&mut db).to(Some(base.into()));
+    assert_eq!(diagnostics(&db, p).len(), 1);
+    p.set_dependencies(&mut db)
+        .to(vec![("extra".into(), extra.into())]);
+    assert!(diagnostics(&db, p).is_empty());
+    assert!(facts(&db, p).values.is_empty());
+}
+
+#[test]
+fn variables_are_checked_but_saved_targets_are_deferred() {
+    let db = Database::default();
+    let rules=pdx_rules::Rules::load(&[("test.cwt",r#"
+    types = { type[test] = {} }
+    test = { writes = { { write = value_set[variable] } } reads = { value[variable] } local = value[event_target] global = value[global_event_target] }
+    "#)]).unwrap();
+    let file = File::new(
+        &db,
+        "mod.pdx".into(),
+        "x: test = { reads = { known missing } writes = { { write = known } } local = a global = b }".into(),
+    );
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Id("missing".into()), ExpectedKind("variable".into())]
+    );
+}
+
+#[test]
+fn a_known_precursor_also_satisfies_a_star_flag_read() {
+    let mut db = Database::default();
+    let p = project(
+        &db,
+        "ancient: precursor = {} t: scripted_trigger = { has_star_flag = ancient has_star_flag = missing }",
+    );
+    p.set_complete(&mut db).to(true);
+    let errors: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.code == Code::UnknownReference)
+        .collect();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].arguments[0], Id("missing".into()));
+}

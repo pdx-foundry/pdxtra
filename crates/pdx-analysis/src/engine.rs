@@ -25,6 +25,8 @@ pub struct Facts {
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Set name, then names written by script in this project.
+    pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     pub inline_scripts: std::collections::BTreeSet<String>,
 }
 
@@ -37,6 +39,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
             true,
         ),
         enum_members: crate::definitions(db, project).enum_members.clone(),
+        values: value_sets(db, project).clone(),
         inline_scripts: crate::registry::inline::scripts(db, project)
             .into_keys()
             .collect(),
@@ -118,8 +121,16 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReferenceFamily {
+    Definition,
+    ComplexEnum,
+    /// A successful value reader. Its ID and origin cover the name before any `@scope`.
+    Value,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedReference {
-    pub complex_enum: bool,
+    pub family: ReferenceFamily,
     pub expected: String,
     pub id: String,
     pub origin: crate::Origin,
@@ -139,13 +150,46 @@ pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedR
     );
     // Editing a declaration also adds the replacement to the enum.
     sites.retain(|site| {
-        !site.complex_enum
+        site.family != ReferenceFamily::ComplexEnum
             || !definitions
                 .enum_declarations
                 .get(&site.expected)
                 .is_some_and(|locations| locations.contains(&site.origin.source))
     });
     sites
+}
+
+/// Local names written by matched value_set rules, without library names.
+pub fn value_sets(
+    db: &dyn Database,
+    project: Project,
+) -> &std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
+    &field_analysis(db, project, true).values
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct FieldAnalysis {
+    diagnostics: Vec<Diagnostic>,
+    values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+}
+
+// Diagnostics and exports must use the same winning rule alternatives.
+// A library may be exported even when it is not checked as a complete project.
+#[salsa::tracked(returns(ref))]
+fn field_analysis(db: &dyn Database, project: Project, complete: bool) -> FieldAnalysis {
+    let mut diagnostics = Vec::new();
+    let values = crate::registry::fields::check(
+        crate::definitions(db, project),
+        project.rules(db),
+        complete,
+        project.libraries(db).collect(),
+        &mut diagnostics,
+        None,
+    );
+    FieldAnalysis {
+        diagnostics,
+        values,
+    }
 }
 
 #[salsa::tracked(returns(ref))]
@@ -168,14 +212,8 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     }
     let definitions = crate::definitions(db, project);
     let mut results = definitions.diagnostics.clone();
-    crate::registry::fields::check(
-        definitions,
-        project.rules(db),
-        project.checks_references(db),
-        project.libraries(db).collect(),
-        &mut results,
-        None,
-    );
+    results
+        .extend_from_slice(&field_analysis(db, project, project.checks_references(db)).diagnostics);
     for &file in files {
         let path = file.path(db);
         if pdx_localization::is_localization(path) {

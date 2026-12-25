@@ -126,6 +126,7 @@ fn creating_renaming_and_restoring_a_target_matches_fresh_analysis() {
 #[test]
 fn bundled_rules_distinguish_building_sets_and_faction_actions_from_definitions() {
     let source = r#"
+    lab: building = { building_sets = { research } }
     probe: zone = {
         triggered_buildings = {
             included_building_sets = { research }

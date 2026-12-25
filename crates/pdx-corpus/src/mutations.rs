@@ -1,7 +1,7 @@
 use super::Input;
 use pdx_analysis::{
-    Code, Database, Diagnostic, File, Location, Project, Setter, definitions, diagnostics,
-    resolved_references,
+    Code, Database, Diagnostic, File, Location, Project, ReferenceFamily, Setter, definitions,
+    diagnostics, resolved_references,
 };
 use std::{
     collections::{BTreeMap, HashMap},
@@ -10,7 +10,7 @@ use std::{
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Site {
-    complex_enum: bool,
+    family: ReferenceFamily,
     kind: String,
     edit: Location,
     report: Location,
@@ -49,7 +49,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 return None;
             }
             Some(Site {
-                complex_enum: reference.complex_enum,
+                family: reference.family,
                 kind: reference.expected,
                 edit,
                 report,
@@ -62,7 +62,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
     }
-    sites.retain(|site| !site.complex_enum || uses[&site.edit] == 1);
+    sites.retain(|site| site.family == ReferenceFamily::Definition || uses[&site.edit] == 1);
     sites
 }
 
@@ -123,16 +123,28 @@ fn project(db: &Database, files: Vec<File>) -> Project {
 pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
     // Keep the reference sample stable when adding scripted call sites.
-    let (enums, rest): (Vec<_>, Vec<_>) = references(db, p)
+    let (values, rest): (Vec<_>, Vec<_>) = references(db, p)
         .into_iter()
-        .partition(|site| site.complex_enum);
+        .partition(|site| site.family == ReferenceFamily::Value);
+    let values = select(values, seed);
+    let (enums, rest): (Vec<_>, Vec<_>) = rest
+        .into_iter()
+        .partition(|site| site.family == ReferenceFamily::ComplexEnum);
     let enums = select(enums, seed);
     let (calls, other) = rest
         .into_iter()
         .partition(|site| matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect"));
     let sites = select(other, seed);
     let calls = select(calls, seed);
-    let count = sites.len() + calls.len() + enums.len();
+    let count = sites.len() + calls.len() + enums.len() + values.len();
+    let values_passed = check(
+        db,
+        p,
+        input.id,
+        "flag-reader",
+        Code::UnknownReference,
+        values,
+    );
     let enums_passed = check(
         db,
         p,
@@ -155,7 +167,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         input.id,
         start.elapsed().as_secs_f64()
     );
-    passed && calls_passed && enums_passed
+    passed && calls_passed && enums_passed && values_passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
@@ -190,7 +202,10 @@ fn check(
     let members = std::iter::once(&definitions(db, p).enum_members)
         .chain(p.libraries(db).map(|f| &f.enum_members))
         .flat_map(|m| m.values().flatten());
-    let suffix = unused_suffix(local.chain(external).chain(members));
+    let values = std::iter::once(pdx_analysis::value_sets(db, p))
+        .chain(p.libraries(db).map(|f| &f.values))
+        .flat_map(|sets| sets.values().flatten());
+    let suffix = unused_suffix(local.chain(external).chain(members).chain(values));
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)
@@ -369,6 +384,27 @@ mod tests {
         let sites = references(&db, p);
         assert_eq!(sites.len(), 1);
         assert_eq!(sites[0].kind, "resource");
+    }
+
+    #[test]
+    fn flag_mutations_edit_only_the_readers_name_before_the_scope() {
+        let mut db = Database::default();
+        let source = "a: scripted_effect = { set_country_flag = foo_@root set_country_flag = foo__pdx_missing } b: scripted_trigger = { has_country_flag = foo_@prev }";
+        let file = File::new(&db, "src/mod.pdx".into(), source.into());
+        let p = project(&db, vec![file]);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].family, ReferenceFamily::Value);
+        assert_eq!(sites[0].edit.range.start, source.rfind("foo_").unwrap());
+        assert_eq!(&source[sites[0].edit.range.clone()], "foo_");
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "flag-reader",
+            Code::UnknownReference,
+            sites
+        ));
     }
 
     #[test]

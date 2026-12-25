@@ -1,3 +1,4 @@
+mod names;
 mod references;
 pub(crate) use references::{Index, index};
 mod values;
@@ -14,7 +15,8 @@ pub(crate) fn check(
     libraries: Vec<&crate::Facts>,
     out: &mut Vec<Diagnostic>,
     mut sites: Option<&mut Vec<crate::ResolvedReference>>,
-) {
+) -> BTreeMap<String, BTreeSet<String>> {
+    let mut names = Vec::new();
     let aliases = alias_index(rules);
     let links = Links::new(rules);
     let local = index(rules, definitions, complete);
@@ -44,6 +46,7 @@ pub(crate) fn check(
             let node = item.syntax();
             let mut checker = Checker {
                 item,
+                names: &mut names,
                 aliases: &aliases,
                 links: &links,
                 out,
@@ -69,6 +72,7 @@ pub(crate) fn check(
             }
         }
     }
+    names::resolve(names, &libraries, out, sites)
 }
 
 fn level(name: &str) -> Option<Severity> {
@@ -233,6 +237,7 @@ impl Links {
 }
 
 struct Checker<'a> {
+    names: &'a mut Vec<names::Occurrence>,
     links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
@@ -423,6 +428,7 @@ impl<'r> Checker<'r> {
             }
         }
         let start = self.out.len();
+        let name_start = self.names.len();
         let site_start = self.sites.as_ref().map_or(0, |s| s.len());
         let mut best = None;
         for rule in &forms {
@@ -451,6 +457,7 @@ impl<'r> Checker<'r> {
                 return;
             }
             let diagnostics = self.out.split_off(start);
+            let names = self.names.split_off(name_start);
             let sites = self.sites.as_mut().map(|s| s.split_off(site_start));
             let score = (
                 diagnostics
@@ -461,12 +468,13 @@ impl<'r> Checker<'r> {
             );
             if best
                 .as_ref()
-                .is_none_or(|(previous, _, _)| score < *previous)
+                .is_none_or(|(previous, _, _, _)| score < *previous)
             {
-                best = Some((score, diagnostics, sites));
+                best = Some((score, diagnostics, sites, names));
             }
         }
-        if let Some((_, diagnostics, sites)) = best {
+        if let Some((_, diagnostics, sites, names)) = best {
+            self.names.extend(names);
             if let (Some(out), Some(sites)) = (&mut self.sites, sites) {
                 out.extend(sites);
             }
@@ -547,6 +555,16 @@ impl<'r> Checker<'r> {
         (fields(rules), categories, bare)
     }
 
+    // Scope links and anonymous blocks do not yet participate in general
+    // validation. Follow their rules for name collection only.
+    fn block_names(&mut self, node: &SyntaxNode, rule: &Rule) {
+        let start = self.out.len();
+        let sites = self.sites.take();
+        self.block(node, rule, node.text_range().into());
+        self.sites = sites;
+        self.out.truncate(start);
+    }
+
     fn block(&mut self, node: &SyntaxNode, rule: &Rule, owner: Span) {
         let children = rule.children();
         let mut rules = self.item.applicable_rules(children);
@@ -577,6 +595,16 @@ impl<'r> Checker<'r> {
         while let Some(child) = children_iter.next() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 dynamic = true;
+                continue;
+            }
+            if self.complete && child.kind() == Kind::Block {
+                if let Some(body) = bare
+                    .iter()
+                    .map(|r| resolve(self.rules, r))
+                    .find(|r| matches!(r.value, RuleValue::Block(_)))
+                {
+                    self.block_names(&child, body);
+                }
                 continue;
             }
             if child.kind() == Kind::Scalar {
@@ -701,6 +729,11 @@ impl<'r> Checker<'r> {
                 {
                     if !self.links.matches(&folded) {
                         self.scripted_call(category, &name, key.syntax());
+                    } else if let Some(clause) =
+                        self.rules.single_aliases.get(&format!("{category}_clause"))
+                        && let Some(block) = entry.value().and_then(plain::block)
+                    {
+                        self.block_names(block.syntax(), clause);
                     }
                 } else if !open && !inline_subtype_field(node, children, &name) {
                     self.report(

@@ -96,7 +96,7 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
-The runner extracts IDs, subtypes, complex enum members and inline script paths once from vanilla
+The runner extracts IDs, subtypes, complex enum members, script-set names and inline script paths once from vanilla
 and supplies them to all four mods. Acquisition of Technology also receives
 the facts of Ancient Cache of Technologies. The dependency contributes no
 baseline rows. The report includes the time to extract vanilla facts.
@@ -144,7 +144,11 @@ expected kind (including subtype), path and byte range, then selects one
 site per kind. The `scripted-call` family samples scripted trigger and effect
 keys separately. The `complex-enum` family samples one reference per enum,
 excluding declarations, values that also accept any scalar, and edits that
-change several references at once. Each family uses the same seed
+change several references at once. The `flag-reader` family samples one
+reader per value set and edits the name before any `@` scope suffix.
+Setters in the project, vanilla or dependencies supply names. Reads and
+clears do not. Script parameters and saved event targets are deferred.
+Each family uses the same seed
 independently.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
