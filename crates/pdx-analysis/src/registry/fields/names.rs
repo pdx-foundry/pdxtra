@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Occurrence {
     pub set: String,
     pub name: String,
+    pub alternatives: Vec<String>,
     pub write: bool,
     pub origin: Origin,
 }
@@ -26,17 +27,38 @@ pub(super) fn resolve(
     let sources = std::iter::once(&local).chain(libraries.iter().map(|f| &f.values));
 
     for Occurrence {
-        set, name, origin, ..
-    } in names.into_iter().filter(|n| !n.write)
+        set,
+        name,
+        alternatives,
+        origin,
+        write,
+    } in names
     {
-        let found = |values: &BTreeMap<String, BTreeSet<String>>| {
-            values.get(&set).is_some_and(|ids| ids.contains(&name))
-        };
-        if sources.clone().any(found) {
+        if write {
+            if let Some(sites) = &mut sites {
+                sites.push(ResolvedReference {
+                    family: ReferenceFamily::ValueSetter,
+                    expected: set,
+                    id: name,
+                    origin,
+                });
+            }
+            continue;
+        }
+        let matched = std::iter::once(&set)
+            .chain(&alternatives)
+            .find(|candidate| {
+                sources.clone().any(|values| {
+                    values
+                        .get(*candidate)
+                        .is_some_and(|ids| ids.contains(&name))
+                })
+            });
+        if let Some(matched) = matched {
             if let Some(sites) = &mut sites {
                 sites.push(ResolvedReference {
                     family: ReferenceFamily::Value,
-                    expected: set,
+                    expected: matched.clone(),
                     id: name,
                     origin,
                 });
@@ -77,6 +99,7 @@ pub(super) fn resolve(
         out.push(Diagnostic {
             location: origin.source,
             code: Code::UnknownReference,
+            // Missing script-set names are errors even on warning-level aliases (PDX-85).
             severity: Severity::Error,
             arguments,
             related,

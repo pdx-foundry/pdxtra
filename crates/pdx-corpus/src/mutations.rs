@@ -1,7 +1,7 @@
 use super::Input;
 use pdx_analysis::{
     Code, Database, Diagnostic, File, Location, Project, ReferenceFamily, Setter, definitions,
-    diagnostics, resolved_references,
+    diagnostics, mutation_sites,
 };
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -23,7 +23,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         .map(|f| (f.path(db), f.text(db)))
         .collect();
     let mut embedded = HashSet::new();
-    let mut sites: Vec<_> = resolved_references(db, project)
+    let mut sites: Vec<_> = mutation_sites(db, project)
         .into_iter()
         .filter_map(|reference| {
             let report = reference.origin.source;
@@ -41,8 +41,10 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 let source = &files[&call.path][call.range.clone()];
                 // An argument can also build a flag like selected_$RELIC$.
                 // Editing the relic would then change several references.
-                if reference.family == ReferenceFamily::Value
-                    && !(spelling.starts_with('$') && spelling.ends_with('$'))
+                if matches!(
+                    reference.family,
+                    ReferenceFamily::Value | ReferenceFamily::ValueSetter
+                ) && !(spelling.starts_with('$') && spelling.ends_with('$'))
                 {
                     for param in spelling.split('$').skip(1).step_by(2) {
                         if let Some(range) = argument_range(source, param, None) {
@@ -72,14 +74,15 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
             })
         })
         .collect();
-    // One inline argument can supply both a tag and a resource key. Such an edit cannot
-    // produce the single diagnostic required by an enum mutation.
+    // Count setter uses before removing them. Editing a shared argument
+    // would rename the setter too, keeping the reader valid.
     let mut uses = HashMap::new();
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
     }
     sites.retain(|site| {
-        !embedded.contains(&site.edit)
+        site.family != ReferenceFamily::ValueSetter
+            && !embedded.contains(&site.edit)
             && (site.family == ReferenceFamily::Definition || uses[&site.edit] == 1)
     });
     sites
@@ -339,6 +342,7 @@ fn assess(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use pdx_analysis::resolved_references;
     const PATH: &str = "common/technology/probe.txt";
 
     fn fixture(db: &Database, ids: &str) -> Project {
@@ -404,6 +408,37 @@ mod tests {
         let sites = references(&db, p);
         assert_eq!(sites.len(), 1);
         assert_eq!(sites[0].kind, "resource");
+    }
+
+    #[test]
+    fn an_inline_argument_shared_by_a_setter_and_reader_is_not_isolated() {
+        let db = Database::default();
+        let rules = pdx_rules::Rules::load(&[(
+            "test.cwt",
+            r#"
+            types = { type[job] = { path = "game/common/jobs" } }
+            job = { read = value[country_flag] set = value_set[country_flag] }
+        "#,
+        )])
+        .unwrap();
+        let files = [
+            (
+                "common/jobs/test.txt",
+                "a = { inline_script = { script = job flag = orb } }",
+            ),
+            (
+                "common/inline_scripts/job.txt",
+                "set = $flag$ read = $flag$",
+            ),
+        ]
+        .into_iter()
+        .map(|(path, text)| File::new(&db, path.into(), text.into()))
+        .collect();
+        let p = Project::builder("src/mod.pdx".into(), files, rules.into())
+            .complete(true)
+            .new(&db);
+        assert_eq!(resolved_references(&db, p).len(), 1);
+        assert!(references(&db, p).is_empty());
     }
 
     #[test]

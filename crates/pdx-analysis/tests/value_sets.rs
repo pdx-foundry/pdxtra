@@ -115,3 +115,38 @@ fn a_known_precursor_also_satisfies_a_star_flag_read() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].arguments[0], Id("missing".into()));
 }
+
+#[test]
+fn keyed_and_bare_readers_try_each_set_before_reporting_the_first() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} }
+        test = {
+            read = value[first]
+            read = value[second]
+            list = { value[first] value[second] }
+            write = value_set[second]
+        }
+    "#,
+    )])
+    .unwrap();
+    let file = File::new(
+        &db,
+        "mod.pdx".into(),
+        "x: test = { read = foo list = { foo missing } write = foo }".into(),
+    );
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments,
+        [Id("missing".into()), ExpectedKind("first".into())]
+    );
+    let sites = resolved_references(&db, p);
+    assert_eq!(sites.len(), 2);
+    assert!(sites.iter().all(|site| site.expected == "second"));
+}

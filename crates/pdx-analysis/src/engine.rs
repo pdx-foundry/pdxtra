@@ -126,6 +126,8 @@ pub enum ReferenceFamily {
     ComplexEnum,
     /// A successful value reader. Its ID and origin cover the name before any `@scope`.
     Value,
+    /// A write that must stay unchanged when mutating a reader.
+    ValueSetter,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -138,6 +140,13 @@ pub struct ResolvedReference {
 
 /// Collect successful checks only on demand, without retaining them on every edit.
 pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
+    let mut sites = mutation_sites(db, project);
+    sites.retain(|site| site.family != ReferenceFamily::ValueSetter);
+    sites
+}
+
+/// Include setters so mutation tools can reject edits shared with a writer.
+pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
     let mut sites = Vec::new();
     let definitions = crate::definitions(db, project);
     crate::registry::fields::check(

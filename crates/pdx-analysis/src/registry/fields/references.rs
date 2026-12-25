@@ -111,7 +111,7 @@ impl Checker<'_> {
     pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
         if let Some(expr) = &rule.key
             && let Some(key) = entry.key()
-            && let Some(error) = self.check_reference(expr, key.syntax())
+            && let Some(error) = self.check_reference(expr, key.syntax(), &[])
         {
             self.report_missing(rule, error);
         }
@@ -132,7 +132,7 @@ impl Checker<'_> {
                     ) => self.known(name, subtype.as_deref(), &plain::text(value.syntax())),
                     _ => false,
                 })
-            && let Some(error) = self.check_reference(expr, value.syntax())
+            && let Some(error) = self.check_reference(expr, value.syntax(), forms)
         {
             self.report_missing(rule, error);
         }
@@ -165,7 +165,7 @@ impl Checker<'_> {
             if let RuleValue::Scalar(expr) = form
                 && self.accepts_form(rule, &value)
             {
-                let Some(error) = self.check_reference(expr, node) else {
+                let Some(error) = self.check_reference(expr, node, rules) else {
                     return;
                 };
                 first.get_or_insert((*rule, error));
@@ -176,7 +176,12 @@ impl Checker<'_> {
         }
     }
 
-    fn check_reference(&mut self, expr: &Expression, node: &SyntaxNode) -> Option<Missing> {
+    fn check_reference(
+        &mut self,
+        expr: &Expression,
+        node: &SyntaxNode,
+        forms: &[&Rule],
+    ) -> Option<Missing> {
         let expr = match expr {
             Expression::Alias { key, .. } => key.as_ref(),
             other => other,
@@ -206,7 +211,25 @@ impl Checker<'_> {
             Expression::Value(set) | Expression::ValueSet(set) => {
                 if !matches!(set.as_str(), "event_target" | "global_event_target") {
                     let name = id.split('@').next().unwrap();
+                    // Value readers all match by shape. Membership can only
+                    // distinguish them after later setters have been seen.
+                    let mut alternatives = Vec::new();
+                    if matches!(expr, Expression::Value(_)) {
+                        for form in forms {
+                            if let RuleValue::Scalar(Expression::Value(other)) =
+                                &resolve(self.rules, form).value
+                                && other != set
+                            {
+                                if matches!(other.as_str(), "event_target" | "global_event_target")
+                                {
+                                    return None;
+                                }
+                                alternatives.push(other.clone());
+                            }
+                        }
+                    }
                     self.names.push(super::names::Occurrence {
+                        alternatives,
                         set: set.clone(),
                         name: name.into(),
                         write: matches!(expr, Expression::ValueSet(_)),
