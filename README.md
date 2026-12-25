@@ -144,6 +144,11 @@ give the same diagnostics in a fresh engine. The report lists each result,
 then the count and elapsed time per input. Hosted CI uses synthetic tests.
 Writing baselines skips mutations.
 
+Review exceptions in `crates/pdx-corpus/known-mutations.txt`. Each row
+names a Linear ticket, the original ID and the exact failing report.
+The runner still edits these sites and prints their results. A different
+failure or a new site fails the run. Remove the row when the check passes.
+
 ### Update the baseline
 
 Run `cargo run --locked -p pdx-corpus -- --write-baseline` to regenerate

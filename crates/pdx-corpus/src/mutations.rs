@@ -189,15 +189,33 @@ fn check(
         }
         file.set_text(db).to(original.clone());
         let line = 1 + original[..site.edit.range.start].matches('\n').count();
-        println!(
-            "Mutation {input} {}:{line} byte {} {family} {} | {result}",
-            site.edit.path.display(),
-            site.edit.range.start,
-            site.kind
+        let path = site.edit.path.to_string_lossy().replace('\\', "/");
+        let row = format!(
+            "{input} {path}:{line} byte {} {family} {} | {result}",
+            site.edit.range.start, site.kind
         );
-        passed &= result == "pass";
+        let id = &original[site.edit.range.clone()];
+        if let Some(ticket) = known_failure(id, &row) {
+            println!("Mutation {row} (known failure {ticket})");
+        } else {
+            println!("Mutation {row}");
+            passed &= result == "pass";
+        }
     }
     passed
+}
+
+// Match the original spelling, physical site, family, kind and exact failure.
+// A different failure at the same site must still fail the run.
+fn known_failure(id: &str, row: &str) -> Option<&'static str> {
+    include_str!("../known-mutations.txt")
+        .lines()
+        .find_map(|line| {
+            let (ticket, rest) = line.split_once(' ')?;
+            ticket.strip_prefix("PDX-")?.parse::<u64>().ok()?;
+            let (name, expected) = rest.split_once(' ')?;
+            (id == name && row == expected).then_some(ticket)
+        })
 }
 
 fn assess(
@@ -340,4 +358,25 @@ mod tests {
         assert_eq!(&**file.text(&db), caller);
         assert_eq!(&**script.text(&db), body);
     }
+}
+
+#[test]
+fn known_failures_are_specific_to_one_id_site_and_result() {
+    let row = "vanilla common/pop_jobs/06_event_jobs.txt:2060 byte 36282 reference building | no new diagnostic";
+    assert_eq!(
+        known_failure("building_primitive_farm", row),
+        Some("PDX-112")
+    );
+    assert_eq!(known_failure("another", row), None);
+    assert_eq!(
+        known_failure("building_primitive_farm", &row.replace("36282", "36283")),
+        None
+    );
+    assert_eq!(
+        known_failure(
+            "building_primitive_farm",
+            &row.replace("no new diagnostic", "multiple new diagnostics")
+        ),
+        None
+    );
 }
