@@ -577,6 +577,16 @@ impl<'r> Checker<'r> {
         self.out.truncate(start);
     }
 
+    // A parameter decides whether or where this code runs. A literal setter in
+    // it can still define a name, but a read in it may never be reached.
+    fn block_setters(&mut self, node: &SyntaxNode, rule: &Rule) {
+        let start = self.names.len();
+        self.block_names(node, rule);
+        let mut names = self.names.split_off(start);
+        names.retain(|name| name.write);
+        self.names.append(&mut names);
+    }
+
     fn block(&mut self, node: &SyntaxNode, rule: &Rule, owner: Span) {
         let children = rule.children();
         let mut rules = self.item.applicable_rules(children);
@@ -607,6 +617,9 @@ impl<'r> Checker<'r> {
         while let Some(child) = children_iter.next() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 dynamic = true;
+                if self.complete && child.kind() == Kind::Region {
+                    self.block_setters(&child, rule);
+                }
                 continue;
             }
             if self.complete && child.kind() == Kind::Block {
@@ -669,6 +682,21 @@ impl<'r> Checker<'r> {
                             .is_some_and(|rest| rest.ends_with(&suffix))
                     }) {
                         field.possible += 1;
+                    }
+                }
+                if self.complete
+                    && let Some(block) = entry.value().and_then(plain::block)
+                {
+                    let clause = categories
+                        .contains(&"effect")
+                        .then(|| self.rules.single_aliases.get("effect_clause"))
+                        .flatten();
+                    let computed = fields
+                        .iter()
+                        .filter(|field| field.rule.literal_key().is_none())
+                        .flat_map(|field| field.alternatives.iter().copied());
+                    for rule in clause.into_iter().chain(computed) {
+                        self.block_setters(block.syntax(), resolve(self.rules, rule));
                     }
                 }
                 continue;

@@ -94,51 +94,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/achievements.txt",
-      "line": 2864,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "embarked_from_devastated_homeworld"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/achievements.txt",
-      "line": 2895,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "settled_as_nomadic_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/achievements.txt",
-      "line": 2915,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "embarked_as_settled_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "common/agreement_presets/00_agreement_presets.txt",
       "line": 904,
       "code": "unknown-reference",
@@ -4595,21 +4550,6 @@
     },
     {
       "path": "common/buildings/02_government_buildings.txt",
-      "line": 510,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/02_government_buildings.txt",
       "line": 1203,
       "code": "unknown-reference",
       "arguments": [
@@ -8104,51 +8044,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/decisions/10_plantoids_decisions.txt",
-      "line": 39,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/10_plantoids_decisions.txt",
-      "line": 83,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/10_plantoids_decisions.txt",
-      "line": 100,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/decisions/12_machine_age_decisions.txt",
       "line": 48,
       "code": "missing-field",
@@ -10625,36 +10520,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/inline_scripts/buildings/on_all_capital_buildings.txt",
-      "line": 497,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/inline_scripts/buildings/on_all_capital_buildings.txt",
-      "line": 513,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/inline_scripts/buildings/on_all_wilderness_buildings_districts.txt",
@@ -14582,36 +14447,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/shroud/roll_boon_desc.txt",
-      "line": 2,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/inline_scripts/shroud/roll_boon_desc.txt",
-      "line": 23,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/inline_scripts/terraform/wilderness_biomass.txt",
@@ -28188,21 +28023,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_actions/05_hall_relocate.txt",
-      "line": 67,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "recently_relocated_hall"
-        },
-        {
-          "expected-kind": "megastructure_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/scripted_effects/00_scripted_effects.txt",
       "line": 457,
       "code": "unknown-reference",
@@ -30762,36 +30582,6 @@
     },
     {
       "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 859,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 860,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
       "line": 862,
       "code": "unknown-reference",
       "arguments": [
@@ -31002,261 +30792,6 @@
     },
     {
       "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 877,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_1"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 878,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_2"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 879,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_3"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 880,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_4"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 881,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_5"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 882,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_6"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 883,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_7"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 884,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_8"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 885,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_9"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 886,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_10"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 887,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_11"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 888,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_12"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 889,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_13"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 890,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_14"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 891,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon_text_15"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 894,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 895,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
       "line": 897,
       "code": "unknown-reference",
       "arguments": [
@@ -31407,231 +30942,6 @@
     },
     {
       "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 908,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_1"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 909,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_2"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 910,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_3"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 911,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_4"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 912,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_5"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 913,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_6"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 914,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_7"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 915,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_8"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 916,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_9"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 917,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_10"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 918,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_11"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 919,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_12"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 920,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_13"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 921,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_14"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 922,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse_text_15"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
       "line": 2597,
       "code": "unknown-reference",
       "arguments": [
@@ -31643,21 +30953,6 @@
         },
         {
           "actual-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
-      "line": 3636,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
-        },
-        {
-          "expected-kind": "country_flag"
         }
       ],
       "class": "unresolved",
@@ -37683,36 +36978,6 @@
     },
     {
       "path": "common/scripted_loc/13_scripted_loc_shroud.txt",
-      "line": 1250,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/13_scripted_loc_shroud.txt",
-      "line": 1254,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/13_scripted_loc_shroud.txt",
       "line": 1951,
       "code": "unknown-reference",
       "arguments": [
@@ -37770,21 +37035,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_loc/15_scripted_loc_nomads.txt",
-      "line": 525,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "embarked_as_settled_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_loc/scripted_loc_deloc.txt",
@@ -44001,21 +43251,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/situations/03_AI_empire_situations.txt",
-      "line": 474,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/situations/03_AI_empire_situations.txt",
@@ -58301,36 +57536,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "common/zones/05_arkship_zones.txt",
-      "line": 1073,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/zones/05_arkship_zones.txt",
-      "line": 1088,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "events/advisor_events.txt",
       "line": 437,
       "code": "unknown-reference",
@@ -61143,21 +60348,6 @@
     },
     {
       "path": "events/machine_age_crisis_events.txt",
-      "line": 2825,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/machine_age_crisis_events.txt",
       "line": 14701,
       "code": "unknown-reference",
       "arguments": [
@@ -62903,111 +62093,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "events/origin_events_5.txt",
-      "line": 842,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 845,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 852,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 927,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 980,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seed_on_planet"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 1142,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seeds_planted_by"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/origin_events_5.txt",
-      "line": 1159,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "seeds_planted_by"
-        },
-        {
-          "expected-kind": "carrier_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/origin_events_forceofwill.txt",
       "line": 300,
       "code": "duplicate-field",
@@ -63926,21 +63011,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
-      "path": "events/origin_events_shadows_shroud.txt",
-      "line": 3113,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/overlord_enclaves_events.txt",
       "line": 4236,
       "code": "unknown-field",
@@ -64719,36 +63789,6 @@
     },
     {
       "path": "events/shroud_events.txt",
-      "line": 6238,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6239,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
       "line": 6248,
       "code": "duplicate-field",
       "arguments": [
@@ -64785,36 +63825,6 @@
     },
     {
       "path": "events/shroud_events.txt",
-      "line": 6331,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6332,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
       "line": 6383,
       "code": "unknown-reference",
       "arguments": [
@@ -64842,36 +63852,6 @@
     },
     {
       "path": "events/shroud_events.txt",
-      "line": 6607,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6608,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
       "line": 6675,
       "code": "duplicate-field",
       "arguments": [
@@ -64881,36 +63861,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6699,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6700,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/shroud_events.txt",
@@ -64926,36 +63876,6 @@
     },
     {
       "path": "events/shroud_events.txt",
-      "line": 6946,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 6947,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
       "line": 6996,
       "code": "duplicate-field",
       "arguments": [
@@ -64965,36 +63885,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 7022,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_boon"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 7023,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "shroud_bestowed_curse"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/shroud_events.txt",
@@ -65171,51 +64061,6 @@
       "arguments": [
         {
           "id": "the_instrument_of_desire_block_choice_a"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 9343,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 9575,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 10994,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
         },
         {
           "expected-kind": "country_flag"
@@ -65420,21 +64265,6 @@
       "arguments": [
         {
           "id": "shroudwalker_delving_ritual_cooldown"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/shroud_events.txt",
-      "line": 14929,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "created_by"
         },
         {
           "expected-kind": "country_flag"
@@ -65907,96 +64737,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3410,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3440,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3460,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3529,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3760,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/toxoids_events.txt",
-      "line": 3794,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "toxic_knights_settled_world"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/tutorial_events.txt",
