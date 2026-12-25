@@ -1,1 +1,2 @@
 crates/pdx-emit/tests/fixtures/*.txt text eol=lf
+crates/pdx-analysis/tests/fixtures/**/*.yml text eol=lf
