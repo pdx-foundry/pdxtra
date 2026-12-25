@@ -1,6 +1,6 @@
 mod analysis;
 pub(crate) use analysis::{diagnostics, mutation_sites};
-pub use analysis::{value_sets, vanilla_scripted_variable_uses};
+pub use analysis::{missing_localization_counts, value_sets, vanilla_scripted_variable_uses};
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
@@ -196,9 +196,11 @@ struct Checker<'a> {
     links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
+    name_field: Option<&'a str>,
     rules: &'a Rules,
     enums: &'a analysis::Enums,
     indexes: &'a [&'a references::Index],
+    localization: Option<&'a crate::localization::Lookup<'a>>,
     complete: bool,
     default: Severity,
     out: Vec<Problem>,

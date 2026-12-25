@@ -1,0 +1,185 @@
+use crate::{Argument, Code, Diagnostic, Item, Location, Project, Severity};
+use pdx_localization::Layer;
+use pdx_rules::{RegistryKind, RuleOption};
+use pdxscript::script::syntax::Entry;
+use salsa::Database;
+use std::collections::{BTreeMap, BTreeSet};
+
+pub const KEY: &str = "localization_key";
+
+/// Keys and the language sections that supply them. No translation text.
+pub type Keys = BTreeMap<String, BTreeSet<(String, Layer)>>;
+
+#[derive(Default, Debug, PartialEq, Eq)]
+pub struct Localization {
+    pub usable: Keys,
+    pub incomplete: Keys,
+}
+
+#[derive(Default, PartialEq, Eq)]
+pub(crate) struct Report {
+    pub keys: std::sync::Arc<Localization>,
+    pub conflicts: Vec<Diagnostic>,
+}
+
+#[salsa::tracked(returns(ref))]
+pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
+    let mut keys = Localization::default();
+    let mut conflicts = Vec::new();
+    let mut first = BTreeMap::new();
+    for &file in project.files(db) {
+        let path = file.path(db);
+        if !pdx_localization::is_localization(path) {
+            continue;
+        }
+        let parsed = pdx_localization::read(path, file.text(db));
+        for key in parsed.incomplete {
+            keys.incomplete
+                .entry(key.name.into())
+                .or_default()
+                .insert((key.language.into(), key.layer));
+        }
+        for entry in parsed.entries {
+            let key = entry.key;
+            keys.usable
+                .entry(key.name.into())
+                .or_default()
+                .insert((key.language.into(), key.layer));
+            let (text, other, range) = first
+                .entry((key.name, key.language, key.layer))
+                .or_insert_with(|| (entry.text, file, key.range.clone()));
+            if *text != entry.text {
+                conflicts.push(Diagnostic {
+                    code: Code::LocalizationConflict,
+                    severity: Severity::Error,
+                    location: Location {
+                        path: path.clone(),
+                        range: key.range,
+                    },
+                    related: vec![Location {
+                        path: other.path(db).clone(),
+                        range: range.clone(),
+                    }],
+                    arguments: vec![Argument::Id(key.name.into())],
+                });
+            }
+        }
+    }
+    Report {
+        keys: keys.into(),
+        conflicts,
+    }
+}
+
+pub fn localization(db: &dyn Database, project: Project) -> &Localization {
+    &report(db, project).keys
+}
+
+pub(crate) struct Lookup<'a> {
+    local: &'a Localization,
+    libraries: Vec<&'a Localization>,
+}
+
+impl<'a> Lookup<'a> {
+    pub fn new(db: &'a dyn Database, project: Project) -> Self {
+        Self {
+            local: localization(db, project),
+            libraries: project
+                .libraries(db)
+                .map(|f| f.localization.as_ref())
+                .collect(),
+        }
+    }
+
+    pub fn missing(&self, key: &str) -> Option<Code> {
+        if self.local.usable.contains_key(key)
+            || self.libraries.iter().any(|l| l.usable.contains_key(key))
+        {
+            None
+        } else if self
+            .libraries
+            .iter()
+            .any(|l| l.incomplete.contains_key(key))
+        {
+            Some(Code::IncompleteLocalization)
+        } else {
+            Some(Code::UnknownReference)
+        }
+    }
+
+    pub fn arguments(&self, key: &str, suggest: bool) -> Vec<Argument> {
+        let mut args = vec![Argument::Id(key.into()), Argument::ExpectedKind(KEY.into())];
+        if suggest
+            && let Some((_, near)) = std::iter::once(self.local)
+                .chain(self.libraries.iter().copied())
+                .flat_map(|l| l.usable.keys())
+                .filter(|s| s.len().abs_diff(key.len()) <= 2)
+                .map(|s| (strsim::levenshtein(key, s), s))
+                .filter(|(d, _)| *d <= 2)
+                .min()
+        {
+            args.push(Argument::SuggestedId(near.clone()));
+        }
+        args
+    }
+
+    pub fn definition(
+        &self,
+        kind: &RegistryKind,
+        id: &str,
+        item: &Item,
+        out: &mut Vec<Diagnostic>,
+        counts: &mut [usize; 3],
+    ) {
+        for block in &kind.localisation {
+            for rule in item.applicable_rules(block.children()) {
+                // Bare field paths select script values, not ID templates.
+                let pattern = &rule.value_form;
+                if !pattern.contains('$') {
+                    continue;
+                }
+                let key = if let Some(base) = pattern.strip_suffix("|u") {
+                    base.replace('$', id).to_ascii_uppercase()
+                } else {
+                    pattern.replace('$', id)
+                };
+                let Some(code) = self.missing(&key) else {
+                    continue;
+                };
+                let option = if rule.options.contains(&RuleOption::Required) {
+                    0
+                } else if rule.options.contains(&RuleOption::Optional) {
+                    1
+                } else {
+                    2
+                };
+                if code == Code::UnknownReference {
+                    counts[option] += 1;
+                }
+                if option == 1 {
+                    continue;
+                }
+                let severity = if option == 0 && code == Code::UnknownReference {
+                    Severity::Error
+                } else {
+                    Severity::Warning
+                };
+                let origin = Entry::cast(item.syntax())
+                    .and_then(|e| e.key())
+                    .map(|k| item.origin_at(k.syntax().text_range().into()))
+                    .unwrap_or_else(|| item.origin.clone());
+                let mut related = Vec::new();
+                if let Some(crate::ExpansionFrame::Call(call)) = origin.expansion.first() {
+                    related.push(call.clone());
+                }
+                out.push(Diagnostic {
+                    code,
+                    severity,
+                    location: origin.source,
+                    related,
+                    arguments: self.arguments(&key, false),
+                });
+            }
+        }
+    }
+}

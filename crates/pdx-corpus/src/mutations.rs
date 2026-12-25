@@ -186,6 +186,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     for site in references(db, p) {
         let family = match site.family {
             ReferenceFamily::ScriptedVariable => "scripted-variable",
+            ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
             ReferenceFamily::ComplexEnum => "complex-enum",
             ReferenceFamily::Definition
@@ -248,12 +249,16 @@ fn check(
     let values = std::iter::once(pdx_analysis::value_sets(db, p))
         .chain(p.libraries(db).map(|f| &f.values))
         .flat_map(|sets| sets.values().flatten());
+    let keys = std::iter::once(pdx_analysis::localization(db, p))
+        .chain(p.libraries(db).map(|f| f.localization.as_ref()))
+        .flat_map(|l| l.usable.keys().chain(l.incomplete.keys()));
     let variables = pdx_analysis::scripted_variable_names(db, p);
     let suffix = unused_suffix(
         local
             .chain(external)
             .chain(members)
             .chain(values)
+            .chain(keys)
             .chain(variables),
     );
     for (i, site) in sites.into_iter().enumerate() {

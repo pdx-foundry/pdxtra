@@ -44,8 +44,16 @@ fn run_fixture(
     } else {
         vec![]
     };
+    let library = directory.join("library");
+    let vanilla = library.is_dir().then(|| {
+        let mut files = Vec::new();
+        project_files(&db, &library, &library, &mut files);
+        let library = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+        pdx_analysis::facts(&db, library).into()
+    });
     let project = Project::builder(path.clone(), files, pdx_rules::bundled())
-        .complete(directory.ends_with("unknown-reference"))
+        .vanilla(vanilla)
+        .complete(directory.ends_with("conflicting-localization"))
         .new(&db);
     let expected_path = match project.files(&db).as_slice() {
         [file] if pdx_localization::is_localization(file.path(&db)) => file.path(&db).clone(),

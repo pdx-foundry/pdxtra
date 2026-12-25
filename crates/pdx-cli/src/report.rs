@@ -102,6 +102,10 @@ impl Report {
 fn message(d: &Diagnostic) -> String {
     use Code::*;
     match d.code {
+        LocalizationConflict => {
+            "Different translations for the same key, language and layer.".into()
+        }
+        IncompleteLocalization => "The library translation is incomplete.".into(),
         LocalizationMissingBom => "Add a UTF-8 byte-order mark at the start of the file.".into(),
         LocalizationLanguageMismatch => {
             "Move this section to a file with its language marker in the filename.".into()

@@ -22,6 +22,7 @@ pub struct File {
 /// ```
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Facts {
+    pub localization: Arc<crate::Localization>,
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
@@ -36,6 +37,7 @@ pub struct Facts {
 /// Export only this project's own declarations and script paths.
 pub fn facts(db: &dyn Database, project: Project) -> Facts {
     Facts {
+        localization: crate::localization::report(db, project).keys.clone(),
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
         values: value_sets(db, project).clone(),
@@ -127,6 +129,7 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
 pub enum ReferenceFamily {
     Definition,
     ComplexEnum,
+    Localization,
     /// A successful value reader. Its ID and origin cover the name before any `@scope`.
     Value,
     /// A write that must stay unchanged when mutating a reader.
@@ -175,7 +178,9 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
     sites
 }
 
-pub use crate::registry::fields::{value_sets, vanilla_scripted_variable_uses};
+pub use crate::registry::fields::{
+    missing_localization_counts, value_sets, vanilla_scripted_variable_uses,
+};
 
 #[salsa::tracked(returns(ref))]
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
@@ -197,6 +202,9 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     }
     let mut results = crate::registry::definition_diagnostics(db, project);
     crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
+    if project.checks_references(db) {
+        results.extend_from_slice(&crate::localization::report(db, project).conflicts);
+    }
     for &file in files {
         let path = file.path(db);
         if pdx_localization::is_localization(path) {

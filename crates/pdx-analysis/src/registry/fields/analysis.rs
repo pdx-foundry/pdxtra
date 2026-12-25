@@ -51,6 +51,7 @@ struct FileFields {
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
     variables: variables::Report,
+    missing: BTreeMap<String, [usize; 3]>,
 }
 
 #[salsa::tracked(returns(ref))]
@@ -83,7 +84,21 @@ fn check_bodies(
     let indexes: Vec<_> = std::iter::once(index(db, project, complete))
         .chain(project.libraries(db).map(|facts| &facts.ids))
         .collect();
+    let localization = complete.then(|| crate::localization::Lookup::new(db, project));
     for (kind, ids) in &part.definitions.index {
+        if let Some(lookup) = &localization
+            && sites.is_none()
+            && !rules.kinds[kind].localisation.is_empty()
+        {
+            let counts = checked.missing.entry(kind.clone()).or_default();
+            for (id, items) in ids {
+                let mut errors = Vec::new();
+                for item in items {
+                    lookup.definition(&rules.kinds[kind], id, item, &mut errors, counts);
+                }
+                push_group(&mut checked.diagnostics, kind, id, errors);
+            }
+        }
         let Some(bodies) = rules.bodies.get(kind) else {
             continue;
         };
@@ -98,6 +113,7 @@ fn check_bodies(
             for item in items {
                 let checker = Checker {
                     item,
+                    name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
                     names: &mut names,
                     aliases: &tables.aliases,
@@ -107,6 +123,7 @@ fn check_bodies(
                     rules,
                     indexes: &indexes,
                     enums,
+                    localization: localization.as_ref(),
                     complete,
                     default,
                 };
@@ -117,6 +134,23 @@ fn check_bodies(
         }
     }
     checked
+}
+
+/// Missing template occurrences per kind, in required, optional, unmarked order.
+pub fn missing_localization_counts(
+    db: &dyn Database,
+    project: Project,
+) -> BTreeMap<String, [usize; 3]> {
+    let mut totals = BTreeMap::new();
+    for &file in project.files(db) {
+        for (kind, counts) in &file_fields(db, project, file, true).missing {
+            let total = totals.entry(kind.clone()).or_insert([0; 3]);
+            for (n, count) in total.iter_mut().zip(counts) {
+                *n += count;
+            }
+        }
+    }
+    totals
 }
 
 /// Count uses in expanded script that have no project or dependency declaration.

@@ -123,17 +123,18 @@ fn visit_files(
     Ok(())
 }
 
+fn physical_line(bytes: &[u8], offset: usize) -> usize {
+    1 + (0..offset)
+        .filter(|&i| bytes[i] == b'\n' || (bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n')))
+        .count()
+}
+
 fn check_localization(relative: &Path, bytes: &[u8], scan: &mut Scan) {
     scan.localization_files += 1;
     let mut record = |code: &str, offset: usize| {
         scan.keys.push(Key {
             path: relative.to_string_lossy().replace('\\', "/"),
-            line: 1
-                + (0..offset)
-                    .filter(|&i| {
-                        bytes[i] == b'\n' || (bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'))
-                    })
-                    .count(),
+            line: physical_line(bytes, offset),
             code: code.into(),
             arguments: vec![],
         })
@@ -143,9 +144,8 @@ fn check_localization(relative: &Path, bytes: &[u8], scan: &mut Scan) {
         Err(error) => return record("invalid-utf8", error.valid_up_to()),
     };
     let result = pdx_localization::read(relative, source);
-    for (problem, range) in result.diagnostics {
-        record(pdx_analysis::Code::from(problem).as_str(), range.start);
-    }
+    scan.files
+        .push(File::new(&scan.db, relative.into(), source.into()));
     for entry in result.entries {
         scan.languages
             .entry(entry.key.language.to_owned())
@@ -281,10 +281,7 @@ fn analyze(scan: &mut Scan, project: Project) {
             .collect();
         scan.keys.push(Key {
             path: location.path.to_string_lossy().replace('\\', "/"),
-            line: 1 + bytes[..location.range.start]
-                .iter()
-                .filter(|&&b| b == b'\n')
-                .count(),
+            line: physical_line(bytes, location.range.start),
             code: diagnostic.code.as_str().into(),
             arguments,
         });
@@ -298,7 +295,11 @@ fn analyze(scan: &mut Scan, project: Project) {
     println!(
         "Files matched {} | unmatched {}",
         result.matched_files,
-        scan.files.len() - result.matched_files
+        scan.files
+            .iter()
+            .filter(|f| !pdx_localization::is_localization(f.path(db)))
+            .count()
+            - result.matched_files
     );
     for (kind, ids) in &result.index {
         println!(
@@ -318,6 +319,7 @@ fn read_localization(input: &Input, scan: &mut Scan) -> io::Result<()> {
         })?;
     }
     report_localization(input, scan, start.elapsed());
+    scan.sort_files();
     scan.languages.clear();
     Ok(())
 }
@@ -334,11 +336,7 @@ fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
     }
 }
 
-pub(super) fn report_dependency(input: &Input) -> io::Result<()> {
-    read_localization(input, &mut Scan::default())
-}
-
-pub(super) fn load_scripts(input: &Input) -> io::Result<Scan> {
+pub(super) fn load_project(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
     scripts(input, |path, bytes| {
         if let Ok(text) = str::from_utf8(bytes) {
@@ -347,7 +345,7 @@ pub(super) fn load_scripts(input: &Input) -> io::Result<Scan> {
         }
         Ok(())
     })?;
-    scan.sort_files();
+    read_localization(input, &mut scan)?;
     Ok(scan)
 }
 
@@ -361,7 +359,6 @@ impl Scan {
 pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
     scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
-    scan.sort_files();
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
@@ -496,6 +493,13 @@ mod tests {
             "﻿l_english:\rbroken\r\nmore\nlast".as_bytes(),
             &mut scan,
         );
+        let project = Project::new(
+            &scan.db,
+            "src/mod.pdx".into(),
+            scan.files.clone(),
+            pdx_rules::bundled(),
+        );
+        analyze(&mut scan, project);
         assert_eq!(
             scan.keys.iter().map(|k| k.line).collect::<Vec<_>>(),
             [2, 3, 4]
