@@ -1,1 +1,1 @@
-tech_mod = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 potential = { has_policy_flag = test_flag } prerequisites = { tech_a tech_dependency } }
+tech_mod = { area = physics tier = 1 category = { computing } cost = @base_cost weight = @[ base_cost / 200 ] potential = { has_policy_flag = test_flag } prerequisites = { tech_a tech_dependency } }

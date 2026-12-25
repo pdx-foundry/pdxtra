@@ -100,3 +100,18 @@ fn warnings_render_as_repaired_plain_script() {
         b"x = {\n    area = physics\n    tier = 1\n    category = {\n        computing\n    }\n    cost = 2000\n    weight = 10\n    potential = {\n        cost = 1\n    }\n}\n"
     );
 }
+
+#[test]
+fn native_variables_stay_in_each_generated_file() {
+    let result = round_trip(
+        "@n = 2
+         probe: technology = { area = physics tier = 1 category = { computing } cost = @n weight = @[ n * 2 ] }
+         effect: scripted_effect = { add_influence = @n }",
+    );
+    assert_eq!(result.files.len(), 2);
+    for bytes in result.files.values() {
+        let text = str::from_utf8(bytes).unwrap();
+        assert!(text.starts_with("@n = 2\n"), "{text}");
+        assert_eq!(text.matches("@n").count(), 2);
+    }
+}

@@ -27,6 +27,9 @@ pub struct Facts {
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Set name, then names written by script in this project.
     pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Global scripted variables keyed by name without `@`.
+    /// The form is absent when it depends on an unavailable value.
+    pub scripted_variables: std::collections::BTreeMap<String, Option<crate::VariableForm>>,
     pub inline_scripts: std::collections::BTreeSet<String>,
 }
 
@@ -36,6 +39,9 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
         values: value_sets(db, project).clone(),
+        scripted_variables: crate::registry::variables::globals(db, project)
+            .exported
+            .clone(),
         inline_scripts: crate::registry::inline::scripts(db, project)
             .keys()
             .cloned()
@@ -125,6 +131,17 @@ pub enum ReferenceFamily {
     Value,
     /// A write that must stay unchanged when mutating a reader.
     ValueSetter,
+    /// A name used by `@name` or inside inline math, excluding any `@` prefix.
+    ScriptedVariable,
+    /// An expanded declaration that may share a call argument with a use.
+    ScriptedVariableDeclaration,
+}
+
+impl ReferenceFamily {
+    /// Whether this site writes a name and must stay unchanged when mutating a use.
+    pub fn is_declaration(&self) -> bool {
+        matches!(self, Self::ValueSetter | Self::ScriptedVariableDeclaration)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -138,11 +155,11 @@ pub struct ResolvedReference {
 /// Collect successful checks only on demand, without retaining them on every edit.
 pub fn resolved_references(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
     let mut sites = mutation_sites(db, project);
-    sites.retain(|site| site.family != ReferenceFamily::ValueSetter);
+    sites.retain(|site| !site.family.is_declaration());
     sites
 }
 
-/// Include setters so mutation tools can reject edits shared with a writer.
+/// Include declarations so mutation tools can reject edits shared with a writer.
 pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
     let definitions = crate::definitions(db, project);
     let mut sites =
@@ -158,7 +175,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
     sites
 }
 
-pub use crate::registry::fields::value_sets;
+pub use crate::registry::fields::{value_sets, vanilla_scripted_variable_uses};
 
 #[salsa::tracked(returns(ref))]
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {

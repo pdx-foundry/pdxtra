@@ -74,6 +74,7 @@ fn collect_plain(
     output: Option<&Path>,
     files: &mut Vec<PathBuf>,
 ) -> io::Result<()> {
+    let script_dirs = ["common/inline_scripts", "common/scripted_variables"];
     for entry in fs::read_dir(root.join(dir))? {
         let entry = entry?;
         let name = entry.file_name();
@@ -88,8 +89,9 @@ fn collect_plain(
                 continue;
             }
             if path.starts_with("localisation")
-                || path.starts_with("common/inline_scripts")
-                || Path::new("common/inline_scripts").starts_with(&path)
+                || script_dirs
+                    .iter()
+                    .any(|dir| path.starts_with(dir) || Path::new(dir).starts_with(&path))
                 || rules
                     .kinds
                     .values()
@@ -101,8 +103,10 @@ fn collect_plain(
         } else if ty.is_file()
             && path.extension().is_none_or(|ext| ext != "pdx")
             && (pdx_localization::is_localization(&path)
-                || (path.starts_with("common/inline_scripts")
-                    && path.extension().is_some_and(|ext| ext == "txt"))
+                || (script_dirs.iter().any(|dir| path.starts_with(dir))
+                    && path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("txt")))
                 || rules
                     .kinds
                     .values()

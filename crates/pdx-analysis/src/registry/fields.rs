@@ -1,6 +1,6 @@
 mod analysis;
-pub use analysis::value_sets;
 pub(crate) use analysis::{diagnostics, mutation_sites};
+pub use analysis::{value_sets, vanilla_scripted_variable_uses};
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
@@ -191,6 +191,7 @@ enum Details {
 }
 
 struct Checker<'a> {
+    variables: &'a super::variables::Values,
     names: &'a mut Vec<names::Occurrence>,
     links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
@@ -354,28 +355,7 @@ impl<'r> Checker<'r> {
                 .filter(|rule| self.accepts_form(rule, &value))
                 .collect();
             if matching.is_empty() {
-                let mut arguments = Vec::new();
-                for rule in &forms {
-                    let resolved = resolve(self.rules, rule);
-                    let form = Argument::ExpectedForm(match resolved.value {
-                        RuleValue::Scalar(
-                            Expression::Scope(_)
-                            | Expression::ScopeGroup(_)
-                            | Expression::ScopeField,
-                        ) => "scalar".into(),
-                        _ => resolved.value_form.clone(),
-                    });
-                    if !arguments.contains(&form) {
-                        arguments.push(form);
-                    }
-                }
-                self.report(
-                    value.syntax().text_range().into(),
-                    Code::InvalidValue,
-                    self.severity(forms[0], false),
-                    arguments,
-                    vec![],
-                );
+                self.invalid_value(&forms, value.syntax().text_range().into());
                 forms.truncate(1);
             } else {
                 forms = matching;
@@ -434,6 +414,29 @@ impl<'r> Checker<'r> {
             }
             self.out.extend(diagnostics);
         }
+    }
+
+    fn invalid_value(&mut self, forms: &[&Rule], span: Span) {
+        let mut arguments = Vec::new();
+        for rule in forms {
+            let resolved = resolve(self.rules, rule);
+            let form = Argument::ExpectedForm(match resolved.value {
+                RuleValue::Scalar(
+                    Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField,
+                ) => "scalar".into(),
+                _ => resolved.value_form.clone(),
+            });
+            if !arguments.contains(&form) {
+                arguments.push(form);
+            }
+        }
+        self.report(
+            span,
+            Code::InvalidValue,
+            self.severity(forms[0], false),
+            arguments,
+            vec![],
+        );
     }
 
     fn report(
@@ -625,8 +628,8 @@ impl<'r> Checker<'r> {
                             field.possible += 1;
                         }
                     }
-                } else if self.complete && !bare.is_empty() {
-                    self.bare_reference(&bare, &child);
+                } else if !bare.is_empty() {
+                    self.bare_value(&bare, &child);
                 }
                 continue;
             }

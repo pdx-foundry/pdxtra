@@ -124,25 +124,6 @@ impl Checker<'_> {
         })
     }
 
-    pub(super) fn accepts_form(&self, rule: &Rule, value: &Value) -> bool {
-        let form = &resolve(self.rules, rule).value;
-        if self.complete
-            && let RuleValue::Scalar(Expression::Template {
-                prefix,
-                reference,
-                suffix,
-            }) = form
-            && self.reference_key(reference)
-        {
-            let Value::Scalar(scalar) = value else {
-                return false;
-            };
-            let text = plain::text(scalar.syntax());
-            return values::deferred(&text) || inner_id(&text, prefix, suffix).is_some();
-        }
-        values::accepts(self.rules, form, value)
-    }
-
     pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
         if let Some(expr) = &rule.key
             && let Some(key) = entry.key()
@@ -189,8 +170,18 @@ impl Checker<'_> {
         })
     }
 
-    pub(super) fn bare_reference(&mut self, rules: &[&Rule], node: &SyntaxNode) {
+    pub(super) fn bare_value(&mut self, rules: &[&Rule], node: &SyntaxNode) {
+        let scripted = self.variable_at(node).is_some();
+        if !scripted && !self.complete {
+            return;
+        }
         let value = Value::Scalar(Scalar::cast(node.clone()).unwrap());
+        if scripted {
+            if !rules.iter().any(|rule| self.accepts_form(rule, &value)) {
+                self.invalid_value(rules, node.text_range().into());
+            }
+            return;
+        }
         let mut first = None;
         for rule in rules {
             let form = &resolve(self.rules, rule).value;

@@ -28,6 +28,7 @@ cargo run --bin pdx -- build --project ./my-mod
 Omit `--project` to search the current directory and its parents for the
 nearest `pdx.toml` or `descriptor.mod`. Both commands check plain game files in
 directories named by the selected rules, such as `common/technology/*.txt`,
+load `.txt` files in `common/scripted_variables/` and `common/inline_scripts/`,
 and read `src/mod.pdx` if present. Plain file discovery skips `src/`, `out/`,
 the build destination and directories whose names start with a dot. If neither
 an entry nor a plain game file exists, the command reports `missing-entry`
@@ -44,6 +45,19 @@ report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
 end. The `complete` field reports whether analysis finished. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
+
+### Scripted variables and inline math
+
+Files under `common/scripted_variables/` define global constants. An assignment
+such as `@cost = 2000` in another file overrides that name only in that file.
+Inline scripts use the caller's variables after parameter substitution. A
+top-level constant in `src/mod.pdx` stays in each generated script file.
+
+The checker applies field rules to resolved values, including numeric ranges.
+Inline math such as `@[ cost * 2 ]` accepts `+`, `-`, `*`, `/`, `%`, parentheses
+and absolute value bars. The escaped form `@\[ ... ]` also works. The checker
+defers unresolved parameters and reports missing variable names only in a
+complete project. The command-line checker has no vanilla facts yet.
 
 ## Select a rule revision
 
@@ -96,16 +110,21 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
-The runner extracts IDs, subtypes, complex enum members, script-set names and inline script paths once from vanilla
+The runner extracts IDs, subtypes, complex enum members, script-set names,
+global scripted variable forms and inline script paths once from vanilla
 and supplies them to all four mods. Acquisition of Technology also receives
 the facts of Ancient Cache of Technologies. The dependency contributes no
 baseline rows. The report includes the time to extract vanilla facts.
+For each mod it counts variable uses after expansion that only vanilla
+can resolve. Libraries supply each variable's name and, when known, its form
+(integer, float or other). Checks that need the exact value, such as a range,
+are deferred.
 
 The command parses `.txt` files under `common`, `events`, `flags`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one
-registry kind, how many match none, and how many definitions it found per
-kind. The report also counts distinct local members of each complex enum
+registry kind or supply global variables, how many match neither, and how many
+definitions it found per kind. The report also counts distinct local members of each complex enum
 after inline script expansion. The checker skips asset directories and checks
 membership only when the project or a library supplies members.
 The inline script report counts expansions (including nested calls),
@@ -150,8 +169,9 @@ change several references at once. The `flag-reader` family samples one
 reader per value set and edits the name before any `@` scope suffix.
 Setters in the project, vanilla or dependencies supply names. Reads and
 clears do not. Script parameters and saved event targets are deferred.
-Each family uses the same seed
-independently.
+The `scripted-variable` family samples one use per input, including names
+in inline math. It edits only the name, preserving the `@` and operators.
+Each family uses the same seed independently.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 

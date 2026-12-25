@@ -79,7 +79,7 @@ pub(super) fn collect(
     root: Root,
     map: Option<&super::Arc<super::inline::SourceMap>>,
 ) {
-    let mut matched = false;
+    let mut matched = super::variables::is_global_file(path);
     for kind in rules.kinds.values().filter(|kind| kind.matches_path(path)) {
         matched = true;
         if kind.type_per_file {
