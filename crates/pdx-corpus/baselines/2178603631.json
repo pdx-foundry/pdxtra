@@ -158,42 +158,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_effects/aot_helper_effects.txt",
-      "line": 109,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/aot_helper_effects.txt",
-      "line": 115,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "<resource>"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
-      "path": "common/scripted_effects/aot_situation_effects.txt",
-      "line": 2,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "float"
-        }
-      ],
-      "class": null,
-      "link": null
-    },
-    {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
       "line": 3100,
       "code": "duplicate-field",

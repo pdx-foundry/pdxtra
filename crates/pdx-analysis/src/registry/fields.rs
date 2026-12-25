@@ -53,6 +53,36 @@ enum KeyMatch {
     Known,
 }
 
+// Before expansion, "key $OP$ value" parses as three bare nodes.
+fn has_parameterized_operator(key: &SyntaxNode) -> bool {
+    let Some(op) = key.next_sibling().filter(|op| op.kind() == Kind::Scalar) else {
+        return false;
+    };
+    let text = op.to_string();
+    text.strip_prefix('$')
+        .and_then(|s| s.strip_suffix('$'))
+        .is_some_and(|name| !name.is_empty() && !name.contains('$'))
+        && op
+            .next_sibling()
+            .is_some_and(|value| matches!(value.kind(), Kind::Scalar | Kind::Block))
+}
+
+// An inline script can supply the fields that select a subtype.
+fn inline_subtype_field(node: &SyntaxNode, rules: &[Rule], name: &str) -> bool {
+    rules.iter().any(|rule| {
+        matches!(rule.key, Some(Expression::Subtype(_)))
+            && rule.children().iter().any(|field| {
+                field
+                    .literal_key()
+                    .is_some_and(|key| key.eq_ignore_ascii_case(name))
+            })
+    }) && node.children().filter_map(Entry::cast).any(|entry| {
+        entry
+            .key()
+            .is_some_and(|key| plain::text(key.syntax()) == "inline_script")
+    })
+}
+
 struct Field<'a> {
     rule: &'a Rule,
     alternatives: Vec<&'a Rule>,
@@ -444,6 +474,21 @@ impl<'r> Checker<'r> {
                 dynamic = true;
                 continue;
             }
+            if child.kind() == Kind::Scalar {
+                if has_parameterized_operator(&child) {
+                    let name = plain::text(&child);
+                    for field in &mut fields {
+                        if field
+                            .rule
+                            .literal_key()
+                            .is_some_and(|key| key.eq_ignore_ascii_case(&name))
+                        {
+                            field.possible += 1;
+                        }
+                    }
+                }
+                continue;
+            }
             let Some(entry) = Entry::cast(child) else {
                 continue;
             };
@@ -457,7 +502,25 @@ impl<'r> Checker<'r> {
                 dynamic = true;
                 continue;
             }
-            if values::deferred(&name) {
+            if name.starts_with('@') {
+                continue;
+            }
+            if let Some((prefix, tail)) = name.split_once('$')
+                && let Some((_, suffix)) = tail.rsplit_once('$')
+            {
+                // Expansion can supply one occurrence, but fixed text still
+                // rules out unrelated literal fields.
+                let prefix = prefix.to_ascii_lowercase();
+                let suffix = suffix.to_ascii_lowercase();
+                for field in &mut fields {
+                    if field.rule.literal_key().is_none_or(|key| {
+                        let key = key.to_ascii_lowercase();
+                        key.strip_prefix(&prefix)
+                            .is_some_and(|rest| rest.ends_with(&suffix))
+                    }) {
+                        field.possible += 1;
+                    }
+                }
                 continue;
             }
             let folded = name.to_ascii_lowercase();
@@ -510,7 +573,7 @@ impl<'r> Checker<'r> {
                 }
             };
             let Some(i) = index else {
-                if !open {
+                if !open && !inline_subtype_field(node, children, &name) {
                     self.out.push(Diagnostic {
                         code: Code::UnknownField,
                         severity: self.default,

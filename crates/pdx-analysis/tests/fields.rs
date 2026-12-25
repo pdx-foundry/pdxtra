@@ -69,6 +69,18 @@ fn custom(body: &str, fields: &str) -> Vec<Diagnostic> {
 }
 
 #[test]
+fn parameterized_keys_can_supply_local_requirements() {
+    assert!(custom("float = {}", "$WEIGHT$ = {}").is_empty());
+    assert!(custom("<test> = int", "$TYPE$_research = 1").is_empty());
+    let errors = custom("## cardinality = 2..inf\nfloat = {}", "$WEIGHT$ = {}");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::MissingField);
+    let errors = custom("required = int", "$TYPE$_research = 1");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::MissingField);
+}
+
+#[test]
 fn computed_keys_match_shapes_after_literals() {
     for key in ["<test>", "enum[x]", "scalar", "enum[x]_hull_mult"] {
         assert!(
@@ -475,4 +487,44 @@ fn mixed_effect_blocks_defer_scope_links_but_check_known_modifiers() {
         errors[0].arguments,
         [Argument::ExpectedForm("value_field".into())]
     );
+}
+
+#[test]
+fn parameterized_operator_can_supply_a_required_field() {
+    let fields = "value $RELATION$ $FINAL_VALUE$";
+    for incomplete in ["value", "value $OP$", "value wrong 2"] {
+        assert_eq!(
+            custom("value == int", incomplete)[0].code,
+            Code::MissingField
+        );
+    }
+    let errors = custom("value == int\nother = int", fields);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].arguments, [Argument::FieldName("other".into())]);
+}
+
+#[test]
+fn inline_scripts_can_select_a_subtype_in_either_order() {
+    let check_fields = |fields: &str| {
+        check(
+            "common/megastructures/test.txt",
+            &format!("example = {{ {fields} }}"),
+            pdx_rules::bundled(),
+        )
+        .into_iter()
+        .filter(|d| d.code == Code::UnknownField)
+        .collect::<Vec<_>>()
+    };
+    for fields in [
+        "inline_script = x show_prereqs = yes",
+        "show_prereqs = yes inline_script = x",
+    ] {
+        let errors = check_fields(&format!("{fields} unrelated = yes"));
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].arguments,
+            [Argument::FieldName("unrelated".into())]
+        );
+    }
+    assert_eq!(check_fields("show_prereqs = yes").len(), 1);
 }
