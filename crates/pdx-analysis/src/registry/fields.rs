@@ -5,7 +5,7 @@ use super::{Definitions, Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) fn check(
     definitions: &Definitions,
@@ -16,6 +16,7 @@ pub(crate) fn check(
     mut sites: Option<&mut Vec<crate::ResolvedReference>>,
 ) {
     let aliases = alias_index(rules);
+    let links = Links::new(rules);
     let local = index(rules, definitions, complete);
     let indexes: Vec<_> = std::iter::once(&local)
         .chain(libraries.iter().map(|facts| &facts.ids))
@@ -29,6 +30,7 @@ pub(crate) fn check(
             let mut checker = Checker {
                 item,
                 aliases: &aliases,
+                links: &links,
                 out,
                 sites: sites.as_deref_mut(),
                 rules,
@@ -170,7 +172,52 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
     rule
 }
 
+struct Links {
+    names: BTreeSet<String>,
+    prefixes: Vec<String>,
+}
+
+impl Links {
+    fn new(rules: &Rules) -> Self {
+        let mut names = BTreeSet::new();
+        // The shared plugin core supplies event_target: and hidden: separately
+        // from the game config. Hidden wraps another scope link.
+        let mut prefixes = vec!["event_target:".to_owned()];
+        for link in rules.tables.get("links").into_iter().flatten() {
+            if let Some(name) = link.literal_key() {
+                names.insert(name.to_ascii_lowercase());
+            }
+            for field in link.children() {
+                if field.literal_key() == Some("prefix")
+                    && let Some(prefix) = field.literal_value()
+                    && !prefix.is_empty()
+                {
+                    prefixes.push(prefix.to_ascii_lowercase());
+                }
+            }
+        }
+        Self { names, prefixes }
+    }
+
+    fn matches(&self, folded: &str) -> bool {
+        let folded = folded.strip_prefix("hidden:").unwrap_or(folded);
+        let folded = folded.strip_suffix('?').unwrap_or(folded);
+        folded.split('.').all(|part| {
+            !part.is_empty()
+                && (self.names.contains(part)
+                    || ["this", "root", "prev", "from"]
+                        .iter()
+                        .any(|word| part.trim_start_matches(word).is_empty())
+                    || self
+                        .prefixes
+                        .iter()
+                        .any(|prefix| part.strip_prefix(prefix).is_some_and(|id| !id.is_empty())))
+        })
+    }
+}
+
 struct Checker<'a> {
+    links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     rules: &'a Rules,
@@ -626,7 +673,15 @@ impl<'r> Checker<'r> {
                 }
             };
             let Some(i) = index else {
-                if !open && !inline_subtype_field(node, children, &name) {
+                if self.complete
+                    && let Some(&category) = categories
+                        .iter()
+                        .find(|c| matches!(**c, "trigger" | "effect"))
+                {
+                    if !self.links.matches(&folded) {
+                        self.scripted_call(category, &name, key.syntax());
+                    }
+                } else if !open && !inline_subtype_field(node, children, &name) {
                     self.report(
                         span,
                         Code::UnknownField,

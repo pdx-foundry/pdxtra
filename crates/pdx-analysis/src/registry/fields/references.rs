@@ -192,12 +192,42 @@ impl Checker<'_> {
         if !self.checks_kind(name) {
             return None;
         }
+        self.lookup(name, subtype.as_deref(), id, start, None)
+    }
+
+    pub(super) fn scripted_call(&mut self, category: &str, id: &str, node: &SyntaxNode) {
+        let name = if category == "trigger" {
+            "scripted_trigger"
+        } else {
+            "scripted_effect"
+        };
+        let start =
+            usize::from(node.text_range().start()) + usize::from(node.to_string().starts_with('"'));
+        if let Some(error) = self.lookup(name, None, id, start, Some(category)) {
+            self.report(
+                error.span,
+                Code::UnknownReference,
+                crate::Severity::Error,
+                error.arguments,
+                vec![],
+            );
+        }
+    }
+
+    fn lookup(
+        &mut self,
+        name: &str,
+        subtype: Option<&str>,
+        id: &str,
+        start: usize,
+        category: Option<&str>,
+    ) -> Option<Missing> {
         let expected = || {
             subtype
                 .as_ref()
-                .map_or_else(|| name.clone(), |s| format!("{name}.{s}"))
+                .map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
         };
-        if self.known(name, subtype.as_deref(), id) {
+        if self.known(name, subtype, id) {
             if let Some(sites) = &mut self.sites {
                 sites.push(crate::ResolvedReference {
                     expected: expected(),
@@ -212,9 +242,15 @@ impl Checker<'_> {
             .indexes
             .iter()
             .flat_map(|index| index.iter())
-            .filter(|(other, ids)| *other != name && ids.contains_key(id))
+            .filter(|(other, ids)| other.as_str() != name && ids.contains_key(id))
             .map(|(kind, _)| kind)
-            .min()
+            .min_by_key(|kind| {
+                (
+                    category.is_some()
+                        && !matches!(kind.as_str(), "scripted_trigger" | "scripted_effect"),
+                    *kind,
+                )
+            })
         {
             arguments.push(Argument::ActualKind(other.clone()));
         }
@@ -224,9 +260,15 @@ impl Checker<'_> {
             .filter_map(|index| index.get(name))
             .flat_map(|ids| ids.keys())
             .filter(|candidate| {
-                candidate.len().abs_diff(id.len()) <= 2
-                    && self.known(name, subtype.as_deref(), candidate)
+                candidate.len().abs_diff(id.len()) <= 2 && self.known(name, subtype, candidate)
             })
+            .chain(
+                category
+                    .and_then(|c| self.aliases.get(c))
+                    .into_iter()
+                    .flat_map(|aliases| aliases.literal.keys())
+                    .filter(|candidate| candidate.len().abs_diff(id.len()) <= 2),
+            )
             .map(|candidate| (strsim::levenshtein(id, candidate), candidate))
             .filter(|(distance, _)| *distance <= 2)
             .min()

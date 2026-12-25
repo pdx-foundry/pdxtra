@@ -112,15 +112,28 @@ fn project(db: &Database, files: Vec<File>) -> Project {
 
 pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
     let start = Instant::now();
-    let sites = select(references(db, p), seed);
-    let count = sites.len();
+    // Keep the reference sample stable when adding scripted call sites.
+    let (calls, other) = references(db, p)
+        .into_iter()
+        .partition(|site| matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect"));
+    let sites = select(other, seed);
+    let calls = select(calls, seed);
+    let count = sites.len() + calls.len();
     let passed = check(db, p, input.id, "reference", Code::UnknownReference, sites);
+    let calls_passed = check(
+        db,
+        p,
+        input.id,
+        "scripted-call",
+        Code::UnknownReference,
+        calls,
+    );
     println!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
     );
-    passed
+    passed && calls_passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
@@ -268,6 +281,28 @@ mod tests {
     fn fixture(db: &Database, ids: &str) -> Project {
         let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
         project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn scripted_calls_mutate_the_key_in_each_category() {
+        let mut db = Database::default();
+        let source = "test_call: scripted_trigger = { test_call = yes }
+                      test_call: scripted_effect = { test_call = { arg = yes } }";
+        let file = File::new(&db, "src/mod.pdx".into(), source.into());
+        let p = project(&db, vec![file]);
+        let sites = select(references(&db, p), 81);
+        assert_eq!(sites.len(), 2);
+        assert_eq!(sites[0].kind, "scripted_effect");
+        assert_eq!(sites[1].kind, "scripted_trigger");
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scripted-call",
+            Code::UnknownReference,
+            sites
+        ));
+        assert_eq!(file.text(&db).as_ref(), source);
     }
 
     #[test]

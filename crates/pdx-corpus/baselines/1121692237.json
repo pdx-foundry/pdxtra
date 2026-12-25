@@ -101,6 +101,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/colony_automation_exceptions/giga_frameworld_exceptions.txt",
+      "line": 11,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/component_templates/bulk_matter_components.txt",
       "line": 13,
       "code": "unknown-field",
@@ -320,6 +335,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
+      "path": "common/decisions/giga_decisions.txt",
+      "line": 1310,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "resettle_pop"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/decisions/giga_elysium_ai_helpers.txt",
       "line": 172,
       "code": "unknown-reference",
@@ -492,6 +522,21 @@
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2047,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
       "line": 2054,
       "code": "duplicate-field",
       "arguments": [
@@ -501,6 +546,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2057,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -516,6 +576,21 @@
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2072,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
       "line": 2084,
       "code": "duplicate-field",
       "arguments": [
@@ -525,6 +600,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2087,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -540,6 +630,21 @@
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2177,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
       "line": 2184,
       "code": "duplicate-field",
       "arguments": [
@@ -549,6 +654,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2187,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -564,6 +684,21 @@
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2202,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
       "line": 2214,
       "code": "duplicate-field",
       "arguments": [
@@ -573,6 +708,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-115"
+    },
+    {
+      "path": "common/districts/giga_frameworld_districts.txt",
+      "line": 2217,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_unemployed_pop_of_category"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
       "path": "common/districts/giga_frameworld_districts.txt",
@@ -1286,6 +1436,36 @@
         },
         {
           "expected-kind": "section_template"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/giga_elysium_capital_modifiers.txt",
+      "line": 139,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "num_organic_pops_per_year"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/giga_elysium_capital_modifiers.txt",
+      "line": 151,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "num_organic_pops_per_year"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -3565,6 +3745,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-106"
     },
     {
+      "path": "common/script_values/giga_elysium_values.txt",
+      "line": 306,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_refinery_designation"
+        },
+        {
+          "expected-kind": "scripted_trigger"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/scripted_actions/zz_gigas_scripted_action_overwrites.txt",
       "line": 116,
       "code": "unknown-reference",
@@ -3589,6 +3784,21 @@
         },
         {
           "expected-kind": "trait.species_trait"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_effects/giga_biotrophy_scaling.txt",
+      "line": 64,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "has_job"
+        },
+        {
+          "expected-kind": "scripted_trigger"
         }
       ],
       "class": "unresolved",
@@ -4212,6 +4422,21 @@
     },
     {
       "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_p_purple_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
       "line": 121,
       "code": "unknown-reference",
       "arguments": [
@@ -4223,6 +4448,21 @@
         },
         {
           "suggested-id": "pc_a_star"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 126,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_p_green_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
         }
       ],
       "class": "unresolved",
@@ -4248,6 +4488,216 @@
     },
     {
       "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 235,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_p_red_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 352,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_lbv_blue_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 488,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_lbv_green_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 624,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_lbv_red_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 752,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_red_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 869,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_red_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 992,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_orange_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1109,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_orange_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1232,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_white_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1349,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_tt_white_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1476,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_w_azure_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1556,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_w_red_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1636,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_w_green_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1716,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_w_purple_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
       "line": 1787,
       "code": "unknown-reference",
       "arguments": [
@@ -4256,6 +4706,36 @@
         },
         {
           "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1979,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_microquasar_1_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 1980,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_microquasar_1_accreation"
+        },
+        {
+          "expected-kind": "scripted_effect"
         }
       ],
       "class": "unresolved",
@@ -4293,6 +4773,36 @@
     },
     {
       "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2128,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_microquasar_2_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2129,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_microquasar_2_accreation"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
       "line": 2134,
       "code": "unknown-reference",
       "arguments": [
@@ -4323,6 +4833,66 @@
     },
     {
       "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2265,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_collapsar_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2465,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_protostar_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2511,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_magnetar_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2620,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_ae_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
       "line": 2736,
       "code": "unknown-reference",
       "arguments": [
@@ -4338,6 +4908,21 @@
     },
     {
       "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2742,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_nova_1_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
       "line": 2869,
       "code": "unknown-reference",
       "arguments": [
@@ -4346,6 +4931,21 @@
         },
         {
           "expected-kind": "planet_class"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/solar_system_initializers/giga_ehof_create.txt",
+      "line": 2875,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "create_nova_2_space"
+        },
+        {
+          "expected-kind": "scripted_effect"
         }
       ],
       "class": "unresolved",
