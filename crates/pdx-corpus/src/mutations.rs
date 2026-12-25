@@ -652,9 +652,10 @@ mod tests {
     #[test]
     fn a_variable_argument_used_in_a_longer_name_is_not_an_isolated_edit() {
         let db = Database::default();
-        for (argument, script) in [
-            ("level", "cost = @$X$ weight = @other_$X$"),
-            ("@level", "cost = $X$ weight = $X$_extra"),
+        // The game inserts the value of @level, so $X$_extra names no variable.
+        for (argument, script, resolved) in [
+            ("level", "cost = @$X$ weight = @other_$X$", 2),
+            ("@level", "cost = $X$ weight = $X$_extra", 1),
         ] {
             for target in ["outer", "fields"] {
                 let source = format!(
@@ -671,8 +672,9 @@ mod tests {
                 ]
                 .map(|(path, text)| File::new(&db, path.into(), text.into()));
                 let p = project(&db, files.to_vec());
-                assert_eq!(resolved_references(&db, p).len(), 2);
-                assert!(references(&db, p).is_empty(), "{source}");
+                assert_eq!(resolved_references(&db, p).len(), resolved);
+                let isolated = usize::from(resolved == 1);
+                assert_eq!(references(&db, p).len(), isolated, "{source}");
             }
         }
     }

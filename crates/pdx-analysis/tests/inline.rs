@@ -229,3 +229,113 @@ fn branching_cycle_cannot_exhaust_the_next_calls_budget() {
     assert!(defs.inline.work_limit > 0);
     assert!(defs.index["technology"].contains_key("tech_after"));
 }
+
+// Stellaris 4.6 evaluates an unquoted math or variable argument first.
+#[test]
+fn math_arguments_are_evaluated_before_substitution() {
+    let db = Database::default();
+    let cases = [
+        ("n = 2", "cost = @[ $n$ * 3 ]", "cost = @[ 2 * 3 ]"),
+        ("n = @[ 1 + 1 ]", "cost = @[ $n$ * 3 ]", "cost = @[ 2 * 3 ]"),
+        ("n = @[ 1 + 1 ]", "cost = $n$", "cost = 2"),
+        (
+            "n = @[ 1 + @rate ]",
+            "cost = @[ $n$ * 3 ]",
+            "cost = @[ ( 1 + @rate ) * 3 ]",
+        ),
+        ("n = @[ 1 + @rate ]", "cost = $n$", "cost = @[ 1 + @rate ]"),
+        (
+            "n = @[ 1 / 2 ]",
+            "cost = value:x|A|$n$|",
+            "cost = value:x|A|0.5|",
+        ),
+        (
+            "n = @[ @rate ]",
+            "cost = value:x|A|$n$|",
+            "cost = value:x|A|$n$|",
+        ),
+        (
+            "n = @[ 1 + 1 ]",
+            "inline_script = { script = inner m = @[ $n$ + 1 ] }",
+            "inner = 3",
+        ),
+        (
+            "n = @[ (1*1)/(1*1+1) + 0.5 ]",
+            "inline_script = { script = case_$n$ }",
+            "found = one",
+        ),
+        (
+            "n = @mode",
+            "triggered_$n$_modifier = {}",
+            "triggered_$n$_modifier",
+        ),
+        ("n = @mode", "cost = $n$", "cost = @mode"),
+        // Quoted text is pasted unchanged.
+        ("n = \"@[ 1 + 1 ]\"", "cost = $n$", "cost = @[ 1 + 1 ]"),
+    ];
+    for (argument, body, expected) in cases {
+        let caller = format!("tech_a = {{ inline_script = {{ script = outer {argument} }} }}");
+        let p = project(
+            &db,
+            &[
+                (CALLER, &caller),
+                ("common/inline_scripts/outer.txt", body),
+                ("common/inline_scripts/inner.txt", "inner = $m$"),
+                ("common/inline_scripts/case_1.txt", "found = one"),
+            ],
+        );
+        let definitions = definitions(&db, p);
+        let text = definitions.index["technology"]["tech_a"][0]
+            .syntax()
+            .to_string();
+        assert!(text.contains(expected), "{argument} | {body} | {text}");
+        assert!(definitions.diagnostics.is_empty(), "{argument} | {body}");
+    }
+}
+
+#[test]
+fn a_name_in_a_math_argument_keeps_its_source() {
+    let mut db = Database::default();
+    let caller = "tech_a = { inline_script = { script = outer n = @[ 1 + @missing ] } }";
+    let p = project(
+        &db,
+        &[
+            (CALLER, caller),
+            ("common/inline_scripts/outer.txt", "cost = @[ $n$ * 3 ]"),
+        ],
+    );
+    p.set_complete(&mut db).to(true);
+    let error = diagnostics(&db, p)
+        .iter()
+        .find(|d| d.arguments.contains(&Argument::Id("missing".into())))
+        .unwrap();
+    let places: Vec<_> = std::iter::once(&error.location)
+        .chain(&error.related)
+        .collect();
+    assert!(
+        places.iter().any(|l| l.path.to_str() == Some(CALLER)),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn a_counted_loop_can_nest_hundreds_of_calls() {
+    let db = Database::default();
+    // The result is 1 for any positive count and 0 for 0.
+    let step = "tech_$n$ = {} inline_script = { script = pick v = @[ ($n$ - 1) / ($n$ - 1 + 0.001) + 0.1 - (($n$ - 1) / ($n$ - 1 + 0.001) + 0.1) % 1 ] n = @[ $n$ - 1 ] }";
+    let p = project(
+        &db,
+        &[
+            (CALLER, "inline_script = { script = case_1 n = 200 }"),
+            (
+                "common/inline_scripts/pick.txt",
+                "inline_script = { script = case_$v$ n = $n$ }",
+            ),
+            ("common/inline_scripts/case_1.txt", step),
+            ("common/inline_scripts/case_0.txt", ""),
+        ],
+    );
+    let definitions = definitions(&db, p);
+    assert_eq!(definitions.index["technology"].len(), 200);
+    assert_eq!(definitions.inline.depth_limit, 0);
+}

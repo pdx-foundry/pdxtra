@@ -1,4 +1,4 @@
-use super::{ExpansionFrame, Origin, plain};
+use super::{ExpansionFrame, Origin, plain, variables};
 use crate::{Code, Diagnostic, File, Location, Project, Severity};
 use pdxscript::script::{
     Mode, parse_syntax,
@@ -7,13 +7,54 @@ use pdxscript::script::{
 use salsa::Database;
 use std::{collections::BTreeMap, ops::Range, path::Path};
 
-const MAX_DEPTH: usize = 16;
+// Valid scripts recurse once or more per generated item. Stellaris 4.6.1 loads
+// Gigastructural Engineering, which nests more than 512 calls for its largest
+// design. A debug build overflows a 2 MB thread stack at 1024.
+const MAX_DEPTH: usize = 512;
 // Bound branching recursion independently for each call in a project file.
 const MAX_EXPANSIONS: usize = 4096;
 
 struct Argument {
     text: String,
     source: Option<ArgumentSource>,
+    // An unquoted @[ ] argument. The game inserts its result, not its text.
+    math: bool,
+    // An unquoted @name argument. The game inserts its value, which is not
+    // known during expansion.
+    variable: bool,
+}
+
+impl Argument {
+    /// The replacement for a parameter, or None if the result is unknown and
+    /// the parameter supplies only part of a longer word.
+    fn value(
+        &self,
+        inside_math: bool,
+        whole_word: bool,
+    ) -> Option<(String, Option<ArgumentSource>)> {
+        if self.math {
+            if let Some(number) = variables::constant_math(&self.text) {
+                return Some((number, None));
+            }
+            if inside_math {
+                // Variables resolve later, in the expanded file. Parentheses
+                // keep the order of evaluation. "@[" becomes "(".
+                let body = &self.text[2..self.text.len() - 1];
+                let source = self.source.clone().map(|mut source| {
+                    source.location.range.start += 1;
+                    source
+                });
+                return Some((format!("({body})"), source));
+            }
+            if !whole_word {
+                return None;
+            }
+        }
+        if self.variable && !inside_math && !whole_word {
+            return None;
+        }
+        Some((self.text.clone(), self.source.clone()))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -220,6 +261,15 @@ impl Expanded {
     }
 }
 
+fn in_word(c: char) -> bool {
+    !(c.is_whitespace() || matches!(c, '=' | '{' | '}' | '<' | '>' | '!' | '"' | '[' | ']'))
+}
+
+fn ends_inside_math(text: &str) -> bool {
+    let start = text.rfind("@[").max(text.rfind(r"@\["));
+    start.is_some_and(|start| !text[start..].contains(']'))
+}
+
 // Operate on text: an argument can supply an operator or several entries.
 fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
     let mut result = Expanded::default();
@@ -232,6 +282,7 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
     let mut regions = Vec::new();
     let mut active = true;
     let mut quoted = false;
+    let mut quote = 0;
     let mut math_depth = 0;
     while cursor < source.len() {
         let rest = &source[cursor..];
@@ -290,10 +341,17 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
             && let Some(value) = args.get(&after[..end])
         {
             let input = cursor..cursor + end + 2;
-            if quoted && value.text.contains('"') {
-                let text = value.text.replace('"', r#"\""#);
-                let original = value
-                    .source
+            let whole_word = !source[..input.start].ends_with(in_word)
+                && !source[input.end..].starts_with(in_word);
+            let inside_math =
+                math_depth > 0 || (quoted && ends_inside_math(&source[quote..cursor]));
+            let Some((text, origin)) = value.value(inside_math, whole_word) else {
+                cursor += end + 2;
+                continue;
+            };
+            if quoted && text.contains('"') {
+                let text = text.replace('"', r#"\""#);
+                let original = origin
                     .as_ref()
                     .filter(|arg| arg.location.range.len() == text.len())
                     .map(|arg| {
@@ -304,18 +362,14 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
                     });
                 result.replace(source, input, &text, original);
             } else {
-                result.replace(
-                    source,
-                    input,
-                    &value.text,
-                    value.source.clone().map(Replacement::Argument),
-                );
+                result.replace(source, input, &text, origin.map(Replacement::Argument));
             }
             cursor += end + 2;
             continue;
         }
         if rest.starts_with('"') {
             quoted = !quoted;
+            quote = cursor;
         }
         cursor += rest.chars().next().unwrap().len_utf8();
     }
@@ -326,6 +380,8 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
 fn argument(value: Value, map: &SourceMap) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
+    let math = raw.starts_with("@[") && raw.ends_with(']');
+    let variable = raw.starts_with('@') && !raw.contains('[');
     let mut escapes = Vec::new();
     let text = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
         Some(inner) => {
@@ -352,7 +408,12 @@ fn argument(value: Value, map: &SourceMap) -> Argument {
         literal.then(|| map.original(range))
     };
     let source = location.map(|location| ArgumentSource { location, escapes });
-    Argument { text, source }
+    Argument {
+        text,
+        source,
+        math,
+        variable,
+    }
 }
 
 fn arguments(entry: &Entry, map: &SourceMap) -> Option<(String, Arguments)> {

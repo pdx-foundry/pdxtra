@@ -143,7 +143,7 @@ distinct source sites expanded at least once, unresolved calls by reason,
 and definitions inserted by calls. Only scripts in the current project
 under `common/inline_scripts` can expand. The report counts calls to
 scripts known only by their external paths separately from missing scripts.
-A call can expand up to 16
+A call can expand up to 512
 levels deep and perform up to 4,096 expansions including nested calls.
 Unresolved calls keep their enclosing block uncertain for required fields.
 
