@@ -90,6 +90,18 @@ impl Expression {
     }
 }
 
+/// The result of a math expression that uses only numbers.
+pub(super) fn constant_math(text: &str) -> Option<String> {
+    let expression = Expression {
+        start: 0,
+        text: text.into(),
+    };
+    match expression.evaluate(|_, _| Resolved::Deferred) {
+        Resolved::Literal(number) => Some(number),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Declaration {
     name_start: usize,

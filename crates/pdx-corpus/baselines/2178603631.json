@@ -966,14 +966,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
-      "path": "common/inline_scripts/generic_parts/parts/aot_switch.txt",
-      "line": 6,
-      "code": "invalid-token",
-      "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
-    },
-    {
       "path": "common/inline_scripts/jobs/zones/aot_technicians.txt",
       "line": 186,
       "code": "unknown-reference",
