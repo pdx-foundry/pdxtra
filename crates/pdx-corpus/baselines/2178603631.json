@@ -2783,8 +2783,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/star_classes/aot_starclasses.txt",
@@ -2795,8 +2795,8 @@
           "field-name": "arkship_picture"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/starbase_types/aot_starbase_types.txt",
