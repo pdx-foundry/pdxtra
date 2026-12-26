@@ -716,3 +716,68 @@ fn scope_only_breaks_ties_between_valid_forms() {
     let compatible = body.replace("second", "first");
     assert!(custom(&compatible, "wrapper = { foo = { first = 1 } }").is_empty());
 }
+
+#[test]
+fn scope_alias_layers_apply_in_order() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} }
+        single_alias[trigger_clause] = { alias_name[trigger] = alias_match_left[trigger] }
+        ## push_scope = planet
+        single_alias[places] = single_alias_right[trigger_clause]
+        ## replace_scope = { this = fleet }
+        single_alias[fleets] = single_alias_right[places]
+        ## scopes = planet
+        alias[trigger:planet_only] = bool
+        ## scopes = fleet
+        alias[trigger:fleet_only] = bool
+        ## push_scope = country
+        test = { potential = single_alias_right[fleets] }
+    "#,
+    )])
+    .unwrap();
+    let errors = check(
+        "mod.pdx",
+        "a: test = { potential = { planet_only = yes prev = { fleet_only = yes } } }",
+        rules.into(),
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
+#[test]
+fn scope_initial_root_and_severity_follow_rules() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = { severity = warning } }
+        single_alias[trigger_clause] = { alias_name[trigger] = alias_match_left[trigger] }
+        ## scopes = planet
+        alias[trigger:planet_only] = bool
+        ## severity = info
+        ## scopes = planet
+        alias[trigger:advice] = bool
+        ## replace_scopes = { this = country }
+        test = {
+            ## replace_scopes = { this = planet }
+            potential = single_alias_right[trigger_clause]
+        }
+    "#,
+    )])
+    .unwrap();
+    let errors = check(
+        "mod.pdx",
+        "a: test = { potential = { root = { planet_only = yes advice = yes } } }",
+        rules.into(),
+    );
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].severity, Severity::Warning);
+    assert_eq!(errors[1].severity, Severity::Info);
+    for error in errors {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType("country".into()))
+        );
+    }
+}

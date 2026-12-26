@@ -118,7 +118,16 @@ pub(super) fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
 
 // Only chains that consume no syntax can cycle. Block recursion descends
 // into a child entry, so it starts a fresh chain.
-fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
+fn resolve<'a>(rules: &'a Rules, rule: &'a Rule) -> &'a Rule {
+    resolve_with(rules, rule, |_| {})
+}
+
+fn resolve_with<'a>(
+    rules: &'a Rules,
+    mut rule: &'a Rule,
+    mut visit: impl FnMut(&Rule),
+) -> &'a Rule {
+    visit(rule);
     for _ in 0..rules.single_aliases.len() {
         let RuleValue::Scalar(Expression::SingleAliasRight(name)) = &rule.value else {
             break;
@@ -127,6 +136,7 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
             break;
         };
         rule = next;
+        visit(rule);
     }
     rule
 }
@@ -462,11 +472,19 @@ impl<'r> Checker<'r> {
             if let RuleOption::Scopes(expected) = option
                 && self.scope.this.ty.mismatch(&self.rules.scopes, expected)
             {
-                self.mismatch(span.clone(), name, expected, self.scope.this.clone());
+                self.mismatch(
+                    span.clone(),
+                    name,
+                    expected,
+                    self.scope.this.clone(),
+                    self.severity(rule, false),
+                );
             }
         }
-        let body = resolve(self.rules, rule);
-        if !matches!(body.value, RuleValue::Block(_)) {
+        if !matches!(
+            rule.value,
+            RuleValue::Block(_) | RuleValue::Scalar(Expression::SingleAliasRight(_))
+        ) {
             return;
         }
         let outer = self.scope.clone();
@@ -475,24 +493,36 @@ impl<'r> Checker<'r> {
             Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
         ) && let Some(steps) = crate::scope::parse(&self.rules.scopes, name)
         {
-            self.push_expression(&steps, span.clone());
+            self.push_expression(&steps, span.clone(), self.severity(rule, false));
         }
-        self.scope
-            .apply(&self.rules.scopes, &rule.options, rule.into(), false);
-        if !std::ptr::eq(rule, body) {
-            self.scope
-                .apply(&self.rules.scopes, &body.options, body.into(), false);
-        }
+        let body = self.scoped_body(rule);
         self.entry(entry, body);
         self.scope = outer;
     }
 
-    fn mismatch(&mut self, span: Span, name: &str, expected: &[String], found: crate::scope::Slot) {
+    fn scoped_body<'a>(&mut self, rule: &'a Rule) -> &'a Rule
+    where
+        'r: 'a,
+    {
+        resolve_with(self.rules, rule, |layer| {
+            self.scope
+                .apply(&self.rules.scopes, &layer.options, layer.into(), false);
+        })
+    }
+
+    fn mismatch(
+        &mut self,
+        span: Span,
+        name: &str,
+        expected: &[String],
+        found: crate::scope::Slot,
+        severity: Severity,
+    ) {
         let crate::scope::ScopeType::Types(types) = found.ty else {
             return;
         };
         self.out.push(Problem {
-            severity: Severity::Error,
+            severity,
             details: Details::Scope {
                 span,
                 arguments: vec![
@@ -505,12 +535,17 @@ impl<'r> Checker<'r> {
         });
     }
 
-    fn push_expression(&mut self, steps: &[crate::scope::Step<'_>], span: Span) {
+    fn push_expression(
+        &mut self,
+        steps: &[crate::scope::Step<'_>],
+        span: Span,
+        severity: Severity,
+    ) {
         let slot = self
             .scope
             .evaluate(&self.rules.scopes, steps)
             .unwrap_or_else(|(name, link, found)| {
-                self.mismatch(span, name, &link.input_scopes, found);
+                self.mismatch(span, name, &link.input_scopes, found, severity);
                 Default::default()
             });
         self.scope.push(slot);
@@ -524,7 +559,6 @@ impl<'r> Checker<'r> {
         span: Span,
     ) {
         let outer = self.scope.clone();
-        self.push_expression(steps, span.clone());
         let clause = self
             .aliases
             .get(category)
@@ -534,9 +568,12 @@ impl<'r> Checker<'r> {
                     .iter()
                     .find(|(key, _)| matches!(key, Expression::ScopeField))
             })
-            .map(|(_, rule)| resolve(self.rules, rule))
+            .map(|(_, rule)| *rule)
             .or_else(|| self.rules.single_aliases.get(&format!("{category}_clause")));
+        let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
+        self.push_expression(steps, span.clone(), severity);
         if let Some(clause) = clause {
+            let clause = self.scoped_body(clause);
             // Preserve name collection under links without adding unrelated field diagnostics.
             let start = self.out.len();
             let sites = self.sites.take();

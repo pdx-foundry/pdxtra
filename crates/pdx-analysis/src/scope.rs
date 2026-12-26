@@ -171,6 +171,11 @@ impl Context {
                     }
                 }
                 RuleOption::ReplaceScopes(pairs) | RuleOption::ReplaceScope(pairs) => {
+                    let inherit_root = initial
+                        && self.root.source.is_none()
+                        && !pairs
+                            .iter()
+                            .any(|(key, _)| key.eq_ignore_ascii_case("root"));
                     for (key, name) in pairs {
                         let slot = match name.as_str() {
                             "root" => self.root.clone(),
@@ -178,7 +183,12 @@ impl Context {
                             _ => Slot::named(tables, name, source.clone()),
                         };
                         match key.to_ascii_lowercase().as_str() {
-                            "this" => self.this = slot,
+                            "this" => {
+                                if inherit_root {
+                                    self.root = slot.clone();
+                                }
+                                self.this = slot;
+                            }
                             "root" => self.root = slot,
                             key if !key.is_empty() && key.trim_start_matches("from").is_empty() => {
                                 replace(&mut self.from, key.len() / 4, slot)
