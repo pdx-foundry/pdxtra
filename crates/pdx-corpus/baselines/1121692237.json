@@ -877,8 +877,8 @@
           "field-name": "capital_tier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/giga_corrona_buildings.txt",
@@ -1129,8 +1129,8 @@
           "field-name": "capital_tier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_flusion_button_effects.txt",
