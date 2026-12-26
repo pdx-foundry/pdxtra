@@ -41,16 +41,25 @@ pub enum Step<'a> {
     Root,
     Prev(usize),
     From(usize),
-    EventTarget,
+    EventTarget(String),
     Link(&'a str, &'a Link),
 }
 
+pub(crate) fn target_name(step: &str) -> Option<&str> {
+    let (prefix, tail) = step.split_once(':')?;
+    let name = tail.split('@').next()?.trim_end_matches('?');
+    (prefix.eq_ignore_ascii_case("event_target") && !name.is_empty()).then_some(name)
+}
+
 pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
-    let folded = text.to_ascii_lowercase();
-    let text = folded.strip_prefix("hidden:").unwrap_or(&folded);
+    let text = match text.split_once(':') {
+        Some((prefix, rest)) if prefix.eq_ignore_ascii_case("hidden") => rest,
+        _ => text,
+    };
     let text = text.strip_suffix('?').unwrap_or(text);
     let mut steps = Vec::new();
-    for part in text.split('.') {
+    let folded = text.to_ascii_lowercase();
+    for (part, spelling) in folded.split('.').zip(text.split('.')) {
         let step = match part {
             "" => return None,
             "this" => Step::This,
@@ -58,13 +67,11 @@ pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
             s if s.trim_start_matches("prev").is_empty() => Step::Prev(s.len() / 4),
             s if s.trim_start_matches("from").is_empty() => Step::From(s.len() / 4),
             // The shared plugin core supplies this prefix separately from the game.
-            s if s
-                .strip_prefix("event_target:")
-                .is_some_and(|id| !id.is_empty()) =>
-            {
-                Step::EventTarget
-            }
             _ => {
+                if let Some(name) = target_name(spelling) {
+                    steps.push(Step::EventTarget(name.into()));
+                    continue;
+                }
                 let key = tables.prefixed_link(part).unwrap_or(part);
                 let (name, link) = tables.links.get_key_value(key)?;
                 Step::Link(name, link)
@@ -310,13 +317,14 @@ impl Context {
         tables: &ScopeTables,
         steps: &[Step<'a>],
     ) -> (Slot, Vec<LinkError<'a>>) {
-        self.evaluate_links(tables, steps, |_, _| {})
+        self.evaluate_links(tables, steps, None, |_, _| {})
     }
 
     pub fn evaluate_links<'a>(
         &self,
         tables: &ScopeTables,
         steps: &[Step<'a>],
+        targets: Option<&std::collections::BTreeMap<String, ScopeType>>,
         mut visit: impl FnMut(&Slot, &Link),
     ) -> (Slot, Vec<LinkError<'a>>) {
         let mut errors = Vec::new();
@@ -327,7 +335,13 @@ impl Context {
                 Step::Root => self.root.clone(),
                 Step::From(n) => self.slot(ScopeSlot::From(*n)),
                 Step::Prev(n) => self.slot(ScopeSlot::Prev(*n)),
-                Step::EventTarget => Slot::default(),
+                Step::EventTarget(name) => Slot {
+                    ty: targets
+                        .and_then(|t| t.get(name))
+                        .cloned()
+                        .unwrap_or_default(),
+                    ..Default::default()
+                },
                 Step::Link(name, link) => {
                     visit(&current, link);
                     if let Some(found) = current.rejected(tables, &link.input_scopes) {

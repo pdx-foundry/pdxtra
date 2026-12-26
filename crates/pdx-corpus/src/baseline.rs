@@ -438,6 +438,10 @@ pub fn check(
     analyze(scan, project);
     if project.vanilla(&scan.db).is_some() {
         println!(
+            "Event target reads resolved only by vanilla | {}",
+            pdx_analysis::vanilla_target_uses(&scan.db, project)
+        );
+        println!(
             "Scripted variable uses resolved only by vanilla | {}",
             pdx_analysis::vanilla_scripted_variable_uses(&scan.db, project)
         );

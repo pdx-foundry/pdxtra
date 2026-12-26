@@ -4713,6 +4713,21 @@
       "link": null
     },
     {
+      "path": "events/aot_phanon_digitizer_events.txt",
+      "line": 43,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "showered_planet"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
       "path": "events/aot_planetary_shields.txt",
       "line": 49,
       "code": "unknown-reference",

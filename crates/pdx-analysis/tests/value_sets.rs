@@ -386,3 +386,107 @@ fn a_mod_can_read_game_names_with_its_own_and_vanilla_definitions() {
         .collect();
     assert_eq!(names, ["local_spent_enrgy"]);
 }
+
+#[test]
+fn saved_target_reads_use_only_unanimous_known_scopes() {
+    let mut db = Database::default();
+    let source = r#"
+    writes: scripted_effect = {
+        capital_scope = { save_event_target_as = probe_capital save_global_event_target_as = both save_event_target_as = uncertain }
+        owner = { save_event_target_as = both }
+        save_event_target_as = uncertain
+    }
+    reads: scripted_trigger = {
+        event_target:probe_capital = { is_capital = yes }
+        event_target:probe_capitol = { is_capital = yes }
+        event_target:probe_capital = { is_ai = no }
+        event_target:both = { is_ai = no }
+        event_target:uncertain = { is_ai = no }
+        exists = event_target:$TARGET$
+    }"#;
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(&source[errors[0].location.range.clone()], "is_ai");
+    assert_eq!(errors[1].code, Code::UnknownReference);
+    assert_eq!(&source[errors[1].location.range.clone()], "probe_capitol");
+    assert_eq!(
+        errors[1].arguments,
+        [
+            Id("probe_capitol".into()),
+            ExpectedKind("event_target".into()),
+            SuggestedId("probe_capital".into())
+        ]
+    );
+}
+
+#[test]
+fn vanilla_global_target_supplies_name_and_scope() {
+    let mut db = Database::default();
+    let base = project(
+        &db,
+        "a: scripted_effect = { capital_scope = { save_global_event_target_as = Capital } }",
+    );
+    let vanilla = facts(&db, base);
+    assert!(vanilla.event_targets["Capital"][0].global);
+    let p = project(
+        &db,
+        "b: scripted_trigger = { exists = event_target:Capital.owner event_target:Capital = { is_ai = no } }",
+    );
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    assert_eq!(pdx_analysis::vanilla_target_uses(&db, p), 2);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+}
+
+#[test]
+fn dependency_saves_contribute_to_scope_agreement_and_vanilla_counts() {
+    let mut db = Database::default();
+    let base = project(
+        &db,
+        "v: scripted_effect = { capital_scope = { save_event_target_as = both } }",
+    );
+    let dep = project(
+        &db,
+        "d: scripted_effect = { owner = { save_global_event_target_as = both } }",
+    );
+    let p = project(
+        &db,
+        "r: scripted_trigger = { event_target:both = { is_ai = no } }",
+    );
+    let vanilla = facts(&db, base);
+    let dependency = facts(&db, dep);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    assert_eq!(pdx_analysis::vanilla_target_uses(&db, p), 1);
+    assert_eq!(diagnostics(&db, p)[0].code, Code::ScopeMismatch);
+    p.set_dependencies(&mut db)
+        .to(vec![("extra".into(), dependency.into())]);
+    assert_eq!(pdx_analysis::vanilla_target_uses(&db, p), 0);
+    assert!(diagnostics(&db, p).is_empty());
+    assert!(facts(&db, p).event_targets.is_empty());
+}
+
+#[test]
+fn script_value_arguments_are_reads_but_log_text_is_not() {
+    let mut db = Database::default();
+    let source = r#"a: scripted_effect = {
+        log = "event_target:missing"
+        save_event_target_as = tested
+        random = { chance = value:roll|SCOPE|event_target:tested| }
+    }"#;
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    assert!(
+        !diagnostics(&db, p)
+            .iter()
+            .any(|d| d.arguments.contains(&ExpectedKind("event_target".into())))
+    );
+    assert!(
+        resolved_references(&db, p)
+            .iter()
+            .any(|r| r.expected == "event_target" && r.id == "tested")
+    );
+}

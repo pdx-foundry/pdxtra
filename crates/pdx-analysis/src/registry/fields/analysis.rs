@@ -50,6 +50,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
+    saves: crate::SavedTargets,
     calls: Vec<events::Call>,
     scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
@@ -149,11 +150,86 @@ fn file_event_scopes(
         .collect()
 }
 
+#[salsa::tracked(returns(ref))]
+pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::SavedTargets {
+    let mut saves = crate::SavedTargets::new();
+    for &file in project.files(db) {
+        let first = file_fields(db, project, file, true);
+        if first.saves.is_empty() {
+            continue;
+        }
+        // Resolve incoming event slots before target types, without depending on target reads.
+        let events = file_event_scopes(db, project, file, true);
+        let resolved;
+        let fields = if events.is_empty() {
+            first
+        } else {
+            resolved = check_bodies(db, project, file, true, None, None, Some((events, None)));
+            &resolved
+        };
+        for (name, entries) in &fields.saves {
+            saves
+                .entry(name.clone())
+                .or_default()
+                .extend_from_slice(entries);
+        }
+    }
+    saves
+}
+
+#[salsa::tracked(returns(ref))]
+fn target_types(db: &dyn Database, project: Project) -> super::targets::Types {
+    use crate::scope::ScopeType;
+    let mut types = super::targets::Types::new();
+    for (name, saves) in std::iter::once(saved_targets(db, project))
+        .chain(project.libraries(db).map(|f| &f.event_targets))
+        .flatten()
+    {
+        for save in saves {
+            let ty = types
+                .entry(name.clone())
+                .or_insert_with(|| save.scope.clone());
+            if *ty != save.scope || !matches!(ty,ScopeType::Types(t) if t.len()==1) {
+                *ty = ScopeType::Unknown;
+            }
+        }
+    }
+    types
+}
+
+/// Count reads resolved only by vanilla. Zero when vanilla facts are absent.
+pub fn vanilla_target_uses(db: &dyn Database, project: Project) -> usize {
+    let Some(base) = project.vanilla(db) else {
+        return 0;
+    };
+    let dependencies = project.dependencies(db).iter().map(|(_, f)| f.as_ref());
+    let without_vanilla = target_values(predefined_values(db, project), dependencies.clone());
+    let sources = names::sources(value_sets(db, project), &without_vanilla, dependencies);
+    project
+        .files(db)
+        .iter()
+        .flat_map(|&file| &file_fields(db, project, file, true).names)
+        .flat_map(|group| &group.entries)
+        .filter(|n| {
+            !n.write
+                && n.set == "event_target"
+                && base.event_targets.contains_key(&n.name)
+                && n.matching_set(&sources).is_none()
+        })
+        .count()
+}
+
 fn checked_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> &FileFields {
-    if file_event_scopes(db, project, file, complete).is_empty() {
-        file_fields(db, project, file, complete)
-    } else {
+    let first = file_fields(db, project, file, complete);
+    let reads_target = first
+        .names
+        .iter()
+        .flat_map(|g| &g.entries)
+        .any(|n| n.set == "event_target" && !n.write);
+    if reads_target || !file_event_scopes(db, project, file, complete).is_empty() {
         inferred_fields(db, project, file, complete)
+    } else {
+        first
     }
 }
 
@@ -166,7 +242,10 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
         complete,
         None,
         None,
-        Some(file_event_scopes(db, project, file, complete)),
+        Some((
+            file_event_scopes(db, project, file, complete),
+            Some(target_types(db, project)),
+        )),
     )
 }
 
@@ -177,8 +256,9 @@ fn check_bodies(
     complete: bool,
     mut sites: Option<&mut Vec<ResolvedReference>>,
     mut scopes: Option<&mut Vec<ScopeSite>>,
-    inferred: Option<&events::Chains>,
+    inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
+    let targets = inferred.and_then(|(_, targets)| targets);
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
     let check = match (complete, sites.as_deref_mut()) {
@@ -269,7 +349,7 @@ fn check_bodies(
         for (id, items) in ids {
             let caller = (kind == "event").then_some(id.as_str());
             let (from, mut calls) = match inferred {
-                Some(scopes) => (
+                Some((scopes, _)) => (
                     caller
                         .and_then(|id| scopes.get(id))
                         .map_or(&[][..], Vec::as_slice),
@@ -296,6 +376,9 @@ fn check_bodies(
                     item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
+                    saves: &mut checked.saves,
+                    targets,
+                    save_scopes: Default::default(),
                     names: &mut names,
                     aliases: &tables.aliases,
                     out: Vec::new(),
@@ -417,6 +500,31 @@ fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
             }
         }
     }
+    let globals = predefined
+        .get("global_event_target")
+        .cloned()
+        .unwrap_or_default();
+    predefined
+        .entry("event_target".into())
+        .or_default()
+        .extend(globals);
+    predefined
+}
+
+#[salsa::tracked(returns(ref))]
+fn external_values(db: &dyn Database, project: Project) -> names::Sets {
+    target_values(predefined_values(db, project), project.libraries(db))
+}
+
+fn target_values<'a>(
+    rules: &names::Sets,
+    libraries: impl Iterator<Item = &'a crate::Facts>,
+) -> names::Sets {
+    let mut predefined = rules.clone();
+    predefined
+        .entry("event_target".into())
+        .or_default()
+        .extend(libraries.flat_map(|f| f.event_targets.keys().cloned()));
     predefined
 }
 
@@ -427,7 +535,7 @@ fn file_reads(db: &dyn Database, project: Project, file: File) -> Vec<Group<Diag
     let mut errors = Vec::new();
     let sources = names::sources(
         value_sets(db, project),
-        predefined_values(db, project),
+        external_values(db, project),
         project.libraries(db),
     );
     for group in &fields.names {
@@ -453,7 +561,7 @@ pub(crate) fn diagnostics(
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
-        if !checked.names.is_empty() {
+        if complete && !checked.names.is_empty() {
             reads.extend(file_reads(db, project, file));
         }
     }
@@ -485,16 +593,15 @@ pub(crate) fn mutation_sites(
             complete,
             Some(&mut sites),
             None,
-            Some(event_scopes(db, project, complete)),
+            Some((
+                event_scopes(db, project, complete),
+                Some(target_types(db, project)),
+            )),
         );
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
     let local = names::setters(occurrences.iter());
-    let sources = names::sources(
-        &local,
-        predefined_values(db, project),
-        project.libraries(db),
-    );
+    let sources = names::sources(&local, external_values(db, project), project.libraries(db));
     sites.extend(
         occurrences
             .into_iter()
@@ -528,7 +635,10 @@ pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
             project.checks_references(db),
             None,
             Some(&mut scopes),
-            Some(event_scopes(db, project, project.checks_references(db))),
+            Some((
+                event_scopes(db, project, project.checks_references(db)),
+                Some(target_types(db, project)),
+            )),
         );
     }
     scopes

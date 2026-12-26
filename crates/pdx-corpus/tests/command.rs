@@ -72,6 +72,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
             ![
                 "Complex enum ",
                 "Scripted variable ",
+                "Event target reads ",
                 "Script inference ",
                 "Inline ",
                 "Localization ",
