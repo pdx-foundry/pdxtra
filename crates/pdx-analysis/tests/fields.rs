@@ -1,4 +1,7 @@
-use pdx_analysis::{Argument, Code, Database, Diagnostic, File, Project, Severity, diagnostics};
+use pdx_analysis::{
+    Argument, Code, Database, Diagnostic, File, Project, Severity, definitions, diagnostics,
+    resolved_references, value_sets,
+};
 use pdx_rules::Rules;
 use std::sync::Arc;
 
@@ -139,6 +142,52 @@ fn block_alternatives_are_selected_per_occurrence() {
     let errors = custom(body, "foo = { b = 1 extra = 2 }");
     assert_eq!(errors.len(), 1);
     assert_eq!(errors[0].arguments, [Argument::FieldName("extra".into())]);
+}
+
+#[test]
+fn nested_alternatives_keep_only_the_winning_names_and_references() {
+    let db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} type[planet] = {} type[country] = {} }
+        test = {
+            choice = { save = value_set[rejected] ref = <planet> child = { x = int } }
+            choice = { save = value_set[kept] ref = <country> child = { y = int } }
+            required = int
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = "home: planet = {} home: country = {}
+        probe: test = {
+            before = 1
+            choice = { save = flag ref = home child = { y = wrong } }
+            after = 2
+        }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let project = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors: Vec<_> = diagnostics(&db, project)
+        .iter()
+        .map(|d| (d.code, &source[d.location.range.clone()]))
+        .collect();
+    assert_eq!(
+        errors,
+        [
+            (Code::UnknownField, "before"),
+            (Code::InvalidValue, "wrong"),
+            (Code::UnknownField, "after"),
+            (Code::MissingField, "probe"),
+        ]
+    );
+    let names = value_sets(&db, project);
+    assert_eq!(names.len(), 1);
+    assert!(names["kept"].contains("flag"));
+    let sites = resolved_references(&db, project);
+    assert_eq!(sites.len(), 1);
+    assert_eq!(sites[0].expected, "country");
 }
 
 #[test]
@@ -354,6 +403,79 @@ fn bundled_triggers_prefer_exact_aliases_and_defer_scripted_calls() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].code, Code::InvalidValue);
     assert_eq!(errors[0].arguments, [Argument::ExpectedForm("bool".into())]);
+}
+
+fn nested_effects(db: &Database, inner: &str, following: &str) -> [(Project, usize); 2] {
+    const DEPTH: usize = 800;
+    let path = "common/scripted_effects/example.txt";
+    let effects = |body: &str| {
+        let source = format!("first = {{ {body} }}\nsecond = {{ {following} }}");
+        File::new(db, path.into(), source.into())
+    };
+    let literal = effects(&format!(
+        "{}{inner}{}",
+        "hidden_effect = { ".repeat(DEPTH),
+        " }".repeat(DEPTH),
+    ));
+
+    let mut expanded = Vec::new();
+    let mut body = inner.to_owned();
+    for i in 0..DEPTH {
+        expanded.push(File::new(
+            db,
+            format!("common/inline_scripts/level_{i}.txt").into(),
+            format!("hidden_effect = {{ {body} }}").into(),
+        ));
+        body = format!("inline_script = level_{i}");
+    }
+    expanded.push(effects(&body));
+
+    let project = |files| Project::new(db, path.into(), files, pdx_rules::bundled());
+    [(project(vec![literal]), 0), (project(expanded), DEPTH)]
+}
+
+#[test]
+fn deeply_nested_scripted_effects() {
+    let db = Database::default();
+    for (project, calls) in nested_effects(
+        &db,
+        "set_country_flag = example",
+        "set_country_flag = after",
+    ) {
+        let defs = definitions(&db, project);
+        assert_eq!(defs.index["scripted_effect"].len(), 2);
+        assert_eq!(defs.inline.expanded, calls);
+        assert!(diagnostics(&db, project).is_empty());
+        assert_eq!(
+            value_sets(&db, project)["country_flag"],
+            ["example".into(), "after".into()].into()
+        );
+    }
+}
+
+#[test]
+fn deeply_nested_errors_precede_the_next_definition() {
+    let db = Database::default();
+    for (project, calls) in nested_effects(
+        &db,
+        "country_event = {}",
+        "trigger_megastructure_icon = maybe",
+    ) {
+        let errors = diagnostics(&db, project);
+        let [inner, following] = errors.as_slice() else {
+            panic!("expected two errors, got {errors:?}");
+        };
+        assert_eq!(inner.code, Code::MissingField);
+        assert_eq!(inner.arguments, [Argument::FieldName("id".into())]);
+        assert_eq!(following.code, Code::InvalidValue);
+        assert_eq!(following.arguments, [Argument::ExpectedForm("bool".into())]);
+        if calls > 0 {
+            assert_eq!(
+                inner.related[0].path.to_str(),
+                Some("common/inline_scripts/level_0.txt")
+            );
+        }
+    }
 }
 
 #[test]
