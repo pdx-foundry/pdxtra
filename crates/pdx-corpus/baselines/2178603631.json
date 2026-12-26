@@ -842,8 +842,8 @@
           "expected-kind": "megastructure"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/game_rules/zz_aot_rules.txt",
@@ -857,8 +857,8 @@
           "expected-kind": "megastructure"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/game_rules/zz_aot_rules.txt",
@@ -872,8 +872,8 @@
           "expected-kind": "megastructure"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/game_rules/zz_aot_rules.txt",
@@ -887,8 +887,8 @@
           "expected-kind": "megastructure"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/inline_scripts/buildings/civilian/parts/super_assembly/machine.txt",
@@ -1865,8 +1865,8 @@
           "expected-kind": "static_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -1994,8 +1994,8 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
@@ -2009,8 +2009,8 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "common/scripted_triggers/z_aot_compatibility_triggers.txt",
@@ -2024,8 +2024,8 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2069,8 +2069,8 @@
           "expected-kind": "situation_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
@@ -2144,8 +2144,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2159,7 +2159,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2174,7 +2174,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2189,7 +2189,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2219,7 +2219,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2234,8 +2234,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2249,8 +2249,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2264,7 +2264,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2279,7 +2279,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2294,8 +2294,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2309,7 +2309,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2324,7 +2324,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2339,7 +2339,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2354,7 +2354,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2369,7 +2369,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2384,7 +2384,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2399,7 +2399,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2414,7 +2414,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2429,7 +2429,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2444,8 +2444,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2459,7 +2459,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2474,7 +2474,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2489,7 +2489,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2504,8 +2504,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2519,8 +2519,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2534,8 +2534,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2549,7 +2549,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2564,8 +2564,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2579,7 +2579,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -2609,8 +2609,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "common/section_templates/enigmatic_fortress_platform.txt",
@@ -2867,8 +2867,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -4559,8 +4559,8 @@
           "expected-kind": "bombardment_stance"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "events/!!_acot_orbital_defense_events_override.txt",
@@ -4574,8 +4574,8 @@
           "expected-kind": "bombardment_stance"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "events/!!_acot_orbital_defense_events_override.txt",
@@ -4589,8 +4589,8 @@
           "expected-kind": "bombardment_stance"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
     },
     {
       "path": "events/!!_aot_planet_destruction_events.txt",
@@ -4631,8 +4631,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "events/!!_doa_ascended_technologies_events_override.txt",
@@ -4646,8 +4646,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "events/!!_doa_ascended_technologies_events_override.txt",
@@ -4661,8 +4661,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
       "path": "events/aot_dm_production_core_events.txt",

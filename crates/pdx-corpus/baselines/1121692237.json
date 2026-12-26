@@ -748,7 +748,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -763,7 +763,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -1930,8 +1930,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -1945,8 +1945,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -1960,8 +1960,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -1975,8 +1975,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -1990,8 +1990,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2005,8 +2005,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2020,8 +2020,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2035,8 +2035,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2080,8 +2080,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2110,8 +2110,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2125,8 +2125,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2140,8 +2140,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2155,8 +2155,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2170,8 +2170,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2185,8 +2185,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2200,8 +2200,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2215,8 +2215,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2230,8 +2230,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2245,8 +2245,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2260,8 +2260,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2275,8 +2275,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2290,8 +2290,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2305,8 +2305,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2320,8 +2320,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2335,8 +2335,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2350,8 +2350,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2365,8 +2365,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/component_templates/zzz_acot_placeholder_components.txt",
@@ -2380,8 +2380,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/country_types/giga_blokkat_country_types.txt",
@@ -2470,8 +2470,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/decisions/giga_birch_decisions.txt",
@@ -4237,8 +4237,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4252,8 +4252,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4291,8 +4291,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4306,8 +4306,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4321,8 +4321,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4360,8 +4360,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4375,8 +4375,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4414,8 +4414,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/giga_voidbirch.txt",
@@ -4429,8 +4429,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/districts/zzz_giga_district_overwrite.txt",
@@ -4474,7 +4474,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -4504,7 +4504,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -4549,7 +4549,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -5393,8 +5393,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -5408,8 +5408,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -5483,8 +5483,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -5498,8 +5498,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -5513,8 +5513,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -5528,8 +5528,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -6953,8 +6953,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -6968,8 +6968,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -6983,8 +6983,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -6998,8 +6998,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7013,8 +7013,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7028,8 +7028,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7043,8 +7043,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7058,8 +7058,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7073,8 +7073,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7088,8 +7088,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7103,8 +7103,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7118,8 +7118,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7133,8 +7133,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7148,8 +7148,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7163,8 +7163,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7178,8 +7178,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7193,8 +7193,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7208,8 +7208,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7223,8 +7223,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -7238,8 +7238,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/megastructures/000_z_giga_compat_dummy_megas.txt",
@@ -10043,7 +10043,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -10537,7 +10537,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -13831,8 +13831,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/pop_jobs/giga_birch.txt",
@@ -13846,8 +13846,8 @@
           "expected-kind": "resource"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/pop_jobs/giga_growth_jobs.txt",
@@ -20344,7 +20344,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20389,7 +20389,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20419,7 +20419,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20464,7 +20464,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20494,7 +20494,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20524,7 +20524,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -20569,7 +20569,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -22684,7 +22684,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22699,7 +22699,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22714,7 +22714,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22729,7 +22729,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22747,7 +22747,7 @@
           "suggested-id": "pc_f_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22765,7 +22765,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22783,7 +22783,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22801,7 +22801,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22819,7 +22819,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22837,7 +22837,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22852,7 +22852,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22867,7 +22867,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22882,7 +22882,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22897,7 +22897,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22912,7 +22912,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22927,7 +22927,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22942,7 +22942,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22957,7 +22957,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22972,7 +22972,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -22987,7 +22987,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23002,7 +23002,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23017,7 +23017,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23032,7 +23032,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23047,7 +23047,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23065,7 +23065,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23080,7 +23080,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23095,7 +23095,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23200,7 +23200,7 @@
           "expected-kind": "authority"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23260,7 +23260,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23275,7 +23275,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23290,7 +23290,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23305,7 +23305,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23320,7 +23320,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23335,7 +23335,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23350,7 +23350,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23365,7 +23365,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23380,7 +23380,7 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23494,7 +23494,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23512,7 +23512,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23530,7 +23530,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23548,7 +23548,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23566,7 +23566,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23584,7 +23584,7 @@
           "suggested-id": "pc_m_giant_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23599,7 +23599,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23614,7 +23614,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23629,7 +23629,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23644,7 +23644,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23659,7 +23659,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23674,7 +23674,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23689,7 +23689,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23704,7 +23704,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23719,7 +23719,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23734,7 +23734,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23749,7 +23749,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23764,7 +23764,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23779,7 +23779,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23794,7 +23794,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23809,7 +23809,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23824,7 +23824,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23839,7 +23839,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23854,7 +23854,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23872,7 +23872,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23890,7 +23890,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23908,7 +23908,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -23983,8 +23983,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -23998,8 +23998,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24433,8 +24433,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24448,8 +24448,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24463,8 +24463,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24478,8 +24478,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24493,8 +24493,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24508,8 +24508,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24523,8 +24523,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24538,8 +24538,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24553,8 +24553,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24568,8 +24568,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24583,8 +24583,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24598,8 +24598,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24613,8 +24613,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24628,8 +24628,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24643,8 +24643,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24658,8 +24658,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24673,8 +24673,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24688,8 +24688,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24703,8 +24703,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24718,8 +24718,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24733,8 +24733,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24748,8 +24748,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24763,8 +24763,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24778,8 +24778,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24793,8 +24793,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24808,8 +24808,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24823,8 +24823,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24838,8 +24838,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24853,8 +24853,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24868,8 +24868,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24973,8 +24973,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -24988,8 +24988,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25003,8 +25003,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25018,8 +25018,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25033,8 +25033,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25048,8 +25048,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25063,8 +25063,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25078,8 +25078,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25093,8 +25093,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25108,8 +25108,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25243,8 +25243,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25258,8 +25258,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25303,8 +25303,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25318,8 +25318,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25933,8 +25933,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/ship_sizes/!_giga_placeholder_ships.txt",
@@ -25948,8 +25948,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/ship_sizes/giga_aeternum_ships.txt",
@@ -27835,7 +27835,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27850,7 +27850,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27868,7 +27868,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27883,7 +27883,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27901,7 +27901,7 @@
           "suggested-id": "pc_a_star"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27916,7 +27916,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27931,7 +27931,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27946,7 +27946,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27961,7 +27961,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27976,7 +27976,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -27991,7 +27991,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28006,7 +28006,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28021,7 +28021,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28036,7 +28036,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28051,7 +28051,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28066,7 +28066,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28081,7 +28081,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28096,7 +28096,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28111,7 +28111,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28126,7 +28126,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28141,7 +28141,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28156,7 +28156,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28171,7 +28171,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28186,7 +28186,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28201,7 +28201,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28216,7 +28216,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28231,7 +28231,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28246,7 +28246,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28261,7 +28261,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28276,7 +28276,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28291,7 +28291,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28306,7 +28306,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28321,7 +28321,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28336,7 +28336,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28351,7 +28351,7 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -28366,7 +28366,7 @@
           "expected-kind": "scripted_effect"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -29674,7 +29674,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29713,7 +29713,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29740,7 +29740,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29767,7 +29767,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29794,7 +29794,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29833,7 +29833,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29860,7 +29860,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29887,7 +29887,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29914,7 +29914,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29953,7 +29953,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -29980,7 +29980,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30007,7 +30007,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30034,7 +30034,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30061,7 +30061,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30088,7 +30088,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30115,7 +30115,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30142,7 +30142,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30169,7 +30169,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30196,7 +30196,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30223,7 +30223,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30250,7 +30250,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30277,7 +30277,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30304,7 +30304,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30331,7 +30331,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30358,7 +30358,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30385,7 +30385,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30412,7 +30412,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30451,7 +30451,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30478,7 +30478,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30505,7 +30505,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30532,7 +30532,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30571,7 +30571,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30598,7 +30598,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30625,7 +30625,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30652,7 +30652,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30679,7 +30679,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30706,7 +30706,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30745,7 +30745,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30772,7 +30772,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30799,7 +30799,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30826,7 +30826,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30853,7 +30853,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30880,7 +30880,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30907,7 +30907,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30946,7 +30946,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -30973,7 +30973,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31000,7 +31000,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31027,7 +31027,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31054,7 +31054,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31093,7 +31093,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31120,7 +31120,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31147,7 +31147,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31174,7 +31174,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31201,7 +31201,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31228,7 +31228,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31255,7 +31255,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31282,7 +31282,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31309,7 +31309,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31336,7 +31336,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31363,7 +31363,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31390,7 +31390,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31417,7 +31417,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31444,7 +31444,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31471,7 +31471,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31498,7 +31498,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31525,7 +31525,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31552,7 +31552,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31579,7 +31579,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31606,7 +31606,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31633,7 +31633,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31672,7 +31672,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31699,7 +31699,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31726,7 +31726,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31753,7 +31753,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31792,7 +31792,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31819,7 +31819,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31846,7 +31846,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31873,7 +31873,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31900,7 +31900,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31939,7 +31939,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -31978,7 +31978,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32029,7 +32029,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32056,7 +32056,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32083,7 +32083,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32110,7 +32110,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32137,7 +32137,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32176,7 +32176,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32203,7 +32203,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32242,7 +32242,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32281,7 +32281,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32308,7 +32308,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32335,7 +32335,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32374,7 +32374,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32401,7 +32401,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32428,7 +32428,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32455,7 +32455,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32494,7 +32494,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32521,7 +32521,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32548,7 +32548,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32575,7 +32575,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32602,7 +32602,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32629,7 +32629,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32656,7 +32656,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32683,7 +32683,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32710,7 +32710,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32737,7 +32737,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32764,7 +32764,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32791,7 +32791,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32830,7 +32830,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32857,7 +32857,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32884,7 +32884,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32911,7 +32911,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32938,7 +32938,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32965,7 +32965,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -32992,7 +32992,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33019,7 +33019,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33046,7 +33046,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33073,7 +33073,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33100,7 +33100,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33127,7 +33127,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33154,7 +33154,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33181,7 +33181,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33208,7 +33208,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33247,7 +33247,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33274,7 +33274,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33301,7 +33301,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33328,7 +33328,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33355,7 +33355,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33382,7 +33382,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33409,7 +33409,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33436,7 +33436,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33463,7 +33463,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33490,7 +33490,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33517,7 +33517,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33544,7 +33544,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33571,7 +33571,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33610,7 +33610,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33637,7 +33637,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33676,7 +33676,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33715,7 +33715,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33742,7 +33742,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33769,7 +33769,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33796,7 +33796,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33823,7 +33823,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33850,7 +33850,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33877,7 +33877,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33904,7 +33904,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33931,7 +33931,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33958,7 +33958,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -33985,7 +33985,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34012,7 +34012,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34039,7 +34039,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34066,7 +34066,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34093,7 +34093,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34120,7 +34120,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34147,7 +34147,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34186,7 +34186,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34213,7 +34213,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34240,7 +34240,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34279,7 +34279,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34306,7 +34306,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34333,7 +34333,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34360,7 +34360,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34387,7 +34387,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34414,7 +34414,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34441,7 +34441,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34468,7 +34468,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34495,7 +34495,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -34522,7 +34522,7 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
@@ -38758,8 +38758,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38773,8 +38773,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38788,8 +38788,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38803,8 +38803,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38833,8 +38833,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38848,8 +38848,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38863,8 +38863,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38878,8 +38878,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38908,8 +38908,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38923,8 +38923,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38938,8 +38938,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -38953,8 +38953,8 @@
           "expected-kind": "starbase_module"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/starbase_buildings/giga_starbase_buildings.txt",
@@ -39343,8 +39343,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/static_modifiers/zz_giga_placeholder_static_modifiers.txt",
@@ -39358,8 +39358,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/static_modifiers/zz_giga_placeholder_static_modifiers.txt",
@@ -39373,8 +39373,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "common/strategic_resources/ai_incentive_resource.txt",
@@ -39622,8 +39622,8 @@
           "suggested-id": "0"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39637,8 +39637,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39652,8 +39652,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39670,8 +39670,8 @@
           "suggested-id": "0"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39685,8 +39685,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39700,8 +39700,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39715,8 +39715,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39733,8 +39733,8 @@
           "suggested-id": "0"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39748,8 +39748,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39763,7 +39763,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -39778,8 +39778,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39793,8 +39793,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2178603631"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39811,8 +39811,8 @@
           "suggested-id": "0"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39826,8 +39826,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39841,7 +39841,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -39856,8 +39856,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/technology/giga_15_alternative_mega_build.txt",
@@ -39871,8 +39871,8 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "common/tradition_categories/00_gigabulwark.txt",
@@ -40321,7 +40321,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -40336,7 +40336,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -40366,7 +40366,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -40381,7 +40381,7 @@
           "expected-kind": "building"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -40735,8 +40735,8 @@
           "expected-kind": "star_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40750,8 +40750,8 @@
           "expected-kind": "star_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40765,8 +40765,8 @@
           "expected-kind": "star_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40780,8 +40780,8 @@
           "expected-kind": "star_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40795,8 +40795,8 @@
           "expected-kind": "star_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40810,8 +40810,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40825,8 +40825,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40840,8 +40840,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40855,8 +40855,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40870,8 +40870,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40885,8 +40885,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
@@ -40900,8 +40900,8 @@
           "expected-kind": "planet_class"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/ehof_giga_new_on_action_events.txt",
@@ -41035,7 +41035,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -41050,7 +41050,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -41065,7 +41065,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -41080,7 +41080,7 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -41500,8 +41500,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -41545,8 +41545,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -41668,8 +41668,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -41794,8 +41794,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -41905,8 +41905,8 @@
           "expected-kind": "global_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
       "path": "events/giga_010_pouchkinn.txt",
@@ -42559,7 +42559,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42574,7 +42574,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42589,7 +42589,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42604,7 +42604,7 @@
           "expected-kind": "technology"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42673,7 +42673,7 @@
           "expected-kind": "species_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42691,7 +42691,7 @@
           "suggested-id": "trait_pc_ai_preference"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42706,7 +42706,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42721,7 +42721,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42736,7 +42736,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42751,7 +42751,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42766,7 +42766,7 @@
           "expected-kind": "name_list"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42781,7 +42781,7 @@
           "expected-kind": "authority"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42796,7 +42796,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42811,7 +42811,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42826,7 +42826,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42856,7 +42856,7 @@
           "expected-kind": "species_class"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42874,7 +42874,7 @@
           "suggested-id": "trait_pc_ai_preference"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42889,7 +42889,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42904,7 +42904,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42919,7 +42919,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42934,7 +42934,7 @@
           "expected-kind": "trait.species_trait"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42949,7 +42949,7 @@
           "expected-kind": "name_list"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42964,7 +42964,7 @@
           "expected-kind": "authority"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42979,7 +42979,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -42994,7 +42994,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
@@ -43009,7 +43009,7 @@
           "expected-kind": "civic_or_origin.civic"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
     },
     {
