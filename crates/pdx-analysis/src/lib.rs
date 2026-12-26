@@ -1,7 +1,12 @@
 //! Structured diagnostics shared by command-line and editor clients.
 mod registry;
 pub mod scope;
+mod signature;
 pub use registry::*;
+pub use signature::{
+    ParameterType, Required, ScriptInferenceCoverage, ScriptParameter, ScriptSignature,
+    ScriptSignatures,
+};
 mod localization;
 pub use localization::{Localization, localization};
 mod engine;
@@ -46,6 +51,7 @@ diagnostic_codes! {
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",
     ForbiddenField => "forbidden-field",
+    ParameterConflict => "parameter-conflict",
     ScopeMismatch => "scope-mismatch",
     UnknownField => "unknown-field",
     UnknownReference => "unknown-reference",

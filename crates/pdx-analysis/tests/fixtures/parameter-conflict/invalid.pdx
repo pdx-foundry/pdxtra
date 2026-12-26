@@ -1,0 +1,4 @@
+probe: scripted_trigger = {
+    has_technology = $ID$
+    has_building = $ID$
+}

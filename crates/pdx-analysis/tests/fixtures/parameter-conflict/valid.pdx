@@ -1,0 +1,5 @@
+probe: scripted_trigger = {
+    has_technology = $ID$
+    has_building = $BUILDING$
+    has_country_flag = prefix_$ID$
+}

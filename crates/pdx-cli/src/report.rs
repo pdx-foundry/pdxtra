@@ -138,6 +138,16 @@ fn message(d: &Diagnostic) -> String {
         },
         DuplicateField => "Field specified more than once.".into(),
         ForbiddenField => "This field is not allowed here.".into(),
+        ParameterConflict => match &d.arguments[..] {
+            [
+                Argument::Id(name),
+                Argument::ExpectedKind(expected),
+                Argument::ActualKind(found),
+            ] => format!(
+                "Script parameter '{name}' requires {expected} here and {found} at another use."
+            ),
+            _ => "Incompatible types for a script parameter.".into(),
+        },
         InvalidOperator => "Expected '='.".into(),
         InvalidValue => {
             let forms = d

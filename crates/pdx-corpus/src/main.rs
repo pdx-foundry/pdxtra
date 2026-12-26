@@ -120,12 +120,10 @@ fn run() -> Result<bool, String> {
             if ancient_cache.is_none() {
                 let scan = baseline::load_project(dependency)
                     .map_err(|e| format!("{}: {e}", dependency.id))?;
-                let project = Project::new(
-                    &scan.db,
-                    "src/mod.pdx".into(),
-                    scan.files,
-                    pdx_rules::bundled(),
-                );
+                let project =
+                    Project::builder("src/mod.pdx".into(), scan.files, pdx_rules::bundled())
+                        .vanilla(vanilla.clone())
+                        .new(&scan.db);
                 ancient_cache = Some(pdx_analysis::facts(&scan.db, project).into());
             }
             dependencies.extend(

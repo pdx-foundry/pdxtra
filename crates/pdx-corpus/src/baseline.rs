@@ -4,7 +4,9 @@ use std::{
     path::Path,
 };
 
-use pdx_analysis::{Argument, Database, File, Project, definitions, diagnostics, parse};
+use pdx_analysis::{
+    Argument, Database, File, Project, ScriptInferenceCoverage, definitions, diagnostics, parse,
+};
 use serde::{Deserialize, Serialize};
 
 use std::time::{Duration, Instant};
@@ -263,11 +265,32 @@ fn report_inline(stats: &pdx_analysis::InlineStats) {
     );
 }
 
+fn inference_line(kind: &str, counts: ScriptInferenceCoverage) -> String {
+    let total = counts.narrowed + counts.unrestricted + counts.unknown;
+    let share = |count: usize| {
+        let percent = 100.0 * count as f64 / total.max(1) as f64;
+        format!("{count}/{total} ({percent:.1}%)")
+    };
+    format!(
+        "Script inference {kind} THIS | narrowed {} | unrestricted {} | unknown {}",
+        share(counts.narrowed),
+        share(counts.unrestricted),
+        share(counts.unknown)
+    )
+}
+
 fn analyze(scan: &mut Scan, project: Project) {
     println!(
         "Events with known FROM | {}",
         pdx_analysis::known_event_from_count(&scan.db, project)
     );
+    let coverage = pdx_analysis::script_inference_coverage(&scan.db, project);
+    for kind in ["scripted_trigger", "scripted_effect"] {
+        println!(
+            "{}",
+            inference_line(kind, coverage.get(kind).copied().unwrap_or_default())
+        );
+    }
     if scan.files.is_empty() {
         report_inline(&Default::default());
         report_subtypes(&Default::default());
@@ -506,6 +529,21 @@ pub fn check(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coverage_uses_all_three_outcomes_as_the_denominator() {
+        assert_eq!(
+            inference_line(
+                "scripted_trigger",
+                ScriptInferenceCoverage {
+                    narrowed: 3,
+                    unrestricted: 2,
+                    unknown: 1
+                }
+            ),
+            "Script inference scripted_trigger THIS | narrowed 3/6 (50.0%) | unrestricted 2/6 (33.3%) | unknown 1/6 (16.7%)"
+        );
+    }
 
     #[test]
     fn localization_rows_count_each_physical_line_once() {
