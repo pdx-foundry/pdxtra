@@ -26,7 +26,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M5 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+Only M1 to M6 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
 
 ## Parallel tracks
 
@@ -59,14 +59,16 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 
 ## Open points
 
-The checks do not report what the tool cannot decide. These points are open after the tickets for step 5:
+The checks do not report what the tool cannot decide. These points are open after the tickets for step 6:
 
 - **Inline scripts of vanilla and of a dependency.** A library holds facts and no script text, so a call from a mod to an inline script of vanilla cannot be expanded. Its block stays uncertain. All 398 calls of Ancient Cache of Technologies: Override are of this type. This needs a decision before step 7 fixes the library format.
-- **Facts that the library format does not list.** Step 5 needs flag names and the names of scripted variables with the form of their values. [Stellaris library format and validation](https://linear.app/yeager-j/issue/PDX-33/stellaris-library-format-and-validation) lists neither. Step 7 must add them to format version 1.
+- **Facts that the library format does not list.** Step 5 needs flag names and the names of scripted variables with the form of their values. Step 6 needs name templates of scripted triggers and effects, and saved event targets with their types. [Stellaris library format and validation](https://linear.app/yeager-j/issue/PDX-33/stellaris-library-format-and-validation) lists none of them. Step 7 must add them to format version 1.
 - **`pdx check` and references.** Until step 7 supplies a library, `pdx check` has no facts of vanilla and reports no reference diagnostic. Only the corpus run does.
 - **Modifier names.** No step checks a modifier name against the modifier table and the modifiers that a kind generates.
 - **Event namespaces.** No step checks that the namespace of an event id is declared.
-- **Saved event targets and script parameters.** Step 5 skips them. Step 6 resolves them.
+- **Values that end in a scope chain.** No step checks a `value_field` or `int_value_field` value that is a chain with a value link and not a number.
+- **Declared scopes.** Step 6 infers the `FROM` of an event, the signature of a scripted trigger or effect and the type of a saved event target. The declarations that replace an inference are added syntax and belong to step 9.
+- **The reach of a saved event target.** The last step 6 ticket starts with a design that the owner approves. It has the largest risk of false reports in step 6.
 - **Definitions inside a definition.** Kinds with `base_type`, such as `swapped_technology`, are not in the index. No rule refers to them.
 - **Subtype groups.** The Paradox Language Support reference says that subtypes of one `## group` exclude each other. Vanilla contradicts this: 2,917 events are `triggered` and `hidden`, and the two are in one group. The tool applies all matching subtypes and keeps the group as data.
 
