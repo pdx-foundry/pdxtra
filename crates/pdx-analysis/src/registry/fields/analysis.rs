@@ -1,4 +1,4 @@
-use super::{Checker, index, level, names, references::matches_subtype};
+use super::{Checker, events, index, level, names, references::matches_subtype};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
     registry::{Item, file_definitions, rule_tables, variables},
@@ -50,6 +50,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
+    calls: Vec<events::Call>,
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
     variables: variables::Report,
@@ -58,7 +59,74 @@ struct FileFields {
 
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
-    check_bodies(db, project, file, complete, None, None)
+    check_bodies(db, project, file, complete, None, None, None)
+}
+
+#[salsa::tracked(returns(ref))]
+fn event_scopes(db: &dyn Database, project: Project, complete: bool) -> events::Chains {
+    events::infer(
+        &project.rules(db).scopes,
+        project
+            .files(db)
+            .iter()
+            .flat_map(|&file| &file_fields(db, project, file, complete).calls),
+    )
+}
+
+/// Count distinct local event IDs whose first FROM is known at every visible call.
+pub fn known_event_from_count(db: &dyn Database, project: Project) -> usize {
+    let complete = project.checks_references(db);
+    let Some(ids) = index(db, project, complete).get("event") else {
+        return 0;
+    };
+    let scopes = event_scopes(db, project, complete);
+    ids.keys()
+        .filter(|id| {
+            scopes
+                .get(*id)
+                .is_some_and(|slots| matches!(slots[0].ty, crate::scope::ScopeType::Types(_)))
+        })
+        .count()
+}
+
+// Keep the dependency on the whole graph out of the second field pass.
+// A changed caller only invalidates files whose incoming slots changed.
+#[salsa::tracked(returns(ref))]
+fn file_event_scopes(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    complete: bool,
+) -> events::Chains {
+    let definitions = &file_definitions(db, project, file).definitions;
+    let Some(ids) = definitions.index.get("event") else {
+        return events::Chains::new();
+    };
+    let scopes = event_scopes(db, project, complete);
+    ids.keys()
+        .filter_map(|id| Some((id.clone(), scopes.get(id)?.clone())))
+        .collect()
+}
+
+fn checked_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> &FileFields {
+    if file_event_scopes(db, project, file, complete).is_empty() {
+        file_fields(db, project, file, complete)
+    } else {
+        inferred_fields(db, project, file, complete)
+    }
+}
+
+#[salsa::tracked(returns(ref))]
+fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
+    check_bodies(
+        db,
+        project,
+        file,
+        complete,
+        None,
+        None,
+        Some(file_event_scopes(db, project, file, complete)),
+    )
 }
 
 fn check_bodies(
@@ -68,6 +136,7 @@ fn check_bodies(
     complete: bool,
     mut sites: Option<&mut Vec<ResolvedReference>>,
     mut scopes: Option<&mut Vec<ScopeSite>>,
+    inferred: Option<&events::Chains>,
 ) -> FileFields {
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
@@ -99,6 +168,10 @@ fn check_bodies(
         }
         declared.any(|types| types.contains(subtype))
     };
+    let symbolic = std::array::from_fn::<_, { events::DEPTH }, _>(|i| crate::scope::Slot {
+        origin: crate::scope::SlotOrigin::Incoming(i),
+        ..Default::default()
+    });
     for (kind, ids) in &part.definitions.index {
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
@@ -151,11 +224,30 @@ fn check_bodies(
             .and_then(level)
             .unwrap_or(Severity::Error);
         for (id, items) in ids {
+            let caller = (kind == "event").then_some(id.as_str());
+            let (from, mut calls) = match inferred {
+                Some(scopes) => (
+                    caller
+                        .and_then(|id| scopes.get(id))
+                        .map_or(&[][..], Vec::as_slice),
+                    None,
+                ),
+                None => {
+                    let from = if caller.is_some() {
+                        symbolic.as_slice()
+                    } else {
+                        &[]
+                    };
+                    (from, Some(&mut checked.calls))
+                }
+            };
             let mut diagnostics = Vec::new();
             let mut names = Vec::new();
             for item in items {
                 let checker = Checker {
                     scope: Default::default(),
+                    caller,
+                    calls: calls.as_deref_mut(),
                     item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
@@ -171,7 +263,7 @@ fn check_bodies(
                     complete,
                     default,
                 };
-                checker.check_item(&rules.kinds[kind], bodies, &mut diagnostics);
+                checker.check_item(&rules.kinds[kind], id, from, bodies, &mut diagnostics);
             }
             push_group(&mut checked.diagnostics, kind, id, diagnostics);
             push_group(&mut checked.names, kind, id, names);
@@ -187,7 +279,7 @@ pub fn missing_localization_counts(
 ) -> BTreeMap<String, [usize; 3]> {
     let mut totals = BTreeMap::new();
     for &file in project.files(db) {
-        for (kind, counts) in &file_fields(db, project, file, true).missing {
+        for (kind, counts) in &checked_fields(db, project, file, true).missing {
             let total = totals.entry(kind.clone()).or_insert([0; 3]);
             for (n, count) in total.iter_mut().zip(counts) {
                 *n += count;
@@ -205,14 +297,18 @@ pub fn vanilla_scripted_variable_uses(db: &dyn Database, project: Project) -> us
     project
         .files(db)
         .iter()
-        .map(|&file| file_fields(db, project, file, true).variables.vanilla_only)
+        .map(|&file| {
+            checked_fields(db, project, file, true)
+                .variables
+                .vanilla_only
+        })
         .sum()
 }
 
 // Reader edits do not change the project-wide set of names.
 #[salsa::tracked(returns(ref))]
 fn file_setters(db: &dyn Database, project: Project, file: File) -> names::Sets {
-    let fields = file_fields(db, project, file, true);
+    let fields = checked_fields(db, project, file, true);
     names::setters(fields.names.iter().flat_map(|group| &group.entries))
 }
 
@@ -277,7 +373,7 @@ fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
 // A reader depends on all setters, but cannot change which rule won in a body.
 #[salsa::tracked(returns(ref))]
 fn file_reads(db: &dyn Database, project: Project, file: File) -> Vec<Group<Diagnostic>> {
-    let fields = file_fields(db, project, file, true);
+    let fields = checked_fields(db, project, file, true);
     let mut errors = Vec::new();
     let sources = names::sources(
         value_sets(db, project),
@@ -304,7 +400,7 @@ pub(crate) fn diagnostics(
     let mut fields: Vec<&Group<Diagnostic>> = Vec::new();
     let mut reads = Vec::new();
     for &file in project.files(db) {
-        let checked = file_fields(db, project, file, complete);
+        let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
         if !checked.names.is_empty() {
@@ -331,7 +427,15 @@ pub(crate) fn mutation_sites(
     let mut sites = Vec::new();
     let mut occurrences = Vec::new();
     for &file in project.files(db) {
-        let checked = check_bodies(db, project, file, complete, Some(&mut sites), None);
+        let checked = check_bodies(
+            db,
+            project,
+            file,
+            complete,
+            Some(&mut sites),
+            None,
+            Some(event_scopes(db, project, complete)),
+        );
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
     let local = names::setters(occurrences.iter());
@@ -373,6 +477,7 @@ pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
             project.checks_references(db),
             None,
             Some(&mut scopes),
+            Some(event_scopes(db, project, project.checks_references(db))),
         );
     }
     scopes

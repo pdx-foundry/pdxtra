@@ -413,3 +413,21 @@ fn check_reports_scope_without_vanilla() {
     assert!(note["path"].as_str().unwrap().ends_with(".cwt"));
     assert!(note["line"].as_u64().unwrap() > 0);
 }
+
+#[test]
+fn check_reports_on_action_event_kind_without_vanilla() {
+    let project = fixture(
+        r#"
+        country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        planet_event: event = { id = probe.2 hide_window = yes is_triggered_only = yes }
+        on_game_start_country: on_action = { events = { probe.1 probe.2 } }
+    "#,
+    );
+    let errors = run(project.path(), &["check"], 1);
+    assert_eq!(errors.as_array().unwrap().len(), 1, "{errors}");
+    assert_eq!(errors[0]["code"], "scope-mismatch");
+    assert_eq!(
+        errors[0]["message"],
+        "Mismatched event kind for probe.2. Expected country, found planet."
+    );
+}

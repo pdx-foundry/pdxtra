@@ -51,6 +51,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         5
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
+    assert_eq!(stdout.matches("Events with known FROM | 0\n").count(), 5);
     assert_eq!(
         stdout
             .matches("Scripted variable uses resolved only by vanilla | ")
@@ -72,6 +73,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
                 "Files ",
                 "Definitions ",
                 "Subtype ",
+                "Events with known FROM ",
                 "Rows ",
             ]
             .iter()

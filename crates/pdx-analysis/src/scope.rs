@@ -77,7 +77,7 @@ pub fn resolve(
     let context = Context {
         this: Slot {
             ty: start,
-            source: None,
+            ..Default::default()
         },
         ..Default::default()
     };
@@ -85,27 +85,41 @@ pub fn resolve(
         [Step::Root | Step::From(_) | Step::Prev(_), rest @ ..] => rest,
         _ => steps,
     };
-    context
-        .evaluate(tables, tail)
-        .map(|slot| slot.ty)
-        .map_err(|(link, _, slot)| InvalidInput {
+    let (slot, errors) = context.evaluate(tables, tail);
+    match errors.into_iter().next() {
+        Some((link, _, found)) => Err(InvalidInput {
             link: link.into(),
-            input: slot.ty,
-        })
+            input: found.ty,
+        }),
+        None => Ok(slot.ty),
+    }
 }
 
 #[derive(Clone, Default)]
 pub(crate) struct Context {
     pub this: Slot,
     root: Slot,
-    from: Vec<Slot>,
+    pub from: Vec<Slot>,
     prev: Vec<Slot>,
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Slot {
     pub ty: ScopeType,
     pub source: Option<RuleSource>,
+    pub origin: SlotOrigin,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) enum SlotOrigin {
+    #[default]
+    Rule,
+    /// Incoming event slot, zero-based, while collecting calls.
+    Incoming(usize),
+    /// The first link on a symbolic slot must accept an incoming type.
+    Linked(usize, String),
+    /// Every possible caller must satisfy the command or link.
+    Inferred,
 }
 
 impl Slot {
@@ -128,24 +142,39 @@ impl Slot {
         Self {
             ty,
             source: Some(source),
+            origin: SlotOrigin::Rule,
         }
+    }
+
+    pub fn rejected(&self, tables: &ScopeTables, expected: &[String]) -> Option<Self> {
+        let ScopeType::Types(types) = &self.ty else {
+            return None;
+        };
+        if expected.is_empty() {
+            return None;
+        }
+        // A rule group matches on overlap. Each inferred caller must be valid.
+        let mut rejected = BTreeSet::new();
+        for actual in types {
+            if expected
+                .iter()
+                .any(|required| tables.accepts(required, actual))
+            {
+                if self.origin != SlotOrigin::Inferred {
+                    return None;
+                }
+            } else {
+                rejected.insert(actual.clone());
+            }
+        }
+        (!rejected.is_empty()).then(|| Self {
+            ty: ScopeType::Types(rejected),
+            ..self.clone()
+        })
     }
 }
 
-impl ScopeType {
-    pub(crate) fn mismatch(&self, tables: &ScopeTables, expected: &[String]) -> bool {
-        let Self::Types(types) = self else {
-            return false;
-        };
-        !expected.is_empty()
-            && !types.is_empty()
-            && !types.iter().any(|actual| {
-                expected
-                    .iter()
-                    .any(|required| tables.accepts(required, actual))
-            })
-    }
-}
+type LinkError<'a> = (&'a str, &'a Link, Slot);
 
 impl Context {
     pub fn push(&mut self, slot: Slot) {
@@ -209,7 +238,8 @@ impl Context {
         &self,
         tables: &ScopeTables,
         steps: &[Step<'a>],
-    ) -> Result<Slot, (&'a str, &'a Link, Slot)> {
+    ) -> (Slot, Vec<LinkError<'a>>) {
+        let mut errors = Vec::new();
         let mut current = self.this.clone();
         for step in steps {
             current = match step {
@@ -227,17 +257,28 @@ impl Context {
                     .unwrap_or_default(),
                 Step::EventTarget => Slot::default(),
                 Step::Link(name, link) => {
-                    if current.ty.mismatch(tables, &link.input_scopes) {
-                        return Err((name, link, current));
+                    if let Some(found) = current.rejected(tables, &link.input_scopes) {
+                        let all_rejected = found.ty == current.ty;
+                        errors.push((*name, *link, found));
+                        if all_rejected {
+                            return (Slot::default(), errors);
+                        }
                     }
-                    link.output_scope
+                    let mut output = link
+                        .output_scope
                         .as_deref()
                         .map(|s| Slot::named(tables, s, link.source.clone()))
-                        .unwrap_or_default()
+                        .unwrap_or_default();
+                    output.origin = match current.origin {
+                        SlotOrigin::Incoming(i) => SlotOrigin::Linked(i, (*name).into()),
+                        guard @ SlotOrigin::Linked(..) => guard,
+                        _ => SlotOrigin::Rule,
+                    };
+                    output
                 }
             }
         }
-        Ok(current)
+        (current, errors)
     }
 }
 

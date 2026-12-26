@@ -9,7 +9,7 @@ impl Checker<'_> {
         self.variables.get(&offset)
     }
 
-    fn scalar(&self, node: &SyntaxNode) -> Resolved {
+    pub(super) fn scalar(&self, node: &SyntaxNode) -> Resolved {
         if let Some(value) = self.variable_at(node) {
             return value.clone();
         }

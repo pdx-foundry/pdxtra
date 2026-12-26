@@ -179,7 +179,8 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    ScopeSite, missing_localization_counts, scope_sites, value_sets, vanilla_scripted_variable_uses,
+    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites, value_sets,
+    vanilla_scripted_variable_uses,
 };
 
 #[salsa::tracked(returns(ref))]
