@@ -4,13 +4,14 @@ use pdxscript::script::{
     Mode, parse_syntax,
     syntax::{Entry, Root, Value},
 };
+use rowan::WalkEvent;
 use salsa::Database;
-use std::{collections::BTreeMap, ops::Range, path::Path};
+use std::{borrow::Cow, collections::BTreeMap, ops::Range, path::Path};
 
-// Valid scripts recurse once or more per generated item. Stellaris 4.6.1 loads
-// Gigastructural Engineering, which nests more than 512 calls for its largest
-// design. A debug build overflows a 2 MB thread stack at 1024.
-const MAX_DEPTH: usize = 512;
+// Gigastructural Engineering nests over 768 calls to fill its ship slots.
+pub(super) const MAX_DEPTH: usize = 896;
+// Retain the previous cutoff for recovery when the expanded syntax is too deep.
+pub(super) const RECOVERY_DEPTH: usize = 512;
 // Bound branching recursion independently for each call in a project file.
 const MAX_EXPANSIONS: usize = 4096;
 
@@ -139,118 +140,152 @@ pub(crate) fn scripts(db: &dyn Database, project: Project) -> BTreeMap<String, F
         .collect()
 }
 
-// Each edit replaces a range of the original text with either an argument
-// or a complete script with its own source map.
 #[derive(Debug, PartialEq, Eq)]
-struct Edit {
+struct Edit<T> {
     output: Range<usize>,
     input: Range<usize>,
-    replacement: Option<Replacement>,
+    replacement: T,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-enum Replacement {
-    Script(Box<SourceMap>),
-    Argument(ArgumentSource),
+fn cursor<T>(edits: &[Edit<T>]) -> usize {
+    edits.last().map_or(0, |edit| edit.input.end)
 }
 
-#[derive(Debug, Default, PartialEq, Eq)]
-pub(super) struct SourceMap {
-    path: std::path::PathBuf,
-    edits: Vec<Edit>,
-    template: Option<Box<SourceMap>>,
-}
-
-impl SourceMap {
-    fn offset(&self, pos: usize, end: bool) -> usize {
-        let n = self
-            .edits
-            .partition_point(|e| e.output.start < pos || (!end && e.output.start == pos));
+fn input_span<T>(edits: &[Edit<T>], span: Range<usize>) -> Range<usize> {
+    enum Boundary {
+        Start,
+        End,
+    }
+    let offset = |pos: usize, boundary: Boundary| {
+        let n = edits.partition_point(|e| match boundary {
+            Boundary::Start => e.output.start <= pos,
+            Boundary::End => e.output.start < pos,
+        });
         if n == 0 {
             return pos;
         }
-        let edit = &self.edits[n - 1];
+        let edit = &edits[n - 1];
         if pos < edit.output.end {
-            return if end {
-                edit.input.end
-            } else {
-                edit.input.start
+            return match boundary {
+                Boundary::Start => edit.input.start,
+                Boundary::End => edit.input.end,
             };
         }
         edit.input.end + (pos - edit.output.end)
-    }
+    };
+    let start = offset(span.start, Boundary::Start);
+    start..offset(span.end, Boundary::End).max(start)
+}
 
+fn containing<'a, T>(edits: &'a [Edit<T>], span: &Range<usize>) -> Option<(&'a T, Range<usize>)> {
+    let n = edits.partition_point(|e| e.output.start <= span.start);
+    let edit = edits.get(n.checked_sub(1)?)?;
+    if !edit.output.contains(&span.start) || span.end > edit.output.end {
+        return None;
+    }
+    Some((
+        &edit.replacement,
+        span.start - edit.output.start..span.end - edit.output.start,
+    ))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct TemplateMap {
+    path: std::path::PathBuf,
+    edits: Box<[Edit<Option<ArgumentSource>>]>,
+}
+
+impl TemplateMap {
     fn original(&self, span: Range<usize>) -> Location {
-        let start = self.offset(span.start, false);
-        let end = self.offset(span.end, true).max(start);
-        if let Some(template) = &self.template {
-            return template.original(start..end);
-        }
         Location {
             path: self.path.clone(),
-            range: start..end,
+            range: input_span(&self.edits, span),
         }
     }
 
-    fn containing(&self, span: &Range<usize>) -> Option<(&Replacement, Range<usize>)> {
-        let n = self.edits.partition_point(|e| e.output.start <= span.start);
-        let edit = self.edits.get(n.checked_sub(1)?)?;
-        if !edit.output.contains(&span.start) || span.end > edit.output.end {
-            return None;
+    fn argument(&self, span: Range<usize>) -> Option<Location> {
+        let (source, range) = containing(&self.edits, &span)?;
+        Some(source.as_ref()?.location(range))
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct ScriptMap {
+    template: TemplateMap,
+    calls: Box<[Edit<usize>]>,
+}
+
+// Calls index completed scripts so lookup, comparison and drop all use
+// constant stack space, even for a long chain of calls.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct SourceMap {
+    root: ScriptMap,
+    scripts: Box<[ScriptMap]>,
+}
+
+impl SourceMap {
+    fn trace(
+        &self,
+        mut span: Range<usize>,
+        mut visit: impl FnMut(&TemplateMap, Range<usize>),
+    ) -> (&TemplateMap, Range<usize>) {
+        let mut script = &self.root;
+        loop {
+            let input = input_span(&script.calls, span.clone());
+            let Some((&child, range)) = containing(&script.calls, &span) else {
+                return (&script.template, input);
+            };
+            visit(&script.template, input);
+            script = &self.scripts[child];
+            span = range;
         }
-        Some((
-            edit.replacement.as_ref()?,
-            span.start - edit.output.start..span.end - edit.output.start,
-        ))
     }
 
     // Keep the call and template locations for grouping. A name supplied by a
     // parameter can additionally point to the exact bytes in the argument.
     pub(super) fn argument(&self, span: Range<usize>) -> Option<Location> {
-        if let Some((replacement, range)) = self.containing(&span) {
-            return match replacement {
-                Replacement::Script(script) => script.argument(range),
-                Replacement::Argument(arg) => Some(arg.location(range)),
-            };
-        }
-        let template = self.template.as_ref()?;
-        template.argument(self.offset(span.start, false)..self.offset(span.end, true))
+        let (template, range) = self.trace(span, |_, _| {});
+        template.argument(range)
     }
 
+    /// Map an expanded byte range to its source and outermost-first calls.
     pub(super) fn origin(&self, span: Range<usize>) -> Origin {
-        if let Some((Replacement::Script(script), range)) = self.containing(&span) {
-            let mut origin = script.origin(range);
-            origin
-                .expansion
-                .insert(0, ExpansionFrame::Call(self.original(span)));
-            return origin;
-        }
+        let mut expansion = Vec::new();
+        let (template, range) = self.trace(span, |caller, call| {
+            expansion.push(ExpansionFrame::Call(caller.original(call)));
+        });
         Origin {
-            source: self.original(span),
-            expansion: vec![],
+            source: template.original(range),
+            expansion,
         }
     }
 }
 
-#[derive(Default)]
 pub(super) struct Expanded {
     pub text: String,
     pub map: SourceMap,
+    pub max_depth: usize,
 }
 
-impl Expanded {
+#[derive(Default)]
+struct Substituted {
+    text: String,
+    edits: Vec<Edit<Option<ArgumentSource>>>,
+}
+
+impl Substituted {
     fn replace(
         &mut self,
         source: &str,
         input: Range<usize>,
         text: &str,
-        replacement: Option<Replacement>,
+        replacement: Option<ArgumentSource>,
     ) {
-        let cursor = self.map.edits.last().map_or(0, |edit| edit.input.end);
-        self.text.push_str(&source[cursor..input.start]);
+        self.text
+            .push_str(&source[cursor(&self.edits)..input.start]);
         let start = self.text.len();
         self.text.push_str(text);
-        self.map.edits.push(Edit {
+        self.edits.push(Edit {
             output: start..self.text.len(),
             input,
             replacement,
@@ -258,8 +293,7 @@ impl Expanded {
     }
 
     fn finish(&mut self, source: &str) {
-        let cursor = self.map.edits.last().map_or(0, |edit| edit.input.end);
-        self.text.push_str(&source[cursor..]);
+        self.text.push_str(&source[cursor(&self.edits)..]);
     }
 }
 
@@ -273,9 +307,8 @@ fn ends_inside_math(text: &str) -> bool {
 }
 
 // Operate on text: an argument can supply an operator or several entries.
-fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
-    let mut result = Expanded::default();
-    result.map.path = path.into();
+fn substitute(source: &str, args: &Arguments) -> Substituted {
+    let mut result = Substituted::default();
     let mut cursor = 0;
     if source.starts_with('\u{feff}') {
         cursor = 3;
@@ -356,15 +389,13 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
                 let original = origin
                     .as_ref()
                     .filter(|arg| arg.location.range.len() == text.len())
-                    .map(|arg| {
-                        Replacement::Argument(ArgumentSource {
-                            location: arg.location.clone(),
-                            escapes: vec![],
-                        })
+                    .map(|arg| ArgumentSource {
+                        location: arg.location.clone(),
+                        escapes: vec![],
                     });
                 result.replace(source, input, &text, original);
             } else {
-                result.replace(source, input, &text, origin.map(Replacement::Argument));
+                result.replace(source, input, &text, origin);
             }
             cursor += end + 2;
             continue;
@@ -392,7 +423,7 @@ fn is_script_template(path: &Path) -> bool {
     .any(|folder| path.starts_with(folder))
 }
 
-fn argument(value: Value, map: &SourceMap) -> Argument {
+fn argument(value: Value, map: &TemplateMap) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
     let math = (raw.starts_with("@[")
@@ -433,7 +464,7 @@ fn argument(value: Value, map: &SourceMap) -> Argument {
     }
 }
 
-fn arguments(entry: &Entry, map: &SourceMap) -> Option<(String, Arguments)> {
+fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(String, Arguments)> {
     if entry.operator()?.syntax().text() != "=" {
         return None;
     }
@@ -462,111 +493,213 @@ fn arguments(entry: &Entry, map: &SourceMap) -> Option<(String, Arguments)> {
 }
 
 pub(super) struct Expander<'a> {
-    pub db: &'a dyn Database,
-    pub project: Project,
+    db: &'a dyn Database,
+    project: Project,
     pub sites: std::collections::HashSet<Location>,
     pub stats: InlineStats,
     pub diagnostics: Vec<Diagnostic>,
 }
 
-impl Expander<'_> {
-    pub fn file(&mut self, source: &str, path: &Path, root: Root) -> Option<Expanded> {
+// Keep only pending calls, so the syntax tree can be released as soon as
+// the last call starts, even if that call expands into a long chain.
+fn calls(root: Root) -> std::vec::IntoIter<Entry> {
+    let mut nodes = root.syntax().preorder();
+    let mut calls = Vec::new();
+    while let Some(event) = nodes.next() {
+        if let WalkEvent::Enter(node) = event
+            && let Some(entry) = Entry::cast(node)
+            && entry
+                .key()
+                .is_some_and(|key| key.syntax().text() == "inline_script")
+        {
+            // A call's arguments are data, even if the call cannot expand.
+            nodes.skip_subtree();
+            calls.push(entry);
+        }
+    }
+    calls.into_iter()
+}
+
+struct Frame<'a> {
+    source: Cow<'a, str>,
+    pending: std::vec::IntoIter<Entry>,
+    template: TemplateMap,
+    start: usize,
+    calls: Vec<Edit<usize>>,
+}
+
+impl Frame<'_> {
+    fn script(path: &Path, script: Substituted, start: usize) -> Self {
+        let pending = if script.text.contains("inline_script") {
+            calls(parse_syntax(&script.text, Mode::Plain).root())
+        } else {
+            Default::default()
+        };
+        Self {
+            source: Cow::Owned(script.text),
+            pending,
+            template: TemplateMap {
+                path: path.into(),
+                edits: script.edits.into_boxed_slice(),
+            },
+            start,
+            calls: vec![],
+        }
+    }
+
+    fn finish(self, text: &mut String) -> ScriptMap {
+        text.push_str(&self.source[cursor(&self.calls)..]);
+        ScriptMap {
+            template: self.template,
+            calls: self.calls.into_boxed_slice(),
+        }
+    }
+
+    fn insert_script(
+        &mut self,
+        input: Range<usize>,
+        child: Frame,
+        text: &mut String,
+        scripts: &mut Vec<ScriptMap>,
+    ) {
+        // All scripts write to one buffer, but each map uses local offsets.
+        let start = child.start - self.start;
+        let map = child.finish(text);
+        // Keep a trailing comment from swallowing the caller's next entry.
+        text.push('\n');
+        self.calls.push(Edit {
+            input,
+            output: start..text.len() - self.start,
+            replacement: scripts.len(),
+        });
+        scripts.push(map);
+    }
+}
+
+impl<'a> Expander<'a> {
+    pub fn new(db: &'a dyn Database, project: Project) -> Self {
+        Self {
+            db,
+            project,
+            sites: Default::default(),
+            stats: Default::default(),
+            diagnostics: vec![],
+        }
+    }
+
+    fn resolve(&mut self, entry: &Entry, template: &TemplateMap) -> Option<(File, Arguments)> {
+        let Some((path, args)) = arguments(entry, template) else {
+            self.stats.invalid_call += 1;
+            return None;
+        };
+        if path.contains('$') {
+            self.stats.missing_parameter += 1;
+            return None;
+        }
+        if let Some(&file) = scripts(self.db, self.project).get(&path) {
+            return Some((file, args));
+        }
+        if self
+            .project
+            .libraries(self.db)
+            .any(|facts| facts.inline_scripts.contains(&path))
+        {
+            self.stats.external_script += 1;
+        } else {
+            self.stats.missing_script += 1;
+        }
+        None
+    }
+
+    pub fn file(
+        &mut self,
+        source: &str,
+        path: &Path,
+        root: Root,
+        depth_limit: usize,
+    ) -> Option<Expanded> {
         if !source.contains("inline_script") {
             return None;
         }
-        let expanded = self.expand(source, root, SourceMap::file(path), &mut vec![], &mut 0);
-        (!expanded.map.edits.is_empty()).then_some(expanded)
-    }
 
-    fn expand(
-        &mut self,
-        source: &str,
-        root: Root,
-        map: SourceMap,
-        calls: &mut Vec<Location>,
-        remaining: &mut usize,
-    ) -> Expanded {
-        let mut result = Expanded::default();
-        result.map.template = Some(Box::new(map));
-        let mut cursor = 0;
-        for entry in root.syntax().descendants().filter_map(Entry::cast) {
+        let mut current = Frame {
+            source: Cow::Borrowed(source),
+            pending: calls(root),
+            template: TemplateMap {
+                path: path.into(),
+                edits: Box::default(),
+            },
+            start: 0,
+            calls: vec![],
+        };
+        let mut callers: Vec<(Frame, Range<usize>)> = Vec::new();
+        let mut remaining = 0;
+        let mut max_depth = 0;
+        let mut text = String::new();
+        let mut scripts = Vec::new();
+
+        loop {
+            let Some(entry) = current.pending.next() else {
+                let Some((mut caller, span)) = callers.pop() else {
+                    break;
+                };
+                caller.insert_script(span, current, &mut text, &mut scripts);
+                current = caller;
+                continue;
+            };
+
+            let Some((file, args)) = self.resolve(&entry, &current.template) else {
+                continue;
+            };
             let span: Range<usize> = entry.syntax().text_range().into();
-            if span.start < cursor
-                || !entry
-                    .key()
-                    .is_some_and(|key| key.syntax().text() == "inline_script")
-            {
-                continue;
+            let site = current.template.original(span.clone());
+            if callers.is_empty() {
+                remaining = MAX_EXPANSIONS;
             }
-            cursor = span.end;
-            let Some((path, args)) = arguments(&entry, result.map.template.as_ref().unwrap())
-            else {
-                self.stats.invalid_call += 1;
-                continue;
+            let exhausted = if remaining == 0 {
+                Some(&mut self.stats.work_limit)
+            } else if callers.len() >= depth_limit {
+                Some(&mut self.stats.depth_limit)
+            } else {
+                None
             };
-            if path.contains('$') {
-                self.stats.missing_parameter += 1;
-                continue;
-            }
-            let Some(&file) = scripts(self.db, self.project).get(&path) else {
-                if self
-                    .project
-                    .libraries(self.db)
-                    .any(|facts| facts.inline_scripts.contains(&path))
-                {
-                    self.stats.external_script += 1;
-                } else {
-                    self.stats.missing_script += 1;
-                }
-                continue;
-            };
-            let site = result.map.template.as_ref().unwrap().original(span.clone());
-            if calls.is_empty() {
-                *remaining = MAX_EXPANSIONS;
-            }
-            if calls.len() >= MAX_DEPTH || *remaining == 0 {
-                if *remaining == 0 {
-                    self.stats.work_limit += 1;
-                } else {
-                    self.stats.depth_limit += 1;
-                }
+            if let Some(count) = exhausted {
+                *count += 1;
+                let (root, call) = &callers[0];
                 self.diagnostics.push(Diagnostic {
                     code: Code::NestingLimit,
                     severity: Severity::Error,
                     location: site,
                     arguments: vec![],
                     scope_source: None,
-                    related: vec![calls[0].clone()],
+                    related: vec![root.template.original(call.clone())],
                 });
                 continue;
             }
-            *remaining -= 1;
-            self.stats.expanded += 1;
-            self.sites.insert(site.clone());
-            calls.push(site);
-            let script = substitute(file.path(self.db), file.text(self.db), &args);
-            let tree = parse_syntax(&script.text, Mode::Plain);
-            let nested = self.expand(&script.text, tree.root(), script.map, calls, remaining);
-            calls.pop();
-            // Keep a trailing comment from swallowing the caller's next entry.
-            result.replace(
-                source,
-                span,
-                &format!("{}\n", nested.text),
-                Some(Replacement::Script(Box::new(nested.map))),
-            );
-        }
-        result.finish(source);
-        result
-    }
-}
 
-impl SourceMap {
-    pub fn file(path: &Path) -> Self {
-        Self {
-            path: path.into(),
-            ..Default::default()
+            remaining -= 1;
+            self.stats.expanded += 1;
+            self.sites.insert(site);
+            text.push_str(&current.source[cursor(&current.calls)..span.start]);
+            callers.push((current, span));
+            max_depth = max_depth.max(callers.len());
+
+            let script = substitute(file.text(self.db), &args);
+            current = Frame::script(file.path(self.db), script, text.len());
         }
+
+        if scripts.is_empty() {
+            return None;
+        }
+        let root = current.finish(&mut text);
+        Some(Expanded {
+            max_depth,
+            text,
+            map: SourceMap {
+                root,
+                scripts: scripts.into_boxed_slice(),
+            },
+        })
     }
 }
 

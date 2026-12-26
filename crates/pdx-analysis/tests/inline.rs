@@ -47,6 +47,37 @@ fn nested_field_has_both_calls_and_original_script_span() {
 }
 
 #[test]
+fn each_caller_resumes_after_a_trailing_comment() {
+    let db = Database::default();
+    let source = "tech_a = { inline_script = outer tier = 1 }";
+    let outer = "inline_script = jobs/researcher_add area = physics # end";
+    let p = project(
+        &db,
+        &[
+            (CALLER, source),
+            ("common/inline_scripts/outer.txt", outer),
+            (SCRIPT, "weight = 4 # end"),
+        ],
+    );
+    let item = &definitions(&db, p).index["technology"]["tech_a"][0];
+    let text = item.syntax().to_string();
+    assert_eq!(
+        text,
+        "tech_a = { weight = 4 # end\n area = physics # end\n tier = 1 }"
+    );
+    for (key, input, path, depth) in [
+        ("area", outer, "common/inline_scripts/outer.txt", 1),
+        ("tier", source, CALLER, 0),
+    ] {
+        let start = text.find(key).unwrap();
+        let origin = item.origin_at(start..start + key.len());
+        assert_eq!(origin.source.path.to_str(), Some(path));
+        assert_eq!(&input[origin.source.range], key);
+        assert_eq!(origin.expansion.len(), depth);
+    }
+}
+
+#[test]
 fn root_calls_select_regions_and_insert_definitions_in_order() {
     let db = Database::default();
     let p = project(
@@ -141,9 +172,107 @@ fn cycle_stops_at_limit_and_unused_templates_are_not_checked() {
             ("common/inline_scripts/unused.txt", "x ="),
         ],
     );
-    assert_eq!(definitions(&db, p).inline.depth_limit, 1);
-    assert_eq!(diagnostics(&db, p).len(), 1);
-    assert_eq!(diagnostics(&db, p)[0].code, Code::NestingLimit);
+    let stats = &definitions(&db, p).inline;
+    assert_eq!(stats.expanded, 896);
+    assert_eq!(stats.depth_limit, 1);
+    assert_eq!(stats.work_limit, 0);
+    let [error] = &diagnostics(&db, p)[..] else {
+        panic!("expected one nesting limit error");
+    };
+    assert_eq!(error.code, Code::NestingLimit);
+    assert_eq!(error.location.path.to_str(), Some(CALLER));
+    assert_eq!(error.location.range, 0..call.len());
+    assert_eq!(error.related.len(), 1);
+    assert_eq!(error.related[0].path.to_str(), Some(SCRIPT));
+    assert_eq!(error.related[0].range, 0..call.len());
+}
+
+#[test]
+fn a_cycle_that_adds_blocks_keeps_the_next_definition() {
+    let db = Database::default();
+    let p = project(
+        &db,
+        &[
+            (
+                CALLER,
+                "inline_script = jobs/researcher_add\ntech_after = {}",
+            ),
+            (SCRIPT, "wrapper = { nested = { inline_script = other } }"),
+            (
+                "common/inline_scripts/other.txt",
+                "wrapper = { inline_script = jobs/researcher_add }",
+            ),
+        ],
+    );
+    let defs = definitions(&db, p);
+    assert_eq!(defs.inline.expanded, 512);
+    assert_eq!(defs.inline.depth_limit, 1);
+    assert_eq!(defs.diagnostics.len(), 1);
+    assert_eq!(defs.diagnostics[0].code, Code::NestingLimit);
+    assert!(defs.index["technology"].contains_key("tech_after"));
+}
+
+#[test]
+fn nesting_counts_blocks_in_the_final_text() {
+    let db = Database::default();
+    let open = "wrapper = { ".repeat(200);
+    let close = "} ".repeat(200);
+    // The parser can report the token after the opening brace as the cause
+    // of a fatal parse. The shallow parse can recover that same token.
+    for token in ["", "!"] {
+        let script = format!("wrapper = {{ {token} inline_script = jobs/researcher_add }}");
+        let p = project(
+            &db,
+            &[
+                (
+                    CALLER,
+                    "inline_script = open inline_script = jobs/researcher_add inline_script = close tech_after = {}",
+                ),
+                ("common/inline_scripts/open.txt", &open),
+                ("common/inline_scripts/close.txt", &close),
+                (SCRIPT, &script),
+            ],
+        );
+        let defs = definitions(&db, p);
+        assert!(
+            defs.index["technology"].contains_key("tech_after"),
+            "{token}"
+        );
+        assert_eq!(defs.inline.expanded, 512 + 2);
+        assert_eq!(defs.inline.depth_limit, 1);
+        assert_eq!(
+            defs.diagnostics
+                .iter()
+                .filter(|d| d.code == Code::NestingLimit)
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn a_replaced_argument_block_does_not_use_up_the_parsers_depth() {
+    let db = Database::default();
+    let wrappers = pdxscript::MAX_NESTING_DEPTH - 1;
+    let source = format!(
+        "{}inline_script = outer{}",
+        "wrapper = { ".repeat(wrappers),
+        " }".repeat(wrappers)
+    );
+    let p = project(
+        &db,
+        &[
+            (CALLER, &source),
+            (
+                "common/inline_scripts/outer.txt",
+                "wrapper = { inline_script = { script = jobs/researcher_add } }",
+            ),
+            (SCRIPT, "x = yes"),
+        ],
+    );
+    let defs = definitions(&db, p);
+    assert_eq!(defs.inline.expanded, 2);
+    assert!(defs.diagnostics.is_empty());
 }
 
 #[test]
@@ -200,7 +329,10 @@ fn adjacent_calls_keep_distinct_sites_and_embedded_quotes() {
 #[test]
 fn invalid_calls_remain_visible_to_field_checks() {
     let db = Database::default();
-    let source = "tech_probe = { inline_script > jobs/researcher_add inline_script = { script = jobs/researcher_add script = jobs/researcher_add } }";
+    let source = "tech_probe = {
+        inline_script > jobs/researcher_add
+        inline_script = { script = jobs/researcher_add script = jobs/researcher_add inline_script = jobs/researcher_add }
+    }";
     let p = project(&db, &[(CALLER, source), (SCRIPT, "area = physics")]);
     let defs = definitions(&db, p);
     assert_eq!(defs.inline.invalid_call, 2);
@@ -227,6 +359,7 @@ fn branching_cycle_cannot_exhaust_the_next_calls_budget() {
         ],
     );
     let defs = definitions(&db, p);
+    assert_eq!(defs.inline.expanded, 4096 + 1);
     assert!(defs.inline.work_limit > 0);
     assert!(defs.index["technology"].contains_key("tech_after"));
 }
@@ -365,25 +498,50 @@ fn a_name_in_a_math_argument_keeps_its_source() {
 }
 
 #[test]
-fn a_counted_loop_can_nest_hundreds_of_calls() {
+fn a_counted_loop_preserves_the_call_chain_at_the_depth_limit() {
     let db = Database::default();
+    // An initial pick, 447 pairs of step and pick, then the last script.
+    let caller = "inline_script = { script = pick v = 1 n = 447 }";
     // The result is 1 for any positive count and 0 for 0.
     let step = "tech_$n$ = {} inline_script = { script = pick v = @[ ($n$ - 1) / ($n$ - 1 + 0.001) + 0.1 - (($n$ - 1) / ($n$ - 1 + 0.001) + 0.1) % 1 ] n = @[ $n$ - 1 ] }";
+    let pick = "inline_script = { script = case_$v$ n = $n$ }";
+    let last = "tech_end = {}";
     let p = project(
         &db,
         &[
-            (CALLER, "inline_script = { script = case_1 n = 200 }"),
-            (
-                "common/inline_scripts/pick.txt",
-                "inline_script = { script = case_$v$ n = $n$ }",
-            ),
+            (CALLER, caller),
+            ("common/inline_scripts/pick.txt", pick),
             ("common/inline_scripts/case_1.txt", step),
-            ("common/inline_scripts/case_0.txt", ""),
+            ("common/inline_scripts/case_0.txt", last),
         ],
     );
     let definitions = definitions(&db, p);
-    assert_eq!(definitions.index["technology"].len(), 200);
+    assert_eq!(definitions.inline.expanded, 896);
     assert_eq!(definitions.inline.depth_limit, 0);
+    let techs = &definitions.index["technology"];
+    assert_eq!(techs.len(), 448);
+    let origin = techs["tech_end"][0].origin_at(0..last.len());
+    assert_eq!(
+        origin.source.path.to_str(),
+        Some("common/inline_scripts/case_0.txt")
+    );
+    assert_eq!(origin.source.range, 0..last.len());
+    assert_eq!(origin.expansion.len(), 896);
+    for (i, frame) in origin.expansion.iter().enumerate() {
+        let ExpansionFrame::Call(call) = frame else {
+            panic!("expected an inline call");
+        };
+        let (path, range) = match i {
+            0 => (CALLER, 0..caller.len()),
+            i if i % 2 == 0 => (
+                "common/inline_scripts/case_1.txt",
+                step.find("inline_script").unwrap()..step.len(),
+            ),
+            _ => ("common/inline_scripts/pick.txt", 0..pick.len()),
+        };
+        assert_eq!(call.path.to_str(), Some(path));
+        assert_eq!(call.range, range);
+    }
 }
 
 #[test]
