@@ -197,6 +197,7 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
                 range: 0..0,
             },
             arguments: Vec::new(),
+            scope_source: None,
             related: Vec::new(),
         }];
     }
@@ -232,6 +233,7 @@ fn localization_diagnostics(db: &dyn Database, file: File) -> Vec<Diagnostic> {
                 range,
             },
             arguments: vec![],
+            scope_source: None,
             related: vec![],
         })
         .collect()

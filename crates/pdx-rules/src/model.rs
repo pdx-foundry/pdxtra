@@ -21,6 +21,8 @@ pub struct Subtype {
 
 #[derive(Debug, Default)]
 pub struct RegistryKind {
+    pub scope_options: Vec<RuleOption>,
+    pub source: Option<crate::RuleSource>,
     pub name: String,
     /// Game-relative directories in declaration order.
     pub paths: Vec<String>,
@@ -216,11 +218,12 @@ impl Rule {
     }
 }
 
-pub(crate) fn registry_kind(node: Rule) -> Option<RegistryKind> {
+pub(crate) fn registry_kind(mut node: Rule) -> Option<RegistryKind> {
     let Expression::Type(name) = node.key.as_ref()? else {
         return None;
     };
     let mut kind = RegistryKind {
+        source: Some((&node).into()),
         name: name.clone(),
         key_filter: node.key_filter(),
         ..Default::default()
@@ -230,6 +233,10 @@ pub(crate) fn registry_kind(node: Rule) -> Option<RegistryKind> {
             kind.severity = Some(s.clone());
         }
     }
+    kind.scope_options = std::mem::take(&mut node.options)
+        .into_iter()
+        .filter(|o| matches!(o, RuleOption::PushScope(_) | RuleOption::ReplaceScopes(_)))
+        .collect();
     for field in node.into_children() {
         if let Some(Expression::Subtype(conditions)) = &field.key {
             let name = conditions[0].name.clone();

@@ -7,6 +7,24 @@ pub use expression::{Condition, Expression, Range};
 pub use options::{Bounds, RuleOption};
 pub use reader::{Operator, Rule, RuleValue};
 
+/// Source of a scope declaration in the loaded rule set.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct RuleSource {
+    /// File label supplied to the rule loader.
+    pub file: std::sync::Arc<str>,
+    /// One-based line of the declaration.
+    pub line: usize,
+}
+
+impl From<&Rule> for RuleSource {
+    fn from(rule: &Rule) -> Self {
+        Self {
+            file: rule.file.clone(),
+            line: rule.line,
+        }
+    }
+}
+
 mod files;
 pub use files::read_dir;
 mod lint;

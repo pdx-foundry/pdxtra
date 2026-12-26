@@ -139,6 +139,11 @@ struct Problem {
 }
 
 enum Details {
+    Scope {
+        span: Span,
+        arguments: Vec<Argument>,
+        source: Option<pdx_rules::RuleSource>,
+    },
     Field {
         span: Span,
         code: Code,
@@ -149,6 +154,7 @@ enum Details {
 }
 
 struct Checker<'a> {
+    scope: crate::scope::Context,
     variables: &'a super::variables::Values,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
@@ -360,10 +366,7 @@ impl<'r> Checker<'r> {
             if self.complete {
                 self.entry_references(entry, rule, &forms);
             }
-            let rule = resolve(self.rules, rule);
-            if matches!(rule.value, RuleValue::Block(_)) {
-                self.entry(entry, rule);
-            }
+            self.check_scoped_entry(entry, rule, name, &span);
             if forms.len() == 1 || self.out.len() == start {
                 return;
             }
@@ -446,12 +449,130 @@ impl<'r> Checker<'r> {
         });
     }
 
-    fn check_item(mut self, bodies: &[Rule], out: &mut Vec<Diagnostic>) {
+    fn check_scoped_entry(&mut self, entry: &Entry, rule: &Rule, name: &str, span: &Span) {
+        for option in &rule.options {
+            if let RuleOption::Scopes(expected) = option
+                && self.scope.this.ty.mismatch(&self.rules.scopes, expected)
+            {
+                self.mismatch(span.clone(), name, expected, self.scope.this.clone());
+            }
+        }
+        let body = resolve(self.rules, rule);
+        if !matches!(body.value, RuleValue::Block(_)) {
+            return;
+        }
+        let outer = self.scope.clone();
+        if matches!(
+            rule.key,
+            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
+        ) && let Some(steps) = crate::scope::parse(&self.rules.scopes, name)
+        {
+            self.push_expression(&steps, span.clone());
+        }
+        self.scope
+            .apply(&self.rules.scopes, &rule.options, rule.into(), false);
+        if !std::ptr::eq(rule, body) {
+            self.scope
+                .apply(&self.rules.scopes, &body.options, body.into(), false);
+        }
+        self.entry(entry, body);
+        self.scope = outer;
+    }
+
+    fn mismatch(&mut self, span: Span, name: &str, expected: &[String], found: crate::scope::Slot) {
+        let crate::scope::ScopeType::Types(types) = found.ty else {
+            return;
+        };
+        self.out.push(Problem {
+            severity: Severity::Error,
+            details: Details::Scope {
+                span,
+                arguments: vec![
+                    Argument::FieldName(name.into()),
+                    Argument::ExpectedForm(expected.join(", ")),
+                    Argument::ScopeType(types.into_iter().collect::<Vec<_>>().join(", ")),
+                ],
+                source: found.source,
+            },
+        });
+    }
+
+    fn push_expression(&mut self, steps: &[crate::scope::Step<'_>], span: Span) {
+        let slot = self
+            .scope
+            .evaluate(&self.rules.scopes, steps)
+            .unwrap_or_else(|(name, link, found)| {
+                self.mismatch(span, name, &link.input_scopes, found);
+                Default::default()
+            });
+        self.scope.push(slot);
+    }
+
+    fn scope_block(
+        &mut self,
+        category: &str,
+        steps: &[crate::scope::Step<'_>],
+        node: &SyntaxNode,
+        span: Span,
+    ) {
+        let outer = self.scope.clone();
+        self.push_expression(steps, span.clone());
+        let clause = self
+            .aliases
+            .get(category)
+            .and_then(|aliases| {
+                aliases
+                    .computed
+                    .iter()
+                    .find(|(key, _)| matches!(key, Expression::ScopeField))
+            })
+            .map(|(_, rule)| resolve(self.rules, rule))
+            .or_else(|| self.rules.single_aliases.get(&format!("{category}_clause")));
+        if let Some(clause) = clause {
+            // Preserve name collection under links without adding unrelated field diagnostics.
+            let start = self.out.len();
+            let sites = self.sites.take();
+            self.block(node, clause, span);
+            self.sites = sites;
+            let nested = self.out.split_off(start);
+            self.out.extend(
+                nested
+                    .into_iter()
+                    .filter(|p| matches!(p.details, Details::Scope { .. })),
+            );
+        }
+        self.scope = outer;
+    }
+
+    fn check_item(
+        mut self,
+        kind: &pdx_rules::RegistryKind,
+        bodies: &[Rule],
+        out: &mut Vec<Diagnostic>,
+    ) {
         let node = self.item.syntax();
         for body in bodies {
             if !matches!(body.value, RuleValue::Block(_)) {
                 continue;
             }
+            self.scope = Default::default();
+            if let Some(source) = &kind.source {
+                self.scope.apply(
+                    &self.rules.scopes,
+                    &kind.scope_options,
+                    source.clone(),
+                    true,
+                );
+            }
+            for name in &self.item.subtypes {
+                if let Some(subtype) = kind.subtypes.get(name) {
+                    let rule = &subtype.selector;
+                    self.scope
+                        .apply(&self.rules.scopes, &rule.options, rule.into(), true);
+                }
+            }
+            self.scope
+                .apply(&self.rules.scopes, &body.options, body.into(), true);
             if let Some(entry) = Entry::cast(node.clone()) {
                 self.entry(&entry, body);
             } else {
@@ -466,7 +587,16 @@ impl<'r> Checker<'r> {
 
     fn finish(mut self, out: &mut Vec<Diagnostic>) {
         for Problem { severity, details } in std::mem::take(&mut self.out) {
+            let mut scope_source = None;
             let (span, code, arguments, mut related) = match details {
+                Details::Scope {
+                    span,
+                    arguments,
+                    source,
+                } => {
+                    scope_source = source;
+                    (span, Code::ScopeMismatch, arguments, Vec::new())
+                }
                 Details::Field {
                     span,
                     code,
@@ -486,6 +616,7 @@ impl<'r> Checker<'r> {
             }
             out.push(Diagnostic {
                 location: origin.source,
+                scope_source,
                 code,
                 severity,
                 arguments,
@@ -546,8 +677,7 @@ impl<'r> Checker<'r> {
         (fields(rules), categories, bare)
     }
 
-    // Scope links and anonymous blocks do not yet participate in general
-    // validation. Follow their rules for name collection only.
+    // Anonymous blocks contribute names only.
     fn block_names(&mut self, node: &SyntaxNode, rule: &Rule) {
         let start = self.out.len();
         let sites = self.sites.take();
@@ -741,18 +871,16 @@ impl<'r> Checker<'r> {
                 }
             };
             let Some(i) = index else {
-                if self.complete
-                    && let Some(&category) = categories
-                        .iter()
-                        .find(|c| matches!(**c, "trigger" | "effect"))
+                if let Some(&category) = categories
+                    .iter()
+                    .find(|c| matches!(**c, "trigger" | "effect"))
                 {
-                    if crate::scope::parse(&self.rules.scopes, &folded).is_none() {
+                    if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
+                        if let Some(block) = entry.value().and_then(plain::block) {
+                            self.scope_block(category, &steps, block.syntax(), span);
+                        }
+                    } else if self.complete {
                         self.scripted_call(category, &name, key.syntax());
-                    } else if let Some(clause) =
-                        self.rules.single_aliases.get(&format!("{category}_clause"))
-                        && let Some(block) = entry.value().and_then(plain::block)
-                    {
-                        self.block_names(block.syntax(), clause);
                     }
                 } else if !open && !inline_subtype_field(node, children, &name) {
                     self.report(

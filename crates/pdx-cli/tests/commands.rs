@@ -396,3 +396,20 @@ fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
         GOLDEN
     );
 }
+
+#[test]
+fn check_reports_scope_without_vanilla() {
+    let project = fixture(include_str!(
+        "../../pdx-analysis/tests/fixtures/scope-mismatch/invalid.pdx"
+    ));
+    let errors = run(project.path(), &["check"], 1);
+    assert_eq!(errors.as_array().unwrap().len(), 1, "{errors}");
+    assert_eq!(errors[0]["code"], "scope-mismatch");
+    assert_eq!(
+        errors[0]["message"],
+        "Mismatched scope for set_country_flag. Expected country, found colony."
+    );
+    let note = &errors[0]["related"][0];
+    assert!(note["path"].as_str().unwrap().ends_with(".cwt"));
+    assert!(note["line"].as_u64().unwrap() > 0);
+}

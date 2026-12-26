@@ -579,3 +579,118 @@ fn a_field_with_no_allowed_use_is_forbidden_even_when_repeated() {
         ]
     );
 }
+
+#[test]
+fn scope_links_preserve_known_slots_through_wrappers_and_unknown_targets() {
+    let source = r#"country_event: event = {
+        id = test.1 hide_window = yes is_triggered_only = yes
+        immediate = {
+            capital_scope = {
+                owner = {
+                    hidden_effect = {
+                        set_country_flag = valid
+                        prev = { set_country_flag = wrong }
+                    }
+                }
+                capital_scope = {}
+            }
+            event_target:probe = {
+                set_country_flag = unknown
+                root = { set_planet_flag = wrong }
+            }
+            set_country_flag = valid
+        }
+    }"#;
+    let errors = check("mod.pdx", source, pdx_rules::bundled());
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    for (error, (key, found)) in errors.iter().zip([
+        ("set_country_flag", "colony"),
+        ("capital_scope", "colony"),
+        ("set_planet_flag", "country"),
+    ]) {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&source[error.location.range.clone()], key);
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType(found.into()))
+        );
+        assert!(error.scope_source.is_some());
+    }
+}
+
+#[test]
+fn replacements_keep_unmentioned_slots_and_expand_scope_groups() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} }
+        scope_groups = { places = { planet system } }
+        alias[trigger:scope_field] = { alias_name[trigger] = alias_match_left[trigger] }
+        ## scopes = country
+        alias[trigger:country_only] = bool
+        ## scopes = system
+        alias[trigger:system_only] = bool
+        ## replace_scopes = { this = planet root = country from = scope_group[places] }
+        test = {
+            ## replace_scopes = { this = ship }
+            potential = { alias_name[trigger] = alias_match_left[trigger] }
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = r#"a: test = { potential = {
+        country_only = yes
+        root = { country_only = yes system_only = yes }
+        from = { system_only = yes country_only = yes }
+    } }"#;
+    let errors = check("mod.pdx", source, rules.into());
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    for (error, found) in errors.iter().zip(["ship", "country", "planet, system"]) {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType(found.into()))
+        );
+    }
+}
+
+#[test]
+fn pushes_advance_prev_independently_of_from() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = {
+            ## push_scope = country
+            type[test] = {}
+        }
+        single_alias[effect_clause] = { alias_name[effect] = alias_match_left[effect] }
+        ## scopes = country
+        alias[effect:country_only] = bool
+        ## push_scope = fleet
+        alias[effect:each_fleet] = single_alias_right[effect_clause]
+        ## replace_scopes = { fromfrom = leader }
+        test = {
+            ## push_scope = planet
+            nested = single_alias_right[effect_clause]
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = r#"a: test = { nested = { each_fleet = {
+        country_only = yes
+        prev = { country_only = yes }
+        prevprev = { country_only = yes }
+        from = { country_only = yes }
+        from.from = { country_only = yes }
+    } } }"#;
+    let errors = check("mod.pdx", source, rules.into());
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    for (error, found) in errors.iter().zip(["fleet", "planet", "leader"]) {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType(found.into()))
+        );
+    }
+}

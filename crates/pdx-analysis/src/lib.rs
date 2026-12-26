@@ -46,6 +46,7 @@ diagnostic_codes! {
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",
     ForbiddenField => "forbidden-field",
+    ScopeMismatch => "scope-mismatch",
     UnknownField => "unknown-field",
     UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",
@@ -116,6 +117,8 @@ pub struct Diagnostic {
     pub severity: Severity,
     pub location: Location,
     pub arguments: Vec<Argument>,
+    /// Rule that supplied the found scope for a scope mismatch, when known.
+    pub scope_source: Option<pdx_rules::RuleSource>,
     pub related: Vec<Location>,
 }
 
@@ -134,6 +137,7 @@ pub fn tree_diagnostics(path: &Path, tree: &Parse<'_>) -> Vec<Diagnostic> {
             range,
         },
         arguments: Vec::new(),
+        scope_source: None,
         related: Vec::new(),
     };
 

@@ -56,6 +56,7 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
                         path: path.clone(),
                         range: key.range,
                     },
+                    scope_source: None,
                     related: vec![Location {
                         path: other.path(db).clone(),
                         range: range.clone(),
@@ -179,6 +180,7 @@ impl<'a> Lookup<'a> {
                     code,
                     severity,
                     location: origin.source,
+                    scope_source: None,
                     related,
                     arguments: self.arguments(&key, false),
                 });

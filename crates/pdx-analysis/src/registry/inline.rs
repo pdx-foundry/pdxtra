@@ -535,6 +535,7 @@ impl Expander<'_> {
                     severity: Severity::Error,
                     location: site,
                     arguments: vec![],
+                    scope_source: None,
                     related: vec![calls[0].clone()],
                 });
                 continue;

@@ -70,14 +70,20 @@ impl Report {
         let path = location(&d.location);
         let range = &d.location.range;
         if self.json {
-            let related: Vec<_> = d
+            let mut related: Vec<_> = d
                 .related
                 .iter()
                 .map(|loc| json!({"path": location(loc), "range": loc.range}))
                 .collect();
+            if let Some(source) = &d.scope_source {
+                related.push(json!({"path": source.file.as_ref(), "line": source.line, "message": "Scope supplied by this rule."}));
+            }
             self.diagnostics.push(json!({ "code": code, "severity": severity, "message": message, "path": path, "range": range, "related": related }));
         } else {
             eprintln!("{path}:{range:?}: {severity}[{code}]: {message}");
+            if let Some(source) = &d.scope_source {
+                eprintln!("  note: scope supplied by {}:{}", source.file, source.line);
+            }
             for loc in &d.related {
                 eprintln!("  related: {}:{:?}", location(loc), loc.range);
             }
@@ -144,6 +150,14 @@ fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
+        ScopeMismatch => match &d.arguments[..] {
+            [
+                Argument::FieldName(name),
+                Argument::ExpectedForm(expected),
+                Argument::ScopeType(found),
+            ] => format!("Mismatched scope for {name}. Expected {expected}, found {found}."),
+            _ => "Mismatched scope.".into(),
+        },
         UnknownField => "Unknown field.".into(),
         MissingEntry => "Expected src/mod.pdx or a plain game file.".into(),
         MissingName => "Expected a name.".into(),

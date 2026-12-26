@@ -527,6 +527,7 @@ fn missing<'a>(
         code: Code::UnknownReference,
         severity: Severity::Error,
         arguments,
+        scope_source: None,
         related: vec![],
     };
     inline::locate(&mut diagnostic, origin);

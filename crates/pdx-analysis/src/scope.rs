@@ -1,11 +1,12 @@
-//! Scope syntax and link typing without a script context.
-use pdx_rules::{Link, ScopeTables};
+//! Scope syntax, link typing and block contexts.
+use pdx_rules::{Link, RuleOption, RuleSource, ScopeTables};
 use std::collections::BTreeSet;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum ScopeType {
     Types(BTreeSet<String>),
     Any,
+    #[default]
     Unknown,
 }
 
@@ -73,39 +74,169 @@ pub fn resolve(
     steps: &[Step<'_>],
     start: ScopeType,
 ) -> Result<ScopeType, InvalidInput> {
-    let mut current = start;
-    for (i, step) in steps.iter().enumerate() {
-        match step {
-            Step::This => (),
-            Step::Root | Step::Prev(_) | Step::From(_) if i == 0 => (),
-            Step::Root | Step::Prev(_) | Step::From(_) | Step::EventTarget => {
-                current = ScopeType::Unknown
-            }
-            Step::Link(name, link) => {
-                if let ScopeType::Types(types) = &current
-                    && !link.input_scopes.is_empty()
-                    && !types.iter().any(|actual| {
-                        link.input_scopes
-                            .iter()
-                            .any(|required| tables.accepts(required, actual))
-                    })
-                {
-                    return Err(InvalidInput {
-                        link: (*name).into(),
-                        input: current,
-                    });
+    let context = Context {
+        this: Slot {
+            ty: start,
+            source: None,
+        },
+        ..Default::default()
+    };
+    let tail = match steps {
+        [Step::Root | Step::From(_) | Step::Prev(_), rest @ ..] => rest,
+        _ => steps,
+    };
+    context
+        .evaluate(tables, tail)
+        .map(|slot| slot.ty)
+        .map_err(|(link, _, slot)| InvalidInput {
+            link: link.into(),
+            input: slot.ty,
+        })
+}
+
+#[derive(Clone, Default)]
+pub(crate) struct Context {
+    pub this: Slot,
+    root: Slot,
+    from: Vec<Slot>,
+    prev: Vec<Slot>,
+}
+
+#[derive(Clone, Default)]
+pub(crate) struct Slot {
+    pub ty: ScopeType,
+    pub source: Option<RuleSource>,
+}
+
+impl Slot {
+    fn named(tables: &ScopeTables, name: &str, source: RuleSource) -> Self {
+        let ty = match name {
+            "any" | "all" => ScopeType::Any,
+            "unknown" => ScopeType::Unknown,
+            _ => match name
+                .strip_prefix("scope_group[")
+                .and_then(|s| s.strip_suffix(']'))
+            {
+                Some(group) => tables
+                    .groups
+                    .get(group)
+                    .map(|members| ScopeType::Types(members.iter().cloned().collect()))
+                    .unwrap_or_default(),
+                None => ScopeType::single(name),
+            },
+        };
+        Self {
+            ty,
+            source: Some(source),
+        }
+    }
+}
+
+impl ScopeType {
+    pub(crate) fn mismatch(&self, tables: &ScopeTables, expected: &[String]) -> bool {
+        let Self::Types(types) = self else {
+            return false;
+        };
+        !expected.is_empty()
+            && !types.is_empty()
+            && !types.iter().any(|actual| {
+                expected
+                    .iter()
+                    .any(|required| tables.accepts(required, actual))
+            })
+    }
+}
+
+impl Context {
+    pub fn push(&mut self, slot: Slot) {
+        self.prev.insert(0, std::mem::replace(&mut self.this, slot));
+    }
+
+    pub fn apply(
+        &mut self,
+        tables: &ScopeTables,
+        options: &[RuleOption],
+        source: RuleSource,
+        initial: bool,
+    ) {
+        for option in options {
+            match option {
+                RuleOption::PushScope(name) => {
+                    let slot = Slot::named(tables, name, source.clone());
+                    if initial {
+                        self.root = slot.clone();
+                        self.this = slot;
+                    } else {
+                        self.push(slot);
+                    }
                 }
-                current = match link.output_scope.as_deref() {
-                    None => ScopeType::Unknown,
-                    Some("any") => ScopeType::Any,
-                    Some(scope) => ScopeType::single(scope),
-                };
+                RuleOption::ReplaceScopes(pairs) => {
+                    for (key, name) in pairs {
+                        let slot = match name.as_str() {
+                            "root" => self.root.clone(),
+                            "this" => self.this.clone(),
+                            _ => Slot::named(tables, name, source.clone()),
+                        };
+                        match key.to_ascii_lowercase().as_str() {
+                            "this" => self.this = slot,
+                            "root" => self.root = slot,
+                            key if !key.is_empty() && key.trim_start_matches("from").is_empty() => {
+                                replace(&mut self.from, key.len() / 4, slot)
+                            }
+                            key if !key.is_empty() && key.trim_start_matches("prev").is_empty() => {
+                                replace(&mut self.prev, key.len() / 4, slot)
+                            }
+                            _ => (),
+                        }
+                    }
+                }
+                _ => (),
             }
         }
     }
-    Ok(current)
+
+    pub fn evaluate<'a>(
+        &self,
+        tables: &ScopeTables,
+        steps: &[Step<'a>],
+    ) -> Result<Slot, (&'a str, &'a Link, Slot)> {
+        let mut current = self.this.clone();
+        for step in steps {
+            current = match step {
+                Step::This => continue,
+                Step::Root => self.root.clone(),
+                Step::From(n) => n
+                    .checked_sub(1)
+                    .and_then(|i| self.from.get(i))
+                    .cloned()
+                    .unwrap_or_default(),
+                Step::Prev(n) => n
+                    .checked_sub(1)
+                    .and_then(|i| self.prev.get(i))
+                    .cloned()
+                    .unwrap_or_default(),
+                Step::EventTarget => Slot::default(),
+                Step::Link(name, link) => {
+                    if current.ty.mismatch(tables, &link.input_scopes) {
+                        return Err((name, link, current));
+                    }
+                    link.output_scope
+                        .as_deref()
+                        .map(|s| Slot::named(tables, s, link.source.clone()))
+                        .unwrap_or_default()
+                }
+            }
+        }
+        Ok(current)
+    }
 }
 
+fn replace(chain: &mut Vec<Slot>, depth: usize, slot: Slot) {
+    if chain.len() < depth {
+        chain.resize_with(depth, Slot::default);
+    }
+    chain[depth - 1] = slot;
+}
 #[cfg(test)]
 mod tests {
     use super::*;
