@@ -442,3 +442,16 @@ fn inline_text_can_be_only_a_bracket_command() {
     let title = "country_event = { id = a.1 title = \"[from.GetName]\" }";
     assert!(missing_keys("events/a.txt", title, &[]).contains(&"[from.GetName]".to_owned()));
 }
+
+#[test]
+fn a_pop_category_swap_name_takes_the_category_prefix() {
+    let missing = |key: &str| {
+        missing_keys(
+            "common/pop_categories/a.txt",
+            "a = { swappable_data = { swap_type = { name = guard trigger = { always = yes } } } }",
+            &["pop_cat_a", "pop_cat_a_plural", "pop_cat_a_desc", key],
+        )
+    };
+    assert!(missing("pop_cat_guard").is_empty());
+    assert_eq!(missing("guard"), ["pop_cat_guard"]);
+}

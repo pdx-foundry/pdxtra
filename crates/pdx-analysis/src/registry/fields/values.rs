@@ -72,6 +72,7 @@ impl Checker<'_> {
             E::Scalar
             | E::Kind { .. }
             | E::Localisation
+            | E::LocalisationTemplate(_)
             | E::LocalisationSynced
             | E::LocalisationInline
             | E::Filepath(_)
