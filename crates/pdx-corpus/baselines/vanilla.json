@@ -6582,6 +6582,186 @@
       "link": null
     },
     {
+      "path": "common/on_actions/00_on_actions.txt",
+      "line": 3458,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "shroud.6707"
+        },
+        {
+          "expected-kind": "country"
+        },
+        {
+          "actual-kind": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 29,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 49,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 66,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 83,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 101,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 117,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 135,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 158,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/01_planet_destruction.txt",
+      "line": 206,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "fircon.5035"
+        },
+        {
+          "expected-kind": "planet"
+        },
+        {
+          "actual-kind": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/patrons/psionic_auras/00_auras.txt",
       "line": 765,
       "code": "unknown-reference",
@@ -22977,6 +23157,24 @@
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 528,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country, fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
       "line": 4214,
       "code": "unknown-reference",
       "arguments": [
@@ -23129,6 +23327,24 @@
       "link": null
     },
     {
+      "path": "events/assimilation_events.txt",
+      "line": 132,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "create_pop_group"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/astral_planes_events.txt",
       "line": 1307,
       "code": "unknown-reference",
@@ -23264,6 +23480,42 @@
       "link": null
     },
     {
+      "path": "events/biogenesis_crisis_events.txt",
+      "line": 2787,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_ship_size"
+        },
+        {
+          "expected-form": "ship, fleet, design, starbase, ship_growth_stage"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/biogenesis_crisis_events.txt",
+      "line": 2797,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_ship_flag"
+        },
+        {
+          "expected-form": "ship"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/biogenesis_events.txt",
       "line": 1472,
       "code": "unknown-reference",
@@ -23319,6 +23571,60 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/biogenesis_origin_events.txt",
+      "line": 1287,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_archetype"
+        },
+        {
+          "expected-form": "species"
+        },
+        {
+          "scope-type": "pop_group"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/biogenesis_origin_events.txt",
+      "line": 1288,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_archetype"
+        },
+        {
+          "expected-form": "species"
+        },
+        {
+          "scope-type": "pop_group"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/biogenesis_origin_events.txt",
+      "line": 1289,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_archetype"
+        },
+        {
+          "expected-form": "species"
+        },
+        {
+          "scope-type": "pop_group"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/colony_events_1.txt",
@@ -23777,6 +24083,168 @@
       "link": null
     },
     {
+      "path": "events/crisis_events_2.txt",
+      "line": 4180,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "random_controlled_ship"
+        },
+        {
+          "expected-form": "country, fleet"
+        },
+        {
+          "scope-type": "starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1651,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1660,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1686,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1687,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1695,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1696,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1704,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 1705,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/crisis_events_3.txt",
       "line": 3569,
       "code": "duplicate-field",
@@ -23862,6 +24330,42 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/distant_stars_events_1.txt",
+      "line": 5275,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "random_owned_leader"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/distant_stars_events_1.txt",
+      "line": 5283,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "random_owned_leader"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/distant_stars_events_1.txt",
@@ -24077,6 +24581,24 @@
       "link": null
     },
     {
+      "path": "events/federations_events_3.txt",
+      "line": 726,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/first_contact_NPC_country_types_events.txt",
       "line": 1397,
       "code": "unknown-reference",
@@ -24135,6 +24657,24 @@
     },
     {
       "path": "events/first_contact_dlc_events.txt",
+      "line": 6215,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "random_owned_ship"
+        },
+        {
+          "expected-form": "country, fleet"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
       "line": 7148,
       "code": "unknown-reference",
       "arguments": [
@@ -24147,6 +24687,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 7168,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "every_owned_army"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -24201,6 +24759,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/first_contact_events.txt",
+      "line": 8329,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "reverse_first_contact"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/focus_events_1.txt",
@@ -24267,6 +24843,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 8665,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "colony"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/forceofwill_events.txt",
@@ -24507,6 +25101,24 @@
     },
     {
       "path": "events/horizonsignal_events.txt",
+      "line": 2511,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "fleet"
+        },
+        {
+          "expected-form": "ship, fleet, leader, army, starbase, astral_rift, colony"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/horizonsignal_events.txt",
       "line": 3879,
       "code": "duplicate-field",
       "arguments": [
@@ -24681,6 +25293,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 235,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 239,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -25824,6 +26472,24 @@
     },
     {
       "path": "events/marauder_events.txt",
+      "line": 1101,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/marauder_events.txt",
       "line": 10700,
       "code": "unknown-reference",
       "arguments": [
@@ -25850,6 +26516,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
+      "path": "events/namarian_events.txt",
+      "line": 959,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/necroids_events_1.txt",
       "line": 156,
       "code": "scope-mismatch",
@@ -25868,6 +26552,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
+      "path": "events/nemesis_crisis_endgame.txt",
+      "line": 1446,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_megastructure_flag"
+        },
+        {
+          "expected-form": "megastructure"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/nemesis_operations_events_1.txt",
       "line": 1216,
       "code": "unknown-reference",
@@ -25881,6 +26583,258 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4786,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4793,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4799,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4813,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_espionage_operation_progress_locked"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4825,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4830,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_espionage_operation_progress_locked"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4832,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4838,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_espionage_operation_progress_locked"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4840,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spynetwork"
+        },
+        {
+          "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4859,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4872,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4884,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_espionage_operation_progress_locked"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_2.txt",
+      "line": 1599,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_2.txt",
+      "line": 1612,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_espionage_operation_progress_locked"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -25959,6 +26913,78 @@
     },
     {
       "path": "events/nomads_arkship_events.txt",
+      "line": 4867,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4879,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4901,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4913,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
       "line": 7568,
       "code": "duplicate-field",
       "arguments": [
@@ -26031,6 +27057,60 @@
     },
     {
       "path": "events/nomads_events_1.txt",
+      "line": 3318,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_fleet_flag"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 3334,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_fleet_flag"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 3336,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_fleet_flag"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
       "line": 3780,
       "code": "unknown-reference",
       "arguments": [
@@ -26091,6 +27171,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 4320,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_star_flag"
+        },
+        {
+          "expected-form": "galactic_object, dlc_recommendation"
+        },
+        {
+          "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 4327,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "remove_star_flag"
+        },
+        {
+          "expected-form": "galactic_object"
+        },
+        {
+          "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -26661,6 +27777,60 @@
     },
     {
       "path": "events/nomads_events_1.txt",
+      "line": 12418,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_star_flag"
+        },
+        {
+          "expected-form": "galactic_object, dlc_recommendation"
+        },
+        {
+          "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 12419,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_star_flag"
+        },
+        {
+          "expected-form": "galactic_object, dlc_recommendation"
+        },
+        {
+          "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 12425,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_star_flag"
+        },
+        {
+          "expected-form": "galactic_object"
+        },
+        {
+          "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
       "line": 13071,
       "code": "unknown-reference",
       "arguments": [
@@ -26688,6 +27858,150 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14039,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14051,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14059,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14067,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14079,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14087,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14099,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_carrier_flag"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14408,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_owner"
+        },
+        {
+          "expected-form": "megastructure, fleet, leader, army, starbase, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -27041,6 +28355,24 @@
       "link": null
     },
     {
+      "path": "events/on_action_events_1.txt",
+      "line": 7058,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "country_event"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "carrier, situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/on_action_events_2.txt",
       "line": 3092,
       "code": "forbidden-field",
@@ -27096,6 +28428,150 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2887,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "change_pc"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2888,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "clear_deposits"
+        },
+        {
+          "expected-form": "colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2891,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2892,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2895,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2896,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2899,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/origin_events_1.txt",
+      "line": 2902,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_deposit"
+        },
+        {
+          "expected-form": "astral_rift, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/origin_events_3.txt",
@@ -28427,6 +29903,150 @@
       "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
+      "path": "events/plantoid_events.txt",
+      "line": 97,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 116,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 123,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 136,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 169,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 179,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 191,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/plantoid_events.txt",
+      "line": 207,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/pre_ftl_awareness_events.txt",
       "line": 731,
       "code": "unknown-reference",
@@ -29042,6 +30662,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
+      "path": "events/shroud_events.txt",
+      "line": 16309,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_patron_objective_counter"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/shroud_forged_events.txt",
       "line": 3551,
       "code": "unknown-reference",
@@ -29190,6 +30828,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 5612,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_situation_flag"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 5615,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_situation_flag"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/situation_events.txt",
@@ -29439,6 +31113,78 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/toxoids_events.txt",
+      "line": 3559,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_planet_class"
+        },
+        {
+          "expected-form": "dlc_recommendation, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/toxoids_events.txt",
+      "line": 3574,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_planet_class"
+        },
+        {
+          "expected-form": "dlc_recommendation, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/toxoids_events.txt",
+      "line": 3588,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_planet_class"
+        },
+        {
+          "expected-form": "dlc_recommendation, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/toxoids_events.txt",
+      "line": 3601,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_planet_class"
+        },
+        {
+          "expected-form": "dlc_recommendation, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/tutorial_events.txt",

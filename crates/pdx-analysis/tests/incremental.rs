@@ -255,3 +255,36 @@ fn changing_scope_links_matches_fresh_analysis() {
         assert_eq!(errors.len(), count, "{errors:?}");
     }
 }
+
+#[test]
+fn changing_one_caller_reuses_unrelated_event_bodies() {
+    let (mut db, log) = log_query("inferred_fields(");
+    let action = File::new(
+        &db,
+        "common/on_actions/test.txt".into(),
+        "on_ship_surveyed = { events = { probe.1 probe.2 } }
+         on_survey_planet = { events = { } }"
+            .into(),
+    );
+    let mut files = vec![action];
+    for id in [1, 2] {
+        files.push(File::new(
+            &db,
+            format!("events/{id}.txt").into(),
+            format!("ship_event = {{ id = probe.{id} hide_window = yes is_triggered_only = yes immediate = {{ from = {{ set_country_flag = ok }} }} }}").into(),
+        ));
+    }
+    let p = Project::new(&db, "events/1.txt".into(), files, pdx_rules::bundled());
+    assert!(diagnostics(&db, p).is_empty());
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 2);
+    action
+        .set_text(&mut db)
+        .to("on_ship_surveyed = { events = { probe.2 } }
+         on_survey_planet = { events = { probe.1 } }"
+            .into());
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(*log.lock().unwrap(), [initial[0]]);
+}

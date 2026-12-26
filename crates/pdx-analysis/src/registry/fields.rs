@@ -1,8 +1,10 @@
 mod analysis;
 pub use analysis::{
-    ScopeSite, missing_localization_counts, scope_sites, value_sets, vanilla_scripted_variable_uses,
+    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites, value_sets,
+    vanilla_scripted_variable_uses,
 };
 pub(crate) use analysis::{diagnostics, mutation_sites};
+mod events;
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
@@ -170,6 +172,8 @@ enum Details {
 
 struct Checker<'a> {
     scope: crate::scope::Context,
+    calls: Option<&'a mut Vec<events::Call>>,
+    caller: Option<&'a str>,
     variables: &'a super::variables::Values,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
@@ -221,6 +225,7 @@ enum EntryMatch<'a> {
 
 struct NameCollection<'a> {
     link_scope: Option<Box<crate::scope::Context>>,
+    calls: Option<&'a mut Vec<events::Call>>,
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
@@ -236,6 +241,7 @@ struct Alternatives<'a> {
     next: usize,
     problem_start: usize,
     name_start: usize,
+    call_start: usize,
     scope_start: usize,
     site_start: usize,
     best: Option<Alternative>,
@@ -245,6 +251,7 @@ struct Alternative {
     score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
+    calls: Option<Vec<events::Call>>,
     scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
 }
@@ -419,6 +426,7 @@ impl<'r> Checker<'r> {
             next: 0,
             problem_start: self.out.len(),
             name_start: self.names.len(),
+            call_start: self.calls.as_ref().map_or(0, |s| s.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
             best: None,
@@ -477,6 +485,7 @@ impl<'r> Checker<'r> {
                 }
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
+                let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
                 let scopes = self
                     .scopes
                     .as_mut()
@@ -497,6 +506,7 @@ impl<'r> Checker<'r> {
                     choices.best = Some(Alternative {
                         score,
                         problems,
+                        calls,
                         names,
                         scopes,
                         sites,
@@ -518,6 +528,9 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            if let (Some(out), Some(calls)) = (&mut self.calls, best.calls) {
+                out.extend(calls);
+            }
             if let (Some(out), Some(scopes)) = (&mut self.scopes, best.scopes) {
                 out.extend(scopes);
             }
@@ -593,6 +606,9 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
+        if self.calls.is_some() {
+            self.event_effect(entry, rule);
+        }
         if let Some(sites) = &mut self.scopes
             && let Some(Expression::Alias {
                 category,
@@ -620,13 +636,13 @@ impl<'r> Checker<'r> {
         }
         for option in &rule.options {
             if let RuleOption::Scopes(expected) = option
-                && self.scope.this.ty.mismatch(&self.rules.scopes, expected)
+                && let Some(found) = self.scope.this.rejected(&self.rules.scopes, expected)
             {
                 self.mismatch(
                     span.clone(),
                     name,
                     expected,
-                    self.scope.this.clone(),
+                    found,
                     self.severity(rule, false),
                 );
             }
@@ -696,13 +712,10 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
-        let slot = self
-            .scope
-            .evaluate(&self.rules.scopes, steps)
-            .unwrap_or_else(|(name, link, found)| {
-                self.mismatch(span, name, &link.input_scopes, found, severity);
-                Default::default()
-            });
+        let (slot, errors) = self.scope.evaluate(&self.rules.scopes, steps);
+        for (name, link, found) in errors {
+            self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
+        }
         self.scope.push(slot);
     }
 
@@ -731,6 +744,7 @@ impl<'r> Checker<'r> {
             let clause = self.scoped_body(clause);
             let mut collection = self.block_names(node, vec![clause], false);
             // Keep collecting nested sites because link bodies retain scope errors.
+            self.calls = collection.calls.take();
             self.scopes = collection.scopes.take();
             collection.link_scope = Some(Box::new(outer));
             return Some(Frame::Names(collection));
@@ -742,15 +756,21 @@ impl<'r> Checker<'r> {
     fn check_item(
         mut self,
         kind: &pdx_rules::RegistryKind,
+        id: &str,
+        from: &[crate::scope::Slot],
         bodies: &'r [Rule],
         out: &mut Vec<Diagnostic>,
     ) {
         let node = self.item.syntax();
+        if kind.name == "on_action" {
+            self.on_action(id, &node);
+        }
         for body in bodies {
             if !matches!(body.value, RuleValue::Block(_)) {
                 continue;
             }
             self.scope = Default::default();
+            self.scope.from = from.to_vec();
             if let Some(source) = &kind.source {
                 self.scope.apply(
                     &self.rules.scopes,
@@ -897,6 +917,7 @@ impl<'r> Checker<'r> {
     ) -> NameCollection<'r> {
         NameCollection {
             link_scope: None,
+            calls: self.calls.take(),
             node: node.clone(),
             rules: rules.into_iter(),
             problem_start: self.out.len(),
@@ -930,6 +951,7 @@ impl<'r> Checker<'r> {
                     .filter(|p| matches!(p.details, Details::Scope { .. })),
             );
         } else {
+            self.calls = collection.calls.take();
             self.scopes = collection.scopes.take();
         }
         self.sites = collection.sites.take();

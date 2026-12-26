@@ -13507,6 +13507,42 @@
       "link": null
     },
     {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 46,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 53,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/on_actions/giga_flavorsystems_on_actions.txt",
       "line": 27,
       "code": "unknown-reference",
@@ -13541,6 +13577,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 23,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_psychic_beacon.999"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "common/on_actions/giga_on_actions.txt",
@@ -13601,6 +13655,78 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 10,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1003"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 19,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1001"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 38,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1001"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 146,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1004"
+        },
+        {
+          "expected-kind": "colony"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "common/patrons/psionic_auras/giga_psionic_aura.txt",
@@ -41234,6 +41360,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
+      "line": 687,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_megastructure_type"
+        },
+        {
+          "expected-form": "megastructure"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/giga_003_dialog.txt",

@@ -264,6 +264,10 @@ fn report_inline(stats: &pdx_analysis::InlineStats) {
 }
 
 fn analyze(scan: &mut Scan, project: Project) {
+    println!(
+        "Events with known FROM | {}",
+        pdx_analysis::known_event_from_count(&scan.db, project)
+    );
     if scan.files.is_empty() {
         report_inline(&Default::default());
         report_subtypes(&Default::default());

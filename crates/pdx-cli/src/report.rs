@@ -152,6 +152,11 @@ fn message(d: &Diagnostic) -> String {
         }
         ScopeMismatch => match &d.arguments[..] {
             [
+                Argument::Id(id),
+                Argument::ExpectedKind(expected),
+                Argument::ActualKind(found),
+            ] => format!("Mismatched event kind for {id}. Expected {expected}, found {found}."),
+            [
                 Argument::FieldName(name),
                 Argument::ExpectedForm(expected),
                 Argument::ScopeType(found),
