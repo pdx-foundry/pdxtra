@@ -143,8 +143,10 @@ distinct source sites expanded at least once, unresolved calls by reason,
 and definitions inserted by calls. Only scripts in the current project
 under `common/inline_scripts` can expand. The report counts calls to
 scripts known only by their external paths separately from missing scripts.
-A call can expand up to 512
-levels deep and perform up to 4,096 expansions including nested calls.
+Each call in a project file can nest up to 896 levels deep and perform
+up to 4,096 expansions including nested calls.
+If deeper calls exceed the parser's block nesting limit, the checker retries
+the file once with the previous 512-call limit to preserve other definitions.
 Unresolved calls keep their enclosing block uncertain for required fields.
 
 The command counts each event and technology subtype separately and reports
