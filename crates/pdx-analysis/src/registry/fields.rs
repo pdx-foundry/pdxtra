@@ -506,10 +506,8 @@ impl<'r> Checker<'r> {
         if let Some(script) = &mut self.script {
             script.entry(self.rules, entry, rule, forms, &self.scope);
         }
-        if let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value
-            && let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value()
-        {
-            self.scope_value(expr, value.syntax(), forms.len() == 1);
+        if let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value() {
+            self.scope_value(rule, value.syntax(), forms.len() == 1);
         }
         self.check_scoped_entry(entry, rule, &name, &span)
     }

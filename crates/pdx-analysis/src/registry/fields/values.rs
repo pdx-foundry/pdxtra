@@ -86,8 +86,11 @@ impl Checker<'_> {
         }
     }
 
-    pub(super) fn scope_value(&mut self, expr: &E, node: &SyntaxNode, isolated: bool) {
-        use crate::{Severity, scope};
+    pub(super) fn scope_value(&mut self, rule: &Rule, node: &SyntaxNode, isolated: bool) {
+        use crate::scope;
+        let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value else {
+            return;
+        };
         let tables = &self.rules.scopes;
         let (label, expected): (&str, &[String]) = match expr {
             E::Scope(name) => (name, std::slice::from_ref(name)),
@@ -104,6 +107,7 @@ impl Checker<'_> {
         let (result, errors) = self
             .scope
             .evaluate_links(tables, &steps, self.targets, |_, _| {});
+        let severity = self.severity(rule, false);
         let span: super::Span = node.text_range().into();
         if !errors.is_empty() {
             let start = span.start + usize::from(node.to_string().starts_with('"'));
@@ -113,13 +117,13 @@ impl Checker<'_> {
                 } else {
                     start + range.start..start + range.end
                 };
-                self.mismatch(at, name, &link.input_scopes, found, Severity::Error);
+                self.mismatch(at, name, &link.input_scopes, found, severity);
             }
         } else if let Some(mut found) = result.rejected(tables, expected) {
             if let scope::ScopeType::Types(types) = &mut found.ty {
                 *types = types.iter().map(|ty| tables.display_name(ty)).collect();
             }
-            self.mismatch(span, &text, &[label.into()], found, Severity::Error);
+            self.mismatch(span, &text, &[label.into()], found, severity);
         } else if isolated
             && !expected.is_empty()
             && let Some(sites) = &mut self.scopes

@@ -941,7 +941,7 @@ fn scope_values_accept_subscopes_and_other_valid_forms() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { severity = warning } }
         scopes = { ship = { is_subscope_of = carrier } carrier = {} }
         links = { owner = { input_scopes = ship output_scope = country } }
         ## push_scope = ship
@@ -951,6 +951,7 @@ fn scope_values_accept_subscopes_and_other_valid_forms() {
             either = scope[carrier]
             either = owner
             any = scope_field
+            ## severity = info
             bad = scope_field
         }
     "#,
@@ -959,6 +960,8 @@ fn scope_values_accept_subscopes_and_other_valid_forms() {
     let source = r#"a: test = { target = this other = owner either = owner any = owner bad = "owner.owner" }"#;
     let errors = check("mod.pdx", source, rules.into());
     assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].severity, Severity::Warning);
+    assert_eq!(errors[1].severity, Severity::Info);
     assert_eq!(
         errors[0].arguments[1],
         Argument::ExpectedForm("carrier".into())
