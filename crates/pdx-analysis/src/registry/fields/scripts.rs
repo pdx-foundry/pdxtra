@@ -1,15 +1,17 @@
 //! Collect script inputs while checking the winning rule forms. The collected
 //! calls refer to definitions by name so a body edit need not recheck its callers.
+mod branches;
 mod infer;
 mod parameters;
 mod scopes;
 mod types;
 
-use super::{Block, Checker, EntryMatch, Item, plain, resolve};
+use super::{Aliases, Block, Checker, EntryMatch, Item, plain, resolve};
 use crate::{
     ParameterType,
-    scope::{Context, ScopeSlot, ScopeType, Slot, SlotOrigin},
+    scope::{Context, ScopeSlot, ScopeType, ScriptInput, Slot, SlotOrigin},
 };
+pub(super) use branches::Branches;
 pub(super) use infer::{Report, infer};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode, Value};
@@ -33,17 +35,31 @@ pub(super) struct Body {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+pub(super) struct ParameterBlock {
+    at: usize,
+    outer: Option<ScriptInput>,
+    or_arm: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
 pub(super) enum Constraint {
-    Require(ScopeSlot, ScopeType),
+    Require(ScriptInput, ScopeType),
+    PrevOperand(ScriptInput, ScopeType),
+    Parameter(ParameterBlock),
+    EndParameter,
+    Optional,
+    EndOptional,
     Call(Key, Box<Context>),
     Or,
     Arm,
     EndOr,
+    EndIf(ScriptInput, String),
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Hint {
     Value(ParameterType),
+    Scope(usize),
     Insertion(String, Slot),
     Forward(Key, String),
 }
@@ -56,16 +72,11 @@ pub(super) enum Observation {
 #[derive(Default)]
 pub(super) struct Collector {
     pub observations: Vec<Observation>,
-    pub uncertain_depth: usize,
 }
 
 impl Collector {
     pub fn scope(&mut self, constraint: Constraint) {
-        // Optional regions and the children of a dynamic command can tell
-        // us parameter types, but not the caller's unconditional scope.
-        if self.uncertain_depth == 0 {
-            self.observations.push(Observation::Scope(constraint));
-        }
+        self.observations.push(Observation::Scope(constraint));
     }
 
     pub fn restrict(&mut self, input: &Slot, names: &[String]) {
@@ -94,6 +105,24 @@ impl Collector {
             node.text_range().start().into(),
             hint,
         ));
+    }
+
+    pub fn parameter(&mut self, key: &SyntaxNode, outer: &Slot, or_arm: bool) -> Slot {
+        let at = key.text_range().start().into();
+        let input = match outer.origin {
+            SlotOrigin::Open(input) => Some(input),
+            _ => None,
+        };
+        self.hint(key, Hint::Scope(at));
+        self.scope(Constraint::Parameter(ParameterBlock {
+            at,
+            outer: input,
+            or_arm,
+        }));
+        Slot {
+            origin: SlotOrigin::Open(ScriptInput::Parameter(at)),
+            ..Slot::default()
+        }
     }
 
     pub fn entry(
@@ -136,7 +165,11 @@ impl Collector {
             && let ParameterType::Scope(ty) = types::forms(rules, forms)
             && ty != ScopeType::Any
         {
-            self.scope(Constraint::Require(slot, ty));
+            if matches!(steps.as_slice(), [crate::scope::Step::Prev(_)]) {
+                self.scope(Constraint::PrevOperand(slot, ty));
+            } else {
+                self.scope(Constraint::Require(slot, ty));
+            }
         }
     }
 
@@ -145,6 +178,48 @@ impl Collector {
             if let RuleOption::Scopes(names) = option {
                 self.restrict(input, names);
             }
+        }
+    }
+
+    // The selector runs on the enclosing scope before a case can be chosen.
+    // Its name is a field value, so the normal command walk won't see it.
+    pub fn switch(&mut self, node: &SyntaxNode, aliases: Option<&Aliases>, scope: &Context) {
+        let mut selectors = node.children().filter_map(Entry::cast).filter(|entry| {
+            entry
+                .key()
+                .is_some_and(|key| plain::text(key.syntax()).eq_ignore_ascii_case("trigger"))
+        });
+        let Some(selector) = selectors.next() else {
+            return self.unknown(&scope.this);
+        };
+        if selectors.next().is_some()
+            || selector
+                .operator()
+                .is_none_or(|op| op.syntax().text() != "=")
+        {
+            return self.unknown(&scope.this);
+        }
+        let Some(Value::Scalar(value)) = selector.value() else {
+            return self.unknown(&scope.this);
+        };
+        let id = plain::text(value.syntax());
+        if id.contains(['$', '@']) {
+            return self.unknown(&scope.this);
+        }
+        if let Some(forms) = aliases.and_then(|a| a.literal.get(&id.to_ascii_lowercase())) {
+            // The switch does not single out one of several rule forms.
+            self.scope(Constraint::Or);
+            for form in forms {
+                self.scope(Constraint::Arm);
+                self.command(form, &scope.this);
+            }
+            self.scope(Constraint::EndOr);
+        } else {
+            let key = Key {
+                kind: "scripted_trigger".into(),
+                id,
+            };
+            self.scope(Constraint::Call(key, Box::new(scope.clone())));
         }
     }
 
@@ -237,7 +312,10 @@ impl Collector {
                 .iter()
                 .any(|rule| matches!(rule.value, RuleValue::Block(_)))
         {
-            constraints.push(Constraint::Require(ScopeSlot::This, ScopeType::Unknown));
+            constraints.push(Constraint::Require(
+                ScriptInput::Slot(ScopeSlot::This),
+                ScopeType::Unknown,
+            ));
         }
         Body {
             key: Key {

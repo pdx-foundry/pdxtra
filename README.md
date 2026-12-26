@@ -83,10 +83,16 @@ types, both get a `parameter-conflict` error even if the script has no callers.
 
 The analysis follows calls to local and library definitions until their
 requirements stop changing. It tracks `THIS`, `ROOT`, `FROM` and `PREV`
-separately. A scope link restricts its input. Commands in a pushed scope
-apply to that scope. The checker combines alternatives in `OR` and skips
-conditional regions when inferring unconditional scope requirements.
-It does not yet check calls against the inferred signatures.
+separately. A scope link restricts its input. In `$OWNER$ = { ... }`,
+commands constrain `OWNER` and `PREV` refers to the enclosing scope.
+An optional region can supply parameter types without restricting the
+caller's scope.
+
+The checker combines alternatives in `OR` and follows the selector of a
+`switch` or `inverted_switch`. When a branch limit contains only a literal
+`is_scope_type` test, the checker infers the two paths separately. For
+example, a megastructure branch with a starbase fallback permits either
+type in `THIS`. Call checking against these signatures is still pending.
 
 ## Select a rule revision
 

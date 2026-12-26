@@ -161,9 +161,13 @@ impl Reader<'_> {
             if guard.iter().any(|(n, present)| n == name && !present) {
                 continue;
             }
+            // A trailing '?' makes a scope link optional. It is not a
+            // fragment of the name supplied for the whole selector.
+            let optional_scope =
+                suffix == "?" && matches!(self.hints.get(&at), Some(Hint::Scope(_)));
             let hint = if math {
                 Hint::Value(ParameterType::Float)
-            } else if start != 0 || end != text.len() {
+            } else if start != 0 || (end != text.len() && !optional_scope) {
                 Hint::Value(ParameterType::Token)
             } else {
                 self.hints.remove(&at).unwrap_or(Hint::Value(if key {

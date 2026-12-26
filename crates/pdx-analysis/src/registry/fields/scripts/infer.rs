@@ -138,32 +138,54 @@ impl<'a> Graph<'a> {
 
     // Start each revision with unrestricted slots, so an edit can remove
     // a requirement, even when the caller and callee form a cycle.
-    fn scopes(&self, domain: &scopes::Domain, bodies: &[&Body]) -> Vec<scopes::Scopes> {
-        let mut pending: VecDeque<_> = (0..self.callers.len()).collect();
-        let mut queued = vec![true; pending.len()];
-        let mut results = vec![scopes::Scopes::new(); pending.len()];
-        while let Some(i) = pending.pop_front() {
-            queued[i] = false;
-            let next = scopes::solve(domain, &bodies[i].constraints, |key| {
-                match self.target(key) {
-                    Target::Local(index) => Some(&results[index]),
-                    Target::Library(signature) => Some(&signature.scopes),
-                    Target::Unknown => None,
+    fn scopes(&self, domain: &scopes::Domain, bodies: &[&Body]) -> Vec<scopes::Requirements> {
+        // First propagate which inputs are read. Otherwise a recursive call
+        // that later reads PREV can change which OR arms test the caller.
+        // Once the keys are stable, the types can only narrow.
+        enum Pass {
+            Inputs,
+            Types,
+        }
+        let mut results = vec![scopes::Requirements::default(); bodies.len()];
+        for pass in [Pass::Inputs, Pass::Types] {
+            let mut pending: VecDeque<_> = (0..bodies.len()).collect();
+            let mut queued = vec![true; pending.len()];
+            while let Some(i) = pending.pop_front() {
+                queued[i] = false;
+                let mut next = scopes::solve(domain, &bodies[i].constraints, |key| {
+                    match self.target(key) {
+                        Target::Local(index) => Some(&results[index].slots),
+                        Target::Library(signature) => Some(&signature.scopes),
+                        Target::Unknown => None,
+                    }
+                });
+                if matches!(pass, Pass::Inputs) {
+                    for ty in next.slots.values_mut() {
+                        *ty = ScopeType::Any;
+                    }
+                } else {
+                    debug_assert!(results[i].slots.keys().eq(next.slots.keys()));
                 }
-            });
-            if results[i] == next {
-                continue;
-            }
-            results[i] = next;
-            for &caller in &self.callers[i] {
-                if !queued[caller] {
-                    pending.push_back(caller);
-                    queued[caller] = true;
+                let changed = results[i].slots != next.slots;
+                results[i] = next;
+                if !changed {
+                    continue;
+                }
+                for &caller in &self.callers[i] {
+                    if !queued[caller] {
+                        pending.push_back(caller);
+                        queued[caller] = true;
+                    }
                 }
             }
         }
         for requirements in &mut results {
-            for ty in requirements.values_mut() {
+            requirements.slots.retain(|_, ty| *ty != ScopeType::Any);
+            for ty in requirements
+                .slots
+                .values_mut()
+                .chain(requirements.parameters.values_mut())
+            {
                 if matches!(ty, ScopeType::Types(types) if types.is_empty()) {
                     *ty = ScopeType::Unknown;
                 } else {
@@ -300,7 +322,7 @@ fn infer_type(domain: &scopes::Domain, sources: &[Evidence]) -> Option<Parameter
 fn parameter_inputs<'a>(
     graph: &Graph,
     bodies: &[&'a Body],
-    scopes: &[scopes::Scopes],
+    scopes: &[scopes::Requirements],
 ) -> BTreeMap<Parameter<'a>, Inputs<'a>> {
     let mut inputs = BTreeMap::new();
     for (i, body) in bodies.iter().enumerate() {
@@ -310,11 +332,13 @@ fn parameter_inputs<'a>(
             for site in &parameter.uses {
                 let ty = match &site.hint {
                     Hint::Value(ty) => ty.clone(),
+                    Hint::Scope(at) => match scopes[i].parameters.get(at) {
+                        Some(ty @ ScopeType::Types(_)) => ParameterType::Scope(ty.clone()),
+                        _ => ParameterType::Token,
+                    },
                     Hint::Insertion(category, slot) => {
                         let scope = match slot.origin {
-                            SlotOrigin::Open(input) => {
-                                scopes[i].get(&input).unwrap_or(&ScopeType::Any)
-                            }
+                            SlotOrigin::Open(input) => scopes[i].get(input),
                             _ => &slot.ty,
                         };
                         if category == "trigger" {
@@ -401,7 +425,7 @@ fn parameter_types<'a>(
     domain: &scopes::Domain,
     graph: &Graph,
     bodies: &[&'a Body],
-    scopes: &[scopes::Scopes],
+    scopes: &[scopes::Requirements],
     diagnostics: &mut Vec<Diagnostic>,
 ) -> BTreeMap<Parameter<'a>, ParameterType> {
     let mut inputs = parameter_inputs(graph, bodies, scopes);
@@ -484,7 +508,7 @@ pub(in crate::registry::fields) fn infer<'a>(
     let types = parameter_types(&domain, &graph, &bodies, &scopes, &mut report.diagnostics);
     for (i, (body, scopes)) in bodies.into_iter().zip(scopes).enumerate() {
         let mut signature = ScriptSignature {
-            scopes,
+            scopes: scopes.slots,
             parameters: BTreeMap::new(),
         };
         for (name, parameter) in &body.parameters {

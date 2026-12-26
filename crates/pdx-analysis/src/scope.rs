@@ -125,6 +125,14 @@ pub(crate) struct Slot {
     pub origin: SlotOrigin,
 }
 
+/// Scope variables in an open script body. A parameter use is local to
+/// the definition and never becomes a caller slot in the exported signature.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum ScriptInput {
+    Slot(ScopeSlot),
+    Parameter(usize),
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum SlotOrigin {
     #[default]
@@ -134,7 +142,7 @@ pub(crate) enum SlotOrigin {
     /// The first link on a symbolic slot must accept an incoming type.
     Linked(usize, String),
     /// A script input that the caller will supply.
-    Open(ScopeSlot),
+    Open(ScriptInput),
     /// Every possible caller must satisfy the command or link.
     Inferred,
 }
@@ -142,7 +150,7 @@ pub(crate) enum SlotOrigin {
 impl Slot {
     fn open(slot: ScopeSlot) -> Self {
         Self {
-            origin: SlotOrigin::Open(slot),
+            origin: SlotOrigin::Open(ScriptInput::Slot(slot)),
             ..Self::default()
         }
     }

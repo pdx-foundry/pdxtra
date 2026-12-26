@@ -203,6 +203,7 @@ enum Frame<'a> {
 
 struct Block<'a> {
     union: bool,
+    branches: scripts::Branches,
     outer_scope: Option<Box<crate::scope::Context>>,
     node: SyntaxNode,
     children: rowan::SyntaxNodeChildren<Script>,
@@ -234,8 +235,15 @@ enum EntryMatch<'a> {
     Unmatched,
 }
 
+enum Selector<'a> {
+    Link(&'a [crate::scope::Step<'a>]),
+    DynamicLink(&'a [crate::scope::Step<'a>]),
+    Parameter { key: &'a SyntaxNode, or_arm: bool },
+}
+
 struct NameCollection<'a> {
     link_scope: Option<Box<crate::scope::Context>>,
+    parameter: bool,
     calls: Option<&'a mut Vec<events::Call>>,
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
@@ -689,11 +697,19 @@ impl<'r> Checker<'r> {
         let body = self.scoped_body(rule);
         if let Some(mut block) = self.entry_block(entry, body) {
             if let Some(script) = &mut self.script
-                && matches!(&rule.key, Some(Expression::Alias { category, spelling, .. })
-                    if category == "trigger" && spelling.eq_ignore_ascii_case("OR"))
+                && let Some(Expression::Alias {
+                    category, spelling, ..
+                }) = &rule.key
             {
-                block.union = true;
-                script.scope(scripts::Constraint::Or);
+                if category == "trigger" && spelling.eq_ignore_ascii_case("OR") {
+                    block.union = true;
+                    script.scope(scripts::Constraint::Or);
+                } else if matches!(category.as_str(), "trigger" | "effect")
+                    && (spelling.eq_ignore_ascii_case("switch")
+                        || spelling.eq_ignore_ascii_case("inverted_switch"))
+                {
+                    script.switch(&block.node, self.aliases.get("trigger"), &self.scope);
+                }
             }
             block.outer_scope = Some(outer);
             Some(block)
@@ -760,10 +776,9 @@ impl<'r> Checker<'r> {
     fn scope_block(
         &mut self,
         category: &str,
-        steps: &[crate::scope::Step<'_>],
+        selector: Selector<'_>,
         node: &SyntaxNode,
         span: Span,
-        parameterized: bool,
     ) -> Option<Frame<'r>> {
         let outer = self.scope.clone();
         let clause = self
@@ -778,14 +793,28 @@ impl<'r> Checker<'r> {
             .map(|(_, rule)| *rule)
             .or_else(|| self.rules.single_aliases.get(&format!("{category}_clause")));
         let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
-        self.push_expression(steps, span.clone(), severity);
+        match selector {
+            Selector::Link(steps) | Selector::DynamicLink(steps) => {
+                self.push_expression(steps, span, severity);
+            }
+            Selector::Parameter { key, or_arm } => {
+                let script = self.script.as_mut()?;
+                if clause.is_none() {
+                    script.unknown(&self.scope.this);
+                    return None;
+                }
+                self.scope
+                    .push(script.parameter(key, &self.scope.this, or_arm));
+            }
+        }
         if let Some(clause) = clause {
             let clause = self.scoped_body(clause);
             let mut collection = self.block_names(node, vec![clause], false);
-            if parameterized {
+            if !matches!(selector, Selector::Link(_)) {
                 // The selector has a known role in the signature, but its
                 // expansion is still speculative for event and name checks.
                 collection.setters_from = Some(self.names.len());
+                collection.parameter = matches!(selector, Selector::Parameter { .. });
             } else {
                 self.calls = collection.calls.take();
                 self.scopes = collection.scopes.take();
@@ -964,10 +993,11 @@ impl<'r> Checker<'r> {
         setters_only: bool,
     ) -> NameCollection<'r> {
         if setters_only && let Some(script) = &mut self.script {
-            script.uncertain_depth += 1;
+            script.scope(scripts::Constraint::Optional);
         }
         NameCollection {
             link_scope: None,
+            parameter: false,
             calls: self.calls.take(),
             node: node.clone(),
             rules: rules.into_iter(),
@@ -995,11 +1025,16 @@ impl<'r> Checker<'r> {
             return Some(self.block(node, rule, node.text_range().into()));
         }
         if let Some(outer) = collection.link_scope.take() {
+            if collection.parameter
+                && let Some(script) = &mut self.script
+            {
+                script.scope(scripts::Constraint::EndParameter);
+            }
             self.scope = *outer;
         } else if collection.setters_from.is_some()
             && let Some(script) = &mut self.script
         {
-            script.uncertain_depth -= 1;
+            script.scope(scripts::Constraint::EndOptional);
         }
         if check_link {
             let nested = self.out.split_off(collection.problem_start);
@@ -1043,6 +1078,7 @@ impl<'r> Checker<'r> {
         });
         Block {
             union: false,
+            branches: Default::default(),
             outer_scope: None,
             node: node.clone(),
             children: node.children(),
@@ -1058,6 +1094,11 @@ impl<'r> Checker<'r> {
 
     fn next_child(&mut self, block: &mut Block<'r>) -> Option<Frame<'r>> {
         while let Some(child) = block.children.next() {
+            if child.kind() != Kind::Entry
+                && let Some(script) = &mut self.script
+            {
+                block.branches.finish(script);
+            }
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 block.dynamic = true;
                 if (self.complete || self.script.is_some()) && child.kind() == Kind::Region {
@@ -1081,7 +1122,7 @@ impl<'r> Checker<'r> {
                 continue;
             }
             if block.union
-                && matches!(child.kind(), Kind::Entry | Kind::Scalar)
+                && child.kind() == Kind::Scalar
                 && let Some(script) = &mut self.script
             {
                 script.scope(scripts::Constraint::Arm);
@@ -1122,10 +1163,11 @@ impl<'r> Checker<'r> {
                 return Some(next);
             }
         }
-        if block.union
-            && let Some(script) = &mut self.script
-        {
-            script.scope(scripts::Constraint::EndOr);
+        if let Some(script) = &mut self.script {
+            block.branches.finish(script);
+            if block.union {
+                script.scope(scripts::Constraint::EndOr);
+            }
         }
         if !block.dynamic {
             for field in &block.fields {
@@ -1147,6 +1189,9 @@ impl<'r> Checker<'r> {
     fn check_entry(&mut self, parent: &mut Block<'r>, entry: Entry) -> Option<Frame<'r>> {
         let key = entry.key()?;
         let name = plain::text(key.syntax());
+        if self.script.is_some() && (parent.union || parent.script_category().is_some()) {
+            parent.branches.enter(self, parent.union, &name, &entry);
+        }
         let span: Span = key.syntax().text_range().into();
         if name == "inline_script" {
             parent.dynamic = true;
@@ -1160,16 +1205,37 @@ impl<'r> Checker<'r> {
             return None;
         }
         if let Some((prefix, tail)) = name.split_once('$')
-            && let Some((_, suffix)) = tail.rsplit_once('$')
+            && let Some((parameter, suffix)) = tail.rsplit_once('$')
         {
             // The target's name can be dynamic even when the selector is
             // known. Its block still has independent ROOT and PREV slots.
             if self.script.is_some()
                 && let Some(category) = parent.script_category()
-                && let Some(steps) = crate::scope::parse(&self.rules.scopes, &name)
                 && let Some(block) = entry.value().and_then(plain::block)
             {
-                return self.scope_block(category, &steps, block.syntax(), span, true);
+                if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
+                    return self.scope_block(
+                        category,
+                        Selector::DynamicLink(&steps),
+                        block.syntax(),
+                        span,
+                    );
+                }
+                if prefix.is_empty()
+                    && matches!(suffix, "" | "?")
+                    && !parameter.contains('$')
+                    && pdxscript::script::is_param_name(parameter.split('|').next().unwrap())
+                {
+                    return self.scope_block(
+                        category,
+                        Selector::Parameter {
+                            key: key.syntax(),
+                            or_arm: parent.union,
+                        },
+                        block.syntax(),
+                        span,
+                    );
+                }
             }
             if let Some(script) = &mut self.script {
                 script.dynamic(self.rules, parent, &entry, &self.scope.this);
@@ -1202,7 +1268,7 @@ impl<'r> Checker<'r> {
         if let Some(category) = parent.script_category() {
             if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
                 let block = entry.value().and_then(plain::block)?;
-                return self.scope_block(category, &steps, block.syntax(), span, false);
+                return self.scope_block(category, Selector::Link(&steps), block.syntax(), span);
             } else {
                 let kind = if category == "trigger" {
                     "scripted_trigger"
