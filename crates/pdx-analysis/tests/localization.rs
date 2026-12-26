@@ -245,13 +245,6 @@ fn a_selector_uses_the_subtype_of_the_definition_it_names() {
             _ => None,
         })
         .collect();
-    assert_eq!(
-        missing,
-        [
-            "NAME_DEFAULT",
-            "NAME_MISSING",
-            "NAME_OPEN",
-            "NAME_PARAMETER"
-        ]
-    );
+    // An unknown size has its own report and does not also need a name.
+    assert_eq!(missing, ["NAME_DEFAULT", "NAME_OPEN"]);
 }
