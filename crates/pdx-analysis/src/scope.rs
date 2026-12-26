@@ -2,7 +2,20 @@
 use pdx_rules::{Link, RuleOption, RuleSource, ScopeTables};
 use std::collections::BTreeSet;
 
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+/// An input to a script signature. Chain depths start at one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ScopeSlot {
+    /// The current scope at the call.
+    This,
+    /// The root of the caller's context.
+    Root,
+    /// A scope in the caller's FROM chain.
+    From(usize),
+    /// A previous scope on the caller's stack.
+    Prev(usize),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub enum ScopeType {
     Types(BTreeSet<String>),
     Any,
@@ -95,12 +108,14 @@ pub fn resolve(
     }
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Context {
     pub this: Slot,
     pub root: Slot,
     pub from: Vec<Slot>,
     prev: Vec<Slot>,
+    // In an open context, PREV beyond the local pushes still names a caller slot.
+    script_pushes: Option<usize>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -108,6 +123,14 @@ pub(crate) struct Slot {
     pub ty: ScopeType,
     pub source: Option<RuleSource>,
     pub origin: SlotOrigin,
+}
+
+/// Scope variables in an open script body. A parameter use is local to
+/// the definition and never becomes a caller slot in the exported signature.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum ScriptInput {
+    Slot(ScopeSlot),
+    Parameter(usize),
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -118,11 +141,30 @@ pub(crate) enum SlotOrigin {
     Incoming(usize),
     /// The first link on a symbolic slot must accept an incoming type.
     Linked(usize, String),
+    /// A script input that the caller will supply.
+    Open(ScriptInput),
     /// Every possible caller must satisfy the command or link.
     Inferred,
 }
 
 impl Slot {
+    fn open(slot: ScopeSlot) -> Self {
+        Self {
+            origin: SlotOrigin::Open(ScriptInput::Slot(slot)),
+            ..Self::default()
+        }
+    }
+
+    fn inherited(slot: ScopeSlot, script_pushes: Option<usize>) -> Self {
+        match (script_pushes, slot) {
+            (Some(pushes), ScopeSlot::Prev(n)) if n > pushes => {
+                Self::open(ScopeSlot::Prev(n - pushes))
+            }
+            (Some(_), ScopeSlot::From(_)) => Self::open(slot),
+            _ => Self::default(),
+        }
+    }
+
     fn named(tables: &ScopeTables, name: &str, source: RuleSource) -> Self {
         let ty = match name {
             "any" | "all" => ScopeType::Any,
@@ -177,8 +219,33 @@ impl Slot {
 type LinkError<'a> = (&'a str, &'a Link, Slot);
 
 impl Context {
+    pub fn open() -> Self {
+        Self {
+            this: Slot::open(ScopeSlot::This),
+            root: Slot::open(ScopeSlot::Root),
+            script_pushes: Some(0),
+            ..Self::default()
+        }
+    }
+
+    pub fn slot(&self, slot: ScopeSlot) -> Slot {
+        let (chain, depth) = match slot {
+            ScopeSlot::This => return self.this.clone(),
+            ScopeSlot::Root => return self.root.clone(),
+            ScopeSlot::From(n) => (&self.from, n),
+            ScopeSlot::Prev(n) => (&self.prev, n),
+        };
+        if let Some(value) = depth.checked_sub(1).and_then(|i| chain.get(i)) {
+            return value.clone();
+        }
+        Slot::inherited(slot, self.script_pushes)
+    }
+
     pub fn push(&mut self, slot: Slot) {
         self.prev.insert(0, std::mem::replace(&mut self.this, slot));
+        if let Some(pushes) = &mut self.script_pushes {
+            *pushes += 1;
+        }
     }
 
     pub fn apply(
@@ -220,10 +287,14 @@ impl Context {
                             }
                             "root" => self.root = slot,
                             key if !key.is_empty() && key.trim_start_matches("from").is_empty() => {
-                                replace(&mut self.from, key.len() / 4, slot)
+                                replace(&mut self.from, key.len() / 4, slot, |n| {
+                                    Slot::inherited(ScopeSlot::From(n), self.script_pushes)
+                                })
                             }
                             key if !key.is_empty() && key.trim_start_matches("prev").is_empty() => {
-                                replace(&mut self.prev, key.len() / 4, slot)
+                                replace(&mut self.prev, key.len() / 4, slot, |n| {
+                                    Slot::inherited(ScopeSlot::Prev(n), self.script_pushes)
+                                })
                             }
                             _ => (),
                         }
@@ -239,24 +310,26 @@ impl Context {
         tables: &ScopeTables,
         steps: &[Step<'a>],
     ) -> (Slot, Vec<LinkError<'a>>) {
+        self.evaluate_links(tables, steps, |_, _| {})
+    }
+
+    pub fn evaluate_links<'a>(
+        &self,
+        tables: &ScopeTables,
+        steps: &[Step<'a>],
+        mut visit: impl FnMut(&Slot, &Link),
+    ) -> (Slot, Vec<LinkError<'a>>) {
         let mut errors = Vec::new();
         let mut current = self.this.clone();
         for step in steps {
             current = match step {
                 Step::This => continue,
                 Step::Root => self.root.clone(),
-                Step::From(n) => n
-                    .checked_sub(1)
-                    .and_then(|i| self.from.get(i))
-                    .cloned()
-                    .unwrap_or_default(),
-                Step::Prev(n) => n
-                    .checked_sub(1)
-                    .and_then(|i| self.prev.get(i))
-                    .cloned()
-                    .unwrap_or_default(),
+                Step::From(n) => self.slot(ScopeSlot::From(*n)),
+                Step::Prev(n) => self.slot(ScopeSlot::Prev(*n)),
                 Step::EventTarget => Slot::default(),
                 Step::Link(name, link) => {
+                    visit(&current, link);
                     if let Some(found) = current.rejected(tables, &link.input_scopes) {
                         let all_rejected = found.ty == current.ty;
                         errors.push((*name, *link, found));
@@ -282,12 +355,13 @@ impl Context {
     }
 }
 
-fn replace(chain: &mut Vec<Slot>, depth: usize, slot: Slot) {
-    if chain.len() < depth {
-        chain.resize_with(depth, Slot::default);
+fn replace(chain: &mut Vec<Slot>, depth: usize, slot: Slot, inherited: impl Fn(usize) -> Slot) {
+    while chain.len() < depth {
+        chain.push(inherited(chain.len() + 1));
     }
     chain[depth - 1] = slot;
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;

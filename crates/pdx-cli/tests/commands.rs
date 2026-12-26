@@ -431,3 +431,22 @@ fn check_reports_on_action_event_kind_without_vanilla() {
         "Mismatched event kind for probe.2. Expected country, found planet."
     );
 }
+
+#[test]
+fn conflicting_parameter_uses_point_to_each_other_without_a_call_or_library() {
+    let project = fixture(include_str!(
+        "../../pdx-analysis/tests/fixtures/parameter-conflict/invalid.pdx"
+    ));
+    let errors = run(project.path(), &["check"], 1);
+    assert_eq!(errors.as_array().unwrap().len(), 2);
+    for i in 0..2 {
+        let d = &errors[i];
+        assert_eq!(d["code"], "parameter-conflict");
+        assert_eq!(d["severity"], "error");
+        let message = d["message"].as_str().unwrap();
+        for word in ["ID", "technology", "building"] {
+            assert!(message.contains(word), "{message}");
+        }
+        assert_eq!(d["related"][0]["range"], errors[1 - i]["range"]);
+    }
+}

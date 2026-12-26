@@ -70,6 +70,30 @@ on its kind and matching subtypes. Missing required keys are errors. Unmarked
 patterns give warnings and optional patterns are silent. The corpus report
 counts missing vanilla keys for all three options by kind.
 
+### Scripted triggers and effects
+
+The checker infers a script signature from each native body, including
+definitions with a registry marker in `src/mod.pdx`. For example,
+`give_technology = { tech = $TECH$ message = no }` requires a country in
+`THIS` and a technology ID in `TECH`. A default makes that use optional.
+Inside `[[ENERGY] ... ]`, a use of `$AMOUNT$` requires `AMOUNT` when
+`ENERGY` is present. If `$ENERGY$` appears only inside that region, the
+caller can omit it. When two uses can occur together and require incompatible
+types, both get a `parameter-conflict` error even if the script has no callers.
+
+The analysis follows calls to local and library definitions until their
+requirements stop changing. It tracks `THIS`, `ROOT`, `FROM` and `PREV`
+separately. A scope link restricts its input. In `$OWNER$ = { ... }`,
+commands constrain `OWNER` and `PREV` refers to the enclosing scope.
+An optional region can supply parameter types without restricting the
+caller's scope.
+
+The checker combines alternatives in `OR` and follows the selector of a
+`switch` or `inverted_switch`. When a branch limit contains only a literal
+`is_scope_type` test, the checker infers the two paths separately. For
+example, a megastructure branch with a starbase fallback permits either
+type in `THIS`. Call checking against these signatures is still pending.
+
 ## Select a rule revision
 
 Projects use the bundled Stellaris 4.6.0 rules by default. To select a local
@@ -121,9 +145,10 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
-The runner extracts IDs, subtypes, complex enum members, script-set names,
-localization keys and languages, global scripted variable forms and inline script paths once from vanilla
-and supplies them to all four mods. Acquisition of Technology and Ancient Cache
+The runner extracts IDs, subtypes, script signatures, complex enum members,
+script-set names, localization keys and languages, global scripted variable
+forms and inline script paths once from vanilla and supplies them to all
+four mods. Acquisition of Technology and Ancient Cache
 of Technologies: Override also receive the facts of Ancient Cache of
 Technologies. The dependency contributes no baseline rows. The report includes the time to extract vanilla facts.
 For each mod it counts variable uses after expansion that only vanilla
@@ -172,6 +197,12 @@ time per input, total elapsed time and peak memory. If an identity differs,
 it reports `inputs changed` and skips comparison for that input. New, missing
 or unclassified diagnostics fail the check. The report counts rows by class
 for each input.
+
+The two `Script inference` lines report counts and percentages for the
+inferred `THIS` of local trigger and effect declarations. A narrowed scope
+has a known set of permitted types. An unrestricted scope permits every
+type. An unknown scope means the requirements could not be determined.
+These figures measure inference independently of call-site coverage.
 
 ### Seeded reference and scope mutations
 

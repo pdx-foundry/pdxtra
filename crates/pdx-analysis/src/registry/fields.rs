@@ -1,13 +1,14 @@
 mod analysis;
 pub use analysis::{
-    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites, value_sets,
-    vanilla_scripted_variable_uses,
+    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
+    script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
 };
 pub(crate) use analysis::{diagnostics, mutation_sites};
 mod events;
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
+mod scripts;
 mod values;
 
 use super::{Item, plain};
@@ -32,17 +33,16 @@ enum KeyMatch {
 }
 
 // Before expansion, "key $OP$ value" parses as three bare nodes.
-fn has_parameterized_operator(key: &SyntaxNode) -> bool {
-    let Some(op) = key.next_sibling().filter(|op| op.kind() == Kind::Scalar) else {
-        return false;
-    };
+fn parameterized_operator(key: &SyntaxNode) -> Option<(SyntaxNode, SyntaxNode)> {
+    let op = key.next_sibling().filter(|op| op.kind() == Kind::Scalar)?;
     let text = op.to_string();
     text.strip_prefix('$')
         .and_then(|s| s.strip_suffix('$'))
-        .is_some_and(|name| !name.is_empty() && !name.contains('$'))
-        && op
-            .next_sibling()
-            .is_some_and(|value| matches!(value.kind(), Kind::Scalar | Kind::Block))
+        .filter(|name| !name.is_empty() && !name.contains('$'))?;
+    let value = op
+        .next_sibling()
+        .filter(|value| matches!(value.kind(), Kind::Scalar | Kind::Block))?;
+    Some((op, value))
 }
 
 // An inline script can supply the fields that select a subtype.
@@ -172,6 +172,7 @@ enum Details {
 
 struct Checker<'a> {
     scope: crate::scope::Context,
+    script: Option<&'a mut scripts::Collector>,
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
     variables: &'a super::variables::Values,
@@ -201,6 +202,8 @@ enum Frame<'a> {
 }
 
 struct Block<'a> {
+    union: bool,
+    branches: scripts::Branches,
     outer_scope: Option<Box<crate::scope::Context>>,
     node: SyntaxNode,
     children: rowan::SyntaxNodeChildren<Script>,
@@ -213,6 +216,15 @@ struct Block<'a> {
     dynamic: bool,
 }
 
+impl<'a> Block<'a> {
+    fn script_category(&self) -> Option<&'a str> {
+        self.categories
+            .iter()
+            .copied()
+            .find(|c| matches!(*c, "trigger" | "effect"))
+    }
+}
+
 enum EntryMatch<'a> {
     Field {
         index: usize,
@@ -223,8 +235,15 @@ enum EntryMatch<'a> {
     Unmatched,
 }
 
+enum Selector<'a> {
+    Link(&'a [crate::scope::Step<'a>]),
+    DynamicLink(&'a [crate::scope::Step<'a>]),
+    Parameter { key: &'a SyntaxNode, or_arm: bool },
+}
+
 struct NameCollection<'a> {
     link_scope: Option<Box<crate::scope::Context>>,
+    parameter: bool,
     calls: Option<&'a mut Vec<events::Call>>,
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
@@ -242,6 +261,7 @@ struct Alternatives<'a> {
     problem_start: usize,
     name_start: usize,
     call_start: usize,
+    script_start: usize,
     scope_start: usize,
     site_start: usize,
     best: Option<Alternative>,
@@ -252,6 +272,7 @@ struct Alternative {
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
     calls: Option<Vec<events::Call>>,
+    script: Vec<scripts::Observation>,
     scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
 }
@@ -427,6 +448,7 @@ impl<'r> Checker<'r> {
             problem_start: self.out.len(),
             name_start: self.names.len(),
             call_start: self.calls.as_ref().map_or(0, |s| s.len()),
+            script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
             best: None,
@@ -472,6 +494,9 @@ impl<'r> Checker<'r> {
         let key = entry.key()?;
         let span = key.syntax().text_range().into();
         let name = plain::text(key.syntax());
+        if let Some(script) = &mut self.script {
+            script.entry(self.rules, entry, rule, forms, &self.scope);
+        }
         self.check_scoped_entry(entry, rule, &name, &span)
     }
 
@@ -486,6 +511,10 @@ impl<'r> Checker<'r> {
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
+                let script = self
+                    .script
+                    .as_mut()
+                    .map_or_else(Vec::new, |s| s.observations.split_off(choices.script_start));
                 let scopes = self
                     .scopes
                     .as_mut()
@@ -507,6 +536,7 @@ impl<'r> Checker<'r> {
                         score,
                         problems,
                         calls,
+                        script,
                         names,
                         scopes,
                         sites,
@@ -528,6 +558,9 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            if let Some(script) = &mut self.script {
+                script.observations.extend(best.script);
+            }
             if let (Some(out), Some(calls)) = (&mut self.calls, best.calls) {
                 out.extend(calls);
             }
@@ -663,6 +696,21 @@ impl<'r> Checker<'r> {
         }
         let body = self.scoped_body(rule);
         if let Some(mut block) = self.entry_block(entry, body) {
+            if let Some(script) = &mut self.script
+                && let Some(Expression::Alias {
+                    category, spelling, ..
+                }) = &rule.key
+            {
+                if category == "trigger" && spelling.eq_ignore_ascii_case("OR") {
+                    block.union = true;
+                    script.scope(scripts::Constraint::Or);
+                } else if matches!(category.as_str(), "trigger" | "effect")
+                    && (spelling.eq_ignore_ascii_case("switch")
+                        || spelling.eq_ignore_ascii_case("inverted_switch"))
+                {
+                    script.switch(&block.node, self.aliases.get("trigger"), &self.scope);
+                }
+            }
             block.outer_scope = Some(outer);
             Some(block)
         } else {
@@ -712,7 +760,13 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
-        let (slot, errors) = self.scope.evaluate(&self.rules.scopes, steps);
+        let (slot, errors) = self
+            .scope
+            .evaluate_links(&self.rules.scopes, steps, |input, link| {
+                if let Some(script) = &mut self.script {
+                    script.restrict(input, &link.input_scopes);
+                }
+            });
         for (name, link, found) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }
@@ -722,7 +776,7 @@ impl<'r> Checker<'r> {
     fn scope_block(
         &mut self,
         category: &str,
-        steps: &[crate::scope::Step<'_>],
+        selector: Selector<'_>,
         node: &SyntaxNode,
         span: Span,
     ) -> Option<Frame<'r>> {
@@ -739,13 +793,32 @@ impl<'r> Checker<'r> {
             .map(|(_, rule)| *rule)
             .or_else(|| self.rules.single_aliases.get(&format!("{category}_clause")));
         let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
-        self.push_expression(steps, span.clone(), severity);
+        match selector {
+            Selector::Link(steps) | Selector::DynamicLink(steps) => {
+                self.push_expression(steps, span, severity);
+            }
+            Selector::Parameter { key, or_arm } => {
+                let script = self.script.as_mut()?;
+                if clause.is_none() {
+                    script.unknown(&self.scope.this);
+                    return None;
+                }
+                self.scope
+                    .push(script.parameter(key, &self.scope.this, or_arm));
+            }
+        }
         if let Some(clause) = clause {
             let clause = self.scoped_body(clause);
             let mut collection = self.block_names(node, vec![clause], false);
-            // Keep collecting nested sites because link bodies retain scope errors.
-            self.calls = collection.calls.take();
-            self.scopes = collection.scopes.take();
+            if !matches!(selector, Selector::Link(_)) {
+                // The selector has a known role in the signature, but its
+                // expansion is still speculative for event and name checks.
+                collection.setters_from = Some(self.names.len());
+                collection.parameter = matches!(selector, Selector::Parameter { .. });
+            } else {
+                self.calls = collection.calls.take();
+                self.scopes = collection.scopes.take();
+            }
             collection.link_scope = Some(Box::new(outer));
             return Some(Frame::Names(collection));
         }
@@ -769,7 +842,11 @@ impl<'r> Checker<'r> {
             if !matches!(body.value, RuleValue::Block(_)) {
                 continue;
             }
-            self.scope = Default::default();
+            self.scope = if self.script.is_some() {
+                crate::scope::Context::open()
+            } else {
+                Default::default()
+            };
             self.scope.from = from.to_vec();
             if let Some(source) = &kind.source {
                 self.scope.apply(
@@ -915,8 +992,12 @@ impl<'r> Checker<'r> {
         rules: Vec<&'r Rule>,
         setters_only: bool,
     ) -> NameCollection<'r> {
+        if setters_only && let Some(script) = &mut self.script {
+            script.scope(scripts::Constraint::Optional);
+        }
         NameCollection {
             link_scope: None,
+            parameter: false,
             calls: self.calls.take(),
             node: node.clone(),
             rules: rules.into_iter(),
@@ -929,7 +1010,8 @@ impl<'r> Checker<'r> {
 
     fn next_name_block(&mut self, collection: &mut NameCollection<'r>) -> Option<Block<'r>> {
         // Discard each rule's temporary results before trying another body.
-        if collection.link_scope.is_none() {
+        let check_link = collection.link_scope.is_some() && collection.setters_from.is_none();
+        if !check_link {
             self.out.truncate(collection.problem_start);
         }
         if let Some(start) = &mut collection.setters_from {
@@ -943,7 +1025,18 @@ impl<'r> Checker<'r> {
             return Some(self.block(node, rule, node.text_range().into()));
         }
         if let Some(outer) = collection.link_scope.take() {
+            if collection.parameter
+                && let Some(script) = &mut self.script
+            {
+                script.scope(scripts::Constraint::EndParameter);
+            }
             self.scope = *outer;
+        } else if collection.setters_from.is_some()
+            && let Some(script) = &mut self.script
+        {
+            script.scope(scripts::Constraint::EndOptional);
+        }
+        if check_link {
             let nested = self.out.split_off(collection.problem_start);
             self.out.extend(
                 nested
@@ -984,6 +1077,8 @@ impl<'r> Checker<'r> {
                     .is_some_and(|a| !a.computed.is_empty())
         });
         Block {
+            union: false,
+            branches: Default::default(),
             outer_scope: None,
             node: node.clone(),
             children: node.children(),
@@ -999,9 +1094,14 @@ impl<'r> Checker<'r> {
 
     fn next_child(&mut self, block: &mut Block<'r>) -> Option<Frame<'r>> {
         while let Some(child) = block.children.next() {
+            if child.kind() != Kind::Entry
+                && let Some(script) = &mut self.script
+            {
+                block.branches.finish(script);
+            }
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 block.dynamic = true;
-                if self.complete && child.kind() == Kind::Region {
+                if (self.complete || self.script.is_some()) && child.kind() == Kind::Region {
                     return Some(Frame::Names(self.block_names(
                         &child,
                         vec![block.rule],
@@ -1010,7 +1110,7 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
-            if self.complete && child.kind() == Kind::Block {
+            if (self.complete || self.script.is_some()) && child.kind() == Kind::Block {
                 if let Some(body) = block
                     .bare
                     .iter()
@@ -1021,12 +1121,23 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
+            if block.union
+                && child.kind() == Kind::Scalar
+                && let Some(script) = &mut self.script
+            {
+                script.scope(scripts::Constraint::Arm);
+            }
             if child.kind() == Kind::Scalar {
-                if has_parameterized_operator(&child) {
+                if let Some((operator, value)) = parameterized_operator(&child)
+                    && !(self.script.is_some() && child.text().contains_char('$'))
+                {
                     // The operator and operand belong to this field, not the bare list.
                     block.children.next();
                     block.children.next();
                     let name = plain::text(&child);
+                    if self.script.is_some() {
+                        self.script_operator(block, &name, &operator, &value);
+                    }
                     for field in &mut block.fields {
                         if field
                             .rule
@@ -1036,8 +1147,13 @@ impl<'r> Checker<'r> {
                             field.possible += 1;
                         }
                     }
-                } else if !block.bare.is_empty() {
-                    self.bare_value(&block.bare, &child);
+                } else {
+                    if let Some(script) = &mut self.script {
+                        script.bare(self.rules, &child, block, &self.scope.this);
+                    }
+                    if !block.bare.is_empty() {
+                        self.bare_value(&block.bare, &child);
+                    }
                 }
                 continue;
             }
@@ -1045,6 +1161,12 @@ impl<'r> Checker<'r> {
                 && let Some(next) = self.check_entry(block, entry)
             {
                 return Some(next);
+            }
+        }
+        if let Some(script) = &mut self.script {
+            block.branches.finish(script);
+            if block.union {
+                script.scope(scripts::Constraint::EndOr);
             }
         }
         if !block.dynamic {
@@ -1067,9 +1189,15 @@ impl<'r> Checker<'r> {
     fn check_entry(&mut self, parent: &mut Block<'r>, entry: Entry) -> Option<Frame<'r>> {
         let key = entry.key()?;
         let name = plain::text(key.syntax());
+        if self.script.is_some() && (parent.union || parent.script_category().is_some()) {
+            parent.branches.enter(self, parent.union, &name, &entry);
+        }
         let span: Span = key.syntax().text_range().into();
         if name == "inline_script" {
             parent.dynamic = true;
+            if let Some(script) = &mut self.script {
+                script.unknown(&self.scope.this);
+            }
             let forms = self.rules.macros.get(&name)?;
             return self.check_forms(entry, forms.iter().collect(), None);
         }
@@ -1077,13 +1205,50 @@ impl<'r> Checker<'r> {
             return None;
         }
         if let Some((prefix, tail)) = name.split_once('$')
-            && let Some((_, suffix)) = tail.rsplit_once('$')
+            && let Some((parameter, suffix)) = tail.rsplit_once('$')
         {
+            // The target's name can be dynamic even when the selector is
+            // known. Its block still has independent ROOT and PREV slots.
+            if self.script.is_some()
+                && let Some(category) = parent.script_category()
+                && let Some(block) = entry.value().and_then(plain::block)
+            {
+                if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
+                    return self.scope_block(
+                        category,
+                        Selector::DynamicLink(&steps),
+                        block.syntax(),
+                        span,
+                    );
+                }
+                if prefix.is_empty()
+                    && matches!(suffix, "" | "?")
+                    && !parameter.contains('$')
+                    && pdxscript::script::is_param_name(parameter.split('|').next().unwrap())
+                {
+                    return self.scope_block(
+                        category,
+                        Selector::Parameter {
+                            key: key.syntax(),
+                            or_arm: parent.union,
+                        },
+                        block.syntax(),
+                        span,
+                    );
+                }
+            }
+            if let Some(script) = &mut self.script {
+                script.dynamic(self.rules, parent, &entry, &self.scope.this);
+            }
             return self.parameterized_entry(parent, &entry, prefix, suffix);
         }
 
         let folded = name.to_ascii_lowercase();
-        match self.match_entry(parent, &name, &folded) {
+        let (matched, possible) = self.match_entry(parent, &name, &folded);
+        for i in possible {
+            parent.fields[i].possible += 1;
+        }
+        match matched {
             EntryMatch::Field { index, mut aliases } => {
                 let field = &mut parent.fields[index];
                 if field.seen.count == 0 {
@@ -1100,16 +1265,22 @@ impl<'r> Checker<'r> {
             EntryMatch::Unmatched => {}
         }
 
-        if let Some(&category) = parent
-            .categories
-            .iter()
-            .find(|c| matches!(**c, "trigger" | "effect"))
-        {
+        if let Some(category) = parent.script_category() {
             if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
                 let block = entry.value().and_then(plain::block)?;
-                return self.scope_block(category, &steps, block.syntax(), span);
-            } else if self.complete {
-                self.scripted_call(category, &name, key.syntax());
+                return self.scope_block(category, Selector::Link(&steps), block.syntax(), span);
+            } else {
+                let kind = if category == "trigger" {
+                    "scripted_trigger"
+                } else {
+                    "scripted_effect"
+                };
+                if let Some(script) = &mut self.script {
+                    script.call(kind, &name, &entry, &self.scope);
+                }
+                if self.complete {
+                    self.scripted_call(kind, category, &name, key.syntax());
+                }
             }
         } else if !parent.open && !inline_subtype_field(&parent.node, parent.rule.children(), &name)
         {
@@ -1144,15 +1315,17 @@ impl<'r> Checker<'r> {
                 field.possible += 1;
             }
         }
-        if !self.complete {
+        if !self.complete && self.script.is_none() {
             return None;
         }
         let block = entry.value().and_then(plain::block)?;
-        let clause = parent
-            .categories
-            .contains(&"effect")
-            .then(|| self.rules.single_aliases.get("effect_clause"))
-            .flatten();
+        let clause = if parent.categories.contains(&"effect") {
+            self.rules.single_aliases.get("effect_clause")
+        } else if self.script.is_some() && parent.categories.contains(&"trigger") {
+            self.rules.single_aliases.get("trigger_clause")
+        } else {
+            None
+        };
         let computed = parent
             .fields
             .iter()
@@ -1166,10 +1339,15 @@ impl<'r> Checker<'r> {
         Some(Frame::Names(self.block_names(block.syntax(), rules, true)))
     }
 
-    // Record possible occurrences for minimum counts here. Only a definite
-    // field match lets the caller count the entry toward the maximum.
-    fn match_entry(&self, block: &mut Block<'r>, name: &str, folded: &str) -> EntryMatch<'r> {
-        let fields = &mut block.fields;
+    // A possible occurrence can satisfy a minimum. Only a definite field
+    // match lets the caller count the entry toward the maximum.
+    fn match_entry(
+        &self,
+        block: &Block<'r>,
+        name: &str,
+        folded: &str,
+    ) -> (EntryMatch<'r>, Vec<usize>) {
+        let fields = &block.fields;
         let aliases: Vec<_> = block
             .categories
             .iter()
@@ -1182,43 +1360,41 @@ impl<'r> Checker<'r> {
                 .literal_key()
                 .is_some_and(|literal| literal.eq_ignore_ascii_case(name))
         }) {
-            return EntryMatch::Field { index, aliases };
+            return (EntryMatch::Field { index, aliases }, Vec::new());
         }
         if !aliases.is_empty() {
             // An exact alias can also satisfy a required enum field,
             // e.g. modifier_rule:base and enum[weight_or_base].
-            for field in fields {
+            let mut possible = Vec::new();
+            for (i, field) in fields.iter().enumerate() {
                 if self.computed(field.rule.key.as_ref().unwrap(), name) == Some(KeyMatch::Known) {
-                    field.possible += 1;
+                    possible.push(i);
                 }
             }
-            return EntryMatch::Forms(aliases);
+            return (EntryMatch::Forms(aliases), possible);
         }
 
         let (indices, mut forms) = self.candidates(fields, &block.categories, name);
         if forms.is_empty() {
             match indices.as_slice() {
-                [] => return EntryMatch::Unmatched,
-                &[index] => return EntryMatch::Field { index, aliases },
+                [] => return (EntryMatch::Unmatched, Vec::new()),
+                &[index] => return (EntryMatch::Field { index, aliases }, Vec::new()),
                 _ => {}
             }
         }
         // A tied field can satisfy its minimum, but another field or alias
         // could own the occurrence, so its maximum is uncertain.
-        for &i in &indices {
-            fields[i].possible += 1;
-        }
         if forms.is_empty()
             && !(self.complete
                 && indices
                     .iter()
                     .any(|&i| self.reference_key(fields[i].rule.key.as_ref().unwrap())))
         {
-            return EntryMatch::Ambiguous;
+            return (EntryMatch::Ambiguous, indices);
         }
-        for i in indices {
+        for &i in &indices {
             forms.extend_from_slice(&fields[i].alternatives);
         }
-        EntryMatch::Forms(forms)
+        (EntryMatch::Forms(forms), indices)
     }
 }

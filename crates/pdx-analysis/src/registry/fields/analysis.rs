@@ -1,4 +1,4 @@
-use super::{Checker, events, index, level, names, references::matches_subtype};
+use super::{Checker, events, index, level, names, references::matches_subtype, scripts};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
     registry::{Item, file_definitions, rule_tables, variables},
@@ -51,6 +51,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
     calls: Vec<events::Call>,
+    scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
     variables: variables::Report,
@@ -60,6 +61,46 @@ struct FileFields {
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
     check_bodies(db, project, file, complete, None, None, None)
+}
+
+// Keep an unrelated field diagnostic from invalidating the script call graph.
+#[salsa::tracked(returns(ref))]
+fn file_scripts(db: &dyn Database, project: Project, file: File) -> Vec<Arc<scripts::Body>> {
+    let definitions = &file_definitions(db, project, file).definitions;
+    if !definitions
+        .index
+        .keys()
+        .any(|kind| scripts::is_script(kind))
+    {
+        return Vec::new();
+    }
+    file_fields(db, project, file, project.checks_references(db))
+        .scripts
+        .clone()
+}
+
+#[salsa::tracked(returns(ref))]
+fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
+    let bodies = project
+        .files(db)
+        .iter()
+        .flat_map(|&file| file_scripts(db, project, file))
+        .map(Arc::as_ref)
+        .collect();
+    scripts::infer(&project.rules(db).scopes, bodies, project.libraries(db))
+}
+
+/// Inferred signatures for unambiguous local scripted trigger and effect IDs.
+pub fn script_signatures(db: &dyn Database, project: Project) -> &crate::ScriptSignatures {
+    &script_inference(db, project).signatures
+}
+
+/// Inference coverage by script kind, including duplicate declarations.
+pub fn script_inference_coverage(
+    db: &dyn Database,
+    project: Project,
+) -> &BTreeMap<String, crate::ScriptInferenceCoverage> {
+    &script_inference(db, project).coverage
 }
 
 #[salsa::tracked(returns(ref))]
@@ -215,9 +256,11 @@ fn check_bodies(
                 push_group(&mut checked.diagnostics, kind, id, errors);
             }
         }
-        let Some(bodies) = rules.bodies.get(kind) else {
+        let collect_script = inferred.is_none() && scripts::is_script(kind);
+        let bodies = rules.bodies.get(kind).map_or(&[][..], Vec::as_slice);
+        if bodies.is_empty() && !collect_script {
             continue;
-        };
+        }
         let default = rules.kinds[kind]
             .severity
             .as_deref()
@@ -244,8 +287,10 @@ fn check_bodies(
             let mut diagnostics = Vec::new();
             let mut names = Vec::new();
             for item in items {
+                let mut script = collect_script.then(scripts::Collector::default);
                 let checker = Checker {
                     scope: Default::default(),
+                    script: script.as_mut(),
                     caller,
                     calls: calls.as_deref_mut(),
                     item: &refine(item),
@@ -264,6 +309,11 @@ fn check_bodies(
                     default,
                 };
                 checker.check_item(&rules.kinds[kind], id, from, bodies, &mut diagnostics);
+                if let Some(script) = script {
+                    checked
+                        .scripts
+                        .push(Arc::new(script.finish(kind, id, item, bodies)));
+                }
             }
             push_group(&mut checked.diagnostics, kind, id, diagnostics);
             push_group(&mut checked.names, kind, id, names);
@@ -416,6 +466,7 @@ pub(crate) fn diagnostics(
             out.extend_from_slice(&group.entries);
         }
     }
+    out.extend_from_slice(&script_inference(db, project).diagnostics);
 }
 
 // Successful sites are collected on demand, not retained across edits.

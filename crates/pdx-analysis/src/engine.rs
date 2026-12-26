@@ -28,6 +28,8 @@ pub struct Facts {
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Set name, then names written by script in this project.
     pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Script signatures declared in this project, without bodies or default values.
+    pub script_signatures: crate::ScriptSignatures,
     /// Global scripted variables keyed by name without `@`.
     /// The form is absent when it depends on an unavailable value.
     pub scripted_variables: std::collections::BTreeMap<String, Option<crate::VariableForm>>,
@@ -41,6 +43,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
         values: value_sets(db, project).clone(),
+        script_signatures: script_signatures(db, project).clone(),
         scripted_variables: crate::registry::variables::globals(db, project)
             .exported
             .clone(),
@@ -179,8 +182,8 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites, value_sets,
-    vanilla_scripted_variable_uses,
+    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
+    script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
 };
 
 #[salsa::tracked(returns(ref))]

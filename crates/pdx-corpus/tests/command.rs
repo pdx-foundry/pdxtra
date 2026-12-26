@@ -52,6 +52,12 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
     assert_eq!(stdout.matches("Events with known FROM | 0\n").count(), 5);
+    for kind in ["scripted_trigger", "scripted_effect"] {
+        let line = format!(
+            "Script inference {kind} THIS | narrowed 0/0 (0.0%) | unrestricted 0/0 (0.0%) | unknown 0/0 (0.0%)\n"
+        );
+        assert_eq!(stdout.matches(&line).count(), 5);
+    }
     assert_eq!(
         stdout
             .matches("Scripted variable uses resolved only by vanilla | ")
@@ -66,6 +72,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
             ![
                 "Complex enum ",
                 "Scripted variable ",
+                "Script inference ",
                 "Inline ",
                 "Localization ",
                 "Missing localization ",

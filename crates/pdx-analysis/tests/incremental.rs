@@ -288,3 +288,69 @@ fn changing_one_caller_reuses_unrelated_event_bodies() {
     assert_eq!(errors[0].code, Code::ScopeMismatch);
     assert_eq!(*log.lock().unwrap(), [initial[0]]);
 }
+
+#[test]
+fn editing_a_script_body_refreshes_transitive_callers_and_matches_a_fresh_engine() {
+    use pdx_analysis::{
+        ParameterType, facts,
+        scope::{ScopeSlot, ScopeType},
+        script_signatures,
+    };
+    fn setup(db: &Database, body: &str) -> (Project, File) {
+        let file = |name: &str, text: &str| {
+            File::new(
+                db,
+                format!("common/scripted_effects/{name}.txt").into(),
+                text.into(),
+            )
+        };
+        let outer = file("outer", "outer = { middle = { FORWARD = $TECH$ } }");
+        let middle = file("middle", "middle = { leaf = { VALUE = $FORWARD$ } }");
+        let leaf = file("leaf", body);
+        (
+            Project::new(
+                db,
+                "mod.pdx".into(),
+                vec![outer, middle, leaf],
+                pdx_rules::bundled(),
+            ),
+            leaf,
+        )
+    }
+    let mut db = Database::default();
+    let (project, leaf) = setup(&db, "");
+    let tech = "leaf = { add_research_option = $VALUE$ }";
+    let technology = ParameterType::Id("technology".into());
+    for (text, scope, ty) in [
+        (tech, ScopeType::single("country"), technology.clone()),
+        (
+            "leaf = { set_ship_flag = $VALUE$ }",
+            ScopeType::single("ship"),
+            ParameterType::Name(["ship_flag".into()].into()),
+        ),
+        (
+            "leaf = { outer = yes }",
+            ScopeType::Any,
+            ParameterType::Unknown,
+        ),
+        ("", ScopeType::Unknown, ParameterType::Unknown),
+        (tech, ScopeType::single("country"), technology),
+    ] {
+        leaf.set_text(&mut db).to(text.into());
+        let fresh = Database::default();
+        let (rebuilt, _) = setup(&fresh, text);
+        let signatures = script_signatures(&db, project);
+        assert_eq!(signatures, script_signatures(&fresh, rebuilt), "{text}");
+        assert_eq!(facts(&db, project), facts(&fresh, rebuilt), "{text}");
+        assert_eq!(
+            diagnostics(&db, project),
+            diagnostics(&fresh, rebuilt),
+            "{text}"
+        );
+        for (name, param) in [("middle", "FORWARD"), ("outer", "TECH")] {
+            let signature = &signatures["scripted_effect"][name];
+            assert_eq!(signature.scope(ScopeSlot::This), &scope, "{text}");
+            assert_eq!(signature.parameters[param].ty, ty, "{text}");
+        }
+    }
+}

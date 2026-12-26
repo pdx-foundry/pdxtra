@@ -434,12 +434,13 @@ impl Checker<'_> {
         }
     }
 
-    pub(super) fn scripted_call(&mut self, category: &str, id: &str, node: &SyntaxNode) {
-        let name = if category == "trigger" {
-            "scripted_trigger"
-        } else {
-            "scripted_effect"
-        };
+    pub(super) fn scripted_call(
+        &mut self,
+        name: &str,
+        category: &str,
+        id: &str,
+        node: &SyntaxNode,
+    ) {
         let start =
             usize::from(node.text_range().start()) + usize::from(node.to_string().starts_with('"'));
         if let Some(error) = self.lookup(name, None, id, start, Some(category)) {
