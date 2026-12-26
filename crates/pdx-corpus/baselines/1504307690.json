@@ -1391,8 +1391,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/acot_biogenesis.txt",
@@ -1445,8 +1445,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/ship_sizes/acot_edi.txt",

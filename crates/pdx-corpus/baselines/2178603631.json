@@ -34,16 +34,16 @@
       "line": 771,
       "code": "stray-closing-brace",
       "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
       "line": 771,
       "code": "stray-closing-brace",
       "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -54,8 +54,8 @@
           "field-name": "cost"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -66,8 +66,8 @@
           "field-name": "is_special_colony_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -78,8 +78,8 @@
           "field-name": "is_special_colony_type"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -90,8 +90,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -102,8 +102,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -114,8 +114,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -126,8 +126,8 @@
           "field-name": "modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -138,8 +138,8 @@
           "field-name": "owner?"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -150,8 +150,8 @@
           "field-name": "produces"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -162,8 +162,8 @@
           "field-name": "upkeep"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -174,8 +174,8 @@
           "field-name": "upkeep"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -189,8 +189,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -204,8 +204,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -219,8 +219,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -234,8 +234,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -249,8 +249,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -264,8 +264,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -279,8 +279,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -294,8 +294,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -309,8 +309,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -324,8 +324,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -339,8 +339,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -354,8 +354,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -369,8 +369,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -384,8 +384,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -399,8 +399,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -414,16 +414,16 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
       "line": 847,
       "code": "stray-closing-brace",
       "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/aot_button_effects.txt",
@@ -704,8 +704,8 @@
           "expected-kind": "ship_size.starbase"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_ascended_habitat_districts.txt",
@@ -731,8 +731,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/aot_phanon_macripp_districts.txt",
@@ -902,8 +902,8 @@
           "expected-kind": "static_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/districts/BPV_district_slots2.txt",
@@ -977,8 +977,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
@@ -1214,8 +1214,8 @@
           "expected-form": "yes"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -1226,8 +1226,8 @@
           "field-name": "factor"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -1238,8 +1238,8 @@
           "field-name": "owner?"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -1253,8 +1253,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -1268,8 +1268,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_habitat/tiered_special_zone.txt",
@@ -1778,8 +1778,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/pop_jobs/aot_special_jobs.txt",
@@ -2204,8 +2204,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
@@ -2594,8 +2594,8 @@
           "expected-kind": "ship_size"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/z_aot_ship_size_triggers.txt",
@@ -2684,8 +2684,8 @@
           "expected-kind": "scripted_variable"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -2699,8 +2699,8 @@
           "expected-kind": "zone"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -2714,8 +2714,8 @@
           "expected-kind": "zone"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -2729,8 +2729,8 @@
           "expected-kind": "zone"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -2744,8 +2744,8 @@
           "expected-kind": "zone"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/!_fallen_empire_initializers.txt",
@@ -2882,8 +2882,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2897,8 +2897,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3122,8 +3122,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3137,8 +3137,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3152,8 +3152,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3167,8 +3167,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3182,8 +3182,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3197,8 +3197,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_macripp_and_soalripp.txt",
@@ -3212,8 +3212,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_macripp_and_soalripp.txt",
@@ -3227,8 +3227,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3347,8 +3347,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3362,8 +3362,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3380,8 +3380,8 @@
           "suggested-id": "zone_acot_DM_industry"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3395,8 +3395,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3410,8 +3410,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3428,8 +3428,8 @@
           "suggested-id": "zone_acot_DM_foundry"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3443,8 +3443,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3458,8 +3458,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3476,8 +3476,8 @@
           "suggested-id": "zone_acot_DM_factory"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3491,8 +3491,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3506,8 +3506,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3524,8 +3524,8 @@
           "suggested-id": "zone_acot_DM_research"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3539,8 +3539,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3554,8 +3554,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3572,8 +3572,8 @@
           "suggested-id": "zone_acot_DM_factory"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3587,8 +3587,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3602,8 +3602,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3620,8 +3620,8 @@
           "suggested-id": "zone_acot_DM_trade"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3635,8 +3635,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3650,8 +3650,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3668,8 +3668,8 @@
           "suggested-id": "zone_acot_DM_minerals"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3683,8 +3683,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3698,8 +3698,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3716,8 +3716,8 @@
           "suggested-id": "zone_acot_DM_energy"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3731,8 +3731,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3746,8 +3746,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3764,8 +3764,8 @@
           "suggested-id": "zone_acot_DM_food"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3779,8 +3779,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3794,8 +3794,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3812,8 +3812,8 @@
           "suggested-id": "zone_acot_DM_foundry"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3827,8 +3827,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3842,8 +3842,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3860,8 +3860,8 @@
           "suggested-id": "zone_aot_PE_foundry"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3875,8 +3875,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3890,8 +3890,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3905,8 +3905,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3920,8 +3920,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3935,8 +3935,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3950,8 +3950,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3968,8 +3968,8 @@
           "suggested-id": "zone_acot_DM_factory"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3983,8 +3983,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -3998,8 +3998,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4016,8 +4016,8 @@
           "suggested-id": "zone_aot_PE_factory"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4031,8 +4031,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4046,8 +4046,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4061,8 +4061,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4076,8 +4076,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4091,8 +4091,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4106,8 +4106,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4124,8 +4124,8 @@
           "suggested-id": "zone_acot_DM_minerals"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4139,8 +4139,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4154,8 +4154,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4172,8 +4172,8 @@
           "suggested-id": "zone_aot_PE_mineral"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4187,8 +4187,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4202,8 +4202,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4217,8 +4217,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4232,8 +4232,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4247,8 +4247,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4262,8 +4262,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4280,8 +4280,8 @@
           "suggested-id": "zone_acot_DM_energy"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4295,8 +4295,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4310,8 +4310,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4328,8 +4328,8 @@
           "suggested-id": "zone_aot_PE_energy"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4343,8 +4343,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4358,8 +4358,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4373,8 +4373,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4388,8 +4388,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4403,8 +4403,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4418,8 +4418,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4436,8 +4436,8 @@
           "suggested-id": "zone_acot_DM_food"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4451,8 +4451,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4466,8 +4466,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4484,8 +4484,8 @@
           "suggested-id": "zone_aot_PE_food"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-114"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4499,8 +4499,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4514,8 +4514,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4529,8 +4529,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",
@@ -4544,8 +4544,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/!!_acot_orbital_defense_events_override.txt",
