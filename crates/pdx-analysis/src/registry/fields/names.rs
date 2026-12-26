@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Occurrence {
     pub set: String,
     pub name: String,
+    /// Other sets in the same field. A reader needs one of them. A setter
+    /// writes them all.
     pub alternatives: Vec<String>,
     pub write: bool,
     /// Severity of the report if no script sets the name.
@@ -24,21 +26,32 @@ pub(super) type Sets = BTreeMap<String, BTreeSet<String>>;
 pub(super) fn setters<'a>(names: impl Iterator<Item = &'a Occurrence>) -> Sets {
     let mut local = BTreeMap::new();
     for entry in names.filter(|n| n.write) {
-        local
-            .entry(entry.set.clone())
-            .or_insert_with(BTreeSet::new)
-            .insert(entry.name.clone());
+        for set in std::iter::once(&entry.set).chain(&entry.alternatives) {
+            local
+                .entry(set.clone())
+                .or_insert_with(BTreeSet::new)
+                .insert(entry.name.clone());
+        }
     }
     local
 }
 
 pub(super) fn sources<'a>(
     local: &'a Sets,
+    predefined: &'a Sets,
     libraries: impl Iterator<Item = &'a Facts>,
 ) -> Vec<&'a Sets> {
-    std::iter::once(local)
+    [local, predefined]
+        .into_iter()
         .chain(libraries.map(|f| &f.values))
         .collect()
+}
+
+/// The setter name behind a flag such as `host_0`. The game replaces the
+/// scope in `host_@this` with a number.
+fn dynamic_flag<'a>(set: &str, name: &'a str) -> Option<&'a str> {
+    let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    (set.ends_with("_flag") && prefix.len() < name.len() && prefix.ends_with('_')).then_some(prefix)
 }
 
 impl Occurrence {
@@ -46,9 +59,13 @@ impl Occurrence {
         std::iter::once(&self.set)
             .chain(&self.alternatives)
             .find(|set| {
+                let dynamic = dynamic_flag(set, &self.name);
                 sources
                     .iter()
-                    .any(|values| values.get(*set).is_some_and(|ids| ids.contains(&self.name)))
+                    .filter_map(|values| values.get(*set))
+                    .any(|ids| {
+                        ids.contains(&self.name) || dynamic.is_some_and(|name| ids.contains(name))
+                    })
             })
     }
 

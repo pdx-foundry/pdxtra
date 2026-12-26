@@ -259,3 +259,111 @@ fn an_unset_flag_does_not_block_output() {
     assert_eq!(diagnostics(&db, p).len(), 1);
     assert!(pdx_analysis::checked_mod(&db, p).is_some());
 }
+
+#[test]
+fn rules_can_predefine_names_and_name_patterns() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} type[metal] = {} }
+        values = {
+            value[variable] = { local_tier local_spent_<metal> }
+            value[country_flag] = { released }
+        }
+        test = { variables = { value[variable] } country = value[country_flag] planet = value[planet_flag] }
+    "#,
+    )])
+    .unwrap();
+    let source = "iron: metal = {} x: test = {
+        variables = { local_tier local_spent_iron local_spent_iorn local_spent_ released }
+        country = released
+        planet = released
+    }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .map(|d| d.arguments.as_slice())
+        .collect();
+    let id = |name: &str| Id(name.into());
+    let expected = |name: &str| ExpectedKind(name.into());
+    assert_eq!(
+        errors,
+        [
+            &[
+                id("local_spent_iorn"),
+                expected("variable"),
+                SuggestedId("local_spent_iron".into())
+            ][..],
+            &[id("local_spent_"), expected("variable")],
+            &[
+                id("released"),
+                expected("variable"),
+                ActualKind("country_flag".into())
+            ],
+            &[
+                id("released"),
+                expected("planet_flag"),
+                ActualKind("country_flag".into())
+            ],
+        ]
+    );
+    assert!(facts(&db, p).values.is_empty());
+    assert_eq!(resolved_references(&db, p).len(), 3);
+}
+
+#[test]
+fn a_setter_writes_every_set_of_its_field() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} }
+        test = {
+            save = value_set[first]
+            save = value_set[second]
+            read = { value[first] = value[second] }
+            other = value[third]
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = "x: test = { save = foo read = { foo = foo } other = foo }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].arguments[1], ExpectedKind("third".into()));
+}
+
+#[test]
+fn a_number_can_replace_the_scope_of_a_dynamic_flag() {
+    let mut db = Database::default();
+    let source = "e: scripted_effect = {
+        set_country_flag = host_@this
+        set_country_flag = plain
+        set_variable = { which = count_@this value = 1 }
+    }
+    t: scripted_trigger = {
+        has_country_flag = host_0
+        has_country_flag = host_12
+        has_country_flag = host_x
+        has_country_flag = host_
+        has_country_flag = host0
+        has_country_flag = plain1
+        has_planet_flag = host_0
+        is_variable_set = count_0
+    }";
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let names: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(names, ["host_x", "host0", "plain1", "host_0", "count_0"]);
+}

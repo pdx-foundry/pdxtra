@@ -1,8 +1,9 @@
-use super::{Checker, index, level, names};
+use super::{Checker, index, level, names, references::matches_subtype};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
     registry::{Item, file_definitions, rule_tables, variables},
 };
+use pdx_rules::{Expression, RuleValue};
 use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -204,12 +205,57 @@ pub fn value_sets(db: &dyn Database, project: Project) -> BTreeMap<String, BTree
     local
 }
 
+// Names that the rules declare without a setter. A pattern such as
+// local_spent_<resource> gives one name for each known definition.
+#[salsa::tracked(returns(ref))]
+fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
+    let indexes = std::iter::once(index(db, project, true))
+        .chain(project.libraries(db).map(|facts| &facts.ids));
+    let mut predefined = names::Sets::new();
+    for (set, members) in &project.rules(db).values {
+        let names = predefined.entry(set.clone()).or_default();
+        for member in members {
+            let RuleValue::Scalar(expression) = &member.value else {
+                continue;
+            };
+            match expression {
+                Expression::Literal(name) => {
+                    names.insert(name.clone());
+                }
+                Expression::Template {
+                    prefix,
+                    reference,
+                    suffix,
+                } => {
+                    let Expression::Kind { name, subtype } = reference.as_ref() else {
+                        continue;
+                    };
+                    names.extend(
+                        indexes
+                            .clone()
+                            .filter_map(|index| index.get(name))
+                            .flatten()
+                            .filter(|(_, types)| matches_subtype(types, subtype.as_deref()))
+                            .map(|(id, _)| format!("{prefix}{id}{suffix}")),
+                    );
+                }
+                _ => {}
+            }
+        }
+    }
+    predefined
+}
+
 // A reader depends on all setters, but cannot change which rule won in a body.
 #[salsa::tracked(returns(ref))]
 fn file_reads(db: &dyn Database, project: Project, file: File) -> Vec<Group<Diagnostic>> {
     let fields = file_fields(db, project, file, true);
     let mut errors = Vec::new();
-    let sources = names::sources(value_sets(db, project), project.libraries(db));
+    let sources = names::sources(
+        value_sets(db, project),
+        predefined_values(db, project),
+        project.libraries(db),
+    );
     for group in &fields.names {
         let diagnostics = group
             .entries
@@ -261,7 +307,11 @@ pub(crate) fn mutation_sites(
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
     let local = names::setters(occurrences.iter());
-    let sources = names::sources(&local, project.libraries(db));
+    let sources = names::sources(
+        &local,
+        predefined_values(db, project),
+        project.libraries(db),
+    );
     sites.extend(
         occurrences
             .into_iter()

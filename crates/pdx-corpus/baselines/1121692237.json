@@ -5338,38 +5338,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
-      "path": "common/inline_scripts/script_values/giga_count_resource_hundreds.txt",
-      "line": 8,
-      "code": "unexpected-token",
-      "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
-    },
-    {
-      "path": "common/inline_scripts/script_values/giga_count_resource_hundreds.txt",
-      "line": 10,
-      "code": "invalid-token",
-      "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
-    },
-    {
-      "path": "common/inline_scripts/script_values/giga_count_resource_tens.txt",
-      "line": 8,
-      "code": "unexpected-token",
-      "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
-    },
-    {
-      "path": "common/inline_scripts/script_values/giga_count_resource_tens.txt",
-      "line": 10,
-      "code": "invalid-token",
-      "arguments": [],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-111"
-    },
-    {
       "path": "common/inline_scripts/ships/giga_planet_killer_event_delegate.txt",
       "line": 13,
       "code": "invalid-value",

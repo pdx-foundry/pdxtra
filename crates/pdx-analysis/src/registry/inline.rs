@@ -17,7 +17,7 @@ const MAX_EXPANSIONS: usize = 4096;
 struct Argument {
     text: String,
     source: Option<ArgumentSource>,
-    // An unquoted @[ ] argument. The game inserts its result, not its text.
+    // An unquoted @[ ] or @\[ ] argument. The game inserts its result, not its text.
     math: bool,
     // An unquoted @name argument. The game inserts its value, which is not
     // known during expansion.
@@ -38,10 +38,11 @@ impl Argument {
             }
             if inside_math {
                 // Variables resolve later, in the expanded file. Parentheses
-                // keep the order of evaluation. "@[" becomes "(".
-                let body = &self.text[2..self.text.len() - 1];
+                // keep the order of evaluation. "(" replaces "[".
+                let bracket = self.text.find('[')?;
+                let body = &self.text[bracket + 1..self.text.len() - 1];
                 let source = self.source.clone().map(|mut source| {
-                    source.location.range.start += 1;
+                    source.location.range.start += bracket;
                     source
                 });
                 return Some((format!("({body})"), source));
@@ -380,7 +381,7 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
 fn argument(value: Value, map: &SourceMap) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
-    let math = raw.starts_with("@[") && raw.ends_with(']');
+    let math = (raw.starts_with("@[") || raw.starts_with(r"@\[")) && raw.ends_with(']');
     let variable = raw.starts_with('@') && !raw.contains('[');
     let mut escapes = Vec::new();
     let text = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
