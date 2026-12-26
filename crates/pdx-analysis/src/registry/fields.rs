@@ -516,15 +516,12 @@ impl<'r> Checker<'r> {
                     arguments,
                     related,
                 } => (span, code, arguments, related),
-                Details::Reference(missing) => {
-                    let span = missing.start..missing.start + missing.id.len();
-                    (
-                        span,
-                        Code::UnknownReference,
-                        self.reference_arguments(missing),
-                        Vec::new(),
-                    )
-                }
+                Details::Reference(missing) => (
+                    missing.span.clone(),
+                    Code::UnknownReference,
+                    self.reference_arguments(missing),
+                    Vec::new(),
+                ),
             };
             let origin = self.item.origin_at(span);
             if let Some(super::ExpansionFrame::Call(call)) = origin.expansion.first() {

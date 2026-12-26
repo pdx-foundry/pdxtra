@@ -131,6 +131,7 @@ impl<'a> Lookup<'a> {
         out: &mut Vec<Diagnostic>,
         counts: &mut [usize; 3],
     ) {
+        let basic_trait = basic_leader_trait(kind, id, item);
         for block in &kind.localisation {
             for rule in item.applicable_rules(block.children()) {
                 // Bare field paths select script values, not ID templates.
@@ -138,12 +139,14 @@ impl<'a> Lookup<'a> {
                 if !pattern.contains('$') {
                     continue;
                 }
-                let key = if let Some(base) = pattern.strip_suffix("|u") {
-                    base.replace('$', id).to_ascii_uppercase()
-                } else {
-                    pattern.replace('$', id)
-                };
-                let Some(code) = self.missing(&key) else {
+                let key = derived_key(pattern, id);
+                let mut missing = self.missing(&key);
+                if missing == Some(Code::UnknownReference)
+                    && let Some(base) = basic_trait
+                {
+                    missing = self.missing(&derived_key(pattern, base));
+                }
+                let Some(code) = missing else {
                     continue;
                 };
                 let option = if rule.options.contains(&RuleOption::Required) {
@@ -182,4 +185,24 @@ impl<'a> Lookup<'a> {
             }
         }
     }
+}
+
+fn derived_key(pattern: &str, id: &str) -> String {
+    match pattern.strip_suffix("|u") {
+        Some(base) => base.replace('$', id).to_ascii_uppercase(),
+        None => pattern.replace('$', id),
+    }
+}
+
+/// Names the trait whose text a tiered leader trait uses when it has none.
+///
+/// The game's `InternalGetTraitLoc` (4.5.2) looks up the exact key first. It
+/// then strips only `_2` or `_3` and appends `tier_2_suffix` or `tier_3_suffix`
+/// to the basic text. Version 4.6.2 still has both suffix texts.
+fn basic_leader_trait<'a>(kind: &RegistryKind, id: &'a str, item: &Item) -> Option<&'a str> {
+    if kind.name != "trait" || !item.subtypes.contains("leader_trait") {
+        return None;
+    }
+
+    id.strip_suffix("_2").or_else(|| id.strip_suffix("_3"))
 }

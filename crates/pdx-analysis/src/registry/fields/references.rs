@@ -1,4 +1,4 @@
-use super::{Checker, plain, resolve, values};
+use super::{Checker, Span, plain, resolve, values};
 use crate::{
     Argument, File, Project, ReferenceFamily, Severity,
     registry::{file_definitions, rule_tables},
@@ -85,7 +85,7 @@ pub(super) fn inner_id<'a>(text: &'a str, prefix: &str, suffix: &str) -> Option<
 }
 
 pub(super) struct Missing {
-    pub start: usize,
+    pub span: Span,
     pub id: String,
     expected: Expected,
 }
@@ -140,6 +140,7 @@ impl Checker<'_> {
                     resolve(self.rules, r).value,
                     RuleValue::Scalar(
                         Expression::Localisation
+                            | Expression::LocalisationTemplate(_)
                             | Expression::LocalisationInline
                             | Expression::LocalisationSynced
                     )
@@ -167,6 +168,7 @@ impl Checker<'_> {
                         Expression::Enum(_)
                         | Expression::Value(_)
                         | Expression::Localisation
+                        | Expression::LocalisationTemplate(_)
                         | Expression::LocalisationSynced
                         | Expression::LocalisationInline,
                         RuleValue::Scalar(Expression::Scalar),
@@ -253,6 +255,7 @@ impl Checker<'_> {
         let localization = matches!(
             expr,
             Expression::Localisation
+                | Expression::LocalisationTemplate(_)
                 | Expression::LocalisationSynced
                 | Expression::LocalisationInline
         );
@@ -264,7 +267,9 @@ impl Checker<'_> {
             let quoted = raw.starts_with('"');
             let id = raw.trim_matches('"');
             let start = usize::from(node.text_range().start()) + usize::from(quoted);
-            if values::deferred(id)
+            if id.is_empty()
+                || values::deferred(id)
+                || (matches!(expr, Expression::LocalisationInline) && is_bracket_command(id))
                 || (quoted
                     && crate::engine::is_augmented(
                         &self.item.origin_at(start..start + id.len()).source.path,
@@ -272,24 +277,31 @@ impl Checker<'_> {
             {
                 return None;
             }
-            match lookup.missing(id) {
+            let span = start..start + id.len();
+            let key = match expr {
+                Expression::LocalisationTemplate(pattern) => pattern.replace('$', id),
+                _ => id.to_owned(),
+            };
+            match lookup.missing(&key) {
                 Some(crate::Code::UnknownReference) => {
                     return Some(Missing {
-                        start,
-                        id: id.into(),
+                        span,
+                        id: key,
                         expected: Expected::Localization,
                     });
                 }
                 Some(code) => self.report(
-                    start..start + id.len(),
+                    span,
                     code,
                     Severity::Warning,
-                    lookup.arguments(id, false),
+                    lookup.arguments(&key, false),
                     vec![],
                 ),
                 // A component set's key also declares its ID. Renaming it
-                // would change both the declaration and its inferred keys.
+                // would change both the declaration and its inferred keys. A
+                // template's value is only a part of its key.
                 None if self.sites.is_some()
+                    && !matches!(expr, Expression::LocalisationTemplate(_))
                     && !self.name_field.is_some_and(|field| {
                         node.parent()
                             .and_then(Entry::cast)
@@ -388,7 +400,7 @@ impl Checker<'_> {
                     return None;
                 }
                 Some(Missing {
-                    start,
+                    span: start..start + id.len(),
                     id: id.into(),
                     expected: Expected::Enum(name.clone()),
                 })
@@ -455,7 +467,7 @@ impl Checker<'_> {
             return None;
         }
         Some(Missing {
-            start,
+            span: start..start + id.len(),
             id: id.into(),
             expected: Expected::Definition {
                 name: name.into(),
@@ -546,4 +558,10 @@ impl Checker<'_> {
 
 fn expected_kind(name: &str, subtype: Option<&str>) -> String {
     subtype.map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
+}
+
+fn is_bracket_command(text: &str) -> bool {
+    text.strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+        .is_some_and(|command| !command.is_empty() && !command.contains(['[', ']']))
 }

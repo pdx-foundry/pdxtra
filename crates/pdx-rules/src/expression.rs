@@ -9,6 +9,8 @@ pub enum Expression {
     Scalar,
     PercentageField,
     Localisation,
+    /// A key pattern in which `$` stands for the value.
+    LocalisationTemplate(String),
     LocalisationParameter,
     /// A value name and a typed target separated by a colon.
     ValuePair {
@@ -229,6 +231,11 @@ pub(crate) fn expression(s: &str, key: bool) -> Option<Expression> {
             target: Box::new(target),
         });
     }
+    if let Some(pattern) = s.strip_prefix("localisation|") {
+        return pattern
+            .contains('$')
+            .then(|| LocalisationTemplate(pattern.into()));
+    }
     if let Some(arg) = s.strip_prefix("float(").and_then(|v| v.strip_suffix(']')) {
         return Some(Float(Some(range(arg, true)?)));
     }
@@ -248,7 +255,6 @@ pub(crate) fn expression(s: &str, key: bool) -> Option<Expression> {
         "scalar" => Scalar,
         "percentage_field" => PercentageField,
         "localisation" => Localisation,
-        _ if s.starts_with("localisation|") => Localisation,
         "localisation_synced" => LocalisationSynced,
         "localisation_inline" => LocalisationInline,
         "filepath" => Filepath(None),
@@ -325,6 +331,10 @@ mod tests {
             ("scalar", Scalar),
             ("percentage_field", PercentageField),
             ("localisation", Localisation),
+            (
+                "localisation|pop_cat_$",
+                LocalisationTemplate("pop_cat_$".into()),
+            ),
             ("localisation_synced", LocalisationSynced),
             ("localisation_inline", LocalisationInline),
             ("filepath", Filepath(None)),
