@@ -70,3 +70,66 @@ fn only_the_orbital_planet_modifier_uses_planet_scope() {
         );
     }
 }
+
+#[test]
+fn overclock_checks_require_a_megastructure() {
+    let conditions = "has_overclock = probe has_overclock_cooldown = no";
+    let event = |body: &str| {
+        format!(
+            "system_event = {{ id = test.1 hide_window = yes is_triggered_only = yes trigger = {{ {body} }} }}"
+        )
+    };
+    check(
+        "events/test.txt",
+        &event(&format!("any_system_megastructure = {{ {conditions} }}")),
+        &[],
+    );
+    check(
+        "events/test.txt",
+        &event(conditions).replace("system_event", "country_event"),
+        &["has_overclock", "has_overclock_cooldown"],
+    );
+}
+
+#[test]
+fn random_species_trait_filter_pushes_trait_and_preserves_country() {
+    let event = |filter: &str| {
+        format!("country_event = {{
+        id = test.1 hide_window = yes is_triggered_only = yes
+        immediate = {{ modify_species = {{ species = species add_random_species_trait = {{ {filter} }} }} }}
+    }}")
+    };
+    check(
+        "events/test.txt",
+        &event(
+            "trait_has_any_tag = { organic } trait_has_all_tags = { organic positive } prev = { is_nomadic = no }",
+        ),
+        &[],
+    );
+    check(
+        "events/test.txt",
+        &event("is_nomadic = no prev = { trait_has_any_tag = { organic } }"),
+        &["is_nomadic", "trait_has_any_tag"],
+    );
+}
+
+#[test]
+fn leader_assignment_accepts_planets_and_ships_but_not_systems() {
+    for scope in ["planet", "ship", "carrier", "system"] {
+        let event = format!(
+            "{scope}_event = {{
+            id = test.1 hide_window = yes is_triggered_only = yes
+            immediate = {{ assign_leader = event_target:probe }}
+        }}"
+        );
+        check(
+            "events/test.txt",
+            &event,
+            if scope == "system" {
+                &["assign_leader"]
+            } else {
+                &[]
+            },
+        );
+    }
+}
