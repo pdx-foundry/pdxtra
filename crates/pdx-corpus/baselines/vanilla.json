@@ -165,8 +165,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
@@ -390,8 +390,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
@@ -435,8 +435,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
@@ -3453,8 +3453,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3468,8 +3468,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3483,8 +3483,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3498,8 +3498,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3513,8 +3513,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3528,8 +3528,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3543,8 +3543,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_utilities.txt",
@@ -3558,8 +3558,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_weapons_special.txt",
@@ -3573,8 +3573,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_sets/00_weapons_special.txt",
@@ -3588,8 +3588,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/00_biogenesis_utilities.txt",
@@ -4806,8 +4806,8 @@
           "field-name": "generate_mult_modifiers"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
@@ -5121,8 +5121,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5136,8 +5136,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5151,8 +5151,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5166,8 +5166,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5181,8 +5181,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5196,8 +5196,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/federation_perks/00_perks.txt",
@@ -5256,7 +5256,7 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
+      "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
@@ -5382,8 +5382,8 @@
           "field-name": "possible"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/governments/civics/00_civics.txt",
@@ -8256,8 +8256,8 @@
           "field-name": "planet_limit"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_fortress_zone.txt",
@@ -8328,8 +8328,8 @@
           "field-name": "planet_limit"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_research_engineering_zone.txt",
@@ -8475,8 +8475,8 @@
           "field-name": "planet_limit"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/leader_classes/00_base_classes.txt",
@@ -8853,8 +8853,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/name_lists/MACHINE3.txt",
@@ -8996,8 +8996,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9011,8 +9011,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9026,8 +9026,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9041,8 +9041,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9056,8 +9056,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9071,8 +9071,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9086,8 +9086,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9101,8 +9101,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/00_planet_classes_first_contact_dlc.txt",
@@ -9116,8 +9116,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/planet_classes/06_planet_classes_nomads.txt",
@@ -19612,8 +19612,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
@@ -19627,8 +19627,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
@@ -19642,8 +19642,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_modifiers/01_origin_civic_modifiers.txt",
@@ -19657,8 +19657,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_triggers/00_scripted_triggers.txt",
@@ -22672,8 +22672,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/08_machine_age_situations.txt",
@@ -22759,8 +22759,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -22834,8 +22834,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -24025,8 +24025,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/static_modifiers/25_static_modifiers_nomads.txt",
@@ -24040,8 +24040,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/target_types/00_target_types.txt",
@@ -24262,8 +24262,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/tradition_categories/02_flexible_dummy.txt",
@@ -24277,8 +24277,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/traits/00_admiral_traits.txt",
@@ -32023,8 +32023,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32035,8 +32035,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32590,8 +32590,8 @@
           "field-name": "planet_limit"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -32689,8 +32689,8 @@
           "field-name": "convert_to"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -33724,8 +33724,8 @@
           "expected-kind": "planet_class.habitable_planet"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-112"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/distant_stars_events_3.txt",
@@ -33778,8 +33778,8 @@
           "field-name": "picture"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/faction_events.txt",
@@ -33805,8 +33805,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
     },
     {
       "path": "events/federations_election_events.txt",
@@ -33850,8 +33850,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/first_contact_dlc_events.txt",
@@ -34339,8 +34339,8 @@
           "field-name": "picture"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -34387,8 +34387,8 @@
           "expected-form": "scalar"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-112"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -34399,8 +34399,8 @@
           "expected-form": "scalar"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-112"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -34411,8 +34411,8 @@
           "expected-form": "scalar"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-112"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/infernals_1_events.txt",
@@ -34507,8 +34507,8 @@
           "expected-kind": "country_flag"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -35185,8 +35185,8 @@
           "expected-form": "int"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/machine_age_crisis_events.txt",
@@ -35200,8 +35200,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/machine_age_crisis_events.txt",
@@ -35215,8 +35215,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/machine_age_events_2.txt",
@@ -35935,8 +35935,8 @@
           "expected-form": "scalar"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-112"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -37705,8 +37705,8 @@
           "field-name": "desc_clear"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/overlord_enclaves_events.txt",
@@ -37717,8 +37717,8 @@
           "field-name": "option_clear"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/paragon_events.txt",
@@ -39079,8 +39079,8 @@
           "field-name": "picture"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/tutorial_events.txt",

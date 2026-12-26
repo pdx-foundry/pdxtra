@@ -1496,8 +1496,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "localisation/english/replace/acot_override_l_english.yml",
