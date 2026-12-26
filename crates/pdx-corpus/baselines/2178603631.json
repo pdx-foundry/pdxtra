@@ -1286,8 +1286,8 @@
           "actual-kind": "zone_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech.txt",
@@ -1301,8 +1301,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech.txt",
@@ -1316,8 +1316,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1331,8 +1331,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1346,8 +1346,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1361,8 +1361,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1376,8 +1376,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1391,8 +1391,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1406,8 +1406,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1421,8 +1421,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary.txt",
@@ -1436,8 +1436,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
@@ -1451,8 +1451,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
@@ -1466,8 +1466,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
@@ -1481,8 +1481,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_1tech_secondary_ring.txt",
@@ -1496,8 +1496,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
@@ -1511,8 +1511,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
@@ -1526,8 +1526,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
@@ -1541,8 +1541,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/aot_zone_no_base_jobs_2tech_secondary.txt",
@@ -1556,8 +1556,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
@@ -1571,8 +1571,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/aot_vanilla_zones/base/aot_zone_urban_generic_base.txt",
@@ -1586,8 +1586,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -2912,8 +2912,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2927,8 +2927,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2942,8 +2942,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2957,8 +2957,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2972,8 +2972,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -2987,8 +2987,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3002,8 +3002,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3017,8 +3017,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3032,8 +3032,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3047,8 +3047,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3062,8 +3062,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3077,8 +3077,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3092,8 +3092,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -3107,8 +3107,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/aot_habitat_zones.txt",
@@ -3242,8 +3242,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3257,8 +3257,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3272,8 +3272,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3287,8 +3287,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3302,8 +3302,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3317,8 +3317,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/z_acot_vanilla_zones_override.txt",
@@ -3332,8 +3332,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/zzzz_aot_conversion_zones.txt",

@@ -3541,8 +3541,8 @@
           "field-name": "planet_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/districts/giga_orbital.txt",
@@ -40153,8 +40153,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40168,8 +40168,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40183,8 +40183,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40198,8 +40198,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40213,8 +40213,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40228,8 +40228,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -40291,8 +40291,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_frame_zones.txt",
@@ -40306,8 +40306,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_frame_zones.txt",
@@ -40351,8 +40351,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_frame_zones.txt",
@@ -40396,8 +40396,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_pcc_zones.txt",
@@ -40411,8 +40411,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40486,8 +40486,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40705,8 +40705,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40720,8 +40720,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
