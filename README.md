@@ -224,7 +224,10 @@ excluding declarations, values that also accept any scalar, and edits that
 change several references at once. The `flag-reader` family samples one
 reader per value set and edits the name before any `@` scope suffix.
 Setters in the project, vanilla or dependencies supply names. Reads and
-clears do not. Script parameters and saved event targets are deferred.
+clears do not. The `event-target` family edits only the name in a resolved
+`event_target:name` read. Local and global saves share a namespace. Checks
+use the saved scope only when all saves agree on one known type. Script
+parameters are deferred.
 The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
 The `localization` family edits a resolved key in a script value. It leaves

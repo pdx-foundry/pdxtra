@@ -2,11 +2,13 @@ mod analysis;
 pub use analysis::{
     ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
     script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
+    vanilla_target_uses,
 };
-pub(crate) use analysis::{diagnostics, mutation_sites};
+pub(crate) use analysis::{diagnostics, mutation_sites, saved_targets};
 mod events;
 mod names;
 mod references;
+mod targets;
 pub(crate) use references::{Index, index};
 mod scripts;
 mod values;
@@ -176,6 +178,11 @@ struct Checker<'a> {
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
     variables: &'a super::variables::Values,
+    signatures: &'a [&'a crate::ScriptSignatures],
+    saves: &'a mut crate::SavedTargets,
+    targets: Option<&'a targets::Types>,
+    literal_values: std::collections::BTreeSet<usize>,
+    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
@@ -268,6 +275,8 @@ struct Alternatives<'a> {
 }
 
 struct Alternative {
+    literal_values: std::collections::BTreeSet<usize>,
+    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
@@ -510,6 +519,9 @@ impl<'r> Checker<'r> {
                 }
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
+                let start = usize::from(choices.entry.syntax().text_range().start());
+                let literal_values = self.literal_values.split_off(&(start + 1));
+                let save_scopes = self.save_scopes.split_off(&(start + 1));
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
                 let script = self
                     .script
@@ -534,6 +546,8 @@ impl<'r> Checker<'r> {
                 if choices.best.as_ref().is_none_or(|best| score < best.score) {
                     choices.best = Some(Alternative {
                         score,
+                        literal_values,
+                        save_scopes,
                         problems,
                         calls,
                         script,
@@ -558,6 +572,8 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            self.literal_values.extend(best.literal_values);
+            self.save_scopes.extend(best.save_scopes);
             if let Some(script) = &mut self.script {
                 script.observations.extend(best.script);
             }
@@ -760,13 +776,13 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
-        let (slot, errors) = self
-            .scope
-            .evaluate_links(&self.rules.scopes, steps, |input, link| {
-                if let Some(script) = &mut self.script {
-                    script.restrict(input, &link.input_scopes);
-                }
-            });
+        let (slot, errors) =
+            self.scope
+                .evaluate_links(&self.rules.scopes, steps, self.targets, |input, link| {
+                    if let Some(script) = &mut self.script {
+                        script.restrict(input, &link.input_scopes);
+                    }
+                });
         for (name, link, found) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }
@@ -873,6 +889,7 @@ impl<'r> Checker<'r> {
                 self.check_block(root);
             }
         }
+        self.collect_targets();
         if self.sites.is_some() || self.scopes.is_some() {
             return;
         }
@@ -1193,6 +1210,10 @@ impl<'r> Checker<'r> {
             parent.branches.enter(self, parent.union, &name, &entry);
         }
         let span: Span = key.syntax().text_range().into();
+        if targets::save_global(&name).is_some() {
+            self.save_scopes
+                .insert(span.start, self.scope.this.ty.clone());
+        }
         if name == "inline_script" {
             parent.dynamic = true;
             if let Some(script) = &mut self.script {
@@ -1266,7 +1287,7 @@ impl<'r> Checker<'r> {
         }
 
         if let Some(category) = parent.script_category() {
-            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
+            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
                 let block = entry.value().and_then(plain::block)?;
                 return self.scope_block(category, Selector::Link(&steps), block.syntax(), span);
             } else {
@@ -1280,6 +1301,7 @@ impl<'r> Checker<'r> {
                 }
                 if self.complete {
                     self.scripted_call(kind, category, &name, key.syntax());
+                    self.target_arguments(kind, &name, &entry);
                 }
             }
         } else if !parent.open && !inline_subtype_field(&parent.node, parent.rule.children(), &name)

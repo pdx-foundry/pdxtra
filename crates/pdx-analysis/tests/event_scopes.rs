@@ -327,3 +327,21 @@ fn rebels_supply_a_country_target_and_a_colony_from() {
         Some(&Argument::ScopeType("colony".into()))
     );
 }
+
+#[test]
+fn saved_target_facts_include_inferred_event_inputs() {
+    let db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { capital_scope = { colony_event = { id = probe.2 } } }
+        }
+        colony_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { from = { save_event_target_as = caller } }
+        }
+    "#;
+    let p = project(&db, vec![events(&db, source)]);
+    assert_eq!(
+        facts(&db, p).event_targets["caller"][0].scope,
+        pdx_analysis::scope::ScopeType::single("country")
+    );
+}

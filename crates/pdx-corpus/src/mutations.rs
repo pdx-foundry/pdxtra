@@ -59,7 +59,8 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 // Editing it would then change several references.
                 if matches!(
                     reference.family,
-                    ReferenceFamily::Value
+                    ReferenceFamily::EventTarget
+                        | ReferenceFamily::Value
                         | ReferenceFamily::ValueSetter
                         | ReferenceFamily::ScriptedVariable
                         | ReferenceFamily::ScriptedVariableDeclaration
@@ -347,6 +348,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
             ReferenceFamily::ScriptedVariable => "scripted-variable",
             ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
+            ReferenceFamily::EventTarget => "event-target",
             ReferenceFamily::ComplexEnum => "complex-enum",
             ReferenceFamily::Definition
                 if matches!(site.kind.as_str(), "scripted_trigger" | "scripted_effect") =>
@@ -848,6 +850,30 @@ mod tests {
             .new(&db);
         assert_eq!(resolved_references(&db, p).len(), 2);
         assert!(references(&db, p).is_empty());
+    }
+
+    #[test]
+    fn event_target_mutations_preserve_the_save_prefix_and_chain() {
+        let mut db = Database::default();
+        let source = "a: scripted_effect = { save_event_target_as = probe } b: scripted_trigger = { exists = event_target:probe.owner }";
+        let file = File::new(&db, "src/mod.pdx".into(), source.into());
+        let p = project(&db, vec![file]);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(
+            sites[0].mutation,
+            Mutation::Reference(ReferenceFamily::EventTarget)
+        );
+        assert_eq!(sites[0].edit.range.start, source.rfind("probe").unwrap());
+        assert_eq!(&source[sites[0].edit.range.clone()], "probe");
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "event-target",
+            Code::UnknownReference,
+            sites
+        ));
     }
 
     #[test]

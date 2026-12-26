@@ -16477,6 +16477,21 @@
       "link": null
     },
     {
+      "path": "common/scripted_effects/giga_blokkat_effects.txt",
+      "line": 2693,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "blokkat_capital_star"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
       "path": "common/scripted_effects/giga_corrona_effects.txt",
       "line": 1905,
       "code": "unknown-reference",
@@ -16490,6 +16505,21 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_corrona_effects.txt",
+      "line": 1984,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "eziccountry"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "common/scripted_effects/giga_corrona_effects.txt",
@@ -17104,6 +17134,9 @@
         },
         {
           "expected-kind": "exiled_leader"
+        },
+        {
+          "actual-kind": "event_target"
         }
       ],
       "class": "input-defect",
@@ -17119,10 +17152,31 @@
         },
         {
           "expected-kind": "exiled_leader"
+        },
+        {
+          "actual-kind": "event_target"
         }
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 2485,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "set_surveyed"
+        },
+        {
+          "expected-form": "galactic_object, astral_rift, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
@@ -21206,6 +21260,21 @@
     },
     {
       "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
+      "line": 341,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "spawn_giga_ruined_accelerator"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "common/scripted_effects/z_giga_new_ehof_effects_1.txt",
       "line": 1208,
       "code": "unknown-reference",
       "arguments": [
@@ -21350,6 +21419,36 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_loc/giga_frameworld_resource_unlocks_loc.txt",
+      "line": 182,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_outpost_zoo"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "common/scripted_loc/giga_frameworld_resource_unlocks_loc.txt",
+      "line": 193,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "frameworld_outpost_zoo"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "common/scripted_loc/giga_menu_scripted_loc.txt",
@@ -41036,6 +41135,21 @@
     },
     {
       "path": "events/giga_001_mega_events.txt",
+      "line": 1186,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "penrose_bomb_hyperlanes"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/giga_001_mega_events.txt",
       "line": 1197,
       "code": "unknown-reference",
       "arguments": [
@@ -42028,6 +42142,24 @@
       "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=865040033"
     },
     {
+      "path": "events/giga_009_paluush.txt",
+      "line": 2044,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_country_flag"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
       "path": "events/giga_010_pouchkinn.txt",
       "line": 40,
       "code": "forbidden-field",
@@ -42038,6 +42170,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-106"
+    },
+    {
+      "path": "events/giga_010_pouchkinn.txt",
+      "line": 406,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "moguls"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/giga_011_qso.txt",
@@ -42098,6 +42245,21 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_011_qso.txt",
+      "line": 3051,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "quasistellar_owner"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/giga_012_katzen.txt",
@@ -42296,6 +42458,24 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
+      "line": 11660,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "every_owned_army"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
       "line": 13650,
       "code": "scope-mismatch",
       "arguments": [
@@ -42413,6 +42593,21 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_014_corrona_rebels.txt",
+      "line": 10648,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "eziccountry"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/giga_014_corrona_rebels.txt",
@@ -42550,10 +42745,31 @@
         },
         {
           "expected-kind": "star_flag"
+        },
+        {
+          "actual-kind": "event_target"
         }
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_021_blokkat_hidden.txt",
+      "line": 3923,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "any_fleet_in_system"
+        },
+        {
+          "expected-form": "galactic_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/giga_021_blokkat_hidden.txt",
@@ -44441,6 +44657,21 @@
     },
     {
       "path": "events/giga_202_origins_birch.txt",
+      "line": 21,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "previous_home_system"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/giga_202_origins_birch.txt",
       "line": 1109,
       "code": "duplicate-field",
       "arguments": [
@@ -45041,6 +45272,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_maginot_004_destruction_events.txt",
+      "line": 266,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "any_fleet_in_orbit"
+        },
+        {
+          "expected-form": "megastructure, starbase, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/giga_resource_deficit_events.txt",
