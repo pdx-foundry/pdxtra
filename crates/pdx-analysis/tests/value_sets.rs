@@ -490,3 +490,66 @@ fn script_value_arguments_are_reads_but_log_text_is_not() {
             .any(|r| r.expected == "event_target" && r.id == "tested")
     );
 }
+
+#[test]
+fn only_scope_fields_dereference_target_spellings() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        "types = { type[test] = {} } test = { label = scalar target = scope[any] }",
+    )])
+    .unwrap();
+    let source = r#"x: test = { label = "event_target:missing" target = "event_target:missing" }"#;
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        errors[0].location.range.start,
+        source.rfind("missing").unwrap()
+    );
+}
+
+#[test]
+fn scripted_arguments_use_the_parameter_type_for_target_reads() {
+    let mut db = Database::default();
+    let source = r#"
+        show: scripted_effect = { log = "$LABEL$" set_owner = $OWNER$ }
+        use_it: scripted_effect = { show = { LABEL = "event_target:label" OWNER = event_target:missing } }
+    "#;
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].arguments[0], Id("missing".into()));
+}
+
+#[test]
+fn literal_arguments_are_not_mutation_sites_or_vanilla_reads() {
+    let mut db = Database::default();
+    let base = project(
+        &db,
+        r#"
+        save: scripted_effect = { save_event_target_as = known }
+        show: scripted_effect = { log = "$LABEL$" while = { count = $COUNT$ } }
+    "#,
+    );
+    let vanilla = facts(&db, base);
+    let source = r#"run: scripted_effect = {
+        show = { LABEL = "event_target:known" COUNT = event_target:known.amount }
+    }"#;
+    let p = project(&db, source);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    let sites: Vec<_> = resolved_references(&db, p)
+        .into_iter()
+        .filter(|site| site.expected == "event_target")
+        .collect();
+    assert_eq!(sites.len(), 1, "{sites:?}");
+    assert_eq!(
+        sites[0].origin.source.range.start,
+        source.rfind("known").unwrap()
+    );
+    assert_eq!(pdx_analysis::vanilla_target_uses(&db, p), 1);
+}

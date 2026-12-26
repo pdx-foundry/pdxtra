@@ -132,6 +132,9 @@ impl Checker<'_> {
         {
             self.report_missing(self.severity(rule, false), error);
         }
+        if let Some(Value::Scalar(value)) = entry.value() {
+            self.target_value(value.syntax(), forms);
+        }
         // A design can be a localization key, a definition or a scope. A value
         // that reads as a scope needs neither a key nor a definition.
         if forms.len() > 1
@@ -224,6 +227,7 @@ impl Checker<'_> {
             }
             return;
         }
+        self.target_value(node, rules);
         let mut first = None;
         for rule in rules {
             let form = &resolve(self.rules, rule).value;

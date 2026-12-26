@@ -24081,36 +24081,6 @@
     },
     {
       "path": "events/biogenesis_crisis_events.txt",
-      "line": 1227,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "behemoth_empire"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "input-defect",
-      "link": null
-    },
-    {
-      "path": "events/biogenesis_crisis_events.txt",
-      "line": 1332,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "behemoth_empire"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "input-defect",
-      "link": null
-    },
-    {
-      "path": "events/biogenesis_crisis_events.txt",
       "line": 2787,
       "code": "scope-mismatch",
       "arguments": [

@@ -74,6 +74,36 @@ pub(super) struct Collector {
     pub observations: Vec<Observation>,
 }
 
+pub(super) fn scalar_arguments(
+    entry: &Entry,
+    marker: char,
+    mut visit: impl FnMut(String, &SyntaxNode),
+) {
+    if let Some(args) = entry.value().and_then(plain::block)
+        && args.syntax().text().contains_char(marker)
+    {
+        // Guards can wrap arguments. A nested argument value is not
+        // another argument list, even if it contains script.
+        let mut nodes = args.syntax().preorder();
+        while let Some(event) = nodes.next() {
+            let rowan::WalkEvent::Enter(node) = event else {
+                continue;
+            };
+            if matches!(node.kind(), Kind::Block | Kind::Region) {
+                continue;
+            }
+            nodes.skip_subtree();
+            if let Some(arg) = Entry::cast(node)
+                && let Some(key) = arg.key()
+                && let Some(Value::Scalar(value)) = arg.value()
+                && value.syntax().text().contains_char(marker)
+            {
+                visit(plain::text(key.syntax()), value.syntax());
+            }
+        }
+    }
+}
+
 impl Collector {
     pub fn scope(&mut self, constraint: Constraint) {
         self.observations.push(Observation::Scope(constraint));
@@ -264,32 +294,9 @@ impl Collector {
             kind: kind.into(),
             id: id.into(),
         };
-        if let Some(args) = entry.value().and_then(plain::block)
-            && args.syntax().text().contains_char('$')
-        {
-            // Guards can wrap arguments. A nested argument value is not
-            // another argument list, even if it contains script.
-            let mut nodes = args.syntax().preorder();
-            while let Some(event) = nodes.next() {
-                let rowan::WalkEvent::Enter(node) = event else {
-                    continue;
-                };
-                if matches!(node.kind(), Kind::Block | Kind::Region) {
-                    continue;
-                }
-                nodes.skip_subtree();
-                if let Some(arg) = Entry::cast(node)
-                    && let Some(key) = arg.key()
-                    && let Some(Value::Scalar(value)) = arg.value()
-                    && value.syntax().text().contains_char('$')
-                {
-                    self.hint(
-                        value.syntax(),
-                        Hint::Forward(target.clone(), plain::text(key.syntax())),
-                    );
-                }
-            }
-        }
+        scalar_arguments(entry, '$', |name, value| {
+            self.hint(value, Hint::Forward(target.clone(), name));
+        });
         self.scope(Constraint::Call(target, Box::new(scope.clone())));
     }
 

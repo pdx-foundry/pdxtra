@@ -208,7 +208,7 @@ pub fn vanilla_target_uses(db: &dyn Database, project: Project) -> usize {
     project
         .files(db)
         .iter()
-        .flat_map(|&file| &file_fields(db, project, file, true).names)
+        .flat_map(|&file| &checked_fields(db, project, file, true).names)
         .flat_map(|group| &group.entries)
         .filter(|n| {
             !n.write
@@ -259,6 +259,13 @@ fn check_bodies(
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
     let targets = inferred.and_then(|(_, targets)| targets);
+    // Local signatures depend on the first field pass. Resolve arguments only
+    // on the second pass, once the parameter types are available.
+    let signatures: Vec<_> = targets
+        .into_iter()
+        .map(|_| script_signatures(db, project))
+        .chain(project.libraries(db).map(|f| &f.script_signatures))
+        .collect();
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
     let check = match (complete, sites.as_deref_mut()) {
@@ -376,8 +383,10 @@ fn check_bodies(
                     item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
+                    signatures: &signatures,
                     saves: &mut checked.saves,
                     targets,
+                    literal_values: Default::default(),
                     save_scopes: Default::default(),
                     names: &mut names,
                     aliases: &tables.aliases,

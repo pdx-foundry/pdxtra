@@ -178,8 +178,10 @@ struct Checker<'a> {
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
     variables: &'a super::variables::Values,
+    signatures: &'a [&'a crate::ScriptSignatures],
     saves: &'a mut crate::SavedTargets,
     targets: Option<&'a targets::Types>,
+    literal_values: std::collections::BTreeSet<usize>,
     save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
@@ -273,6 +275,7 @@ struct Alternatives<'a> {
 }
 
 struct Alternative {
+    literal_values: std::collections::BTreeSet<usize>,
     save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     score: (usize, usize, usize),
     problems: Vec<Problem>,
@@ -517,6 +520,7 @@ impl<'r> Checker<'r> {
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
                 let start = usize::from(choices.entry.syntax().text_range().start());
+                let literal_values = self.literal_values.split_off(&(start + 1));
                 let save_scopes = self.save_scopes.split_off(&(start + 1));
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
                 let script = self
@@ -542,6 +546,7 @@ impl<'r> Checker<'r> {
                 if choices.best.as_ref().is_none_or(|best| score < best.score) {
                     choices.best = Some(Alternative {
                         score,
+                        literal_values,
                         save_scopes,
                         problems,
                         calls,
@@ -567,6 +572,7 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            self.literal_values.extend(best.literal_values);
             self.save_scopes.extend(best.save_scopes);
             if let Some(script) = &mut self.script {
                 script.observations.extend(best.script);
@@ -1295,6 +1301,7 @@ impl<'r> Checker<'r> {
                 }
                 if self.complete {
                     self.scripted_call(kind, category, &name, key.syntax());
+                    self.target_arguments(kind, &name, &entry);
                 }
             }
         } else if !parent.open && !inline_subtype_field(&parent.node, parent.rule.children(), &name)
