@@ -361,3 +361,48 @@ fn a_field_that_vanilla_always_sets_gives_a_warning() {
         assert_eq!(found(with), [], "{with}");
     }
 }
+
+/// The localization keys that a script needs when the project has only `keys`.
+fn missing_keys(path: &str, script: &str, keys: &[&str]) -> Vec<String> {
+    let db = Database::default();
+    let entries: String = keys.iter().map(|k| format!(" {k}: \"x\"\n")).collect();
+    let loc = format!("\u{feff}l_english:\n{entries}");
+    let files = vec![
+        File::new(&db, path.into(), script.into()),
+        File::new(&db, "localisation/a_l_english.yml".into(), loc.into()),
+    ];
+    let project = Project::builder(path.into(), files, pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    diagnostics(&db, project)
+        .iter()
+        .filter_map(|d| match &d.arguments[..] {
+            [
+                pdx_analysis::Argument::Id(id),
+                pdx_analysis::Argument::ExpectedKind(kind),
+                ..,
+            ] if kind == "localization_key" => Some(id.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_tiered_leader_trait_can_use_the_basic_text() {
+    let missing = |id: &str, body: &str, keys: &[&str]| {
+        missing_keys("common/traits/a.txt", &format!("{id} = {{ {body} }}"), keys)
+    };
+    let leader = "leader_class = { commander }";
+    let basic = ["wrecker", "wrecker_desc"];
+    for id in ["wrecker_2", "wrecker_3"] {
+        let desc = format!("{id}_desc");
+        assert!(missing(id, leader, &basic).is_empty(), "{id}");
+        assert!(missing(id, leader, &[id, &desc]).is_empty(), "{id}");
+        assert_eq!(missing(id, leader, &["wrecker"]), [desc.as_str()]);
+        assert_eq!(missing(id, leader, &["wrecker_desc"]), [id]);
+        assert_eq!(missing(id, "cost = 1", &basic), [id, &desc]);
+    }
+    for id in ["wrecker_4", "wrecker2", "wrecker_12", "wrecker_2_3"] {
+        assert_eq!(missing(id, leader, &basic), [id, &format!("{id}_desc")]);
+    }
+}
