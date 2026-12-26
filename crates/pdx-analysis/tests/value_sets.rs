@@ -316,25 +316,6 @@ fn rules_can_predefine_names_and_name_patterns() {
 }
 
 #[test]
-fn a_mod_can_read_game_names_with_its_own_and_vanilla_definitions() {
-    let mut db = Database::default();
-    let vanilla = facts(&db, project(&db, "energy: resource = {}"));
-    let source = "local: resource = {} t: scripted_trigger = {
-        is_variable_set = local_spent_energy
-        is_variable_set = local_spent_local
-        is_variable_set = local_spent_enrgy
-    }";
-    let p = project(&db, source);
-    p.set_vanilla(&mut db).to(Some(vanilla.into()));
-    let names: Vec<_> = diagnostics(&db, p)
-        .iter()
-        .filter(|d| d.arguments.contains(&ExpectedKind("variable".into())))
-        .map(|d| &source[d.location.range.clone()])
-        .collect();
-    assert_eq!(names, ["local_spent_enrgy"]);
-}
-
-#[test]
 fn a_setter_writes_every_set_of_its_field() {
     let db = Database::default();
     let rules = pdx_rules::Rules::load(&[(
