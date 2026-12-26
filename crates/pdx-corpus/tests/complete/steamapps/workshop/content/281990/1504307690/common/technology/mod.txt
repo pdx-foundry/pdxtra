@@ -1,0 +1,1 @@
+tech_mod = { area = physics tier = 1 category = { computing } cost = 1 weight = 1 prerequisites = { tech_dependency } }

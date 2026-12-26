@@ -123,9 +123,9 @@ the filename count.
 
 The runner extracts IDs, subtypes, complex enum members, script-set names,
 localization keys and languages, global scripted variable forms and inline script paths once from vanilla
-and supplies them to all four mods. Acquisition of Technology also receives
-the facts of Ancient Cache of Technologies. The dependency contributes no
-baseline rows. The report includes the time to extract vanilla facts.
+and supplies them to all four mods. Acquisition of Technology and Ancient Cache
+of Technologies: Override also receive the facts of Ancient Cache of
+Technologies. The dependency contributes no baseline rows. The report includes the time to extract vanilla facts.
 For each mod it counts variable uses after expansion that only vanilla
 can resolve. Libraries supply each variable's name and, when known, its form
 (integer, float or other). Checks that need the exact value, such as a range,

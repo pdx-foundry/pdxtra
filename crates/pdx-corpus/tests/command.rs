@@ -23,16 +23,19 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(stdout.contains("Complex enum policy_flag | 1\n"));
     assert_eq!(stdout.matches("Time extracting vanilla facts").count(), 1);
     assert!(!dir.join("1419304439.json").exists());
-    let acquisition: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(dir.join("2178603631.json")).unwrap()).unwrap();
-    assert_eq!(acquisition["providers"][0], "Stellaris Test v1.2.3 (abcd)");
-    assert!(
-        acquisition["providers"][1]
-            .as_str()
-            .unwrap()
-            .contains("10000000000000000005")
-    );
-    assert_eq!(acquisition["rows"], serde_json::json!([]));
+    for id in ["2178603631", "1504307690"] {
+        let user: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(dir.join(format!("{id}.json"))).unwrap())
+                .unwrap();
+        assert_eq!(user["providers"][0], "Stellaris Test v1.2.3 (abcd)");
+        assert!(
+            user["providers"][1]
+                .as_str()
+                .unwrap()
+                .contains("10000000000000000005")
+        );
+        assert_eq!(user["rows"], serde_json::json!([]));
+    }
     assert_eq!(stdout.matches("Time reading localization ").count(), 6);
     assert!(stdout.contains("Time reading localization vanilla | 1 files |"));
     assert!(stdout.contains("Localization l_english 10 keys"));

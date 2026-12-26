@@ -17,6 +17,8 @@ const MODS: [(&str, &str); 5] = [
     ),
 ];
 
+const ANCIENT_CACHE_USERS: [&str; 2] = ["2178603631", "1504307690"];
+
 mod baseline;
 mod memory;
 mod mutations;
@@ -97,6 +99,7 @@ fn run() -> Result<bool, String> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     }
     let mut vanilla = None;
+    let mut ancient_cache = None;
     let dependency = inputs
         .iter()
         .find(|input| input.id == "1419304439")
@@ -112,20 +115,24 @@ fn run() -> Result<bool, String> {
             providers.push(inputs[0].identity.clone());
         }
         let mut dependencies = vec![];
-        if input.id == "2178603631" {
+        if ANCIENT_CACHE_USERS.contains(&input.id) {
             providers.push(dependency.identity.clone());
-            let scan = baseline::load_project(dependency)
-                .map_err(|e| format!("{}: {e}", dependency.id))?;
-            let project = Project::new(
-                &scan.db,
-                "src/mod.pdx".into(),
-                scan.files,
-                pdx_rules::bundled(),
+            if ancient_cache.is_none() {
+                let scan = baseline::load_project(dependency)
+                    .map_err(|e| format!("{}: {e}", dependency.id))?;
+                let project = Project::new(
+                    &scan.db,
+                    "src/mod.pdx".into(),
+                    scan.files,
+                    pdx_rules::bundled(),
+                );
+                ancient_cache = Some(pdx_analysis::facts(&scan.db, project).into());
+            }
+            dependencies.extend(
+                ancient_cache
+                    .clone()
+                    .map(|facts| ("Ancient Cache of Technologies".into(), facts)),
             );
-            dependencies.push((
-                "Ancient Cache of Technologies".into(),
-                pdx_analysis::facts(&scan.db, project).into(),
-            ));
         }
         let mut scan = scan_input(input).map_err(|e| format!("{}: {e}", input.id))?;
         let project = Project::builder(
