@@ -455,3 +455,261 @@ fn a_pop_category_swap_name_takes_the_category_prefix() {
     assert!(missing("pop_cat_guard").is_empty());
     assert_eq!(missing("guard"), ["pop_cat_guard"]);
 }
+
+#[test]
+fn localization_keys_that_the_game_shows() {
+    let missing = |files: &[(&str, &str)]| {
+        let db = Database::default();
+        let path = files[0].0;
+        let files = files
+            .iter()
+            .copied()
+            .chain([("localisation/a_l_english.yml", "\u{feff}l_english:\n")])
+            .map(|(path, text)| File::new(&db, path.into(), text.into()))
+            .collect();
+        let project = Project::builder(path.into(), files, pdx_rules::bundled())
+            .complete(true)
+            .new(&db);
+        diagnostics(&db, project)
+            .iter()
+            .filter_map(|d| match &d.arguments[..] {
+                [
+                    pdx_analysis::Argument::Id(id),
+                    pdx_analysis::Argument::ExpectedKind(kind),
+                    ..,
+                ] if kind == "localization_key" => Some(id.clone()),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+
+    let category = |fields: &str| {
+        let text = format!("cat_a = {{ map_icon = a log_icon = \"b\" {fields} }}");
+        missing(&[("common/missions/mission_categories/a.txt", &text)])
+    };
+    assert_eq!(
+        category("is_contract = yes show_in_issue_list = yes"),
+        ["cat_a", "cat_a_short"]
+    );
+    assert_eq!(category("is_contract = yes"), ["cat_a"]);
+    assert_eq!(
+        category("is_contract = no show_in_issue_list = yes"),
+        ["cat_a"]
+    );
+
+    let term_value = |term: &str, fields: &str| {
+        let term = format!("term_a = {{ {term} }}");
+        let value = format!("value_a = {{ term = term_a {fields} }}");
+        missing(&[
+            ("common/agreement_term_values/a.txt", &value),
+            ("common/agreement_terms/a.txt", &term),
+        ])
+        .into_iter()
+        .filter(|key| key.starts_with("value_a"))
+        .collect::<Vec<_>>()
+    };
+    let modifier = "target_modifier = { monthly_loyalty = 1 }";
+    let hidden = "term_type = discrete hidden = yes";
+    assert_eq!(term_value(hidden, ""), [""; 0]);
+    assert_eq!(term_value(hidden, modifier), ["value_a"]);
+    for shown in [
+        "term_type = discrete",
+        "term_type = specialist_type hidden = yes",
+    ] {
+        assert_eq!(term_value(shown, ""), ["value_a", "value_a_desc"]);
+    }
+
+    let situation = |fields: &str| {
+        let text = format!("situation_a = {{ {fields} }}");
+        missing(&[("common/situations/a.txt", &text)])
+    };
+    let default_desc = "situation_a_desc".to_owned();
+    assert!(situation("").contains(&default_desc));
+    for desc in ["own", "{ trigger = { always = yes } text = own }"] {
+        let found = situation(&format!("desc = {desc}"));
+        assert!(!found.contains(&default_desc), "{found:?}");
+        assert!(found.contains(&"own".into()), "{found:?}");
+    }
+
+    let ship_set = |fields: &str| {
+        let text = format!("set_a = {{ {fields} }}");
+        missing(&[("common/ship_sets/a.txt", &text)])
+    };
+    assert_eq!(ship_set("name = SET_NAME"), ["SET_NAME"]);
+
+    let ship_size = |field: &str| {
+        let text = format!("size_a = {{ {field} = OWN }}");
+        missing(&[("common/ship_sizes/a.txt", &text)]).contains(&"OWN".into())
+    };
+    assert!(!ship_size("custom_state_loc_prefix"));
+}
+
+#[test]
+fn created_ship_designs_use_a_design_name() {
+    let design = |name: &str| {
+        let effect = format!("a = {{ create_ship_design = {{ design = {name} }} }}");
+        let db = Database::default();
+        let path = "common/scripted_effects/a.txt";
+        let files = vec![
+            File::new(&db, path.into(), effect.as_str().into()),
+            File::new(
+                &db,
+                "common/global_ship_designs/a.txt".into(),
+                "ship_design = { name = \"Suojelija\" }".into(),
+            ),
+        ];
+        let project = Project::builder(path.into(), files, pdx_rules::bundled())
+            .complete(true)
+            .new(&db);
+        diagnostics(&db, project)
+            .iter()
+            .map(|d| d.code)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(design("Suojelija"), []);
+    assert_eq!(design("Suojelijas"), [Code::UnknownReference]);
+}
+
+#[test]
+fn repeated_blocks_that_add_up() {
+    let repeated = |path: &str, field: &str| {
+        let text = format!("a = {{ {field} = {{}} {field} = {{}} }}");
+        codes(path, &text).contains(&(Code::DuplicateField, field.into()))
+    };
+    for (path, adds_up, last_wins) in [
+        (
+            "common/zones/a.txt",
+            "included_building_sets",
+            "planet_modifier",
+        ),
+        (
+            "common/buildings/a.txt",
+            "planet_modifier",
+            "country_modifier",
+        ),
+        ("common/technology/a.txt", "weight_modifier", "ai_weight"),
+    ] {
+        assert!(!repeated(path, adds_up), "{path} {adds_up}");
+        assert!(repeated(path, last_wins), "{path} {last_wins}");
+    }
+    for path in ["common/districts/a.txt", "common/deposits/a.txt"] {
+        assert!(repeated(path, "planet_modifier"), "{path}");
+    }
+}
+
+#[test]
+fn conditions_without_a_limit_in_triggers() {
+    use Code::*;
+    let trigger = |body: &str| {
+        codes(
+            "common/scripted_triggers/a.txt",
+            &format!("a = {{ {body} }}"),
+        )
+    };
+    assert_eq!(
+        trigger("if = { always = yes } else_if = { always = no }"),
+        []
+    );
+    assert_eq!(
+        trigger("if = { limit = { always = yes } limit = { always = no } }"),
+        [(DuplicateField, "limit".into())]
+    );
+}
+
+#[test]
+fn a_leader_returns_from_exile_by_name_or_scope() {
+    let found = |target: &str| {
+        let db = Database::default();
+        let path = "common/scripted_effects/a.txt";
+        let text = format!("a = {{ exile_leader_as = saved return_leader_from_exile = {target} }}");
+        let file = File::new(&db, path.into(), text.into());
+        let project = Project::builder(path.into(), vec![file], pdx_rules::bundled())
+            .complete(true)
+            .new(&db);
+        diagnostics(&db, project)
+            .iter()
+            .map(|d| d.code)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(found("saved"), []);
+    assert_eq!(found("from"), []);
+    assert_eq!(found("not_saved"), [Code::UnknownReference]);
+}
+
+#[test]
+fn names_that_the_game_sets() {
+    use Code::*;
+    effects(
+        "if = {
+            limit = {
+                has_country_flag = released_empire
+                has_country_flag = has_uplifted_species
+                has_country_flag = has_modified_species
+                has_country_flag = has_conquer_other_homeworld
+                has_country_flag = has_negotiated_trade_deal
+                has_country_flag = failed_fund_contribution
+                has_country_flag = has_already_traded_specimens
+                has_planet_flag = cultural_envoy_convert_in_progress
+                has_fleet_flag = cultural_envoy_fleet_converting
+                is_variable_set = local_tenet_tier
+                is_variable_set = local_size_option
+                is_variable_set = local_stacks_counter
+                is_variable_set = local_pop_amount
+                is_variable_set = ideology_intel_cheat_@from
+            }
+        }",
+        "if = {
+            limit = {
+                has_planet_flag = released_empire
+                has_fleet_flag = cultural_envoy_convert_in_progress
+                has_country_flag = cultural_envoy_fleet_converting
+                is_variable_set = local_tenet_teir
+                is_variable_set = local_spent_biomass
+            }
+        }",
+        &[
+            (UnknownReference, "released_empire"),
+            (UnknownReference, "cultural_envoy_convert_in_progress"),
+            (UnknownReference, "cultural_envoy_fleet_converting"),
+            (UnknownReference, "local_tenet_teir"),
+            (UnknownReference, "local_spent_biomass"),
+        ],
+    );
+}
+
+#[test]
+fn a_saved_date_is_a_variable_and_a_flag() {
+    use Code::*;
+    let save = "set_saved_date = { key = a days_from_present = 10 expires = 10 }";
+    effects(
+        &format!(
+            "{save} clear_variable = a remove_planet_flag = a
+            if = {{ limit = {{ has_leader_flag = a has_star_flag = a has_spynetwork_flag = a }} }}"
+        ),
+        &format!("{save} if = {{ limit = {{ has_leader_flag = b has_global_flag = a }} }}"),
+        &[(UnknownReference, "b"), (UnknownReference, "a")],
+    );
+}
+
+#[test]
+fn counts_can_exclude_an_ethic_or_a_starbase_type() {
+    use Code::InvalidOperator;
+    for (count, field) in [
+        ("pop_ethic_amount = { amount > 3", "ethic"),
+        (
+            "pop_ethic_percentage = { limit = { } percentage > 0.5",
+            "ethic",
+        ),
+        ("count_starbase_modules = { count > 3", "type"),
+        ("count_starbase_buildings = { count > 3", "type"),
+    ] {
+        let body = |op: &str| format!("if = {{ limit = {{ {count} {field} {op} a }} }} }}");
+        effects(&body("="), &body(">"), &[(InvalidOperator, ">")]);
+        effects(&body("!="), &body("<="), &[(InvalidOperator, "<=")]);
+    }
+    effects(
+        "if = { limit = { count_starbase_modules = { count > 3 type != a } } }",
+        "if = { limit = { count_starbase_modules = { count > 3 include_being_constructed != yes } } }",
+        &[(InvalidOperator, "!=")],
+    );
+}

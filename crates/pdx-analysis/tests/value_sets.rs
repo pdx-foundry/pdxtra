@@ -367,3 +367,22 @@ fn a_number_can_replace_the_scope_of_a_dynamic_flag() {
         .collect();
     assert_eq!(names, ["host_x", "host0", "plain1", "host_0", "count_0"]);
 }
+
+#[test]
+fn a_mod_can_read_game_names_with_its_own_and_vanilla_definitions() {
+    let mut db = Database::default();
+    let vanilla = facts(&db, project(&db, "energy: resource = {}"));
+    let source = "local: resource = {} t: scripted_trigger = {
+        is_variable_set = local_spent_energy
+        is_variable_set = local_spent_local
+        is_variable_set = local_spent_enrgy
+    }";
+    let p = project(&db, source);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    let names: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.arguments.contains(&ExpectedKind("variable".into())))
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(names, ["local_spent_enrgy"]);
+}
