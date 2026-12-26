@@ -67,6 +67,15 @@ pub enum Severity {
     Info,
 }
 
+impl Severity {
+    pub(crate) fn at_most_warning(self) -> Self {
+        match self {
+            Self::Error => Self::Warning,
+            lower => lower,
+        }
+    }
+}
+
 impl From<pdx_localization::Problem> for Code {
     fn from(problem: pdx_localization::Problem) -> Self {
         use pdx_localization::Problem;

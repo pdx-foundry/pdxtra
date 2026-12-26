@@ -32,7 +32,7 @@ fn only_setters_define_names_and_only_in_their_set() {
     assert_eq!(errors.len(), 4, "{errors:?}");
     for error in errors {
         assert_eq!(error.code, Code::UnknownReference);
-        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(error.severity, Severity::Warning);
         let name = &source[error.location.range.clone()];
         let mut expected = vec![Id(name.into())];
         match name {
@@ -110,7 +110,7 @@ fn a_known_precursor_also_satisfies_a_star_flag_read() {
     p.set_complete(&mut db).to(true);
     let errors: Vec<_> = diagnostics(&db, p)
         .iter()
-        .filter(|d| d.code == Code::UnknownReference && d.severity == Severity::Error)
+        .filter(|d| d.arguments.contains(&ExpectedKind("star_flag".into())))
         .collect();
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].arguments[0], Id("missing".into()));
@@ -202,4 +202,60 @@ fn uncertain_blocks_supply_literal_setters_but_no_reads() {
         .map(|d| &source[d.location.range.clone()])
         .collect();
     assert_eq!(names, ["built_x", "unknown_name"]);
+}
+
+#[test]
+fn unset_flags_and_variables_give_at_most_a_warning() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        "types = { type[test] = {} }
+        test = {
+            flag = value[country_flag]
+            variable = value[variable]
+            ## severity = error
+            strict = value[planet_flag]
+            ## severity = info
+            quiet = value[fleet_flag]
+            ## severity = info
+            place = value[point_of_interest]
+            definition = <test>
+        }",
+    )])
+    .unwrap();
+    let source =
+        "x: test = { flag = a variable = b strict = c quiet = d place = e definition = f }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let mut found: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .map(|d| {
+            assert_eq!(d.code, Code::UnknownReference);
+            (&source[d.location.range.clone()], d.severity)
+        })
+        .collect();
+    found.sort_by_key(|(name, _)| *name);
+    assert_eq!(
+        found,
+        [
+            ("a", Severity::Warning),
+            ("b", Severity::Warning),
+            ("c", Severity::Warning),
+            ("d", Severity::Info),
+            ("e", Severity::Error),
+            ("f", Severity::Error),
+        ]
+    );
+    assert!(pdx_analysis::checked_mod(&db, p).is_none());
+}
+
+#[test]
+fn an_unset_flag_does_not_block_output() {
+    let mut db = Database::default();
+    let p = project(&db, "t: scripted_trigger = { has_country_flag = never }");
+    p.set_complete(&mut db).to(true);
+    assert_eq!(diagnostics(&db, p).len(), 1);
+    assert!(pdx_analysis::checked_mod(&db, p).is_some());
 }

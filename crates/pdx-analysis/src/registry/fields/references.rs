@@ -128,7 +128,7 @@ impl Checker<'_> {
     pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
         if let Some(expr) = &rule.key
             && let Some(key) = entry.key()
-            && let Some(error) = self.check_reference(expr, key.syntax(), &[])
+            && let Some(error) = self.check_reference(rule, expr, key.syntax(), &[])
         {
             self.report_missing(self.severity(rule, false), error);
         }
@@ -183,7 +183,7 @@ impl Checker<'_> {
                     ) => self.known(name, subtype.as_deref(), &plain::text(value.syntax())),
                     _ => false,
                 })
-            && let Some(error) = self.check_reference(expr, value.syntax(), forms)
+            && let Some(error) = self.check_reference(rule, expr, value.syntax(), forms)
         {
             self.report_missing(self.severity(rule, false), error);
         }
@@ -228,7 +228,7 @@ impl Checker<'_> {
             if let RuleValue::Scalar(expr) = form
                 && self.accepts_form(rule, &value)
             {
-                let Some(error) = self.check_reference(expr, node, rules) else {
+                let Some(error) = self.check_reference(rule, expr, node, rules) else {
                     return;
                 };
                 first.get_or_insert((*rule, error));
@@ -241,6 +241,7 @@ impl Checker<'_> {
 
     fn check_reference(
         &mut self,
+        rule: &Rule,
         expr: &Expression,
         node: &SyntaxNode,
         forms: &[&Rule],
@@ -366,6 +367,12 @@ impl Checker<'_> {
                         set: set.clone(),
                         name: name.into(),
                         write: matches!(expr, Expression::ValueSet(_)),
+                        severity: if super::names::can_stay_unset(set) {
+                            self.severity(rule, false).at_most_warning()
+                        } else {
+                            // Other names are errors even on warning-level aliases (PDX-85).
+                            Severity::Error
+                        },
                         origin: self.item.origin_at(start..start + name.len()),
                     });
                 }

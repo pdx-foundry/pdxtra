@@ -9,7 +9,14 @@ pub(super) struct Occurrence {
     pub name: String,
     pub alternatives: Vec<String>,
     pub write: bool,
+    /// Severity of the report if no script sets the name.
+    pub severity: Severity,
     pub origin: Origin,
+}
+
+// A flag or variable that is never set reads as absent, which is legal.
+pub(super) fn can_stay_unset(set: &str) -> bool {
+    set == "variable" || set.ends_with("_flag")
 }
 
 pub(super) type Sets = BTreeMap<String, BTreeSet<String>>;
@@ -98,8 +105,7 @@ impl Occurrence {
         Some(Diagnostic {
             location: origin.source.clone(),
             code: Code::UnknownReference,
-            // Missing script-set names are errors even on warning-level aliases (PDX-85).
-            severity: Severity::Error,
+            severity: self.severity,
             arguments,
             related,
         })
