@@ -111,7 +111,7 @@ The **corpus** is the real Stellaris script that the tool is tested against: the
 
 A **baseline** is the reviewed list of diagnostics that the tool is expected to report for the **corpus**. A difference between a run and the baseline must be reviewed.
 
-Each **baseline** entry has one class. An **input defect** is a real mistake in the vanilla files or the mod. A **rule defect** is a mistake in the **rule data**. A **tool defect** is a diagnostic that the tool reports incorrectly or cannot yet decide.
+Each **baseline** entry has one class. An **input defect** is a real mistake in the vanilla files or the mod. A **rule defect** is a mistake in the **rule data**. A **tool defect** is a diagnostic that the tool reports incorrectly or cannot yet decide. An **unresolved** entry is a diagnostic that the tool reports correctly from the **rule data**, where no person has yet decided if the rule data or the script is wrong.
 
 The **core library** is the part of the standard library that defines built-in types and operations for a compiler version.
 
