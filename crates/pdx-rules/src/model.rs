@@ -235,7 +235,14 @@ pub(crate) fn registry_kind(mut node: Rule) -> Option<RegistryKind> {
     }
     kind.scope_options = std::mem::take(&mut node.options)
         .into_iter()
-        .filter(|o| matches!(o, RuleOption::PushScope(_) | RuleOption::ReplaceScopes(_)))
+        .filter(|o| {
+            matches!(
+                o,
+                RuleOption::PushScope(_)
+                    | RuleOption::ReplaceScopes(_)
+                    | RuleOption::ReplaceScope(_)
+            )
+        })
         .collect();
     for field in node.into_children() {
         if let Some(Expression::Subtype(conditions)) = &field.key {

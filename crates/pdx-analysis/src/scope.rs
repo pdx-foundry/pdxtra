@@ -170,7 +170,7 @@ impl Context {
                         self.push(slot);
                     }
                 }
-                RuleOption::ReplaceScopes(pairs) => {
+                RuleOption::ReplaceScopes(pairs) | RuleOption::ReplaceScope(pairs) => {
                     for (key, name) in pairs {
                         let slot = match name.as_str() {
                             "root" => self.root.clone(),

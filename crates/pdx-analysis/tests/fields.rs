@@ -694,3 +694,25 @@ fn pushes_advance_prev_independently_of_from() {
         );
     }
 }
+
+#[test]
+fn scope_only_breaks_ties_between_valid_forms() {
+    let body = r#"
+        ## replace_scope = { this = country }
+        wrapper = {
+            ## scopes = planet
+            foo = { first = int }
+            ## scopes = country
+            foo = { second = int }
+        }
+    "#;
+    let errors = custom(body, "wrapper = { foo = {} }");
+    assert!(
+        errors.iter().any(|d| d.code == Code::MissingField
+            && d.arguments == [Argument::FieldName("first".into())]),
+        "{errors:?}"
+    );
+    assert!(errors.iter().any(|d| d.code == Code::ScopeMismatch));
+    let compatible = body.replace("second", "first");
+    assert!(custom(&compatible, "wrapper = { foo = { first = 1 } }").is_empty());
+}

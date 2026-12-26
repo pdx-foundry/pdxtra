@@ -373,12 +373,20 @@ impl<'r> Checker<'r> {
             let diagnostics = self.out.split_off(start);
             let names = self.names.split_off(name_start);
             let sites = self.sites.as_mut().map(|s| s.split_off(site_start));
+            // Keep declaration order for equally malformed forms. Scope can
+            // disambiguate alternatives once their fields are valid.
+            let fields = diagnostics
+                .iter()
+                .filter(|d| !matches!(d.details, Details::Scope { .. }));
+            let errors = fields
+                .clone()
+                .filter(|d| d.severity == Severity::Error)
+                .count();
+            let count = fields.count();
             let score = (
-                diagnostics
-                    .iter()
-                    .filter(|d| d.severity == Severity::Error)
-                    .count(),
-                diagnostics.len(),
+                errors,
+                count,
+                if count == 0 { diagnostics.len() } else { 0 },
             );
             if best
                 .as_ref()

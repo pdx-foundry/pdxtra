@@ -590,6 +590,7 @@ pub(crate) fn group(diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
                 diagnostic.code,
                 diagnostic.severity,
                 diagnostic.arguments.clone(),
+                diagnostic.scope_source.clone(),
             );
             match groups.entry(key) {
                 Entry::Vacant(slot) => {
