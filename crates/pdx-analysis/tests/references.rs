@@ -406,6 +406,7 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
         }
         run: scripted_effect = {
             shared = yes
+            save_event_target_as = probe
             grant_bonus = { unchecked = {} }
             grant_bonuz = yes
         }
@@ -445,7 +446,7 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
         args.extend(extra);
         assert_eq!(error.arguments, args);
     }
-    assert_eq!(resolved_references(&db, p).len(), 4);
+    assert_eq!(resolved_references(&db, p).len(), 5);
 }
 
 #[test]

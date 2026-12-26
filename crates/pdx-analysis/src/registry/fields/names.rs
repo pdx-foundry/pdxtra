@@ -55,7 +55,7 @@ fn dynamic_flag<'a>(set: &str, name: &'a str) -> Option<&'a str> {
 }
 
 impl Occurrence {
-    fn matching_set(&self, sources: &[&Sets]) -> Option<&String> {
+    pub(super) fn matching_set(&self, sources: &[&Sets]) -> Option<&String> {
         std::iter::once(&self.set)
             .chain(&self.alternatives)
             .find(|set| {
@@ -73,7 +73,12 @@ impl Occurrence {
         let (family, expected) = if self.write {
             (ReferenceFamily::ValueSetter, self.set)
         } else {
-            (ReferenceFamily::Value, self.matching_set(sources)?.clone())
+            let set = self.matching_set(sources)?;
+            if self.set == "event_target" {
+                (ReferenceFamily::EventTarget, self.set)
+            } else {
+                (ReferenceFamily::Value, set.clone())
+            }
         };
         Some(ResolvedReference {
             family,

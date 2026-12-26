@@ -2,11 +2,13 @@ mod analysis;
 pub use analysis::{
     ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
     script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
+    vanilla_target_uses,
 };
-pub(crate) use analysis::{diagnostics, mutation_sites};
+pub(crate) use analysis::{diagnostics, mutation_sites, saved_targets};
 mod events;
 mod names;
 mod references;
+mod targets;
 pub(crate) use references::{Index, index};
 mod scripts;
 mod values;
@@ -176,6 +178,9 @@ struct Checker<'a> {
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
     variables: &'a super::variables::Values,
+    saves: &'a mut crate::SavedTargets,
+    targets: Option<&'a targets::Types>,
+    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
@@ -760,13 +765,13 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
-        let (slot, errors) = self
-            .scope
-            .evaluate_links(&self.rules.scopes, steps, |input, link| {
-                if let Some(script) = &mut self.script {
-                    script.restrict(input, &link.input_scopes);
-                }
-            });
+        let (slot, errors) =
+            self.scope
+                .evaluate_links(&self.rules.scopes, steps, self.targets, |input, link| {
+                    if let Some(script) = &mut self.script {
+                        script.restrict(input, &link.input_scopes);
+                    }
+                });
         for (name, link, found) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }
@@ -873,6 +878,7 @@ impl<'r> Checker<'r> {
                 self.check_block(root);
             }
         }
+        self.collect_targets();
         if self.sites.is_some() || self.scopes.is_some() {
             return;
         }
@@ -1193,6 +1199,10 @@ impl<'r> Checker<'r> {
             parent.branches.enter(self, parent.union, &name, &entry);
         }
         let span: Span = key.syntax().text_range().into();
+        if targets::save_global(&name).is_some() {
+            self.save_scopes
+                .insert(span.start, self.scope.this.ty.clone());
+        }
         if name == "inline_script" {
             parent.dynamic = true;
             if let Some(script) = &mut self.script {
@@ -1266,7 +1276,7 @@ impl<'r> Checker<'r> {
         }
 
         if let Some(category) = parent.script_category() {
-            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
+            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
                 let block = entry.value().and_then(plain::block)?;
                 return self.scope_block(category, Selector::Link(&steps), block.syntax(), span);
             } else {

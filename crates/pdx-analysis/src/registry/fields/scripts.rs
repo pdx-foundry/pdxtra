@@ -158,7 +158,7 @@ impl Collector {
             return;
         };
         // A scope operand reads links in this context without pushing a block.
-        let (output, _) = scope.evaluate_links(&rules.scopes, &steps, |slot, link| {
+        let (output, _) = scope.evaluate_links(&rules.scopes, &steps, None, |slot, link| {
             self.restrict(slot, &link.input_scopes);
         });
         if let SlotOrigin::Open(slot) = output.origin

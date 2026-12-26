@@ -13,6 +13,16 @@ pub struct File {
     pub text: Arc<str>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SavedTarget {
+    /// True for save_global_event_target_as.
+    pub global: bool,
+    /// THIS at the save site, unknown when the context cannot be inferred.
+    pub scope: crate::scope::ScopeType,
+}
+
+pub type SavedTargets = std::collections::BTreeMap<String, Vec<SavedTarget>>;
+
 /// Reference data exported by one project. Inline paths use call spelling.
 ///
 /// ```compile_fail
@@ -26,6 +36,8 @@ pub struct Facts {
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Local and global saves grouped by target name, excluding libraries.
+    pub event_targets: SavedTargets,
     /// Set name, then names written by script in this project.
     pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Script signatures declared in this project, without bodies or default values.
@@ -42,6 +54,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         localization: crate::localization::report(db, project).keys.clone(),
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
+        event_targets: crate::registry::fields::saved_targets(db, project).clone(),
         values: value_sets(db, project).clone(),
         script_signatures: script_signatures(db, project).clone(),
         scripted_variables: crate::registry::variables::globals(db, project)
@@ -135,6 +148,7 @@ pub enum ReferenceFamily {
     Localization,
     /// A successful value reader. Its ID and origin cover the name before any `@scope`.
     Value,
+    EventTarget,
     /// A write that must stay unchanged when mutating a reader.
     ValueSetter,
     /// A name used by `@name` or inside inline math, excluding any `@` prefix.
@@ -184,6 +198,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 pub use crate::registry::fields::{
     ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
     script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
+    vanilla_target_uses,
 };
 
 #[salsa::tracked(returns(ref))]
