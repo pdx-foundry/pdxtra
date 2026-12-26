@@ -5046,8 +5046,8 @@
           "field-name": "planet_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
@@ -6006,8 +6006,8 @@
           "field-name": "possible"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/governments/civics/00_civics.txt",
@@ -8883,8 +8883,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_industrial_factory_zone.txt",
@@ -8898,8 +8898,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_industrial_foundry_zone.txt",
@@ -8913,8 +8913,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_industrial_zone.txt",
@@ -8928,8 +8928,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_rare_crystals_zone.txt",
@@ -8955,8 +8955,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_research_physics_zone.txt",
@@ -8970,8 +8970,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_research_society_zone.txt",
@@ -8985,8 +8985,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_research_zone.txt",
@@ -9000,8 +9000,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_spawning_zone.txt",
@@ -9015,8 +9015,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_trade_zone.txt",
@@ -9030,8 +9030,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_unity_bio_trophy_zone.txt",
@@ -9045,8 +9045,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_unity_spiritualist_zone.txt",
@@ -9060,8 +9060,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_unity_zone.txt",
@@ -9075,8 +9075,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/zones/shared_volatile_motes_zone.txt",
@@ -23527,8 +23527,8 @@
           "field-name": "max"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/example.txt",
@@ -23638,8 +23638,8 @@
           "field-name": "max"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/solar_system_initializers/unique_system_initializers.txt",
@@ -32632,8 +32632,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32647,8 +32647,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32662,8 +32662,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32677,8 +32677,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -32740,8 +32740,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32767,8 +32767,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32782,8 +32782,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32809,8 +32809,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32824,8 +32824,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32851,8 +32851,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32866,8 +32866,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32893,8 +32893,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32908,8 +32908,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32935,8 +32935,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32950,8 +32950,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32977,8 +32977,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -32992,8 +32992,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33019,8 +33019,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33034,8 +33034,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33061,8 +33061,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33076,8 +33076,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33103,8 +33103,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33118,8 +33118,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33145,8 +33145,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33160,8 +33160,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33187,8 +33187,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33202,8 +33202,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33229,8 +33229,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33244,8 +33244,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -33268,8 +33268,8 @@
           "field-name": "planet_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -33280,8 +33280,8 @@
           "field-name": "planet_modifier"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -33319,8 +33319,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -33370,8 +33370,8 @@
           "expected-kind": "building_set"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/advisor_events.txt",
@@ -33415,8 +33415,8 @@
           "expected-kind": "point_of_interest"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
@@ -33442,8 +33442,8 @@
           "expected-kind": "point_of_interest"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
@@ -33457,8 +33457,8 @@
           "expected-kind": "point_of_interest"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
@@ -34375,8 +34375,8 @@
           "expected-kind": "point_of_interest"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/distant_stars_events_2.txt",
