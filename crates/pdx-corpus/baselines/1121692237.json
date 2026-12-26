@@ -13477,6 +13477,24 @@
       "link": null
     },
     {
+      "path": "common/on_actions/000_giga_early_on_actions.txt",
+      "line": 36,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_colony.1"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/on_actions/ehof_fix_temporary_on_actions.txt",
       "line": 4,
       "code": "unknown-reference",
@@ -13507,6 +13525,240 @@
       "link": null
     },
     {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 46,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/frameworld_on_actions.txt",
+      "line": 53,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_frameworld_origin.1000"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_blokkat_on_actions.txt",
+      "line": 56,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_blokkat.3222"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_blokkat_on_actions.txt",
+      "line": 88,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_blokkat_join.3001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 10,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.4010"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 12,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.4011"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 13,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_corrona.023"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 18,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_flusion_terraform.1001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 36,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.9994"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 37,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.9994"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 38,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.9994"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 39,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.9994"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_flavor_on_actions.txt",
+      "line": 40,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_aeternum.9994"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/on_actions/giga_flavorsystems_on_actions.txt",
       "line": 27,
       "code": "unknown-reference",
@@ -13525,6 +13777,60 @@
       "link": null
     },
     {
+      "path": "common/on_actions/giga_katzen_on_actions.txt",
+      "line": 14,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_katzen.0933"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_katzen_on_actions.txt",
+      "line": 40,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_katzen.8513"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 4,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_mega.901"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/on_actions/giga_on_actions.txt",
       "line": 5,
       "code": "unknown-reference",
@@ -13541,6 +13847,150 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 23,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_psychic_beacon.999"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 28,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_mega.7006"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 44,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_mega.8600"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 126,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.201"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 160,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "compound_fleet_orders.014"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 161,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "compound_fleet_orders.008"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 162,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "compound_fleet_orders.015"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_on_actions.txt",
+      "line": 178,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_hypersiphon.103"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "common/on_actions/giga_on_actions.txt",
@@ -13601,6 +14051,816 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 9,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.101"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 13,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 14,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 15,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.003"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 22,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.102"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 25,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.101"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 26,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.102"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 27,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.103"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 34,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.103"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 38,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.201"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 39,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.202"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 40,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.203"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 47,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.104"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 50,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.301"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 51,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.302"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 52,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.303"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 59,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_paluush.105"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 62,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.401"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 63,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.402"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 64,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.403"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 74,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.501"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 75,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.502"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 76,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.503"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 86,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.601"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 87,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.602"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 88,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_planet_killer.603"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/giga_planet_killer_on_actions.txt",
+      "line": 95,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "giga_o_star.2001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 10,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1003"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 19,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 28,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.999"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 38,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1001"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 53,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 59,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 65,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 73,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 79,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 85,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 91,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 99,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 101,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 103,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 105,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 107,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 109,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1002"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "common/on_actions/maginot_on_actions.txt",
+      "line": 146,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "id": "maginot_destruction.1004"
+        },
+        {
+          "expected-kind": "carrier"
+        },
+        {
+          "actual-kind": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "common/patrons/psionic_auras/giga_psionic_aura.txt",
@@ -41234,6 +42494,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
+      "line": 687,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_megastructure_type"
+        },
+        {
+          "expected-form": "megastructure"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/giga_003_dialog.txt",
