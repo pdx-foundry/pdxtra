@@ -34,66 +34,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-65"
     },
     {
-      "path": "common/achievements.txt",
-      "line": 146,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_uplifted_species"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/achievements.txt",
-      "line": 154,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_modified_species"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/achievements.txt",
-      "line": 173,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_conquer_other_homeworld"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/achievements.txt",
-      "line": 197,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_negotiated_trade_deal"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/agreement_presets/00_agreement_presets.txt",
       "line": 904,
       "code": "unknown-reference",
@@ -125,36 +65,6 @@
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1642,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_not_protectorate"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1642,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_not_protectorate_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
       "line": 1657,
       "code": "unknown-reference",
       "arguments": [
@@ -167,216 +77,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1657,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_protectorate_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1677,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_loyalty_effects_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1747,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_xenophobe"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1747,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_xenophobe_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1768,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_fanatic_xenophobe"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1768,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_fanatic_xenophobe_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1789,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_pompous"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1789,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "subject_is_pompous_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1805,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "yes_access"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1805,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "yes_access_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1812,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "no_access"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1812,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "no_access_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1820,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "naval_cap_unmodified_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1839,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "naval_cap_satrapy_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
@@ -395,36 +95,6 @@
     },
     {
       "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1850,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "naval_cap_relic_satrapy_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1861,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "modifiers_eternal_throne_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
       "line": 1877,
       "code": "unknown-reference",
       "arguments": [
@@ -437,21 +107,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/agreement_term_values/00_agreement_term_values.txt",
-      "line": 1877,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "modifiers_doctrinal_proxy_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/anomalies/01_anomaly_categories.txt",
@@ -979,18 +634,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
-      "path": "common/ascension_perks/00_ascension_paths.txt",
-      "line": 489,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "limit"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
       "path": "common/ascension_perks/00_ascension_perks.txt",
       "line": 115,
       "code": "duplicate-field",
@@ -1018,102 +661,6 @@
       "link": null
     },
     {
-      "path": "common/buildings/01_pop_assembly_buildings.txt",
-      "line": 893,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "necrophage_elevation_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/01_pop_assembly_buildings.txt",
-      "line": 1031,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "necrophage_elevation_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/02_government_buildings.txt",
-      "line": 1203,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "gaia_seeder_bloom_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/02_government_buildings.txt",
-      "line": 1308,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "gaia_seeder_bloom_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/08_unity_buildings.txt",
-      "line": 1251,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "planet_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/buildings/08_unity_buildings.txt",
-      "line": 1324,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "planet_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 551,
       "code": "unknown-reference",
@@ -1127,42 +674,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 630,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 649,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1181,42 +692,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 794,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 813,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 857,
       "code": "unknown-reference",
       "arguments": [
@@ -1229,42 +704,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 947,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 966,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1283,42 +722,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1110,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1129,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 1176,
       "code": "unknown-reference",
       "arguments": [
@@ -1331,42 +734,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1252,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1271,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1385,42 +752,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1404,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1423,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 1468,
       "code": "unknown-reference",
       "arguments": [
@@ -1433,42 +764,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1556,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1575,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1487,42 +782,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1714,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1733,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 1779,
       "code": "unknown-reference",
       "arguments": [
@@ -1535,42 +794,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1860,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 1879,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1589,42 +812,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2019,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2038,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 2085,
       "code": "unknown-reference",
       "arguments": [
@@ -1637,42 +824,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2179,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2198,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1691,42 +842,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2346,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2365,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 2410,
       "code": "unknown-reference",
       "arguments": [
@@ -1739,42 +854,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2491,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2510,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1793,42 +872,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2648,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2667,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 2716,
       "code": "unknown-reference",
       "arguments": [
@@ -1841,42 +884,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2810,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2829,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1895,42 +902,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 2988,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3007,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 3060,
       "code": "unknown-reference",
       "arguments": [
@@ -1943,42 +914,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3149,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3168,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -1997,42 +932,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3312,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3331,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 3381,
       "code": "unknown-reference",
       "arguments": [
@@ -2045,42 +944,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3478,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3497,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2099,42 +962,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3650,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3669,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 3719,
       "code": "unknown-reference",
       "arguments": [
@@ -2147,42 +974,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3807,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3826,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2201,42 +992,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 3981,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4000,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 4071,
       "code": "unknown-reference",
       "arguments": [
@@ -2249,42 +1004,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4203,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4222,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2303,42 +1022,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4432,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4451,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 4500,
       "code": "unknown-reference",
       "arguments": [
@@ -2351,42 +1034,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4635,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4654,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2405,42 +1052,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4854,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 4873,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 4918,
       "code": "unknown-reference",
       "arguments": [
@@ -2453,42 +1064,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5021,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5040,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2507,42 +1082,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5208,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5227,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 5272,
       "code": "unknown-reference",
       "arguments": [
@@ -2555,42 +1094,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5355,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5374,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2609,42 +1112,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5526,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5545,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 5591,
       "code": "unknown-reference",
       "arguments": [
@@ -2657,42 +1124,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5673,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5692,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2711,42 +1142,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5818,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5837,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 5884,
       "code": "unknown-reference",
       "arguments": [
@@ -2759,42 +1154,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5967,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 5986,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2813,42 +1172,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6116,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6135,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 6183,
       "code": "unknown-reference",
       "arguments": [
@@ -2861,42 +1184,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6278,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6297,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
@@ -2915,42 +1202,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6450,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6469,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 6514,
       "code": "unknown-reference",
       "arguments": [
@@ -2966,42 +1217,6 @@
     },
     {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6612,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6631,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 6675,
       "code": "unknown-reference",
       "arguments": [
@@ -3014,42 +1229,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6772,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/13_fallen_empire_buildings.txt",
-      "line": 6791,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/14_branch_office_buildings.txt",
@@ -3086,54 +1265,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/buildings/15_overlord_holdings.txt",
-      "line": 1417,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "reemployment_center_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/15_overlord_holdings.txt",
-      "line": 2340,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "planet_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/buildings/17_paragon_buildings.txt",
-      "line": 238,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "beholder_psi_pops_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/21_grand_archive_buildings.txt",
@@ -4046,18 +2177,6 @@
     },
     {
       "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
-      "line": 120,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "limit"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
       "line": 495,
       "code": "unknown-reference",
       "arguments": [
@@ -4073,18 +2192,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/country_focus/focus_cards/00_development_focus_cards.txt",
-      "line": 833,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "limit"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
       "path": "common/country_types/00_country_types.txt",
@@ -4177,180 +2284,6 @@
       "link": null
     },
     {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 138,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "burden_of_proof_cooldown"
-        },
-        {
-          "expected-kind": "leader_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 142,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "burden_of_proof_cooldown"
-        },
-        {
-          "expected-kind": "leader_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 151,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 173,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 237,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "awakening_cooldown"
-        },
-        {
-          "expected-kind": "leader_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 241,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "awakening_cooldown"
-        },
-        {
-          "expected-kind": "leader_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 250,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 273,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 338,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "beholder_psi_pops_cooldown_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 358,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "beholder_psi_pops_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/08_paragon_decisions.txt",
-      "line": 397,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "beholder_psi_pops_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/decisions/14_infernal_decisions.txt",
       "line": 150,
       "code": "unknown-reference",
@@ -4364,42 +2297,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/decisions/14_wilderness_decisions.txt",
-      "line": 37,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/decisions/14_wilderness_decisions.txt",
-      "line": 55,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/decisions/16_forceofwill_decisions.txt",
@@ -4430,21 +2327,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/decisions/16_forceofwill_decisions.txt",
-      "line": 196,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_convert_in_progress"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/decisions/16_forceofwill_decisions.txt",
@@ -4846,102 +2728,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 178,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "operation_diplomatic_incident_timer"
-        },
-        {
-          "expected-kind": "spynetwork_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 605,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "recently_stole_technology"
-        },
-        {
-          "expected-kind": "spynetwork_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 711,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 715,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 863,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/espionage_operation_types/operations.txt",
-      "line": 934,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "crisis_beacon_timer"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/ethics/00_ethics.txt",
       "line": 297,
       "code": "unknown-reference",
@@ -5323,21 +3109,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
-      "path": "common/game_rules/00_rules.txt",
-      "line": 4388,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_already_traded_specimens"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/global_ship_designs/space_whale_designs.txt",
       "line": 139,
       "code": "invalid-value",
@@ -5540,87 +3311,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/ideologies/tenets/00_tenets.txt",
-      "line": 4146,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_tenet_tier"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/ideologies/tenets/00_tenets.txt",
-      "line": 4156,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_tenet_tier"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/ideologies/tenets/00_tenets.txt",
-      "line": 4166,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_tenet_tier"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/buildings/on_all_wilderness_buildings_districts.txt",
-      "line": 16,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/buildings/on_all_wilderness_buildings_districts.txt",
-      "line": 34,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/inline_scripts/enclaves/champions_forge_guardians_options.txt",
@@ -7388,21 +5078,6 @@
     },
     {
       "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
-      "line": 284,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "ideology_intel_cheat_"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/ideologies/ideology_common_data.txt",
       "line": 375,
       "code": "duplicate-field",
       "arguments": [
@@ -8116,138 +5791,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
-      "path": "common/inline_scripts/terraform/wilderness_biomass.txt",
-      "line": 3,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/terraform/wilderness_biomass.txt",
-      "line": 12,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/terraform/wilderness_biomass_special.txt",
-      "line": 3,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/terraform/wilderness_biomass_special.txt",
-      "line": 21,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/trait/icon_subclass.txt",
-      "line": 7,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_size_option"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/trait/icon_subclass.txt",
-      "line": 9,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_size_option"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/trait/icon_subclass.txt",
-      "line": 19,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_size_option"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/trait/icon_subclass.txt",
-      "line": 28,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_size_option"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/inline_scripts/zones/shared_betharian_zone.txt",
       "line": 46,
       "code": "duplicate-field",
@@ -8533,276 +6076,6 @@
       "arguments": [
         {
           "id": "mission"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 19,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "mission_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 57,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "military_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 63,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "science_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 69,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "resource_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 75,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "diplomacy_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 83,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "military_contract_internal_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 89,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "science_contract_internal_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 95,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "resource_contract_internal_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 101,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "diplomacy_contract_internal_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 109,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "crew_military_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 115,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "crew_science_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 121,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "crew_resource_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 127,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "crew_diplomacy_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 133,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "passenger_military_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 139,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "passenger_science_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 145,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "passenger_resource_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 151,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "passenger_diplomacy_contract_special_short"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/missions/mission_categories/00_mission_categories.txt",
-      "line": 158,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "heirs_military_contract_special_short"
         },
         {
           "expected-kind": "localization_key"
@@ -10398,66 +7671,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
-      "path": "common/resolutions/04_resolutions_cosmic_storms_dlc.txt",
-      "line": 1202,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "failed_fund_contribution"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/resolutions/04_resolutions_cosmic_storms_dlc.txt",
-      "line": 1406,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "failed_fund_contribution"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/resolutions/04_resolutions_cosmic_storms_dlc.txt",
-      "line": 1612,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "failed_fund_contribution"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/resolutions/04_resolutions_cosmic_storms_dlc.txt",
-      "line": 1808,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "failed_fund_contribution"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/resolutions/04_resolutions_machine_age.txt",
       "line": 116,
       "code": "unknown-reference",
@@ -10558,36 +7771,6 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/script_values/09_script_values_forceofwill.txt",
-      "line": 751,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_stacks_counter"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/script_values/09_script_values_forceofwill.txt",
-      "line": 783,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_stacks_counter"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/script_values/09_script_values_forceofwill.txt",
@@ -10921,21 +8104,6 @@
     },
     {
       "path": "common/scripted_effects/00_scripted_effects.txt",
-      "line": 7437,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/scripted_effects/00_scripted_effects.txt",
       "line": 8110,
       "code": "unknown-reference",
       "arguments": [
@@ -11257,24 +8425,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/scripted_effects/biogenesis_effects.txt",
-      "line": 2905,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/scripted_effects/espionage_event_effects.txt",
@@ -20522,30 +17672,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
-      "line": 120,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/scripted_triggers/02_scripted_triggers_espionage.txt",
-      "line": 124,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
       "path": "common/scripted_triggers/02_scripted_triggers_first_contact_dlc.txt",
       "line": 320,
       "code": "unknown-reference",
@@ -21395,36 +18521,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
-      "path": "common/ship_sets/00_ship_sets.txt",
-      "line": 6,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "biological"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/ship_sets/00_ship_sets.txt",
-      "line": 14,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "mechanical"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
       "path": "common/ship_sizes/03_swarm_ships.txt",
       "line": 262,
       "code": "duplicate-field",
@@ -21557,66 +18653,6 @@
       "link": null
     },
     {
-      "path": "common/ship_sizes/27_biogenesis_crisis.txt",
-      "line": 45,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "HANGER_STATE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/ship_sizes/27_biogenesis_crisis.txt",
-      "line": 112,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "HANGER_STATE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/ship_sizes/27_biogenesis_crisis.txt",
-      "line": 180,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "HANGER_STATE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/ship_sizes/27_biogenesis_crisis.txt",
-      "line": 247,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "HANGER_STATE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
       "path": "common/ship_sizes/27_shroud_shadows.txt",
       "line": 45,
       "code": "duplicate-field",
@@ -21641,21 +18677,6 @@
       "link": null
     },
     {
-      "path": "common/ship_sizes/31_forceofwill_dlc_ships.txt",
-      "line": 59,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/situations/01_narrative_situations.txt",
       "line": 1715,
       "code": "unknown-reference",
@@ -21669,21 +18690,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/situations/02_strategic_situations.txt",
-      "line": 2,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "situation_planetary_revolt_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/situations/03_AI_empire_situations.txt",
@@ -22591,21 +19597,6 @@
       "code": "unknown-reference",
       "arguments": [
         {
-          "id": "situation_initiate_storm_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/situations/07_cosmic_storms_situations.txt",
-      "line": 5,
-      "code": "unknown-reference",
-      "arguments": [
-        {
           "id": "situation_initiate_storm_type"
         },
         {
@@ -22641,21 +19632,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/situations/13_infernal_situations.txt",
-      "line": 751,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "situation_galactic_hyperthermia_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -22704,21 +19680,6 @@
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
-      "line": 737,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "situation_breach_shroud_endbringers_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/situations/13_shroud_situations.txt",
       "line": 790,
       "code": "unknown-reference",
       "arguments": [
@@ -22746,21 +19707,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/situations/13_shroud_situations.txt",
-      "line": 1026,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "end_of_the_cycle_endbringers_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/situations/13_shroud_situations.txt",
@@ -22812,21 +19758,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/situations/16_forceofwill_situations.txt",
-      "line": 245,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "situation_ideological_revolt_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/solar_system_initializers/astral_planes_initializers.txt",
@@ -23984,78 +20915,6 @@
       "link": null
     },
     {
-      "path": "common/target_types/00_target_types.txt",
-      "line": 2,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_enemies"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/target_types/00_target_types.txt",
-      "line": 6,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_allies"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/target_types/00_target_types.txt",
-      "line": 10,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_controlled"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/target_types/00_target_types.txt",
-      "line": 14,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_own"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/technology/00_biogenesis_tech.txt",
-      "line": 819,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
       "path": "common/technology/00_biogenesis_tech.txt",
       "line": 2655,
       "code": "duplicate-field",
@@ -24093,18 +20952,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/technology/00_machine_age_tech.txt",
-      "line": 395,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
       "path": "common/technology/00_machine_age_tech.txt",
@@ -24153,30 +21000,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/technology/00_soc_tech.txt",
-      "line": 2241,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "common/technology/00_soc_tech.txt",
-      "line": 2247,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
       "path": "common/technology/00_soc_tech.txt",
@@ -24725,156 +21548,6 @@
       "link": null
     },
     {
-      "path": "common/traits/19_forceofwill_leader_traits.txt",
-      "line": 828,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 876,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 1065,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 1225,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 1344,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 2172,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/00_war_goals.txt",
-      "line": 2262,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/03_nemesis_war_goals.txt",
-      "line": 132,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/03_nemesis_war_goals.txt",
-      "line": 324,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/04_imperium_war_goals.txt",
-      "line": 37,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/war_goals/06_shroud_war_goals.txt",
       "line": 49,
       "code": "unknown-reference",
@@ -24918,51 +21591,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/war_goals/07_forceofwill_war_goals.txt",
-      "line": 35,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/07_forceofwill_war_goals.txt",
-      "line": 209,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/war_goals/07_nomad_war_goals.txt",
-      "line": 150,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "released_empire"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -25089,18 +21717,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 22,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 23,
       "code": "unknown-reference",
       "arguments": [
@@ -25128,18 +21744,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 49,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25173,18 +21777,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 75,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 76,
       "code": "unknown-reference",
       "arguments": [
@@ -25212,18 +21804,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 101,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25257,18 +21837,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 131,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 132,
       "code": "unknown-reference",
       "arguments": [
@@ -25296,18 +21864,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 161,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25341,18 +21897,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 191,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 192,
       "code": "unknown-reference",
       "arguments": [
@@ -25380,18 +21924,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 217,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25425,18 +21957,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 243,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 244,
       "code": "unknown-reference",
       "arguments": [
@@ -25464,18 +21984,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 269,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25509,18 +22017,6 @@
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
-      "line": 308,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
       "line": 309,
       "code": "unknown-reference",
       "arguments": [
@@ -25548,18 +22044,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/04_secondary_zones.txt",
-      "line": 334,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/04_secondary_zones.txt",
@@ -25629,30 +22113,6 @@
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
-      "line": 427,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/05_arkship_zones.txt",
-      "line": 479,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/05_arkship_zones.txt",
       "line": 554,
       "code": "unknown-reference",
       "arguments": [
@@ -25665,30 +22125,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/zones/05_arkship_zones.txt",
-      "line": 911,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/zones/05_arkship_zones.txt",
-      "line": 973,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "included_building_sets"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/zones/05_arkship_zones.txt",
@@ -26091,24 +22527,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/caravaneer_events.txt",
-      "line": 179,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "lootboxed_recently"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/colony_events_1.txt",
@@ -27039,93 +23457,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 2325,
-      "code": "missing-field",
-      "arguments": [
-        {
-          "field-name": "limit"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 3149,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 8083,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 8330,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 8361,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 8452,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "cultural_envoy_fleet_converting"
-        },
-        {
-          "expected-kind": "fleet_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/forceofwill_events.txt",
@@ -28470,96 +24801,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/nemesis_operations_events_2.txt",
-      "line": 820,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/nemesis_operations_events_2.txt",
-      "line": 886,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/nemesis_operations_events_2.txt",
-      "line": 914,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/nemesis_operations_events_2.txt",
-      "line": 926,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/nemesis_operations_events_2.txt",
-      "line": 949,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "target_of_operation_arm_privateers"
-        },
-        {
-          "expected-kind": "country_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -30728,24 +26969,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
-      "path": "events/paragon_events.txt",
-      "line": 903,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "beholder_psi_pops_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "events/paragon_events_3.txt",
       "line": 2360,
       "code": "duplicate-field",
@@ -31371,21 +27594,6 @@
     },
     {
       "path": "events/shroud_events.txt",
-      "line": 6384,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "from"
-        },
-        {
-          "expected-kind": "exiled_leader"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "events/shroud_events.txt",
       "line": 6585,
       "code": "duplicate-field",
       "arguments": [
@@ -31824,21 +28032,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/story_events.txt",
-      "line": 963,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_uplifted_species"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "events/story_events.txt",

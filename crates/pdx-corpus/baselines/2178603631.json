@@ -1155,42 +1155,6 @@
       "link": null
     },
     {
-      "path": "common/inline_scripts/shared/automated_buildings_base.txt",
-      "line": 52,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/inline_scripts/shared/automated_buildings_base.txt",
-      "line": 70,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
       "line": 11,
       "code": "unknown-field",
@@ -4591,18 +4555,6 @@
       ],
       "class": "other-mod",
       "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504307690"
-    },
-    {
-      "path": "events/!!_aot_planet_destruction_events.txt",
-      "line": 1004,
-      "code": "invalid-operator",
-      "arguments": [
-        {
-          "expected-form": "="
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
     },
     {
       "path": "events/!!_aot_ship_events_override.txt",

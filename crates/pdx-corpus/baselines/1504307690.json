@@ -1408,21 +1408,6 @@
     },
     {
       "path": "common/ship_sizes/acot_biogenesis.txt",
-      "line": 45,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "HANGER_STATE"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/ship_sizes/acot_biogenesis.txt",
       "line": 47,
       "code": "unknown-field",
       "arguments": [

@@ -21,21 +21,6 @@
     },
     {
       "path": "common/agreement_term_values/giga_agreement_term_values.txt",
-      "line": 85,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_supertensiles_prospectorium_bonus_1_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
       "line": 107,
       "code": "unknown-reference",
       "arguments": [
@@ -51,56 +36,11 @@
     },
     {
       "path": "common/agreement_term_values/giga_agreement_term_values.txt",
-      "line": 107,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_supertensiles_prospectorium_bonus_2_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
       "line": 124,
       "code": "unknown-reference",
       "arguments": [
         {
           "id": "giga_supertensiles_prospectorium_bonus_3"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
-      "line": 124,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_supertensiles_prospectorium_bonus_3_desc"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/agreement_term_values/giga_agreement_term_values.txt",
-      "line": 142,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_naval_cap_katzen_protectorate_desc"
         },
         {
           "expected-kind": "localization_key"
@@ -783,42 +723,6 @@
     },
     {
       "path": "common/buildings/giga_amb_buildings.txt",
-      "line": 473,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/giga_amb_buildings.txt",
-      "line": 491,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/giga_amb_buildings.txt",
       "line": 538,
       "code": "unknown-reference",
       "arguments": [
@@ -831,42 +735,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/buildings/giga_amb_buildings.txt",
-      "line": 630,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/buildings/giga_amb_buildings.txt",
-      "line": 648,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "local_spent_biomass"
-        },
-        {
-          "expected-kind": "variable"
-        },
-        {
-          "suggested-id": "global_spent_biomass"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/buildings/giga_buildings.txt",
@@ -5048,24 +4916,6 @@
       "link": null
     },
     {
-      "path": "common/inline_scripts/buildings/elysium/giga_elysium_capital_modifiers.txt",
-      "line": 387,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "necrophage_elevation_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/inline_scripts/buildings/elysium/giga_elysium_hive_capital_modifiers.txt",
       "line": 142,
       "code": "unknown-reference",
@@ -5109,24 +4959,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/inline_scripts/buildings/elysium/giga_elysium_hive_capital_modifiers.txt",
-      "line": 170,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "necrophage_elevation_timer"
-        },
-        {
-          "expected-kind": "planet_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
     },
     {
       "path": "common/inline_scripts/buildings/elysium/giga_elysium_machine_capital_modifiers.txt",
@@ -10458,42 +10290,6 @@
       "link": null
     },
     {
-      "path": "common/megastructures/zz_i_nicoll_dyson_beam.txt",
-      "line": 480,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "nicoll_beam_recharge"
-        },
-        {
-          "expected-kind": "star_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
-      "path": "common/megastructures/zz_i_nicoll_dyson_beam.txt",
-      "line": 494,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "nicoll_beam_recharge"
-        },
-        {
-          "expected-kind": "star_flag"
-        },
-        {
-          "actual-kind": "variable"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-118"
-    },
-    {
       "path": "common/megastructures/zz_i_nidavellir_forge.txt",
       "line": 78,
       "code": "unknown-reference",
@@ -14443,39 +14239,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
-      "line": 153,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Suojelija"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
-      "line": 156,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Kettera"
-        },
-        {
-          "expected-kind": "localization_key"
-        },
-        {
-          "suggested-id": "Teytera"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "common/scripted_effects/giga_aeternum_scripted_effects.txt",
@@ -39312,18 +39075,6 @@
       "link": null
     },
     {
-      "path": "common/technology/giga_01_physics.txt",
-      "line": 883,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-106"
-    },
-    {
       "path": "common/technology/giga_02_society.txt",
       "line": 54,
       "code": "invalid-value",
@@ -39397,30 +39148,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/technology/giga_07_repeatables_megastructures.txt",
-      "line": 642,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
-    },
-    {
-      "path": "common/technology/giga_07_repeatables_megastructures.txt",
-      "line": 663,
-      "code": "duplicate-field",
-      "arguments": [
-        {
-          "field-name": "weight_modifier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
       "path": "common/technology/giga_12_blokkat.txt",
@@ -41842,24 +41569,6 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
-      "line": 688,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Pawris"
-        },
-        {
-          "expected-kind": "localization_key"
-        },
-        {
-          "suggested-id": "Japris"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_012_katzen.txt",
       "line": 743,
       "code": "unknown-reference",
       "arguments": [
@@ -42166,72 +41875,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
-      "line": 12514,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Voimakas"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
-      "line": 12516,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Zuspri"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_014_corrona_rebels.txt",
-      "line": 12518,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Roqual"
-        },
-        {
-          "expected-kind": "localization_key"
-        },
-        {
-          "suggested-id": "Royal"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_017_aeternum.txt",
-      "line": 2542,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Protektori"
-        },
-        {
-          "expected-kind": "localization_key"
-        },
-        {
-          "suggested-id": "Protectors"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_017_aeternum.txt",
@@ -43705,36 +43348,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 5058,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Griffonia"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
-    },
-    {
-      "path": "events/giga_034_eawaf_events.txt",
-      "line": 5060,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "Zebrica"
-        },
-        {
-          "expected-kind": "localization_key"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
