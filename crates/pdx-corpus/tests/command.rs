@@ -39,15 +39,15 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert_eq!(stdout.matches("Time reading localization ").count(), 6);
     assert!(stdout.contains("Time reading localization vanilla | 1 files |"));
     assert!(stdout.contains("Localization l_english 10 keys"));
-    assert!(stdout.contains("Time parsing 1121692237 | 1 files |"));
+    assert!(stdout.contains("Time parsing 1121692237 | 2 files |"));
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
     assert!(stdout.contains(
-        "Files matched 5 | unmatched 1\nDefinitions policy 1\nDefinitions technology 2\n"
+        "Files matched 6 | unmatched 1\nDefinitions event 1\nDefinitions policy 1\nDefinitions technology 2\n"
     ));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
-        stdout.matches("Subtype event.triggered&hidden 0\n").count(),
+        stdout.matches("Subtype event.triggered&hidden 1\n").count(),
         5
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
@@ -269,6 +269,10 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
             .count(),
         1
     );
+    assert_eq!(stdout.matches(" scope trigger is_ai -> ").count(), 5);
+    assert_eq!(stdout.matches(" scope effect hidden_effect -> ").count(), 5);
+    assert_eq!(stdout.matches(" | known THIS ").count(), 10);
+    assert_eq!(stdout.matches("Scope mutations ").count(), 5);
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
     assert!(!stdout.contains("Rows "));
 }

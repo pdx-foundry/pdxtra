@@ -1,0 +1,7 @@
+country_event = {
+    id = probe.3
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { is_ai = no }
+    immediate = { hidden_effect = { } }
+}

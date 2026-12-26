@@ -58,7 +58,7 @@ struct FileFields {
 
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
-    check_bodies(db, project, file, complete, None)
+    check_bodies(db, project, file, complete, None, None)
 }
 
 fn check_bodies(
@@ -67,6 +67,7 @@ fn check_bodies(
     file: File,
     complete: bool,
     mut sites: Option<&mut Vec<ResolvedReference>>,
+    mut scopes: Option<&mut Vec<ScopeSite>>,
 ) -> FileFields {
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
@@ -112,6 +113,7 @@ fn check_bodies(
         let refine = |item: &Arc<Item>| refine_with(item, true);
         if let Some(lookup) = &localization
             && sites.is_none()
+            && scopes.is_none()
             && !rules.kinds[kind].localisation.is_empty()
         {
             let counts = checked.missing.entry(kind.clone()).or_default();
@@ -161,6 +163,7 @@ fn check_bodies(
                     aliases: &tables.aliases,
                     out: Vec::new(),
                     sites: sites.as_deref_mut(),
+                    scopes: scopes.as_deref_mut(),
                     rules,
                     indexes: &indexes,
                     enums,
@@ -328,7 +331,7 @@ pub(crate) fn mutation_sites(
     let mut sites = Vec::new();
     let mut occurrences = Vec::new();
     for &file in project.files(db) {
-        let checked = check_bodies(db, project, file, complete, Some(&mut sites));
+        let checked = check_bodies(db, project, file, complete, Some(&mut sites), None);
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
     let local = names::setters(occurrences.iter());
@@ -343,4 +346,34 @@ pub(crate) fn mutation_sites(
             .filter_map(|entry| entry.into_site(&sources)),
     );
     sites
+}
+
+/// A literal scoped alias selected by field checking, before entering its body.
+#[derive(Debug)]
+pub struct ScopeSite {
+    /// Alias category, either trigger or effect.
+    pub category: String,
+    /// Literal spelling in the project rules.
+    pub name: String,
+    /// Index in the rules for this category and name.
+    pub form: usize,
+    pub this: crate::scope::ScopeType,
+    /// Physical key location and inline expansion path.
+    pub origin: crate::Origin,
+}
+
+/// Include unknown contexts for coverage and retain only the chosen rule alternative.
+pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
+    let mut scopes = Vec::new();
+    for &file in project.files(db) {
+        check_bodies(
+            db,
+            project,
+            file,
+            project.checks_references(db),
+            None,
+            Some(&mut scopes),
+        );
+    }
+    scopes
 }

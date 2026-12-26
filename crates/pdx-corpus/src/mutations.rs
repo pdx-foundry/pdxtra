@@ -3,6 +3,8 @@ use pdx_analysis::{
     Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
     definitions, diagnostics, mutation_sites,
 };
+use pdx_analysis::{ScopeSite, scope::ScopeType};
+use pdx_rules::{Expression, Rule, RuleOption};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     ops::Range,
@@ -11,8 +13,14 @@ use std::{
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+enum Mutation {
+    Reference(ReferenceFamily),
+    Scope(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Site {
-    family: ReferenceFamily,
+    mutation: Mutation,
     kind: String,
     edit: Location,
     report: Location,
@@ -81,7 +89,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 return None;
             }
             Some(Site {
-                family: reference.family,
+                mutation: Mutation::Reference(reference.family),
                 kind: reference.expected,
                 edit,
                 report,
@@ -94,7 +102,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     let mut definition_uses = HashMap::new();
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
-        if site.family == ReferenceFamily::Definition {
+        if site.mutation == Mutation::Reference(ReferenceFamily::Definition) {
             definition_uses
                 .entry(site.edit.clone())
                 .or_insert_with(HashSet::new)
@@ -102,14 +110,16 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
         }
     }
     sites.retain(|site| {
-        !site.family.is_declaration()
+        !matches!(&site.mutation, Mutation::Reference(f) if f.is_declaration())
             && !embedded.get(&site.edit.path).is_some_and(|spans| {
                 spans
                     .iter()
                     .any(|r| r.start < site.edit.range.end && site.edit.range.start < r.end)
             })
-            && match site.family {
-                ReferenceFamily::Definition => definition_uses[&site.edit].len() == 1,
+            && match site.mutation {
+                Mutation::Reference(ReferenceFamily::Definition) => {
+                    definition_uses[&site.edit].len() == 1
+                }
                 _ => uses[&site.edit] == 1,
             }
     });
@@ -177,6 +187,128 @@ fn argument_range(source: &str, param: &str, id: Option<&str>) -> Option<Range<u
     hits.next().is_none().then_some(start..start + id.len())
 }
 
+fn draw(seed: &mut u64, len: usize) -> usize {
+    *seed = seed
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
+    ((*seed as u128 * len as u128) >> 64) as usize
+}
+
+// Changing the context inside a block can invalidate its children too.
+fn scope_changes(rule: &Rule) -> impl Iterator<Item = &RuleOption> {
+    rule.options.iter().filter(|option| {
+        matches!(
+            option,
+            RuleOption::PushScope(_) | RuleOption::ReplaceScopes(_) | RuleOption::ReplaceScope(_)
+        )
+    })
+}
+
+fn same_form(a: &Rule, b: &Rule) -> bool {
+    a.operator == b.operator
+        && a.value_form == b.value_form
+        && scope_changes(a).eq(scope_changes(b))
+        && a.children().len() == b.children().len()
+        && a.children()
+            .iter()
+            .zip(b.children())
+            .all(|(x, y)| x.key == y.key && x.options == y.options && same_form(x, y))
+}
+
+fn replacement(rules: &pdx_rules::Rules, site: &ScopeSite, seed: &mut u64) -> Option<String> {
+    let ScopeType::Types(types) = &site.this else {
+        return None;
+    };
+    let aliases = &rules.aliases[&site.category];
+    let original = &aliases[&site.name][site.form];
+    // Keep selection independent of the checker decision under test.
+    let incompatible = |rule: &Rule| {
+        rule.options.iter().any(|option| {
+            matches!(option, RuleOption::Scopes(expected) if !expected.is_empty()
+            && types.iter().all(|ty| expected.iter().all(|scope| !rules.scopes.accepts(scope, ty))))
+        })
+    };
+    if incompatible(original) {
+        return None;
+    }
+    // A compatible overload could accept the edited key without a mismatch.
+    let choices: Vec<_> = aliases
+        .iter()
+        .filter_map(|(name, forms)| {
+            if name.eq_ignore_ascii_case(&site.name) || !forms.iter().all(&incompatible) {
+                return None;
+            }
+            let literal = matches!(&forms.first()?.key, Some(Expression::Alias { key, .. })
+            if matches!(**key, Expression::Literal(_)));
+            (literal && forms.iter().any(|rule| same_form(original, rule))).then_some(name)
+        })
+        .collect();
+    (!choices.is_empty()).then(|| choices[draw(seed, choices.len())].clone())
+}
+
+struct Coverage {
+    category: &'static str,
+    known: usize,
+    total: usize,
+}
+
+fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>) {
+    let mut coverage = Vec::new();
+    let sites = pdx_analysis::scope_sites(db, p);
+    let mut uses = HashMap::new();
+    for site in &sites {
+        *uses.entry(site.origin.source.clone()).or_insert(0usize) += 1;
+    }
+    let files: BTreeMap<_, _> = p
+        .files(db)
+        .iter()
+        .map(|f| (f.path(db), f.text(db).as_ref()))
+        .collect();
+    let mut sample = Vec::new();
+    for category in ["trigger", "effect"] {
+        let mut group: Vec<_> = sites.iter().filter(|s| s.category == category).collect();
+        let total = group.len();
+        group.retain(|s| matches!(&s.this, ScopeType::Types(types) if !types.is_empty()));
+        coverage.push(Coverage {
+            category,
+            known: group.len(),
+            total,
+        });
+        group.sort_by_key(|s| {
+            (
+                &s.origin.source.path,
+                s.origin.source.range.start,
+                s.origin.source.range.end,
+            )
+        });
+        while !group.is_empty() {
+            let site = group.swap_remove(draw(&mut seed, group.len()));
+            let edit = &site.origin.source;
+            if uses[edit] != 1
+                || !files
+                    .get(&edit.path)
+                    .and_then(|text| text.get(edit.range.clone()))
+                    .is_some_and(|key| key.eq_ignore_ascii_case(&site.name))
+            {
+                continue;
+            }
+            if let Some(name) = replacement(p.rules(db), site, &mut seed) {
+                sample.push(Site {
+                    mutation: Mutation::Scope(name),
+                    kind: category.into(),
+                    edit: edit.clone(),
+                    report: match site.origin.expansion.first() {
+                        Some(ExpansionFrame::Call(call)) => call.clone(),
+                        _ => edit.clone(),
+                    },
+                });
+                break;
+            }
+        }
+    }
+    (sample, coverage)
+}
+
 fn select(mut sites: Vec<Site>, mut seed: u64) -> Vec<Site> {
     sites.sort_by(|a, b| {
         (&a.kind, &a.edit.path, a.edit.range.start, a.edit.range.end).cmp(&(
@@ -190,10 +322,7 @@ fn select(mut sites: Vec<Site>, mut seed: u64) -> Vec<Site> {
     sites
         .chunk_by(|a, b| a.kind == b.kind)
         .map(|group| {
-            seed = seed
-                .wrapping_mul(6364136223846793005)
-                .wrapping_add(1442695040888963407);
-            let index = ((seed as u128 * group.len() as u128) >> 64) as usize;
+            let index = draw(&mut seed, group.len());
             group[index].clone()
         })
         .collect()
@@ -211,7 +340,10 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     // Seed each family separately so that adding one preserves the other samples.
     let mut families = BTreeMap::new();
     for site in references(db, p) {
-        let family = match site.family {
+        let Mutation::Reference(reference) = &site.mutation else {
+            unreachable!()
+        };
+        let family = match reference {
             ReferenceFamily::ScriptedVariable => "scripted-variable",
             ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
@@ -228,6 +360,31 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     }
     let mut count = 0;
     let mut passed = true;
+    let scope_start = Instant::now();
+    let (sites, coverage) = scopes(db, p, seed);
+    for Coverage {
+        category,
+        known,
+        total,
+    } in coverage
+    {
+        if !sites.iter().any(|site| site.kind == category) {
+            println!("Scope {} {category} | no eligible mutation", input.id);
+            passed = false;
+        }
+        println!(
+            "Scope {} {category} | known THIS {known}/{total} ({:.2}%)",
+            input.id,
+            100.0 * known as f64 / total.max(1) as f64
+        );
+    }
+    count += sites.len();
+    passed &= check(db, p, input.id, "scope", Code::ScopeMismatch, sites);
+    println!(
+        "Scope mutations {} | {:.3}s",
+        input.id,
+        scope_start.elapsed().as_secs_f64()
+    );
     for (family, candidates) in families {
         let sites = select(candidates, seed);
         count += sites.len();
@@ -252,19 +409,7 @@ fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
     suffix
 }
 
-fn check(
-    db: &mut Database,
-    p: Project,
-    input: &str,
-    family: &str,
-    code: Code,
-    sites: Vec<Site>,
-) -> bool {
-    if sites.is_empty() {
-        return true;
-    }
-    let before = diagnostics(db, p).clone();
-    let mut passed = true;
+fn reference_suffix(db: &Database, p: Project) -> String {
     let local = definitions(db, p).index.values().flat_map(|ids| ids.keys());
     let external = p
         .libraries(db)
@@ -280,14 +425,30 @@ fn check(
         .chain(p.libraries(db).map(|f| f.localization.as_ref()))
         .flat_map(|l| l.usable.keys().chain(l.incomplete.keys()));
     let variables = pdx_analysis::scripted_variable_names(db, p);
-    let suffix = unused_suffix(
+    unused_suffix(
         local
             .chain(external)
             .chain(members)
             .chain(values)
             .chain(keys)
             .chain(variables),
-    );
+    )
+}
+
+fn check(
+    db: &mut Database,
+    p: Project,
+    input: &str,
+    family: &str,
+    code: Code,
+    sites: Vec<Site>,
+) -> bool {
+    if sites.is_empty() {
+        return true;
+    }
+    let before = diagnostics(db, p).clone();
+    let mut passed = true;
+    let suffix = std::cell::OnceCell::new();
     for (i, site) in sites.into_iter().enumerate() {
         let file = *p
             .files(db)
@@ -296,10 +457,24 @@ fn check(
             .unwrap();
         let original = file.text(db).clone();
         let mut changed = original.to_string();
-        changed.insert_str(site.edit.range.end, &suffix);
+        let id = &original[site.edit.range.clone()];
+        let (delta, detail) = match &site.mutation {
+            Mutation::Reference(_) => {
+                let suffix = suffix.get_or_init(|| reference_suffix(db, p));
+                changed.insert_str(site.edit.range.end, suffix);
+                (suffix.len() as isize, String::new())
+            }
+            Mutation::Scope(name) => {
+                changed.replace_range(site.edit.range.clone(), name);
+                (
+                    name.len() as isize - id.len() as isize,
+                    format!(" {id} -> {name}"),
+                )
+            }
+        };
         file.set_text(db).to(changed.into());
         let after = diagnostics(db, p);
-        let mut result = assess(&before, after, &site, suffix.len(), code);
+        let mut result = assess(&before, after, &site, delta, code);
         if i == 0 {
             let fresh = Database::default();
             let files = p
@@ -320,10 +495,9 @@ fn check(
         let line = 1 + original[..site.edit.range.start].matches('\n').count();
         let path = site.edit.path.to_string_lossy().replace('\\', "/");
         let row = format!(
-            "{input} {path}:{line} byte {} {family} {} | {result}",
+            "{input} {path}:{line} byte {} {family} {}{detail} | {result}",
             site.edit.range.start, site.kind
         );
-        let id = &original[site.edit.range.clone()];
         if let Some(ticket) = known_failure(id, &row) {
             println!("Mutation {row} (known failure {ticket})");
         } else {
@@ -351,17 +525,17 @@ fn assess(
     before: &[Diagnostic],
     after: &[Diagnostic],
     site: &Site,
-    len: usize,
+    delta: isize,
     code: Code,
 ) -> &'static str {
-    // Shift pre-existing ranges through the insertion, including call context.
+    // Shift pre-existing ranges through the edit, including call context.
     let shift = |loc: &mut Location| {
         if loc.path == site.edit.path {
             if loc.range.start >= site.edit.range.end {
-                loc.range.start += len;
+                loc.range.start = loc.range.start.checked_add_signed(delta).unwrap();
             }
             if loc.range.end >= site.edit.range.end {
-                loc.range.end += len;
+                loc.range.end = loc.range.end.checked_add_signed(delta).unwrap();
             }
         }
     };
@@ -392,7 +566,13 @@ fn assess(
     }
     let mut expected = site.report.clone();
     shift(&mut expected);
-    if d.location != expected && !d.related.contains(&expected) {
+    if code == Code::ScopeMismatch {
+        let mut key = site.edit.clone();
+        shift(&mut key);
+        if d.location != expected || (key != expected && !d.related.contains(&key)) {
+            return "wrong location";
+        }
+    } else if d.location != expected && !d.related.contains(&expected) {
         return "wrong location";
     }
     "pass"
@@ -407,6 +587,128 @@ mod tests {
     fn fixture(db: &Database, ids: &str) -> Project {
         let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
         project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn inline_scope_edits_report_the_call_and_the_changed_key() {
+        let mut db = Database::default();
+        let caller = File::new(&db, "events/test.txt".into(),
+            "country_event = { id = test.1 is_triggered_only = yes hide_window = yes trigger = { inline_script = probe } }".into());
+        let script = File::new(
+            &db,
+            "common/inline_scripts/probe.txt".into(),
+            "is_ai = no".into(),
+        );
+        let p = project(&db, vec![caller, script]);
+        let (sites, _) = scopes(&db, p, 81);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(&sites[0].edit.path, script.path(&db));
+        assert_eq!(&sites[0].report.path, caller.path(&db));
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scope",
+            Code::ScopeMismatch,
+            sites
+        ));
+    }
+
+    #[test]
+    fn a_replacement_must_preserve_the_scope_of_nested_checks() {
+        let rules = pdx_rules::Rules::load(&[(
+            "test.cwt",
+            r#"
+            ## scopes = any
+            alias[effect:else_if] = { limit = bool }
+            ## scopes = country
+            ## push_scope = leader
+            alias[effect:every_envoy] = { limit = bool }
+        "#,
+        )])
+        .unwrap();
+        let effects = &rules.aliases["effect"];
+        assert!(!same_form(
+            &effects["else_if"][0],
+            &effects["every_envoy"][0]
+        ));
+    }
+
+    #[test]
+    fn seeded_scope_edits_require_the_checker_and_restore_the_source() {
+        fn rules(check_scopes: bool) -> std::sync::Arc<pdx_rules::Rules> {
+            let source = r#"
+                types = { type[test] = {} }
+                ## scopes = country
+                alias[trigger:unique] = int
+                ## scopes = country
+                alias[trigger:country_only] = bool
+                ## scopes = planet
+                alias[trigger:land] = bool
+                ## scopes = ship
+                alias[trigger:sea] = bool
+                ## scopes = country
+                alias[effect:act] = bool
+                ## scopes = planet
+                alias[effect:planet_only] = bool
+                test = {
+                    unknown = { alias_name[trigger] = alias_match_left[trigger] }
+                    ## push_scope = country
+                    potential = { alias_name[trigger] = alias_match_left[trigger] }
+                    ## push_scope = country
+                    immediate = { alias_name[effect] = alias_match_left[effect] }
+                }
+            "#;
+            let mut rules = pdx_rules::Rules::load(&[("test.cwt", source)]).unwrap();
+            if !check_scopes {
+                for rule in rules
+                    .aliases
+                    .values_mut()
+                    .flat_map(|names| names.values_mut().flatten())
+                {
+                    rule.options.retain(|o| !matches!(o, RuleOption::Scopes(_)));
+                }
+            }
+            rules.into()
+        }
+        let mut db = Database::default();
+        let source = "a: test = { unknown = { country_only = yes } potential = { unique = 1 country_only = no } immediate = { act = yes } }";
+        let file = File::new(&db, "mod.pdx".into(), source.into());
+        let p = Project::new(&db, "mod.pdx".into(), vec![file], rules(true));
+        let (sites, coverage) = scopes(&db, p, 81);
+        assert_eq!(
+            coverage
+                .iter()
+                .map(|c| (c.category, c.known, c.total))
+                .collect::<Vec<_>>(),
+            [("trigger", 2, 3), ("effect", 1, 1)]
+        );
+        assert_eq!(sites, scopes(&db, p, 81).0);
+        assert_eq!(sites.len(), 2);
+        assert_eq!(
+            sites[0].edit.range.start,
+            source.rfind("country_only").unwrap()
+        );
+        assert!(matches!(&sites[0].mutation,Mutation::Scope(name) if name=="land" || name=="sea"));
+        assert_eq!(sites[1].mutation, Mutation::Scope("planet_only".into()));
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scope",
+            Code::ScopeMismatch,
+            sites.clone()
+        ));
+        assert_eq!(&**file.text(&db), source);
+        p.set_rules(&mut db).to(rules(false));
+        assert!(!check(
+            &mut db,
+            p,
+            "test",
+            "scope",
+            Code::ScopeMismatch,
+            sites
+        ));
     }
 
     #[test]
@@ -556,7 +858,10 @@ mod tests {
         let p = project(&db, vec![file]);
         let sites = references(&db, p);
         assert_eq!(sites.len(), 1);
-        assert_eq!(sites[0].family, ReferenceFamily::Value);
+        assert_eq!(
+            sites[0].mutation,
+            Mutation::Reference(ReferenceFamily::Value)
+        );
         assert_eq!(sites[0].edit.range.start, source.rfind("foo_").unwrap());
         assert_eq!(&source[sites[0].edit.range.clone()], "foo_");
         assert!(check(
@@ -589,7 +894,10 @@ mod tests {
         assert_eq!(sites.len(), 4, "{sites:?}");
         for site in &sites {
             assert_eq!(site.kind, "scripted_variable");
-            assert_eq!(site.family, ReferenceFamily::ScriptedVariable);
+            assert_eq!(
+                site.mutation,
+                Mutation::Reference(ReferenceFamily::ScriptedVariable)
+            );
             assert_eq!(site.edit.path, *files[0].path(&db));
             assert_eq!(&source[site.edit.range.clone()], "level");
         }

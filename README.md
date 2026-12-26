@@ -161,7 +161,7 @@ it reports `inputs changed` and skips comparison for that input. New, missing
 or unclassified diagnostics fail the check. The report counts rows by class
 for each input.
 
-### Seeded reference mutations
+### Seeded reference and scope mutations
 
 The default command checks baselines and runs mutations. For a read-only
 baseline comparison without mutations, run
@@ -192,11 +192,22 @@ definition references. The sample then uses another site of the same kind.
 The runner uses the same vanilla and dependency facts as the baseline
 check. Existing errors from missing dependencies do not count as new diagnostics.
 
-Each edit appends an unused suffix to one ID in memory. Inline references
+Each reference edit appends an unused suffix to one ID in memory. Inline references
 must have a literal spelling in the script or a call argument. The runner
 restores the original text after each check. Exactly one new
 `unknown-reference` must point to the edited site, including the script
-location attached to an inline call. The first edit per family and input must also
+location attached to an inline call.
+
+The `scope` family reports the share of scoped trigger and effect keys with
+a known `THIS` before sampling. For each category it selects one literal key
+and a different rule with the same value form that rejects every possible
+type of `THIS`. Replacements preserve the scope inside nested blocks.
+The runner retries another site if no replacement fits. The run fails
+if either category has no eligible edit for an input. The edit
+must add exactly one `scope-mismatch` at the changed key. The report shows
+both names and the elapsed time for this family.
+
+The first edit per family and input must also
 give the same diagnostics in a fresh engine. The report lists each result,
 then the count and elapsed time per input. Hosted CI uses synthetic tests.
 Writing baselines skips mutations.
