@@ -271,6 +271,21 @@ fn math_arguments_are_evaluated_before_substitution() {
             "triggered_$n$_modifier",
         ),
         ("n = @mode", "cost = $n$", "cost = @mode"),
+        (
+            r"n = @\[ 1 + 1 ]",
+            "cost = value:x|A|$n$|",
+            "cost = value:x|A|2|",
+        ),
+        (
+            r"n = @\[ @rate + 1 ]",
+            "cost = @[ $n$ * 3 ]",
+            "cost = @[ ( @rate + 1 ) * 3 ]",
+        ),
+        (
+            r"n = @\[ @rate + 1 ]",
+            "cost = value:x|A|$n$|",
+            "cost = value:x|A|$n$|",
+        ),
         // Quoted text is pasted unchanged.
         ("n = \"@[ 1 + 1 ]\"", "cost = $n$", "cost = @[ 1 + 1 ]"),
     ];
@@ -297,26 +312,27 @@ fn math_arguments_are_evaluated_before_substitution() {
 #[test]
 fn a_name_in_a_math_argument_keeps_its_source() {
     let mut db = Database::default();
-    let caller = "tech_a = { inline_script = { script = outer n = @[ 1 + @missing ] } }";
-    let p = project(
-        &db,
-        &[
-            (CALLER, caller),
-            ("common/inline_scripts/outer.txt", "cost = @[ $n$ * 3 ]"),
-        ],
-    );
-    p.set_complete(&mut db).to(true);
-    let error = diagnostics(&db, p)
-        .iter()
-        .find(|d| d.arguments.contains(&Argument::Id("missing".into())))
-        .unwrap();
-    let places: Vec<_> = std::iter::once(&error.location)
-        .chain(&error.related)
-        .collect();
-    assert!(
-        places.iter().any(|l| l.path.to_str() == Some(CALLER)),
-        "{error:?}"
-    );
+    for argument in ["@[ 1 + @missing ]", r"@\[ 1 + @missing ]"] {
+        let caller = format!("tech_a = {{ inline_script = {{ script = outer n = {argument} }} }}");
+        let p = project(
+            &db,
+            &[
+                (CALLER, &caller),
+                ("common/inline_scripts/outer.txt", "cost = @[ $n$ * 3 ]"),
+            ],
+        );
+        p.set_complete(&mut db).to(true);
+        let error = diagnostics(&db, p)
+            .iter()
+            .find(|d| d.arguments.contains(&Argument::Id("missing".into())))
+            .unwrap();
+        let places: Vec<_> = std::iter::once(&error.location)
+            .chain(&error.related)
+            .filter(|l| l.path.to_str() == Some(CALLER))
+            .map(|l| &caller[l.range.clone()])
+            .collect();
+        assert!(places.contains(&"missing"), "{error:?}");
+    }
 }
 
 #[test]
