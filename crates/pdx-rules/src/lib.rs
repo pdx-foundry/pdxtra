@@ -279,7 +279,7 @@ mod tests {
                 .clone()
                 .filter(|l| l.split_once(']').unwrap().1.trim_start().starts_with('='))
                 .count(),
-            2646
+            2649
         );
         let expected = (
             aliases.count(),
@@ -291,7 +291,7 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2648, 266, 7300));
+        assert_eq!(expected, (2651, 266, 7330));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
         let retained = bundled()
