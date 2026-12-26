@@ -10,7 +10,7 @@ use super::{Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 fn level(name: &str) -> Option<Severity> {
     match name {
@@ -131,50 +131,6 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
     rule
 }
 
-pub(super) struct Links {
-    names: BTreeSet<String>,
-    prefixes: Vec<String>,
-}
-
-impl Links {
-    pub(super) fn new(rules: &Rules) -> Self {
-        let mut names = BTreeSet::new();
-        // The shared plugin core supplies event_target: and hidden: separately
-        // from the game config. Hidden wraps another scope link.
-        let mut prefixes = vec!["event_target:".to_owned()];
-        for link in rules.tables.get("links").into_iter().flatten() {
-            if let Some(name) = link.literal_key() {
-                names.insert(name.to_ascii_lowercase());
-            }
-            for field in link.children() {
-                if field.literal_key() == Some("prefix")
-                    && let Some(prefix) = field.literal_value()
-                    && !prefix.is_empty()
-                {
-                    prefixes.push(prefix.to_ascii_lowercase());
-                }
-            }
-        }
-        Self { names, prefixes }
-    }
-
-    fn matches(&self, folded: &str) -> bool {
-        let folded = folded.strip_prefix("hidden:").unwrap_or(folded);
-        let folded = folded.strip_suffix('?').unwrap_or(folded);
-        folded.split('.').all(|part| {
-            !part.is_empty()
-                && (self.names.contains(part)
-                    || ["this", "root", "prev", "from"]
-                        .iter()
-                        .any(|word| part.trim_start_matches(word).is_empty())
-                    || self
-                        .prefixes
-                        .iter()
-                        .any(|prefix| part.strip_prefix(prefix).is_some_and(|id| !id.is_empty())))
-        })
-    }
-}
-
 // Alternative rules compete on severity and count. Look up suggestions and
 // map source spans only for problems that survive that choice.
 struct Problem {
@@ -195,7 +151,6 @@ enum Details {
 struct Checker<'a> {
     variables: &'a super::variables::Values,
     names: &'a mut Vec<names::Occurrence>,
-    links: &'a Links,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
     name_field: Option<&'a str>,
@@ -264,10 +219,12 @@ impl<'r> Checker<'r> {
                 let known = self.known(name, subtype.as_deref(), key);
                 Some(if known { Known } else { Shape })
             }
+            Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField => {
+                crate::scope::parse(&self.rules.scopes, key).map(|_| Known)
+            }
             Expression::Scalar
             | Expression::Parameter
             | Expression::LocalisationParameter
-            | Expression::ScopeField
             | Expression::Localisation
             | Expression::Value(_)
             | Expression::ValueSet(_)
@@ -789,7 +746,7 @@ impl<'r> Checker<'r> {
                         .iter()
                         .find(|c| matches!(**c, "trigger" | "effect"))
                 {
-                    if !self.links.matches(&folded) {
+                    if crate::scope::parse(&self.rules.scopes, &folded).is_none() {
                         self.scripted_call(category, &name, key.syntax());
                     } else if let Some(clause) =
                         self.rules.single_aliases.get(&format!("{category}_clause"))
