@@ -1,4 +1,5 @@
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet, HashSet},
     path::{Path, PathBuf},
     sync::Arc,
@@ -124,23 +125,34 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     }
 
     let rules = project.rules(db);
-    let mut expander = inline::Expander {
-        db,
-        project,
-        sites: Default::default(),
-        stats: Default::default(),
-        diagnostics: vec![],
-    };
+    let source = file.text(db).as_ref();
     let original = parse(db, file);
-    let (text, map) = expander
-        .file(file.text(db), path, original.root())
-        .map(|expanded| (expanded.text, Arc::new(expanded.map)))
-        .unzip();
-    let tree = text
-        .as_ref()
-        .map(|text| pdxscript::script::parse_syntax(text, crate::engine::mode(path)));
+    let mut depth_limit = inline::MAX_DEPTH;
+    let mut text;
+    let (expander, map, tree) = loop {
+        let mut expander = inline::Expander::new(db, project);
+        let Some(expanded) = expander.file(source, path, original.root(), depth_limit) else {
+            text = Cow::Borrowed(source);
+            break (expander, None, None);
+        };
+        text = Cow::Owned(expanded.text);
+        let tree = pdxscript::script::parse_syntax(&text, crate::engine::mode(path));
+
+        // Scripts can supply matching braces in different calls, so only the
+        // assembled text determines block depth. A fatal parse can report a
+        // token error at the nesting limit. Keep trees with local repairs.
+        if expanded.max_depth > inline::RECOVERY_DEPTH
+            && tree.error().is_some()
+            && tree.diagnostics().is_empty()
+        {
+            depth_limit = inline::RECOVERY_DEPTH;
+            drop(text);
+            continue;
+        }
+        break (expander, Some(Arc::new(expanded.map)), Some(tree));
+    };
     let tree = tree.as_ref().unwrap_or(original);
-    let variables = if text.as_deref().unwrap_or(file.text(db)).contains('@') {
+    let variables = if text.contains('@') {
         variables::collect(tree.root(), map.as_ref())
     } else {
         variables::FileVariables::default()

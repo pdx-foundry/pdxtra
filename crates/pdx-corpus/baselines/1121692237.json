@@ -5060,14 +5060,6 @@
       "link": null
     },
     {
-      "path": "common/inline_scripts/generic_parts/parts/giga_switch.txt",
-      "line": 5,
-      "code": "nesting-limit",
-      "arguments": [],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-121"
-    },
-    {
       "path": "common/inline_scripts/giga_placeholders/ship_sizes.txt",
       "line": 3,
       "code": "unknown-reference",
