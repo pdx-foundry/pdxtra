@@ -73,7 +73,7 @@ pub struct Project {
 }
 
 impl Project {
-    fn checks_references(self, db: &dyn Database) -> bool {
+    pub(crate) fn checks_references(self, db: &dyn Database) -> bool {
         *self.complete(db) || self.vanilla(db).is_some()
     }
 
@@ -179,7 +179,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    missing_localization_counts, value_sets, vanilla_scripted_variable_uses,
+    ScopeSite, missing_localization_counts, scope_sites, value_sets, vanilla_scripted_variable_uses,
 };
 
 #[salsa::tracked(returns(ref))]

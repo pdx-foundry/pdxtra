@@ -1,6 +1,8 @@
 mod analysis;
+pub use analysis::{
+    ScopeSite, missing_localization_counts, scope_sites, value_sets, vanilla_scripted_variable_uses,
+};
 pub(crate) use analysis::{diagnostics, mutation_sites};
-pub use analysis::{missing_localization_counts, value_sets, vanilla_scripted_variable_uses};
 mod names;
 mod references;
 pub(crate) use references::{Index, index};
@@ -180,6 +182,7 @@ struct Checker<'a> {
     complete: bool,
     default: Severity,
     out: Vec<Problem>,
+    scopes: Option<&'a mut Vec<ScopeSite>>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 
@@ -222,6 +225,7 @@ struct NameCollection<'a> {
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
     setters_from: Option<usize>,
+    scopes: Option<&'a mut Vec<ScopeSite>>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 
@@ -232,6 +236,7 @@ struct Alternatives<'a> {
     next: usize,
     problem_start: usize,
     name_start: usize,
+    scope_start: usize,
     site_start: usize,
     best: Option<Alternative>,
 }
@@ -240,6 +245,7 @@ struct Alternative {
     score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
+    scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
 }
 
@@ -413,6 +419,7 @@ impl<'r> Checker<'r> {
             next: 0,
             problem_start: self.out.len(),
             name_start: self.names.len(),
+            scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
             best: None,
         }))
@@ -470,6 +477,10 @@ impl<'r> Checker<'r> {
                 }
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
+                let scopes = self
+                    .scopes
+                    .as_mut()
+                    .map(|s| s.split_off(choices.scope_start));
                 let sites = self.sites.as_mut().map(|s| s.split_off(choices.site_start));
                 // Keep declaration order for equally malformed forms. Scope can
                 // disambiguate alternatives once their fields are valid.
@@ -487,6 +498,7 @@ impl<'r> Checker<'r> {
                         score,
                         problems,
                         names,
+                        scopes,
                         sites,
                     });
                 }
@@ -506,6 +518,9 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            if let (Some(out), Some(scopes)) = (&mut self.scopes, best.scopes) {
+                out.extend(scopes);
+            }
             if let (Some(out), Some(sites)) = (&mut self.sites, best.sites) {
                 out.extend(sites);
             }
@@ -578,6 +593,31 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
+        if let Some(sites) = &mut self.scopes
+            && let Some(Expression::Alias {
+                category,
+                spelling,
+                key,
+            }) = &rule.key
+            && matches!(category.as_str(), "trigger" | "effect")
+            && matches!(**key, Expression::Literal(_))
+            && rule
+                .options
+                .iter()
+                .any(|o| matches!(o, RuleOption::Scopes(_)))
+        {
+            let form = self.rules.aliases[category][spelling]
+                .iter()
+                .position(|r| std::ptr::eq(r, rule))
+                .unwrap();
+            sites.push(ScopeSite {
+                category: category.clone(),
+                name: spelling.clone(),
+                form,
+                this: self.scope.this.ty.clone(),
+                origin: self.item.origin_at(span.clone()),
+            });
+        }
         for option in &rule.options {
             if let RuleOption::Scopes(expected) = option
                 && self.scope.this.ty.mismatch(&self.rules.scopes, expected)
@@ -690,6 +730,8 @@ impl<'r> Checker<'r> {
         if let Some(clause) = clause {
             let clause = self.scoped_body(clause);
             let mut collection = self.block_names(node, vec![clause], false);
+            // Keep collecting nested sites because link bodies retain scope errors.
+            self.scopes = collection.scopes.take();
             collection.link_scope = Some(Box::new(outer));
             return Some(Frame::Names(collection));
         }
@@ -734,7 +776,7 @@ impl<'r> Checker<'r> {
                 self.check_block(root);
             }
         }
-        if self.sites.is_some() {
+        if self.sites.is_some() || self.scopes.is_some() {
             return;
         }
         self.finish(out);
@@ -859,6 +901,7 @@ impl<'r> Checker<'r> {
             rules: rules.into_iter(),
             problem_start: self.out.len(),
             setters_from: setters_only.then_some(self.names.len()),
+            scopes: self.scopes.take(),
             sites: self.sites.take(),
         }
     }
@@ -886,6 +929,8 @@ impl<'r> Checker<'r> {
                     .into_iter()
                     .filter(|p| matches!(p.details, Details::Scope { .. })),
             );
+        } else {
+            self.scopes = collection.scopes.take();
         }
         self.sites = collection.sites.take();
         None
