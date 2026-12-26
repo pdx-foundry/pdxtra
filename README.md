@@ -215,6 +215,11 @@ issue). Use `unresolved` only when engine evidence is needed to decide
 whether the rule or the script is wrong. Set `link` to the Linear research
 issue. Without that link the check fails. Never use this class by default.
 
+Use `other-mod` when a script supports another mod on purpose and the checked
+input does not load that mod. When an installed mod defines the name, set `link`
+to its Workshop page. When the mod is only assumed from comments or names, set
+`link` to the Linear issue instead.
+
 A release requires zero error-level rows classified as `unresolved`,
 `tool-defect` or `rule-defect`. The local corpus check allows these rows
 with the required links. The release check is planned for M15.
