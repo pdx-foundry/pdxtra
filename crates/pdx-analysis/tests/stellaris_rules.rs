@@ -406,3 +406,16 @@ fn a_tiered_leader_trait_can_use_the_basic_text() {
         assert_eq!(missing(id, leader, &basic), [id, &format!("{id}_desc")]);
     }
 }
+
+#[test]
+fn an_empty_string_is_not_a_localization_key() {
+    let missing = |name: &str| {
+        missing_keys(
+            "prescripted_countries/a.txt",
+            &format!("a = {{ ship_prefix = {name} }}"),
+            &[],
+        )
+    };
+    assert!(!missing("\"\"").contains(&String::new()));
+    assert!(missing("\"ABSENT\"").contains(&"ABSENT".to_owned()));
+}

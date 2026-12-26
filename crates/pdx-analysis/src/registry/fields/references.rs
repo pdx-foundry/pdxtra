@@ -264,7 +264,8 @@ impl Checker<'_> {
             let quoted = raw.starts_with('"');
             let id = raw.trim_matches('"');
             let start = usize::from(node.text_range().start()) + usize::from(quoted);
-            if values::deferred(id)
+            if id.is_empty()
+                || values::deferred(id)
                 || (quoted
                     && crate::engine::is_augmented(
                         &self.item.origin_at(start..start + id.len()).source.path,
