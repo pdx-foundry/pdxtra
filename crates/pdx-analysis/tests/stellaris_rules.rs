@@ -419,3 +419,26 @@ fn an_empty_string_is_not_a_localization_key() {
     assert!(!missing("\"\"").contains(&String::new()));
     assert!(missing("\"ABSENT\"").contains(&"ABSENT".to_owned()));
 }
+
+#[test]
+fn inline_text_can_be_only_a_bracket_command() {
+    let missing = |origin: &str| {
+        missing_keys(
+            "common/scripted_effects/a.txt",
+            &format!("a = {{ give_specimen = {{ key = b origin = \"{origin}\" }} }}"),
+            &[],
+        )
+    };
+    assert!(missing("[from.GetName]").is_empty());
+    for text in [
+        "ABSENT",
+        "The [from.GetName]",
+        "[a.GetName][b.GetName]",
+        "[]",
+    ] {
+        assert_eq!(missing(text), [text]);
+    }
+
+    let title = "country_event = { id = a.1 title = \"[from.GetName]\" }";
+    assert!(missing_keys("events/a.txt", title, &[]).contains(&"[from.GetName]".to_owned()));
+}

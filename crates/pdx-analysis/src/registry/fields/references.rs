@@ -266,6 +266,7 @@ impl Checker<'_> {
             let start = usize::from(node.text_range().start()) + usize::from(quoted);
             if id.is_empty()
                 || values::deferred(id)
+                || (matches!(expr, Expression::LocalisationInline) && is_bracket_command(id))
                 || (quoted
                     && crate::engine::is_augmented(
                         &self.item.origin_at(start..start + id.len()).source.path,
@@ -547,4 +548,10 @@ impl Checker<'_> {
 
 fn expected_kind(name: &str, subtype: Option<&str>) -> String {
     subtype.map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
+}
+
+fn is_bracket_command(text: &str) -> bool {
+    text.strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+        .is_some_and(|command| !command.is_empty() && !command.contains(['[', ']']))
 }
