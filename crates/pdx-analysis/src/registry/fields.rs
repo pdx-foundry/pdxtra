@@ -63,6 +63,7 @@ struct Field<'a> {
     possible: usize,
     count: usize,
     first: Span,
+    previous: Span,
 }
 
 fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
@@ -81,6 +82,7 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
                 possible: 0,
                 count: 0,
                 first: 0..0,
+                previous: 0..0,
             });
         }
     }
@@ -371,6 +373,15 @@ impl<'r> Checker<'r> {
             if let Some(field) = occurrence
                 && rule.cardinality.max.is_some_and(|max| field.count > max)
             {
+                let mut severity = self.severity(rule, rule.cardinality.soft_max);
+                let mut related =
+                    (field.count > 1).then(|| self.item.origin_at(field.first.clone()).source);
+                if rule.cardinality.max == Some(1)
+                    && let Some(replaced) = self.replaced_from_another_file(field, &span)
+                {
+                    severity = severity.at_most_warning();
+                    related = Some(replaced);
+                }
                 self.report(
                     span.clone(),
                     if rule.cardinality.max == Some(0) {
@@ -378,12 +389,9 @@ impl<'r> Checker<'r> {
                     } else {
                         Code::DuplicateField
                     },
-                    self.severity(rule, rule.cardinality.soft_max),
+                    severity,
                     vec![Argument::FieldName(name.into())],
-                    (field.count > 1)
-                        .then(|| self.item.origin_at(field.first.clone()).source)
-                        .into_iter()
-                        .collect(),
+                    related.into_iter().collect(),
                 );
             }
             if self.complete {
@@ -420,6 +428,17 @@ impl<'r> Checker<'r> {
             }
             self.out.extend(diagnostics);
         }
+    }
+
+    // An item comes from one file. Only an inline script can add a copy of a
+    // field that another file wrote.
+    fn replaced_from_another_file(&self, field: &Field, span: &Span) -> Option<crate::Location> {
+        if field.count < 2 {
+            return None;
+        }
+        let replaced = self.item.origin_at(field.previous.clone()).source;
+        let current = self.item.origin_at(span.clone()).source;
+        (replaced.path != current.path).then_some(replaced)
     }
 
     fn invalid_value(&mut self, forms: &[&Rule], span: Span) {
@@ -792,7 +811,8 @@ impl<'r> Checker<'r> {
             }
             field.count += 1;
             exact.extend_from_slice(&field.alternatives);
-            self.check_forms(exact, Some(field), &entry, span, &name);
+            self.check_forms(exact, Some(field), &entry, span.clone(), &name);
+            field.previous = span;
         }
         if !dynamic {
             for Field {

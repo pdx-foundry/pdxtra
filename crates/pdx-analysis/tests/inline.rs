@@ -1,5 +1,6 @@
 use pdx_analysis::{
-    Argument, Code, Database, ExpansionFrame, File, Project, Setter, definitions, diagnostics,
+    Argument, Code, Database, ExpansionFrame, File, Project, Setter, Severity, definitions,
+    diagnostics,
 };
 
 const CALLER: &str = "common/technology/test.txt";
@@ -338,4 +339,96 @@ fn a_counted_loop_can_nest_hundreds_of_calls() {
     let definitions = definitions(&db, p);
     assert_eq!(definitions.index["technology"].len(), 200);
     assert_eq!(definitions.inline.depth_limit, 0);
+}
+
+#[test]
+fn a_second_copy_of_a_field_from_another_file_gives_a_warning() {
+    use Severity::{Error, Info, Warning};
+    let rules: std::sync::Arc<pdx_rules::Rules> = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        "types = { type[test] = { path = common/test } }
+        test = {
+            ## cardinality = 0..1
+            icon = scalar
+            ## cardinality = 0..1
+            block = { n = int }
+            ## cardinality = 0..2
+            twice = scalar
+            ## severity = info
+            ## cardinality = 0..1
+            quiet = scalar
+        }",
+    )])
+    .unwrap()
+    .into();
+    const FIRST: &str = "common/inline_scripts/first.txt";
+    const SECOND: &str = "common/inline_scripts/second.txt";
+    const MOD: &str = "common/test/test.txt";
+    let first = "icon = a block = { n = 1 } twice = a quiet = a";
+    let second = "icon = z";
+
+    // The severity, and the file and text of the earlier copy that it points to.
+    for (body, expected) in [
+        ("inline_script = first", vec![]),
+        ("inline_script = first twice = b", vec![]),
+        ("icon = b icon = c", vec![(Error, MOD, "icon")]),
+        (
+            "inline_script = first icon = b",
+            vec![(Warning, FIRST, "icon")],
+        ),
+        (
+            "icon = b inline_script = second",
+            vec![(Warning, MOD, "icon")],
+        ),
+        (
+            "inline_script = first block = { n = 2 }",
+            vec![(Warning, FIRST, "block")],
+        ),
+        (
+            "inline_script = first inline_script = second",
+            vec![(Warning, FIRST, "icon")],
+        ),
+        (
+            "inline_script = first inline_script = second icon = b",
+            vec![(Warning, FIRST, "icon"), (Warning, SECOND, "icon")],
+        ),
+        (
+            "inline_script = second inline_script = second",
+            vec![(Error, SECOND, "icon")],
+        ),
+        (
+            "inline_script = first icon = b icon = c",
+            vec![(Warning, FIRST, "icon"), (Error, FIRST, "icon")],
+        ),
+        (
+            "inline_script = first twice = b twice = c",
+            vec![(Error, FIRST, "twice")],
+        ),
+        (
+            "inline_script = first quiet = b",
+            vec![(Info, FIRST, "quiet")],
+        ),
+    ] {
+        let db = Database::default();
+        let source = format!("x = {{ {body} }}");
+        let files = [(MOD, source.as_str()), (FIRST, first), (SECOND, second)];
+        let inputs = files
+            .iter()
+            .map(|&(path, text)| File::new(&db, path.into(), text.into()))
+            .collect();
+        let p = Project::new(&db, "src/mod.pdx".into(), inputs, rules.clone());
+        let found: Vec<_> = diagnostics(&db, p)
+            .iter()
+            .map(|d| {
+                assert_eq!(d.code, Code::DuplicateField, "{body}: {d:?}");
+                let copy = d.related.last().unwrap();
+                let (path, text) = files
+                    .iter()
+                    .find(|(path, _)| copy.path.to_str() == Some(path))
+                    .unwrap();
+                (d.severity, *path, &text[copy.range.clone()])
+            })
+            .collect();
+        assert_eq!(found, expected, "{body}");
+    }
 }
