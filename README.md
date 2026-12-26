@@ -143,7 +143,9 @@ from another event passes that event's `ROOT` as `FROM` and shifts its existing
 override the corresponding slots. A missing caller or an unknown input leaves
 that slot unchecked. The checker tests commands against each possible caller
 type. On-actions also check the event kinds in `events` and `random_events`,
-including events supplied by libraries.
+including events supplied by libraries. A scopeless event accepts any target.
+A carrier event accepts planets, ships and colonies. A planet event on a
+colony action still reports an error because the colony can be on an arkship.
 
 The report also counts distinct local members of each complex enum
 after inline script expansion. The checker skips asset directories and checks

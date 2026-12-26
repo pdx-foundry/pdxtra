@@ -110,20 +110,41 @@ impl Checker<'_> {
         expected: &str,
         source: &pdx_rules::RuleSource,
     ) {
-        if self.known("event", Some(expected), &id) {
-            return;
-        }
         let Some(events) = self.rules.kinds.get("event") else {
             return;
         };
-        let found = self
+        let supplied = events
+            .subtypes
+            .get(expected)
+            .and_then(|kind| kind.push_scope.as_deref())
+            .unwrap_or(expected);
+        let mut found = None;
+        for kind in self
             .indexes
             .iter()
             .filter_map(|i| i.get("event")?.get(&id))
             .flatten()
-            .find(|kind| {
-                events.subtypes.get(*kind).and_then(|s| s.group.as_deref()) == Some("event_type")
-            });
+        {
+            let Some(event) = events
+                .subtypes
+                .get(kind)
+                .filter(|s| s.group.as_deref() == Some("event_type"))
+            else {
+                continue;
+            };
+            // Stellaris 4.6.2 CEvent::IsScopeOk checks the target before
+            // triggers. A colony can yield either a planet or an arkship,
+            // so only a carrier event is safe for both conversions.
+            if kind == expected
+                || event.push_scope.as_deref().is_some_and(|required| {
+                    self.rules.scopes.accepts(required, supplied)
+                        || (required == "carrier" && supplied == "colony")
+                })
+            {
+                return;
+            }
+            found.get_or_insert(kind);
+        }
         if let Some(found) = found {
             self.out.push(Problem {
                 severity: Severity::Error,

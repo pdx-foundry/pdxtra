@@ -22,7 +22,7 @@ fn declared_actions_check_bare_and_weighted_ids_against_library_kinds() {
     let source = r#"
         on_game_start_country = {
             events = { probe.1 probe.2 }
-            random_events = { 50 = 0 1 = probe.1 2 = probe.3 }
+            random_events = { 50 = 0 1 = probe.1 2 = probe.3 3 = probe.4 }
         }
         custom = { events = { probe.2 } }
     "#;
@@ -42,14 +42,19 @@ fn declared_actions_check_bare_and_weighted_ids_against_library_kinds() {
     )))
     .dependencies(vec![(
         "dep".into(),
-        library("observer_event = { id = probe.3 hide_window = yes }"),
+        library(
+            r#"
+            observer_event = { id = probe.3 hide_window = yes }
+            ship_event = { id = probe.4 hide_window = yes }
+        "#,
+        ),
     )])
     .new(&db);
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 2, "{errors:?}");
     for (error, (id, kind)) in errors
         .iter()
-        .zip([("probe.2", "planet"), ("probe.3", "observer")])
+        .zip([("probe.2", "planet"), ("probe.4", "ship")])
     {
         assert_eq!(error.code, Code::ScopeMismatch);
         assert_eq!(error.severity, Severity::Error);
@@ -252,5 +257,73 @@ fn a_decision_still_passes_the_current_scope() {
     assert_eq!(
         errors[0].arguments.last(),
         Some(&Argument::ScopeType("country".into()))
+    );
+}
+
+#[test]
+fn on_actions_require_an_event_that_accepts_every_possible_target() {
+    let db = Database::default();
+    let declarations = r#"
+        event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        carrier_event = { id = probe.2 hide_window = yes is_triggered_only = yes }
+        planet_event = { id = probe.3 hide_window = yes is_triggered_only = yes }
+        colony_event = { id = probe.4 hide_window = yes is_triggered_only = yes }
+        ship_event = { id = probe.5 hide_window = yes is_triggered_only = yes }
+        country_event = { id = probe.6 hide_window = yes is_triggered_only = yes }
+        starbase_event = { id = probe.7 hide_window = yes is_triggered_only = yes }
+    "#;
+    let source = r#"
+        on_planet_bombarded = { events = { probe.1 probe.2 probe.3 probe.4 } }
+        on_entering_system = { random_events = { 1 = probe.2 2 = probe.3 3 = probe.5 } }
+        on_pop_purged = { events = { probe.2 probe.3 probe.4 probe.5 } }
+        on_colony_destroyed = { events = { probe.2 probe.3 } }
+        on_waystation_lost = { events = { probe.7 probe.6 } }
+        on_galaxy_map_during_tutorial = { events = { probe.6 probe.2 } }
+        on_game_start = { events = { probe.1 probe.6 } }
+    "#;
+    let p = project(&db, vec![events(&db, declarations), actions(&db, source)]);
+    let mut errors: Vec<_> = diagnostics(&db, p).iter().collect();
+    errors.sort_by_key(|error| error.location.range.start);
+    let expected = [
+        ("probe.4", "planet", "colony"),
+        ("probe.3", "ship", "planet"),
+        ("probe.3", "colony", "planet"),
+        ("probe.5", "colony", "ship"),
+        ("probe.3", "carrier", "planet"),
+        ("probe.6", "starbase", "country"),
+        ("probe.2", "country", "carrier"),
+        ("probe.6", "scopeless", "country"),
+    ];
+    assert_eq!(errors.len(), expected.len(), "{errors:?}");
+    for (error, (id, supplied, found)) in errors.iter().zip(expected) {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(&source[error.location.range.clone()], id);
+        assert_eq!(
+            error.arguments,
+            [
+                Argument::Id(id.into()),
+                Argument::ExpectedKind(supplied.into()),
+                Argument::ActualKind(found.into()),
+            ]
+        );
+    }
+}
+
+#[test]
+fn rebels_supply_a_country_target_and_a_colony_from() {
+    let db = Database::default();
+    let declarations = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_country_flag = a } }
+        }
+    "#;
+    let action = actions(&db, "on_rebels_take_planet = { events = { probe.1 } }");
+    let p = project(&db, vec![events(&db, declarations), action]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(
+        errors[0].arguments.last(),
+        Some(&Argument::ScopeType("colony".into()))
     );
 }
