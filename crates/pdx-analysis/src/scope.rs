@@ -42,7 +42,7 @@ pub enum Step<'a> {
     Prev(usize),
     From(usize),
     EventTarget(String),
-    Link(&'a str, &'a Link),
+    Link(&'a str, &'a Link, std::ops::Range<usize>),
 }
 
 pub(crate) fn target_name(step: &str) -> Option<&str> {
@@ -52,14 +52,18 @@ pub(crate) fn target_name(step: &str) -> Option<&str> {
 }
 
 pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
+    let original_len = text.len();
     let text = match text.split_once(':') {
         Some((prefix, rest)) if prefix.eq_ignore_ascii_case("hidden") => rest,
         _ => text,
     };
+    let mut offset = original_len - text.len();
     let text = text.strip_suffix('?').unwrap_or(text);
     let mut steps = Vec::new();
     let folded = text.to_ascii_lowercase();
     for (part, spelling) in folded.split('.').zip(text.split('.')) {
+        let range = offset..offset + spelling.len();
+        offset = range.end + 1;
         let step = match part {
             "" => return None,
             "this" => Step::This,
@@ -70,11 +74,16 @@ pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
             _ => {
                 if let Some(name) = target_name(spelling) {
                     steps.push(Step::EventTarget(name.into()));
+                    // The rest of event_target:name@root.owner qualifies the
+                    // saved name. It does not navigate from the saved object.
+                    if spelling.contains('@') {
+                        break;
+                    }
                     continue;
                 }
                 let key = tables.prefixed_link(part).unwrap_or(part);
                 let (name, link) = tables.links.get_key_value(key)?;
-                Step::Link(name, link)
+                Step::Link(name, link, range)
             }
         };
         match (steps.last_mut(), step) {
@@ -107,7 +116,7 @@ pub fn resolve(
     };
     let (slot, errors) = context.evaluate(tables, tail);
     match errors.into_iter().next() {
-        Some((link, _, found)) => Err(InvalidInput {
+        Some((link, _, found, _)) => Err(InvalidInput {
             link: link.into(),
             input: found.ty,
         }),
@@ -223,7 +232,7 @@ impl Slot {
     }
 }
 
-type LinkError<'a> = (&'a str, &'a Link, Slot);
+type LinkError<'a> = (&'a str, &'a Link, Slot, std::ops::Range<usize>);
 
 impl Context {
     pub fn open() -> Self {
@@ -342,11 +351,11 @@ impl Context {
                         .unwrap_or_default(),
                     ..Default::default()
                 },
-                Step::Link(name, link) => {
+                Step::Link(name, link, range) => {
                     visit(&current, link);
                     if let Some(found) = current.rejected(tables, &link.input_scopes) {
                         let all_rejected = found.ty == current.ty;
-                        errors.push((*name, *link, found));
+                        errors.push((*name, *link, found, range.clone()));
                         if all_rejected {
                             return (Slot::default(), errors);
                         }
@@ -398,6 +407,10 @@ mod tests {
                 "{text}"
             );
         }
+        assert!(matches!(
+            parse(tables, "event_target:synthspecies@root.owner").unwrap().as_slice(),
+            [Step::EventTarget(name)] if name == "synthspecies"
+        ));
         for text in ["from.from", "fromfrom"] {
             assert!(matches!(
                 parse(tables, text).unwrap().as_slice(),

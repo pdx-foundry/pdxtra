@@ -3,7 +3,7 @@ use pdx_analysis::{
     Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
     definitions, diagnostics, mutation_sites,
 };
-use pdx_analysis::{ScopeSite, scope::ScopeType};
+use pdx_analysis::{ScopeOperand, ScopeSite, scope::ScopeType};
 use pdx_rules::{Expression, Rule, RuleOption};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -220,8 +220,40 @@ fn replacement(rules: &pdx_rules::Rules, site: &ScopeSite, seed: &mut u64) -> Op
     let ScopeType::Types(types) = &site.this else {
         return None;
     };
+    let form = match &site.operand {
+        ScopeOperand::Alias { form } => *form,
+        ScopeOperand::Value { expected, result } => {
+            let ScopeType::Types(actual) = result else {
+                return None;
+            };
+            let accepts = |ty: &str| expected.iter().any(|s| rules.scopes.accepts(s, ty));
+            if !actual.iter().any(|ty| accepts(ty)) {
+                return None;
+            }
+            let choices: Vec<_> = rules
+                .scopes
+                .links
+                .iter()
+                .filter_map(|(name, link)| {
+                    let output = link.output_scope.as_deref()?;
+                    (link.prefix.is_none()
+                        && link.data_source.is_none()
+                        && !matches!(output, "any" | "all" | "unknown")
+                        && !output.starts_with("scope_group[")
+                        && !accepts(output)
+                        && types.iter().all(|ty| {
+                            link.input_scopes
+                                .iter()
+                                .any(|s| rules.scopes.accepts(s, ty))
+                        }))
+                    .then_some(name)
+                })
+                .collect();
+            return (!choices.is_empty()).then(|| choices[draw(seed, choices.len())].clone());
+        }
+    };
     let aliases = &rules.aliases[&site.category];
-    let original = &aliases[&site.name][site.form];
+    let original = &aliases[&site.name][form];
     // Keep selection independent of the checker decision under test.
     let incompatible = |rule: &Rule| {
         rule.options.iter().any(|option| {
@@ -266,7 +298,7 @@ fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>
         .map(|f| (f.path(db), f.text(db).as_ref()))
         .collect();
     let mut sample = Vec::new();
-    for category in ["trigger", "effect"] {
+    for category in ["trigger", "effect", "value"] {
         let mut group: Vec<_> = sites.iter().filter(|s| s.category == category).collect();
         let total = group.len();
         group.retain(|s| matches!(&s.this, ScopeType::Types(types) if !types.is_empty()));
@@ -381,7 +413,9 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         );
     }
     count += sites.len();
-    passed &= check(db, p, input.id, "scope", Code::ScopeMismatch, sites);
+    let (values, keys) = sites.into_iter().partition(|s| s.kind == "value");
+    passed &= check(db, p, input.id, "scope", Code::ScopeMismatch, keys);
+    passed &= check(db, p, input.id, "scope-value", Code::ScopeMismatch, values);
     println!(
         "Scope mutations {} | {:.3}s",
         input.id,
@@ -683,7 +717,7 @@ mod tests {
                 .iter()
                 .map(|c| (c.category, c.known, c.total))
                 .collect::<Vec<_>>(),
-            [("trigger", 2, 3), ("effect", 1, 1)]
+            [("trigger", 2, 3), ("effect", 1, 1), ("value", 0, 0)]
         );
         assert_eq!(sites, scopes(&db, p, 81).0);
         assert_eq!(sites.len(), 2);

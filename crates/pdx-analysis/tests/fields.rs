@@ -903,3 +903,68 @@ fn scope_initial_root_and_severity_follow_rules() {
         );
     }
 }
+
+#[test]
+fn scope_values_check_the_result_and_point_to_the_failing_link() {
+    let source = r#"country_event: event = {
+        id = test.1 hide_window = yes is_triggered_only = yes
+        trigger = {
+            is_same_species = root
+            is_same_species = solar_system
+            is_same_species = capital_scope.capital_scope
+            is_same_species = from
+        }
+    }"#;
+    let errors = check("mod.pdx", source, pdx_rules::bundled());
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in &errors {
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(error.severity, Severity::Error);
+    }
+    assert_eq!(&source[errors[0].location.range.clone()], "solar_system");
+    assert_eq!(
+        errors[0].arguments[1..],
+        [
+            Argument::ExpectedForm("target_species".into()),
+            Argument::ScopeType("system".into())
+        ]
+    );
+    let second = source.rfind("capital_scope").unwrap();
+    assert_eq!(
+        errors[1].location.range,
+        second..second + "capital_scope".len()
+    );
+}
+
+#[test]
+fn scope_values_accept_subscopes_and_other_valid_forms() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = {} }
+        scopes = { ship = { is_subscope_of = carrier } carrier = {} }
+        links = { owner = { input_scopes = ship output_scope = country } }
+        ## push_scope = ship
+        test = {
+            target = scope[carrier]
+            other = scope[carrier]
+            either = scope[carrier]
+            either = owner
+            any = scope_field
+            bad = scope_field
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = r#"a: test = { target = this other = owner either = owner any = owner bad = "owner.owner" }"#;
+    let errors = check("mod.pdx", source, rules.into());
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(
+        errors[0].arguments[1],
+        Argument::ExpectedForm("carrier".into())
+    );
+    assert_eq!(
+        errors[1].location.range.start,
+        source.rfind("owner").unwrap()
+    );
+}

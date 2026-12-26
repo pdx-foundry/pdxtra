@@ -100,6 +100,15 @@ impl ScopeTables {
         })
     }
 
+    /// Use the declared scope name for diagnostics, even when a link
+    /// returns an alias such as galactic_object for System.
+    pub fn display_name(&self, name: &str) -> String {
+        self.names.get(&name.to_ascii_lowercase()).map_or_else(
+            || name.to_owned(),
+            |&i| self.scopes[i].name.to_ascii_lowercase(),
+        )
+    }
+
     pub fn accepts(&self, required: &str, actual: &str) -> bool {
         if matches!(required, "all" | "any") || required.eq_ignore_ascii_case(actual) {
             return true;

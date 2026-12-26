@@ -86,6 +86,57 @@ impl Checker<'_> {
         }
     }
 
+    pub(super) fn scope_value(&mut self, expr: &E, node: &SyntaxNode, isolated: bool) {
+        use crate::{Severity, scope};
+        let tables = &self.rules.scopes;
+        let (label, expected): (&str, &[String]) = match expr {
+            E::Scope(name) => (name, std::slice::from_ref(name)),
+            E::ScopeGroup(name) => (name, tables.groups.get(name).map_or(&[], Vec::as_slice)),
+            E::ScopeField => ("", &[]),
+            _ => return,
+        };
+        let Resolved::Literal(text) = self.scalar(node) else {
+            return;
+        };
+        let Some(steps) = scope::parse(tables, &text) else {
+            return;
+        };
+        let (result, errors) = self
+            .scope
+            .evaluate_links(tables, &steps, self.targets, |_, _| {});
+        let span: super::Span = node.text_range().into();
+        if !errors.is_empty() {
+            let start = span.start + usize::from(node.to_string().starts_with('"'));
+            for (name, link, found, range) in errors {
+                let at = if self.variable_at(node).is_some() {
+                    span.clone()
+                } else {
+                    start + range.start..start + range.end
+                };
+                self.mismatch(at, name, &link.input_scopes, found, Severity::Error);
+            }
+        } else if let Some(mut found) = result.rejected(tables, expected) {
+            if let scope::ScopeType::Types(types) = &mut found.ty {
+                *types = types.iter().map(|ty| tables.display_name(ty)).collect();
+            }
+            self.mismatch(span, &text, &[label.into()], found, Severity::Error);
+        } else if isolated
+            && !expected.is_empty()
+            && let Some(sites) = &mut self.scopes
+        {
+            sites.push(super::ScopeSite {
+                category: "value".into(),
+                name: text,
+                operand: super::ScopeOperand::Value {
+                    expected: expected.to_vec(),
+                    result: result.ty,
+                },
+                this: self.scope.this.ty.clone(),
+                origin: self.item.origin_at(span),
+            });
+        }
+    }
+
     fn colour(&self, value: &Value, expected: Option<&str>) -> bool {
         let Value::HeadedBlock(headed) = value else {
             return false;

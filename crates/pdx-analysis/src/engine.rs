@@ -196,7 +196,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
+    ScopeOperand, ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
     script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
     vanilla_target_uses,
 };

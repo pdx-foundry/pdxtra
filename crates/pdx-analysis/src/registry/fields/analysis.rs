@@ -619,15 +619,25 @@ pub(crate) fn mutation_sites(
     sites
 }
 
-/// A literal scoped alias selected by field checking, before entering its body.
+#[derive(Debug)]
+pub enum ScopeOperand {
+    Alias {
+        form: usize,
+    },
+    Value {
+        expected: Vec<String>,
+        result: crate::scope::ScopeType,
+    },
+}
+
+/// A selected scope constraint and its physical source.
 #[derive(Debug)]
 pub struct ScopeSite {
-    /// Alias category, either trigger or effect.
+    /// Mutation category, trigger, effect or value.
     pub category: String,
-    /// Literal spelling in the project rules.
+    /// Original key or value spelling.
     pub name: String,
-    /// Index in the rules for this category and name.
-    pub form: usize,
+    pub operand: ScopeOperand,
     pub this: crate::scope::ScopeType,
     /// Physical key location and inline expansion path.
     pub origin: crate::Origin,

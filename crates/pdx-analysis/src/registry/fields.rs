@@ -1,6 +1,6 @@
 mod analysis;
 pub use analysis::{
-    ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
+    ScopeOperand, ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
     script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
     vanilla_target_uses,
 };
@@ -506,6 +506,11 @@ impl<'r> Checker<'r> {
         if let Some(script) = &mut self.script {
             script.entry(self.rules, entry, rule, forms, &self.scope);
         }
+        if let RuleValue::Scalar(expr) = &resolve(self.rules, rule).value
+            && let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value()
+        {
+            self.scope_value(expr, value.syntax(), forms.len() == 1);
+        }
         self.check_scoped_entry(entry, rule, &name, &span)
     }
 
@@ -678,7 +683,7 @@ impl<'r> Checker<'r> {
             sites.push(ScopeSite {
                 category: category.clone(),
                 name: spelling.clone(),
-                form,
+                operand: ScopeOperand::Alias { form },
                 this: self.scope.this.ty.clone(),
                 origin: self.item.origin_at(span.clone()),
             });
@@ -783,7 +788,7 @@ impl<'r> Checker<'r> {
                         script.restrict(input, &link.input_scopes);
                     }
                 });
-        for (name, link, found) in errors {
+        for (name, link, found, _) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }
         self.scope.push(slot);
