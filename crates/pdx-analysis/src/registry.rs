@@ -24,7 +24,6 @@ struct Tables<'a> {
     patterns: Vec<enums::Pattern<'a>>,
     swaps: Vec<(&'a str, &'a RegistryKind)>,
     aliases: BTreeMap<&'a str, fields::Aliases<'a>>,
-    links: fields::Links,
 }
 
 self_cell::self_cell! {
@@ -45,7 +44,6 @@ fn rule_tables(db: &dyn Database, project: Project) -> RuleTables {
             .filter_map(|kind| Some((kind.base_type.as_deref()?, kind)))
             .collect(),
         aliases: fields::alias_index(rules),
-        links: fields::Links::new(rules),
     })
 }
 

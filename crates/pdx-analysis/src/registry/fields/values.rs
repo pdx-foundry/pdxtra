@@ -67,7 +67,7 @@ impl Checker<'_> {
                     })
             }),
             E::Scope(_) | E::ScopeGroup(_) | E::ScopeField => {
-                text.is_some_and(|s| self.links.matches(&s.to_ascii_lowercase()))
+                text.is_some_and(|s| crate::scope::parse(&self.rules.scopes, &s).is_some())
             }
             E::Scalar
             | E::Kind { .. }

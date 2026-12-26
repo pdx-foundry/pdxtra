@@ -44,6 +44,7 @@ pub struct RegistryKind {
 
 #[derive(Debug, Default)]
 pub struct Rules {
+    pub scopes: crate::ScopeTables,
     pub kinds: BTreeMap<String, RegistryKind>,
     pub bodies: BTreeMap<String, Vec<Rule>>,
     pub enums: BTreeMap<String, Vec<String>>,
@@ -176,6 +177,7 @@ impl Rules {
                 _ => unreachable!("unknown sections removed by resolution"),
             }
         }
+        rules.scopes = crate::ScopeTables::read(&rules.tables);
         Ok(rules)
     }
 }

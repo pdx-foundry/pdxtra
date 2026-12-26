@@ -418,7 +418,7 @@ impl Checker<'_> {
                 RuleValue::Scalar(Expression::Literal(word)) => word.eq_ignore_ascii_case(text),
                 RuleValue::Scalar(
                     Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField,
-                ) => self.links.matches(&text.to_ascii_lowercase()),
+                ) => crate::scope::parse(&self.rules.scopes, text).is_some(),
                 _ => false,
             })
     }

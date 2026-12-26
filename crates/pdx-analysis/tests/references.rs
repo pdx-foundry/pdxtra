@@ -469,3 +469,25 @@ fn a_scope_alternative_accepts_only_a_scope_expression() {
         .collect();
     assert_eq!(names, ["unknown_class"]);
 }
+
+#[test]
+fn scope_keys_leave_unknown_words_to_the_reference_rule() {
+    let db = Database::default();
+    let rules = Rules::load(&[(
+        "keys.cwt",
+        "types = { type[test] = {} type[species_class] = {} }
+        test = { scope_field = bool <species_class> = bool }",
+    )])
+    .unwrap();
+    let source = "t: test = { root = yes reptilian_01 = yes }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let project = Project::builder("mod.pdx".into(), vec![file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors: Vec<_> = diagnostics(&db, project)
+        .iter()
+        .filter(|d| d.code == Code::UnknownReference)
+        .map(|d| &source[d.location.range.clone()])
+        .collect();
+    assert_eq!(errors, ["reptilian_01"]);
+}

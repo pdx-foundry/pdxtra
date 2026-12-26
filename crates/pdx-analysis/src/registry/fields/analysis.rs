@@ -158,7 +158,6 @@ fn check_bodies(
                     variables: &variables,
                     names: &mut names,
                     aliases: &tables.aliases,
-                    links: &tables.links,
                     out: Vec::new(),
                     sites: sites.as_deref_mut(),
                     rules,

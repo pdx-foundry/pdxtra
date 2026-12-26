@@ -1,5 +1,6 @@
 //! Structured diagnostics shared by command-line and editor clients.
 mod registry;
+pub mod scope;
 pub use registry::*;
 mod localization;
 pub use localization::{Localization, localization};
