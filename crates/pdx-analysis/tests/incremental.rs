@@ -229,3 +229,29 @@ fn field_then_reader_errors_follow_index_order_including_duplicate_ids() {
     let expected = ["a1", "a2", "z1", "ra1", "ra2", "rz1"].map(|id| Argument::Id(id.into()));
     assert_eq!(ids, expected);
 }
+
+#[test]
+fn changing_scope_links_matches_fresh_analysis() {
+    fn project(db: &Database, text: &str) -> Project {
+        let file = File::new(db, "mod.pdx".into(), text.into());
+        Project::new(db, "mod.pdx".into(), vec![file], pdx_rules::bundled())
+    }
+    let mut db = Database::default();
+    let edited = project(&db, "");
+    let file = edited.files(&db)[0];
+    for (link, count) in [
+        ("capital_scope", 1),
+        ("root", 0),
+        ("capital_scope.owner", 0),
+        ("capital_scope", 1),
+    ] {
+        let text = format!(
+            "country_event: event = {{ id = test.1 hide_window = yes is_triggered_only = yes immediate = {{ {link} = {{ set_country_flag = test }} }} }}"
+        );
+        file.set_text(&mut db).to(text.clone().into());
+        let fresh = Database::default();
+        let errors = diagnostics(&db, edited);
+        assert_eq!(errors, diagnostics(&fresh, project(&fresh, &text)));
+        assert_eq!(errors.len(), count, "{errors:?}");
+    }
+}

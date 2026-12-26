@@ -982,6 +982,42 @@
     },
     {
       "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
+      "line": 190,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "any_owned_planet"
+        },
+        {
+          "expected-form": "country, sector"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
+      "line": 210,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "any_owned_planet"
+        },
+        {
+          "expected-form": "country, sector"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/bureaucrat.txt",
       "line": 237,
       "code": "duplicate-field",
       "arguments": [

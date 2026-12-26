@@ -119,9 +119,18 @@ pub(super) fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
     index
 }
 
-// Only chains that consume no syntax can cycle. Each child entry starts
-// a fresh chain.
-fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
+// Only chains that consume no syntax can cycle. Block recursion descends
+// into a child entry, so it starts a fresh chain.
+fn resolve<'a>(rules: &'a Rules, rule: &'a Rule) -> &'a Rule {
+    resolve_with(rules, rule, |_| {})
+}
+
+fn resolve_with<'a>(
+    rules: &'a Rules,
+    mut rule: &'a Rule,
+    mut visit: impl FnMut(&Rule),
+) -> &'a Rule {
+    visit(rule);
     for _ in 0..rules.single_aliases.len() {
         let RuleValue::Scalar(Expression::SingleAliasRight(name)) = &rule.value else {
             break;
@@ -130,6 +139,7 @@ fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
             break;
         };
         rule = next;
+        visit(rule);
     }
     rule
 }
@@ -142,6 +152,11 @@ struct Problem {
 }
 
 enum Details {
+    Scope {
+        span: Span,
+        arguments: Vec<Argument>,
+        source: Option<pdx_rules::RuleSource>,
+    },
     Field {
         span: Span,
         code: Code,
@@ -152,6 +167,7 @@ enum Details {
 }
 
 struct Checker<'a> {
+    scope: crate::scope::Context,
     variables: &'a super::variables::Values,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
@@ -178,6 +194,7 @@ enum Frame<'a> {
 }
 
 struct Block<'a> {
+    outer_scope: Option<Box<crate::scope::Context>>,
     node: SyntaxNode,
     children: rowan::SyntaxNodeChildren<Script>,
     rule: &'a Rule,
@@ -200,6 +217,7 @@ enum EntryMatch<'a> {
 }
 
 struct NameCollection<'a> {
+    link_scope: Option<Box<crate::scope::Context>>,
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
@@ -219,7 +237,7 @@ struct Alternatives<'a> {
 }
 
 struct Alternative {
-    score: (usize, usize),
+    score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
     sites: Option<Vec<crate::ResolvedReference>>,
@@ -436,11 +454,10 @@ impl<'r> Checker<'r> {
         if self.complete {
             self.entry_references(entry, rule, forms);
         }
-        let rule = resolve(self.rules, rule);
-        if matches!(rule.value, RuleValue::Block(_)) {
-            return self.entry_block(entry, rule);
-        }
-        None
+        let key = entry.key()?;
+        let span = key.syntax().text_range().into();
+        let name = plain::text(key.syntax());
+        self.check_scoped_entry(entry, rule, &name, &span)
     }
 
     // Score a form only after all its children have been checked. Prefer a
@@ -454,11 +471,17 @@ impl<'r> Checker<'r> {
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
                 let sites = self.sites.as_mut().map(|s| s.split_off(choices.site_start));
-                let errors = problems
+                // Keep declaration order for equally malformed forms. Scope can
+                // disambiguate alternatives once their fields are valid.
+                let fields = problems
                     .iter()
+                    .filter(|d| !matches!(d.details, Details::Scope { .. }));
+                let errors = fields
+                    .clone()
                     .filter(|d| d.severity == Severity::Error)
                     .count();
-                let score = (errors, problems.len());
+                let count = fields.count();
+                let score = (errors, count, if count == 0 { problems.len() } else { 0 });
                 if choices.best.as_ref().is_none_or(|best| score < best.score) {
                     choices.best = Some(Alternative {
                         score,
@@ -548,12 +571,161 @@ impl<'r> Checker<'r> {
         });
     }
 
-    fn check_item(mut self, bodies: &'r [Rule], out: &mut Vec<Diagnostic>) {
+    fn check_scoped_entry(
+        &mut self,
+        entry: &Entry,
+        rule: &'r Rule,
+        name: &str,
+        span: &Span,
+    ) -> Option<Block<'r>> {
+        for option in &rule.options {
+            if let RuleOption::Scopes(expected) = option
+                && self.scope.this.ty.mismatch(&self.rules.scopes, expected)
+            {
+                self.mismatch(
+                    span.clone(),
+                    name,
+                    expected,
+                    self.scope.this.clone(),
+                    self.severity(rule, false),
+                );
+            }
+        }
+        if !matches!(
+            rule.value,
+            RuleValue::Block(_) | RuleValue::Scalar(Expression::SingleAliasRight(_))
+        ) {
+            return None;
+        }
+        let outer = Box::new(self.scope.clone());
+        if matches!(
+            rule.key,
+            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
+        ) && let Some(steps) = crate::scope::parse(&self.rules.scopes, name)
+        {
+            self.push_expression(&steps, span.clone(), self.severity(rule, false));
+        }
+        let body = self.scoped_body(rule);
+        if let Some(mut block) = self.entry_block(entry, body) {
+            block.outer_scope = Some(outer);
+            Some(block)
+        } else {
+            self.scope = *outer;
+            None
+        }
+    }
+
+    fn scoped_body<'a>(&mut self, rule: &'a Rule) -> &'a Rule
+    where
+        'r: 'a,
+    {
+        resolve_with(self.rules, rule, |layer| {
+            self.scope
+                .apply(&self.rules.scopes, &layer.options, layer.into(), false);
+        })
+    }
+
+    fn mismatch(
+        &mut self,
+        span: Span,
+        name: &str,
+        expected: &[String],
+        found: crate::scope::Slot,
+        severity: Severity,
+    ) {
+        let crate::scope::ScopeType::Types(types) = found.ty else {
+            return;
+        };
+        self.out.push(Problem {
+            severity,
+            details: Details::Scope {
+                span,
+                arguments: vec![
+                    Argument::FieldName(name.into()),
+                    Argument::ExpectedForm(expected.join(", ")),
+                    Argument::ScopeType(types.into_iter().collect::<Vec<_>>().join(", ")),
+                ],
+                source: found.source,
+            },
+        });
+    }
+
+    fn push_expression(
+        &mut self,
+        steps: &[crate::scope::Step<'_>],
+        span: Span,
+        severity: Severity,
+    ) {
+        let slot = self
+            .scope
+            .evaluate(&self.rules.scopes, steps)
+            .unwrap_or_else(|(name, link, found)| {
+                self.mismatch(span, name, &link.input_scopes, found, severity);
+                Default::default()
+            });
+        self.scope.push(slot);
+    }
+
+    fn scope_block(
+        &mut self,
+        category: &str,
+        steps: &[crate::scope::Step<'_>],
+        node: &SyntaxNode,
+        span: Span,
+    ) -> Option<Frame<'r>> {
+        let outer = self.scope.clone();
+        let clause = self
+            .aliases
+            .get(category)
+            .and_then(|aliases| {
+                aliases
+                    .computed
+                    .iter()
+                    .find(|(key, _)| matches!(key, Expression::ScopeField))
+            })
+            .map(|(_, rule)| *rule)
+            .or_else(|| self.rules.single_aliases.get(&format!("{category}_clause")));
+        let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
+        self.push_expression(steps, span.clone(), severity);
+        if let Some(clause) = clause {
+            let clause = self.scoped_body(clause);
+            let mut collection = self.block_names(node, vec![clause], false);
+            collection.link_scope = Some(Box::new(outer));
+            return Some(Frame::Names(collection));
+        }
+        self.scope = outer;
+        None
+    }
+
+    fn check_item(
+        mut self,
+        kind: &pdx_rules::RegistryKind,
+        bodies: &'r [Rule],
+        out: &mut Vec<Diagnostic>,
+    ) {
         let node = self.item.syntax();
         for body in bodies {
             if !matches!(body.value, RuleValue::Block(_)) {
                 continue;
             }
+            self.scope = Default::default();
+            if let Some(source) = &kind.source {
+                self.scope.apply(
+                    &self.rules.scopes,
+                    &kind.scope_options,
+                    source.clone(),
+                    true,
+                );
+            }
+            for name in &self.item.subtypes {
+                if let Some(subtype) = kind.subtypes.get(name) {
+                    let rule = &subtype.selector;
+                    self.scope
+                        .apply(&self.rules.scopes, &rule.options, rule.into(), true);
+                }
+            }
+            self.scope
+                .apply(&self.rules.scopes, &body.options, body.into(), true);
             let root = match Entry::cast(node.clone()) {
                 Some(entry) => self.entry_block(&entry, body),
                 None => Some(self.block(&node, body, 0..0)),
@@ -570,7 +742,16 @@ impl<'r> Checker<'r> {
 
     fn finish(mut self, out: &mut Vec<Diagnostic>) {
         for Problem { severity, details } in std::mem::take(&mut self.out) {
+            let mut scope_source = None;
             let (span, code, arguments, mut related) = match details {
+                Details::Scope {
+                    span,
+                    arguments,
+                    source,
+                } => {
+                    scope_source = source;
+                    (span, Code::ScopeMismatch, arguments, Vec::new())
+                }
                 Details::Field {
                     span,
                     code,
@@ -590,6 +771,7 @@ impl<'r> Checker<'r> {
             }
             out.push(Diagnostic {
                 location: origin.source,
+                scope_source,
                 code,
                 severity,
                 arguments,
@@ -608,8 +790,10 @@ impl<'r> Checker<'r> {
             };
             if let Some(next) = next {
                 stack.push(next);
-            } else {
-                stack.pop();
+            } else if let Some(Frame::Block(block)) = stack.pop()
+                && let Some(outer) = block.outer_scope
+            {
+                self.scope = *outer;
             }
         }
     }
@@ -661,26 +845,29 @@ impl<'r> Checker<'r> {
         (fields(rules), categories, bare)
     }
 
-    // Scope links and anonymous blocks contribute names only. In a parameter
+    // Scope links also retain scope errors. In a parameter
     // block, a literal setter can define a name but a read may never run.
     fn block_names(
         &mut self,
         node: &SyntaxNode,
         rules: Vec<&'r Rule>,
         setters_only: bool,
-    ) -> Frame<'r> {
-        Frame::Names(NameCollection {
+    ) -> NameCollection<'r> {
+        NameCollection {
+            link_scope: None,
             node: node.clone(),
             rules: rules.into_iter(),
             problem_start: self.out.len(),
             setters_from: setters_only.then_some(self.names.len()),
             sites: self.sites.take(),
-        })
+        }
     }
 
     fn next_name_block(&mut self, collection: &mut NameCollection<'r>) -> Option<Block<'r>> {
         // Discard each rule's temporary results before trying another body.
-        self.out.truncate(collection.problem_start);
+        if collection.link_scope.is_none() {
+            self.out.truncate(collection.problem_start);
+        }
         if let Some(start) = &mut collection.setters_from {
             let mut names = self.names.split_off(*start);
             names.retain(|name| name.write);
@@ -690,6 +877,15 @@ impl<'r> Checker<'r> {
         if let Some(rule) = collection.rules.next() {
             let node = &collection.node;
             return Some(self.block(node, rule, node.text_range().into()));
+        }
+        if let Some(outer) = collection.link_scope.take() {
+            self.scope = *outer;
+            let nested = self.out.split_off(collection.problem_start);
+            self.out.extend(
+                nested
+                    .into_iter()
+                    .filter(|p| matches!(p.details, Details::Scope { .. })),
+            );
         }
         self.sites = collection.sites.take();
         None
@@ -721,6 +917,7 @@ impl<'r> Checker<'r> {
                     .is_some_and(|a| !a.computed.is_empty())
         });
         Block {
+            outer_scope: None,
             node: node.clone(),
             children: node.children(),
             rule,
@@ -738,7 +935,11 @@ impl<'r> Checker<'r> {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
                 block.dynamic = true;
                 if self.complete && child.kind() == Kind::Region {
-                    return Some(self.block_names(&child, vec![block.rule], true));
+                    return Some(Frame::Names(self.block_names(
+                        &child,
+                        vec![block.rule],
+                        true,
+                    )));
                 }
                 continue;
             }
@@ -749,7 +950,7 @@ impl<'r> Checker<'r> {
                     .map(|r| resolve(self.rules, r))
                     .find(|r| matches!(r.value, RuleValue::Block(_)))
                 {
-                    return Some(self.block_names(&child, vec![body], false));
+                    return Some(Frame::Names(self.block_names(&child, vec![body], false)));
                 }
                 continue;
             }
@@ -832,19 +1033,16 @@ impl<'r> Checker<'r> {
             EntryMatch::Unmatched => {}
         }
 
-        if self.complete
-            && let Some(&category) = parent
-                .categories
-                .iter()
-                .find(|c| matches!(**c, "trigger" | "effect"))
+        if let Some(&category) = parent
+            .categories
+            .iter()
+            .find(|c| matches!(**c, "trigger" | "effect"))
         {
-            if crate::scope::parse(&self.rules.scopes, &folded).is_none() {
+            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &folded) {
+                let block = entry.value().and_then(plain::block)?;
+                return self.scope_block(category, &steps, block.syntax(), span);
+            } else if self.complete {
                 self.scripted_call(category, &name, key.syntax());
-            } else if let Some(clause) =
-                self.rules.single_aliases.get(&format!("{category}_clause"))
-                && let Some(block) = entry.value().and_then(plain::block)
-            {
-                return Some(self.block_names(block.syntax(), vec![clause], false));
             }
         } else if !parent.open && !inline_subtype_field(&parent.node, parent.rule.children(), &name)
         {
@@ -898,7 +1096,7 @@ impl<'r> Checker<'r> {
             .chain(computed)
             .map(|rule| resolve(self.rules, rule))
             .collect();
-        Some(self.block_names(block.syntax(), rules, true))
+        Some(Frame::Names(self.block_names(block.syntax(), rules, true)))
     }
 
     // Record possible occurrences for minimum counts here. Only a definite

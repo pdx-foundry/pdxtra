@@ -671,6 +671,7 @@ impl<'a> Expander<'a> {
                     severity: Severity::Error,
                     location: site,
                     arguments: vec![],
+                    scope_source: None,
                     related: vec![root.template.original(call.clone())],
                 });
                 continue;
@@ -722,6 +723,7 @@ pub(crate) fn group(diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
                 diagnostic.code,
                 diagnostic.severity,
                 diagnostic.arguments.clone(),
+                diagnostic.scope_source.clone(),
             );
             match groups.entry(key) {
                 Entry::Vacant(slot) => {

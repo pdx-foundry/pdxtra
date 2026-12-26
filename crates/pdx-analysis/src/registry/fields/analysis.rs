@@ -153,6 +153,7 @@ fn check_bodies(
             let mut names = Vec::new();
             for item in items {
                 let checker = Checker {
+                    scope: Default::default(),
                     item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
@@ -167,7 +168,7 @@ fn check_bodies(
                     complete,
                     default,
                 };
-                checker.check_item(bodies, &mut diagnostics);
+                checker.check_item(&rules.kinds[kind], bodies, &mut diagnostics);
             }
             push_group(&mut checked.diagnostics, kind, id, diagnostics);
             push_group(&mut checked.names, kind, id, names);

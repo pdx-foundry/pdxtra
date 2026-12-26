@@ -1,0 +1,12 @@
+country_event: event = {
+    id = probe.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        set_country_flag = probe_seen
+        capital_scope = {
+            set_planet_flag = probe_seen
+            owner = { set_country_flag = probe_seen }
+        }
+    }
+}

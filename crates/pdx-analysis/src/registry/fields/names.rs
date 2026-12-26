@@ -124,6 +124,7 @@ impl Occurrence {
             code: Code::UnknownReference,
             severity: self.severity,
             arguments,
+            scope_source: None,
             related,
         })
     }

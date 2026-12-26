@@ -635,3 +635,26 @@ fn a_second_copy_of_a_field_from_another_file_gives_a_warning() {
         assert_eq!(found, expected, "{body}");
     }
 }
+
+#[test]
+fn inline_scope_errors_keep_the_supplying_rule_for_each_call() {
+    let db = Database::default();
+    let source = r#"country_event = {
+        id = test.1 is_triggered_only = yes hide_window = yes
+        immediate = {
+            inline_script = jobs/researcher_add
+            capital_scope = { owner = { inline_script = jobs/researcher_add } }
+        }
+    }"#;
+    let p = project(
+        &db,
+        &[
+            ("events/test.txt", source),
+            (SCRIPT, "set_planet_flag = test"),
+        ],
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors.iter().all(|d| d.code == Code::ScopeMismatch));
+    assert_ne!(errors[0].scope_source, errors[1].scope_source);
+}

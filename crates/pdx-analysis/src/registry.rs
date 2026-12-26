@@ -363,6 +363,7 @@ fn augmented_kind<'a>(
                     .map(Argument::SuggestedKind)
                     .into_iter()
                     .collect(),
+                scope_source: None,
                 related: vec![],
             });
 
@@ -382,6 +383,7 @@ fn augmented_kind<'a>(
                     .map_or(node, |key| key.syntax()),
             ),
             arguments: vec![],
+            scope_source: None,
             related: vec![],
         });
 

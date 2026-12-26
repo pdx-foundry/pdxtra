@@ -10,6 +10,7 @@ pub struct Scope {
 
 #[derive(Debug)]
 pub struct Link {
+    pub source: crate::RuleSource,
     pub input_scopes: Vec<String>,
     pub output_scope: Option<String>,
     pub prefix: Option<String>,
@@ -69,6 +70,7 @@ impl ScopeTables {
                     }
                     _ => {
                         let link = Link {
+                            source: entry.into(),
                             input_scopes: list("input_scopes"),
                             output_scope: scalar("output_scope"),
                             prefix: scalar("prefix"),
