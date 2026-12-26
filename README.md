@@ -137,10 +137,13 @@ checked mods. For each input it reports how many files match at least one
 registry kind or supply global variables, how many match neither, and how many
 definitions it found per kind. `Events with known FROM` counts distinct local
 event IDs whose first `FROM` has a known type at every visible call. The checker
-uses on-action declarations and event effects in the current project. A missing
-caller or an unknown input leaves that slot unchecked. It checks commands against
-each possible caller type. On-actions also check the event kinds in `events` and
-`random_events`, including events supplied by libraries.
+uses on-action declarations and event effects in the current project. A call
+from another event passes that event's `ROOT` as `FROM` and shifts its existing
+`FROM` slots one step. Other effect calls pass `THIS`. Explicit `scopes` entries
+override the corresponding slots. A missing caller or an unknown input leaves
+that slot unchecked. The checker tests commands against each possible caller
+type. On-actions also check the event kinds in `events` and `random_events`,
+including events supplied by libraries.
 
 The report also counts distinct local members of each complex enum
 after inline script expansion. The checker skips asset directories and checks

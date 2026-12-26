@@ -170,7 +170,14 @@ impl Checker<'_> {
         let Some(block) = entry.value().and_then(plain::block) else {
             return;
         };
-        let mut from = vec![self.scope.this.clone()];
+        // Stellaris 4.6.2 script_documentation/scopes.log defines FROM
+        // as the previous event's ROOT, even inside a scope change.
+        let first = if self.caller.is_some() {
+            &self.scope.root
+        } else {
+            &self.scope.this
+        };
+        let mut from = vec![first.clone()];
         from.extend(self.scope.from.iter().take(DEPTH - 1).cloned());
         let mut target = None;
         for field in block.entries() {

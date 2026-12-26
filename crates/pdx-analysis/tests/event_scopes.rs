@@ -114,7 +114,7 @@ fn caller_edits_recheck_all_types_and_unknown_callers_suppress_only_from() {
 }
 
 #[test]
-fn from_slots_shift_independently_and_nested_calls_use_the_current_scope() {
+fn nested_event_calls_pass_the_callers_root_and_shift_the_other_slots() {
     let db = Database::default();
     let source = r#"
         country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
@@ -122,7 +122,7 @@ fn from_slots_shift_independently_and_nested_calls_use_the_current_scope() {
         }
         colony_event = { id = probe.2 hide_window = yes is_triggered_only = yes
             immediate = {
-                from = { set_country_flag = a }
+                from = { set_country_flag = a set_planet_flag = wrong }
                 fromfrom = { set_country_flag = b }
                 from.from.from = { set_country_flag = c }
                 fromfromfromfrom = { set_country_flag = d }
@@ -146,8 +146,12 @@ fn from_slots_shift_independently_and_nested_calls_use_the_current_scope() {
     );
     let errors = diagnostics(&db, p);
     assert_eq!(known_event_from_count(&db, p), 3, "{errors:?}");
-    assert_eq!(errors.len(), 4, "{errors:?}");
-    for (error, ty) in errors.iter().zip(["colony", "planet", "colony", "planet"]) {
+    assert_eq!(errors.len(), 5, "{errors:?}");
+    assert_eq!(&source[errors[0].location.range.clone()], "set_planet_flag");
+    for (error, ty) in errors
+        .iter()
+        .zip(["country", "planet", "colony", "colony", "planet"])
+    {
         assert_eq!(error.code, Code::ScopeMismatch);
         assert_eq!(
             error.arguments.last(),
@@ -167,7 +171,10 @@ fn recursive_forwarding_needs_an_external_input() {
             immediate = { from = { set_country_flag = a } }
         }
         ship_event = { id = probe.3 hide_window = yes is_triggered_only = yes
-            immediate = { from = { ship_event = { id = probe.3 } ship_event = { id = probe.2 } } }
+            immediate = { from = {
+                ship_event = { id = probe.3 scopes = { from = this } }
+                ship_event = { id = probe.2 scopes = { from = this } }
+            } }
         }
     "#;
     let file = events(&db, source);
@@ -195,7 +202,7 @@ fn a_link_only_passes_its_output_to_reachable_callers() {
         ship_event = { id = probe.2 hide_window = yes is_triggered_only = yes
             immediate = { from.capital_scope = {
                 set_country_flag = a
-                colony_event = { id = probe.3 }
+                colony_event = { id = probe.3 scopes = { from = this } }
             } }
         }
         colony_event = { id = probe.3 hide_window = yes is_triggered_only = yes
@@ -223,4 +230,27 @@ fn a_link_only_passes_its_output_to_reachable_callers() {
             Some(&Argument::ScopeType(ty.into()))
         );
     }
+}
+
+#[test]
+fn a_decision_still_passes_the_current_scope() {
+    let db = Database::default();
+    let decision = File::new(
+        &db,
+        "common/decisions/test.txt".into(),
+        "probe = { effect = { owner = { country_event = { id = probe.1 } } } }".into(),
+    );
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_country_flag = ok set_planet_flag = wrong } }
+        }
+    "#;
+    let p = project(&db, vec![decision, events(&db, source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(&source[errors[0].location.range.clone()], "set_planet_flag");
+    assert_eq!(
+        errors[0].arguments.last(),
+        Some(&Argument::ScopeType("country".into()))
+    );
 }

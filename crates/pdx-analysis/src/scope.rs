@@ -98,7 +98,7 @@ pub fn resolve(
 #[derive(Clone, Default)]
 pub(crate) struct Context {
     pub this: Slot,
-    root: Slot,
+    pub root: Slot,
     pub from: Vec<Slot>,
     prev: Vec<Slot>,
 }
