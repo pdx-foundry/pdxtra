@@ -468,3 +468,25 @@ fn dependency_saves_contribute_to_scope_agreement_and_vanilla_counts() {
     assert!(diagnostics(&db, p).is_empty());
     assert!(facts(&db, p).event_targets.is_empty());
 }
+
+#[test]
+fn script_value_arguments_are_reads_but_log_text_is_not() {
+    let mut db = Database::default();
+    let source = r#"a: scripted_effect = {
+        log = "event_target:missing"
+        save_event_target_as = tested
+        random = { chance = value:roll|SCOPE|event_target:tested| }
+    }"#;
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    assert!(
+        !diagnostics(&db, p)
+            .iter()
+            .any(|d| d.arguments.contains(&ExpectedKind("event_target".into())))
+    );
+    assert!(
+        resolved_references(&db, p)
+            .iter()
+            .any(|r| r.expected == "event_target" && r.id == "tested")
+    );
+}

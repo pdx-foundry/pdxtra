@@ -273,6 +273,7 @@ struct Alternatives<'a> {
 }
 
 struct Alternative {
+    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
     score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
@@ -515,6 +516,8 @@ impl<'r> Checker<'r> {
                 }
                 let problems = self.out.split_off(choices.problem_start);
                 let names = self.names.split_off(choices.name_start);
+                let start = usize::from(choices.entry.syntax().text_range().start());
+                let save_scopes = self.save_scopes.split_off(&(start + 1));
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
                 let script = self
                     .script
@@ -539,6 +542,7 @@ impl<'r> Checker<'r> {
                 if choices.best.as_ref().is_none_or(|best| score < best.score) {
                     choices.best = Some(Alternative {
                         score,
+                        save_scopes,
                         problems,
                         calls,
                         script,
@@ -563,6 +567,7 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            self.save_scopes.extend(best.save_scopes);
             if let Some(script) = &mut self.script {
                 script.observations.extend(best.script);
             }

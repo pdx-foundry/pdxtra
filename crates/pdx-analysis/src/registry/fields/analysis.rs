@@ -154,7 +154,20 @@ fn file_event_scopes(
 pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::SavedTargets {
     let mut saves = crate::SavedTargets::new();
     for &file in project.files(db) {
-        for (name, entries) in &file_fields(db, project, file, true).saves {
+        let first = file_fields(db, project, file, true);
+        if first.saves.is_empty() {
+            continue;
+        }
+        // Resolve incoming event slots before target types, without depending on target reads.
+        let events = file_event_scopes(db, project, file, true);
+        let resolved;
+        let fields = if events.is_empty() {
+            first
+        } else {
+            resolved = check_bodies(db, project, file, true, None, None, Some((events, None)));
+            &resolved
+        };
+        for (name, entries) in &fields.saves {
             saves
                 .entry(name.clone())
                 .or_default()
@@ -229,7 +242,10 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
         complete,
         None,
         None,
-        Some(file_event_scopes(db, project, file, complete)),
+        Some((
+            file_event_scopes(db, project, file, complete),
+            Some(target_types(db, project)),
+        )),
     )
 }
 
@@ -240,9 +256,9 @@ fn check_bodies(
     complete: bool,
     mut sites: Option<&mut Vec<ResolvedReference>>,
     mut scopes: Option<&mut Vec<ScopeSite>>,
-    inferred: Option<&events::Chains>,
+    inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
-    let targets = inferred.map(|_| target_types(db, project));
+    let targets = inferred.and_then(|(_, targets)| targets);
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
     let check = match (complete, sites.as_deref_mut()) {
@@ -333,7 +349,7 @@ fn check_bodies(
         for (id, items) in ids {
             let caller = (kind == "event").then_some(id.as_str());
             let (from, mut calls) = match inferred {
-                Some(scopes) => (
+                Some((scopes, _)) => (
                     caller
                         .and_then(|id| scopes.get(id))
                         .map_or(&[][..], Vec::as_slice),
@@ -577,7 +593,10 @@ pub(crate) fn mutation_sites(
             complete,
             Some(&mut sites),
             None,
-            Some(event_scopes(db, project, complete)),
+            Some((
+                event_scopes(db, project, complete),
+                Some(target_types(db, project)),
+            )),
         );
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
@@ -616,7 +635,10 @@ pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
             project.checks_references(db),
             None,
             Some(&mut scopes),
-            Some(event_scopes(db, project, project.checks_references(db))),
+            Some((
+                event_scopes(db, project, project.checks_references(db)),
+                Some(target_types(db, project)),
+            )),
         );
     }
     scopes

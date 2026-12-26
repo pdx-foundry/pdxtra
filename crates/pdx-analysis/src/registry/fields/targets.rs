@@ -32,6 +32,14 @@ impl Checker<'_> {
             {
                 self.collect_save(&node, global);
             } else if text.contains(':') {
+                if node.kind() == Kind::Scalar
+                    && node.prev_sibling().is_some_and(|key| {
+                        key.kind() == Kind::Key
+                            && super::plain::text(&key).eq_ignore_ascii_case("log")
+                    })
+                {
+                    continue;
+                }
                 let start =
                     usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
                 self.collect_reads(text, start);
@@ -59,7 +67,7 @@ impl Checker<'_> {
     }
 
     fn collect_reads(&mut self, text: &str, mut pos: usize) {
-        for part in text.split(['.', '@']) {
+        for part in text.split(['.', '@', '|']) {
             let step = part.trim_end_matches('?');
             let mut prefix = step;
             while let Some((_, tail)) = prefix.split_once(':') {
