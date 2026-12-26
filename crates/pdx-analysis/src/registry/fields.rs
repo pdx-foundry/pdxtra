@@ -9,7 +9,7 @@ mod values;
 use super::{Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
-use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
+use pdxscript::script::syntax::{Entry, Kind, Script, SyntaxNode};
 use std::collections::BTreeMap;
 
 fn level(name: &str) -> Option<Severity> {
@@ -61,6 +61,11 @@ struct Field<'a> {
     rule: &'a Rule,
     alternatives: Vec<&'a Rule>,
     possible: usize,
+    seen: Occurrences,
+}
+
+#[derive(Clone, Default)]
+struct Occurrences {
     count: usize,
     first: Span,
     previous: Span,
@@ -80,9 +85,7 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
                 rule,
                 alternatives: vec![rule],
                 possible: 0,
-                count: 0,
-                first: 0..0,
-                previous: 0..0,
+                seen: Occurrences::default(),
             });
         }
     }
@@ -116,8 +119,8 @@ pub(super) fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
     index
 }
 
-// Only chains that consume no syntax can cycle. Block recursion descends
-// into a child entry, so it starts a fresh chain.
+// Only chains that consume no syntax can cycle. Each child entry starts
+// a fresh chain.
 fn resolve<'a>(rules: &'a Rules, mut rule: &'a Rule) -> &'a Rule {
     for _ in 0..rules.single_aliases.len() {
         let RuleValue::Scalar(Expression::SingleAliasRight(name)) = &rule.value else {
@@ -165,6 +168,62 @@ struct Checker<'a> {
 }
 
 type Span = std::ops::Range<usize>;
+
+// Each frame resumes after its child has finished. Keep the cursor and
+// counts for each open block, independent of the thread stack.
+enum Frame<'a> {
+    Block(Block<'a>),
+    Alternatives(Alternatives<'a>),
+    Names(NameCollection<'a>),
+}
+
+struct Block<'a> {
+    node: SyntaxNode,
+    children: rowan::SyntaxNodeChildren<Script>,
+    rule: &'a Rule,
+    owner: Span,
+    fields: Vec<Field<'a>>,
+    categories: Vec<&'a str>,
+    bare: Vec<&'a Rule>,
+    open: bool,
+    dynamic: bool,
+}
+
+enum EntryMatch<'a> {
+    Field {
+        index: usize,
+        aliases: Vec<&'a Rule>,
+    },
+    Forms(Vec<&'a Rule>),
+    Ambiguous,
+    Unmatched,
+}
+
+struct NameCollection<'a> {
+    node: SyntaxNode,
+    rules: std::vec::IntoIter<&'a Rule>,
+    problem_start: usize,
+    setters_from: Option<usize>,
+    sites: Option<&'a mut Vec<crate::ResolvedReference>>,
+}
+
+struct Alternatives<'a> {
+    entry: Entry,
+    forms: Vec<&'a Rule>,
+    occurrence: Option<Occurrences>,
+    next: usize,
+    problem_start: usize,
+    name_start: usize,
+    site_start: usize,
+    best: Option<Alternative>,
+}
+
+struct Alternative {
+    score: (usize, usize),
+    problems: Vec<Problem>,
+    names: Vec<names::Occurrence>,
+    sites: Option<Vec<crate::ResolvedReference>>,
+}
 
 impl<'r> Checker<'r> {
     fn severity(&self, rule: &Rule, soft: bool) -> Severity {
@@ -283,16 +342,12 @@ impl<'r> Checker<'r> {
         (indices, forms)
     }
 
-    // Try each alternative in isolation. Prefer a valid block, then the
-    // fewest errors and warnings, with declaration order breaking ties.
     fn check_forms(
         &mut self,
-        mut forms: Vec<&Rule>,
-        occurrence: Option<&Field>,
-        entry: &Entry,
-        span: Span,
-        name: &str,
-    ) {
+        entry: Entry,
+        mut forms: Vec<&'r Rule>,
+        occurrence: Option<&Occurrences>,
+    ) -> Option<Frame<'r>> {
         let first = forms[0];
         if let Some(op) = entry.operator()
             && matches!(op.syntax().text(), ">" | "<" | ">=" | "<=" | "!=")
@@ -312,7 +367,7 @@ impl<'r> Checker<'r> {
                     vec![Argument::ExpectedForm("=".into())],
                     vec![],
                 );
-                return;
+                return None;
             }
         }
         if let Some(value) = entry.value() {
@@ -328,74 +383,121 @@ impl<'r> Checker<'r> {
                 forms = matching;
             }
         }
-        let start = self.out.len();
-        let name_start = self.names.len();
-        let site_start = self.sites.as_ref().map_or(0, |s| s.len());
-        let mut best = None;
-        for rule in &forms {
-            if let Some(field) = occurrence
-                && rule.cardinality.max.is_some_and(|max| field.count > max)
+        if forms.len() == 1 {
+            return self
+                .check_form(&entry, forms[0], &forms, occurrence)
+                .map(Frame::Block);
+        }
+        Some(Frame::Alternatives(Alternatives {
+            entry,
+            forms,
+            occurrence: occurrence.cloned(),
+            next: 0,
+            problem_start: self.out.len(),
+            name_start: self.names.len(),
+            site_start: self.sites.as_ref().map_or(0, |s| s.len()),
+            best: None,
+        }))
+    }
+
+    fn check_form(
+        &mut self,
+        entry: &Entry,
+        rule: &'r Rule,
+        forms: &[&Rule],
+        occurrence: Option<&Occurrences>,
+    ) -> Option<Block<'r>> {
+        if let Some(field) = occurrence
+            && rule.cardinality.max.is_some_and(|max| field.count > max)
+            && let Some(key) = entry.key()
+        {
+            let span: Span = key.syntax().text_range().into();
+            let mut severity = self.severity(rule, rule.cardinality.soft_max);
+            let mut related =
+                (field.count > 1).then(|| self.item.origin_at(field.first.clone()).source);
+            if rule.cardinality.max == Some(1)
+                && let Some(replaced) = self.replaced_from_another_file(field, &span)
             {
-                let mut severity = self.severity(rule, rule.cardinality.soft_max);
-                let mut related =
-                    (field.count > 1).then(|| self.item.origin_at(field.first.clone()).source);
-                if rule.cardinality.max == Some(1)
-                    && let Some(replaced) = self.replaced_from_another_file(field, &span)
-                {
-                    severity = severity.at_most_warning();
-                    related = Some(replaced);
+                severity = severity.at_most_warning();
+                related = Some(replaced);
+            }
+            self.report(
+                span,
+                if rule.cardinality.max == Some(0) {
+                    Code::ForbiddenField
+                } else {
+                    Code::DuplicateField
+                },
+                severity,
+                vec![Argument::FieldName(plain::text(key.syntax()))],
+                related.into_iter().collect(),
+            );
+        }
+        if self.complete {
+            self.entry_references(entry, rule, forms);
+        }
+        let rule = resolve(self.rules, rule);
+        if matches!(rule.value, RuleValue::Block(_)) {
+            return self.entry_block(entry, rule);
+        }
+        None
+    }
+
+    // Score a form only after all its children have been checked. Prefer a
+    // valid form, then fewer errors and problems, keeping the first on ties.
+    fn next_alternative(&mut self, choices: &mut Alternatives<'r>) -> Option<Block<'r>> {
+        loop {
+            if choices.next > 0 {
+                if self.out.len() == choices.problem_start {
+                    return None;
                 }
-                self.report(
-                    span.clone(),
-                    if rule.cardinality.max == Some(0) {
-                        Code::ForbiddenField
-                    } else {
-                        Code::DuplicateField
-                    },
-                    severity,
-                    vec![Argument::FieldName(name.into())],
-                    related.into_iter().collect(),
-                );
-            }
-            if self.complete {
-                self.entry_references(entry, rule, &forms);
-            }
-            let rule = resolve(self.rules, rule);
-            if matches!(rule.value, RuleValue::Block(_)) {
-                self.entry(entry, rule);
-            }
-            if forms.len() == 1 || self.out.len() == start {
-                return;
-            }
-            let diagnostics = self.out.split_off(start);
-            let names = self.names.split_off(name_start);
-            let sites = self.sites.as_mut().map(|s| s.split_off(site_start));
-            let score = (
-                diagnostics
+                let problems = self.out.split_off(choices.problem_start);
+                let names = self.names.split_off(choices.name_start);
+                let sites = self.sites.as_mut().map(|s| s.split_off(choices.site_start));
+                let errors = problems
                     .iter()
                     .filter(|d| d.severity == Severity::Error)
-                    .count(),
-                diagnostics.len(),
-            );
-            if best
-                .as_ref()
-                .is_none_or(|(previous, _, _, _)| score < *previous)
-            {
-                best = Some((score, diagnostics, sites, names));
+                    .count();
+                let score = (errors, problems.len());
+                if choices.best.as_ref().is_none_or(|best| score < best.score) {
+                    choices.best = Some(Alternative {
+                        score,
+                        problems,
+                        names,
+                        sites,
+                    });
+                }
+            }
+            let Some(&rule) = choices.forms.get(choices.next) else {
+                break;
+            };
+            choices.next += 1;
+            if let Some(block) = self.check_form(
+                &choices.entry,
+                rule,
+                &choices.forms,
+                choices.occurrence.as_ref(),
+            ) {
+                return Some(block);
             }
         }
-        if let Some((_, diagnostics, sites, names)) = best {
-            self.names.extend(names);
-            if let (Some(out), Some(sites)) = (&mut self.sites, sites) {
+        if let Some(best) = choices.best.take() {
+            self.names.extend(best.names);
+            if let (Some(out), Some(sites)) = (&mut self.sites, best.sites) {
                 out.extend(sites);
             }
-            self.out.extend(diagnostics);
+            self.out.extend(best.problems);
         }
+        None
     }
 
     // An item comes from one file. Only an inline script can add a copy of a
     // field that another file wrote.
-    fn replaced_from_another_file(&self, field: &Field, span: &Span) -> Option<crate::Location> {
+    fn replaced_from_another_file(
+        &self,
+        field: &Occurrences,
+        span: &Span,
+    ) -> Option<crate::Location> {
         if field.count < 2 {
             return None;
         }
@@ -446,16 +548,18 @@ impl<'r> Checker<'r> {
         });
     }
 
-    fn check_item(mut self, bodies: &[Rule], out: &mut Vec<Diagnostic>) {
+    fn check_item(mut self, bodies: &'r [Rule], out: &mut Vec<Diagnostic>) {
         let node = self.item.syntax();
         for body in bodies {
             if !matches!(body.value, RuleValue::Block(_)) {
                 continue;
             }
-            if let Some(entry) = Entry::cast(node.clone()) {
-                self.entry(&entry, body);
-            } else {
-                self.block(&node, body, 0..0);
+            let root = match Entry::cast(node.clone()) {
+                Some(entry) => self.entry_block(&entry, body),
+                None => Some(self.block(&node, body, 0..0)),
+            };
+            if let Some(root) = root {
+                self.check_block(root);
             }
         }
         if self.sites.is_some() {
@@ -494,22 +598,33 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn entry(&mut self, entry: &Entry, rule: &Rule) {
-        if let Some(block) = entry.value().and_then(plain::block)
-            && let Some(key) = entry.key()
-        {
-            self.block(block.syntax(), rule, key.syntax().text_range().into());
+    fn check_block(&mut self, root: Block<'r>) {
+        let mut stack = vec![Frame::Block(root)];
+        while let Some(frame) = stack.last_mut() {
+            let next = match frame {
+                Frame::Block(block) => self.next_child(block),
+                Frame::Alternatives(choices) => self.next_alternative(choices).map(Frame::Block),
+                Frame::Names(names) => self.next_name_block(names).map(Frame::Block),
+            };
+            if let Some(next) = next {
+                stack.push(next);
+            } else {
+                stack.pop();
+            }
         }
     }
 
-    fn block_fields<'a>(
+    fn entry_block(&self, entry: &Entry, rule: &'r Rule) -> Option<Block<'r>> {
+        let block = entry.value().and_then(plain::block)?;
+        let key = entry.key()?;
+        Some(self.block(block.syntax(), rule, key.syntax().text_range().into()))
+    }
+
+    fn block_fields(
         &self,
-        rule: &'a Rule,
-        mut rules: Vec<&'a Rule>,
-    ) -> (Vec<Field<'a>>, Vec<&'a str>, Vec<&'a Rule>)
-    where
-        'r: 'a,
-    {
+        rule: &'r Rule,
+        mut rules: Vec<&'r Rule>,
+    ) -> (Vec<Field<'r>>, Vec<&'r str>, Vec<&'r Rule>) {
         // Shared fields participate in the same counts and alias lookup.
         for option in &rule.options {
             if let RuleOption::Inject(path) = option
@@ -546,27 +661,41 @@ impl<'r> Checker<'r> {
         (fields(rules), categories, bare)
     }
 
-    // Scope links and anonymous blocks do not yet participate in general
-    // validation. Follow their rules for name collection only.
-    fn block_names(&mut self, node: &SyntaxNode, rule: &Rule) {
-        let start = self.out.len();
-        let sites = self.sites.take();
-        self.block(node, rule, node.text_range().into());
-        self.sites = sites;
-        self.out.truncate(start);
+    // Scope links and anonymous blocks contribute names only. In a parameter
+    // block, a literal setter can define a name but a read may never run.
+    fn block_names(
+        &mut self,
+        node: &SyntaxNode,
+        rules: Vec<&'r Rule>,
+        setters_only: bool,
+    ) -> Frame<'r> {
+        Frame::Names(NameCollection {
+            node: node.clone(),
+            rules: rules.into_iter(),
+            problem_start: self.out.len(),
+            setters_from: setters_only.then_some(self.names.len()),
+            sites: self.sites.take(),
+        })
     }
 
-    // A parameter decides whether or where this code runs. A literal setter in
-    // it can still define a name, but a read in it may never be reached.
-    fn block_setters(&mut self, node: &SyntaxNode, rule: &Rule) {
-        let start = self.names.len();
-        self.block_names(node, rule);
-        let mut names = self.names.split_off(start);
-        names.retain(|name| name.write);
-        self.names.append(&mut names);
+    fn next_name_block(&mut self, collection: &mut NameCollection<'r>) -> Option<Block<'r>> {
+        // Discard each rule's temporary results before trying another body.
+        self.out.truncate(collection.problem_start);
+        if let Some(start) = &mut collection.setters_from {
+            let mut names = self.names.split_off(*start);
+            names.retain(|name| name.write);
+            self.names.append(&mut names);
+            *start = self.names.len();
+        }
+        if let Some(rule) = collection.rules.next() {
+            let node = &collection.node;
+            return Some(self.block(node, rule, node.text_range().into()));
+        }
+        self.sites = collection.sites.take();
+        None
     }
 
-    fn block(&mut self, node: &SyntaxNode, rule: &Rule, owner: Span) {
+    fn block(&self, node: &SyntaxNode, rule: &'r Rule, owner: Span) -> Block<'r> {
         let children = rule.children();
         let mut rules = self.item.applicable_rules(children);
         // For an empty definition, report unconditional requirements
@@ -583,7 +712,7 @@ impl<'r> Checker<'r> {
                 .filter(|r| !matches!(r.key, Some(Expression::Subtype(_))))
                 .collect();
         }
-        let (mut fields, categories, bare) = self.block_fields(rule, rules);
+        let (fields, categories, bare) = self.block_fields(rule, rules);
         let open = categories.iter().any(|category| {
             matches!(*category, "trigger" | "effect")
                 || self
@@ -591,33 +720,46 @@ impl<'r> Checker<'r> {
                     .get(category)
                     .is_some_and(|a| !a.computed.is_empty())
         });
-        let mut dynamic = false;
-        let mut children_iter = node.children();
-        while let Some(child) = children_iter.next() {
+        Block {
+            node: node.clone(),
+            children: node.children(),
+            rule,
+            owner,
+            fields,
+            categories,
+            bare,
+            open,
+            dynamic: false,
+        }
+    }
+
+    fn next_child(&mut self, block: &mut Block<'r>) -> Option<Frame<'r>> {
+        while let Some(child) = block.children.next() {
             if matches!(child.kind(), Kind::Region | Kind::RawRegion) {
-                dynamic = true;
+                block.dynamic = true;
                 if self.complete && child.kind() == Kind::Region {
-                    self.block_setters(&child, rule);
+                    return Some(self.block_names(&child, vec![block.rule], true));
                 }
                 continue;
             }
             if self.complete && child.kind() == Kind::Block {
-                if let Some(body) = bare
+                if let Some(body) = block
+                    .bare
                     .iter()
                     .map(|r| resolve(self.rules, r))
                     .find(|r| matches!(r.value, RuleValue::Block(_)))
                 {
-                    self.block_names(&child, body);
+                    return Some(self.block_names(&child, vec![body], false));
                 }
                 continue;
             }
             if child.kind() == Kind::Scalar {
                 if has_parameterized_operator(&child) {
                     // The operator and operand belong to this field, not the bare list.
-                    children_iter.next();
-                    children_iter.next();
+                    block.children.next();
+                    block.children.next();
                     let name = plain::text(&child);
-                    for field in &mut fields {
+                    for field in &mut block.fields {
                         if field
                             .rule
                             .literal_key()
@@ -626,165 +768,23 @@ impl<'r> Checker<'r> {
                             field.possible += 1;
                         }
                     }
-                } else if !bare.is_empty() {
-                    self.bare_value(&bare, &child);
+                } else if !block.bare.is_empty() {
+                    self.bare_value(&block.bare, &child);
                 }
                 continue;
             }
-            let Some(entry) = Entry::cast(child) else {
-                continue;
-            };
-            let Some(key) = entry.key() else { continue };
-            let name = plain::text(key.syntax());
-            let span: Span = key.syntax().text_range().into();
-            if name == "inline_script" {
-                if let Some(forms) = self.rules.macros.get(&name) {
-                    self.check_forms(forms.iter().collect(), None, &entry, span, &name);
-                }
-                dynamic = true;
-                continue;
-            }
-            if name.starts_with('@') {
-                continue;
-            }
-            if let Some((prefix, tail)) = name.split_once('$')
-                && let Some((_, suffix)) = tail.rsplit_once('$')
+            if let Some(entry) = Entry::cast(child)
+                && let Some(next) = self.check_entry(block, entry)
             {
-                // Expansion can supply one occurrence, but fixed text still
-                // rules out unrelated literal fields.
-                let prefix = prefix.to_ascii_lowercase();
-                let suffix = suffix.to_ascii_lowercase();
-                for field in &mut fields {
-                    if field.rule.literal_key().is_none_or(|key| {
-                        let key = key.to_ascii_lowercase();
-                        key.strip_prefix(&prefix)
-                            .is_some_and(|rest| rest.ends_with(&suffix))
-                    }) {
-                        field.possible += 1;
-                    }
-                }
-                if self.complete
-                    && let Some(block) = entry.value().and_then(plain::block)
-                {
-                    let clause = categories
-                        .contains(&"effect")
-                        .then(|| self.rules.single_aliases.get("effect_clause"))
-                        .flatten();
-                    let computed = fields
-                        .iter()
-                        .filter(|field| field.rule.literal_key().is_none())
-                        .flat_map(|field| field.alternatives.iter().copied());
-                    for rule in clause.into_iter().chain(computed) {
-                        self.block_setters(block.syntax(), resolve(self.rules, rule));
-                    }
-                }
-                continue;
+                return Some(next);
             }
-            let folded = name.to_ascii_lowercase();
-            let mut exact: Vec<_> = categories
-                .iter()
-                .filter_map(|category| self.aliases.get(category)?.literal.get(&folded))
-                .flatten()
-                .copied()
-                .collect();
-            let literal = fields.iter().position(|f| {
-                f.rule
-                    .literal_key()
-                    .is_some_and(|literal| literal.eq_ignore_ascii_case(&name))
-            });
-            let index = if literal.is_some() {
-                literal
-            } else if !exact.is_empty() {
-                // An exact alias can also satisfy a required enum field,
-                // e.g. modifier_rule:base and enum[weight_or_base].
-                for field in &mut fields {
-                    if self.computed(field.rule.key.as_ref().unwrap(), &name)
-                        == Some(KeyMatch::Known)
-                    {
-                        field.possible += 1;
-                    }
-                }
-                self.check_forms(exact, None, &entry, span, &name);
-                continue;
-            } else {
-                let (indices, mut forms) = self.candidates(&fields, &categories, &name);
-                if !forms.is_empty() {
-                    // A tied field may satisfy its minimum but the alias
-                    // could own this occurrence, so its maximum is uncertain.
-                    for i in indices {
-                        fields[i].possible += 1;
-                        forms.extend_from_slice(&fields[i].alternatives);
-                    }
-                    self.check_forms(forms, None, &entry, span, &name);
-                    continue;
-                }
-                match indices.as_slice() {
-                    [] => None,
-                    [i] => Some(*i),
-                    ambiguous => {
-                        for &i in ambiguous {
-                            fields[i].possible += 1;
-                        }
-                        if self.complete
-                            && ambiguous
-                                .iter()
-                                .any(|&i| self.reference_key(fields[i].rule.key.as_ref().unwrap()))
-                        {
-                            let forms = ambiguous
-                                .iter()
-                                .flat_map(|&i| fields[i].alternatives.iter().copied())
-                                .collect();
-                            self.check_forms(forms, None, &entry, span, &name);
-                        }
-                        continue;
-                    }
-                }
-            };
-            let Some(i) = index else {
-                if self.complete
-                    && let Some(&category) = categories
-                        .iter()
-                        .find(|c| matches!(**c, "trigger" | "effect"))
-                {
-                    if crate::scope::parse(&self.rules.scopes, &folded).is_none() {
-                        self.scripted_call(category, &name, key.syntax());
-                    } else if let Some(clause) =
-                        self.rules.single_aliases.get(&format!("{category}_clause"))
-                        && let Some(block) = entry.value().and_then(plain::block)
-                    {
-                        self.block_names(block.syntax(), clause);
-                    }
-                } else if !open && !inline_subtype_field(node, children, &name) {
-                    self.report(
-                        span,
-                        Code::UnknownField,
-                        self.default,
-                        vec![Argument::FieldName(name)],
-                        vec![],
-                    );
-                }
-                continue;
-            };
-            let field = &mut fields[i];
-            if field.count == 0 {
-                field.first = span.clone();
-            }
-            field.count += 1;
-            exact.extend_from_slice(&field.alternatives);
-            self.check_forms(exact, Some(field), &entry, span.clone(), &name);
-            field.previous = span;
         }
-        if !dynamic {
-            for Field {
-                rule,
-                count,
-                possible,
-                ..
-            } in fields
-            {
-                if count + possible < rule.cardinality.min {
+        if !block.dynamic {
+            for field in &block.fields {
+                let rule = field.rule;
+                if field.seen.count + field.possible < rule.cardinality.min {
                     self.report(
-                        owner.clone(),
+                        block.owner.clone(),
                         Code::MissingField,
                         self.severity(rule, rule.cardinality.soft_min),
                         vec![Argument::FieldName(rule.spelling.clone().unwrap())],
@@ -793,5 +793,167 @@ impl<'r> Checker<'r> {
                 }
             }
         }
+        None
+    }
+
+    fn check_entry(&mut self, parent: &mut Block<'r>, entry: Entry) -> Option<Frame<'r>> {
+        let key = entry.key()?;
+        let name = plain::text(key.syntax());
+        let span: Span = key.syntax().text_range().into();
+        if name == "inline_script" {
+            parent.dynamic = true;
+            let forms = self.rules.macros.get(&name)?;
+            return self.check_forms(entry, forms.iter().collect(), None);
+        }
+        if name.starts_with('@') {
+            return None;
+        }
+        if let Some((prefix, tail)) = name.split_once('$')
+            && let Some((_, suffix)) = tail.rsplit_once('$')
+        {
+            return self.parameterized_entry(parent, &entry, prefix, suffix);
+        }
+
+        let folded = name.to_ascii_lowercase();
+        match self.match_entry(parent, &name, &folded) {
+            EntryMatch::Field { index, mut aliases } => {
+                let field = &mut parent.fields[index];
+                if field.seen.count == 0 {
+                    field.seen.first = span.clone();
+                }
+                field.seen.count += 1;
+                aliases.extend_from_slice(&field.alternatives);
+                let next = self.check_forms(entry, aliases, Some(&field.seen));
+                field.seen.previous = span;
+                return next;
+            }
+            EntryMatch::Forms(forms) => return self.check_forms(entry, forms, None),
+            EntryMatch::Ambiguous => return None,
+            EntryMatch::Unmatched => {}
+        }
+
+        if self.complete
+            && let Some(&category) = parent
+                .categories
+                .iter()
+                .find(|c| matches!(**c, "trigger" | "effect"))
+        {
+            if crate::scope::parse(&self.rules.scopes, &folded).is_none() {
+                self.scripted_call(category, &name, key.syntax());
+            } else if let Some(clause) =
+                self.rules.single_aliases.get(&format!("{category}_clause"))
+                && let Some(block) = entry.value().and_then(plain::block)
+            {
+                return Some(self.block_names(block.syntax(), vec![clause], false));
+            }
+        } else if !parent.open && !inline_subtype_field(&parent.node, parent.rule.children(), &name)
+        {
+            self.report(
+                span,
+                Code::UnknownField,
+                self.default,
+                vec![Argument::FieldName(name)],
+                vec![],
+            );
+        }
+        None
+    }
+
+    fn parameterized_entry(
+        &mut self,
+        parent: &mut Block<'r>,
+        entry: &Entry,
+        prefix: &str,
+        suffix: &str,
+    ) -> Option<Frame<'r>> {
+        // Expansion can supply one occurrence, but fixed text still
+        // rules out unrelated literal fields.
+        let prefix = prefix.to_ascii_lowercase();
+        let suffix = suffix.to_ascii_lowercase();
+        for field in &mut parent.fields {
+            if field.rule.literal_key().is_none_or(|key| {
+                let key = key.to_ascii_lowercase();
+                key.strip_prefix(&prefix)
+                    .is_some_and(|rest| rest.ends_with(&suffix))
+            }) {
+                field.possible += 1;
+            }
+        }
+        if !self.complete {
+            return None;
+        }
+        let block = entry.value().and_then(plain::block)?;
+        let clause = parent
+            .categories
+            .contains(&"effect")
+            .then(|| self.rules.single_aliases.get("effect_clause"))
+            .flatten();
+        let computed = parent
+            .fields
+            .iter()
+            .filter(|field| field.rule.literal_key().is_none())
+            .flat_map(|field| field.alternatives.iter().copied());
+        let rules = clause
+            .into_iter()
+            .chain(computed)
+            .map(|rule| resolve(self.rules, rule))
+            .collect();
+        Some(self.block_names(block.syntax(), rules, true))
+    }
+
+    // Record possible occurrences for minimum counts here. Only a definite
+    // field match lets the caller count the entry toward the maximum.
+    fn match_entry(&self, block: &mut Block<'r>, name: &str, folded: &str) -> EntryMatch<'r> {
+        let fields = &mut block.fields;
+        let aliases: Vec<_> = block
+            .categories
+            .iter()
+            .filter_map(|category| self.aliases.get(category)?.literal.get(folded))
+            .flatten()
+            .copied()
+            .collect();
+        if let Some(index) = fields.iter().position(|f| {
+            f.rule
+                .literal_key()
+                .is_some_and(|literal| literal.eq_ignore_ascii_case(name))
+        }) {
+            return EntryMatch::Field { index, aliases };
+        }
+        if !aliases.is_empty() {
+            // An exact alias can also satisfy a required enum field,
+            // e.g. modifier_rule:base and enum[weight_or_base].
+            for field in fields {
+                if self.computed(field.rule.key.as_ref().unwrap(), name) == Some(KeyMatch::Known) {
+                    field.possible += 1;
+                }
+            }
+            return EntryMatch::Forms(aliases);
+        }
+
+        let (indices, mut forms) = self.candidates(fields, &block.categories, name);
+        if forms.is_empty() {
+            match indices.as_slice() {
+                [] => return EntryMatch::Unmatched,
+                &[index] => return EntryMatch::Field { index, aliases },
+                _ => {}
+            }
+        }
+        // A tied field can satisfy its minimum, but another field or alias
+        // could own the occurrence, so its maximum is uncertain.
+        for &i in &indices {
+            fields[i].possible += 1;
+        }
+        if forms.is_empty()
+            && !(self.complete
+                && indices
+                    .iter()
+                    .any(|&i| self.reference_key(fields[i].rule.key.as_ref().unwrap())))
+        {
+            return EntryMatch::Ambiguous;
+        }
+        for i in indices {
+            forms.extend_from_slice(&fields[i].alternatives);
+        }
+        EntryMatch::Forms(forms)
     }
 }
