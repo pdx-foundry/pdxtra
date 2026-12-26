@@ -56,8 +56,23 @@ enum Defect {
     Rule,
     #[serde(rename = "tool-defect")]
     Tool,
+    #[serde(rename = "other-mod")]
+    OtherMod,
     #[serde(rename = "unresolved")]
     Unresolved,
+}
+
+fn is_linear_issue(link: &str) -> bool {
+    link.strip_prefix("https://linear.app/")
+        .and_then(|path| path.split_once("/issue/"))
+        .is_some_and(|(workspace, issue)| {
+            !workspace.is_empty() && issue.starts_with(char::is_alphanumeric)
+        })
+}
+
+fn is_workshop_page(link: &str) -> bool {
+    link.strip_prefix("https://steamcommunity.com/sharedfiles/filedetails/?id=")
+        .is_some_and(|id| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
 }
 
 #[derive(Default)]
@@ -423,15 +438,16 @@ pub fn check(
             None => Some("unexpected"),
             Some((None, _)) => Some("unclassified"),
             Some((Some(Defect::Tool | Defect::Unresolved), link))
-                if !link.as_deref().is_some_and(|s| {
-                    s.strip_prefix("https://linear.app/")
-                        .and_then(|path| path.split_once("/issue/"))
-                        .is_some_and(|(workspace, issue)| {
-                            !workspace.is_empty() && issue.starts_with(char::is_alphanumeric)
-                        })
-                }) =>
+                if !link.as_deref().is_some_and(is_linear_issue) =>
             {
                 Some("missing Linear issue")
+            }
+            Some((Some(Defect::OtherMod), link))
+                if !link
+                    .as_deref()
+                    .is_some_and(|s| is_workshop_page(s) || is_linear_issue(s)) =>
+            {
+                Some("missing Workshop page or Linear issue")
             }
             Some((Some(Defect::Rule), link))
                 if !link.as_deref().is_some_and(|s| {
@@ -449,18 +465,20 @@ pub fn check(
         let (class, link) = review.unwrap_or_default();
         rows.push(Row { key, class, link });
     }
-    let (mut inputs, mut rules, mut tools, mut unresolved, mut unclassified) = (0, 0, 0, 0, 0);
+    let (mut inputs, mut rules, mut tools, mut other_mods, mut unresolved, mut unclassified) =
+        (0, 0, 0, 0, 0, 0);
     for row in &rows {
         match row.class {
             Some(Defect::Input) => inputs += 1,
             Some(Defect::Rule) => rules += 1,
             Some(Defect::Tool) => tools += 1,
+            Some(Defect::OtherMod) => other_mods += 1,
             Some(Defect::Unresolved) => unresolved += 1,
             None => unclassified += 1,
         }
     }
     println!(
-        "Rows {} | input-defect {inputs} | rule-defect {rules} | tool-defect {tools} | unresolved {unresolved} | unclassified {unclassified}",
+        "Rows {} | input-defect {inputs} | rule-defect {rules} | tool-defect {tools} | other-mod {other_mods} | unresolved {unresolved} | unclassified {unclassified}",
         input.id
     );
     if write {

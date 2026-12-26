@@ -169,6 +169,7 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     for (class, problem) in [
         ("tool-defect", "missing Linear issue"),
         ("rule-defect", "missing config pull request"),
+        ("other-mod", "missing Workshop page or Linear issue"),
     ] {
         baseline["rows"][0]["class"] = class.into();
         compare(&baseline, Some(problem));
@@ -181,7 +182,20 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     compare(&baseline, Some("missing Linear issue"));
     baseline["rows"][0]["link"] = "https://linear.app/example/issue/PDX-1".into();
     let report = compare(&baseline, None);
-    assert!(report.contains("Rows 1121692237 | input-defect 0 | rule-defect 0 | tool-defect 0 | unresolved 1 | unclassified 0"));
+    assert!(report.contains("Rows 1121692237 | input-defect 0 | rule-defect 0 | tool-defect 0 | other-mod 0 | unresolved 1 | unclassified 0"));
+    baseline["rows"][0]["class"] = "other-mod".into();
+    compare(&baseline, None);
+    let workshop = "https://steamcommunity.com/sharedfiles/filedetails/?id=";
+    for (id, problem) in [
+        ("", Some("missing Workshop page or Linear issue")),
+        ("12x", Some("missing Workshop page or Linear issue")),
+        ("1419304439", None),
+    ] {
+        baseline["rows"][0]["link"] = format!("{workshop}{id}").into();
+        compare(&baseline, problem);
+    }
+    let report = compare(&baseline, None);
+    assert!(report.contains("other-mod 1 | unresolved 0"));
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);
     std::fs::remove_dir_all(dir).unwrap();
