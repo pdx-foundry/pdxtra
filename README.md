@@ -231,7 +231,7 @@ separate from code changes and regenerate them with the unchanged tool.
 
 ## Check CWT syntax
 
-Download the [cwt-lint v0.2.0 executable and SHA256SUMS](https://github.com/pdx-foundry/pdxtra/releases/tag/cwt-lint-v0.2.0)
+Download the [cwt-lint v0.3.0 executable and SHA256SUMS](https://github.com/pdx-foundry/pdxtra/releases/tag/cwt-lint-v0.3.0)
 for Linux x86-64, macOS Apple silicon or Windows x86-64. No game, Rust
 installation or bundled rules are needed. Verify the download against SHA256SUMS.
 On Linux or macOS, rename the file to `cwt-lint` and run
