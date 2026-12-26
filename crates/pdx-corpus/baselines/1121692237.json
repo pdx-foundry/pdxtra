@@ -39827,8 +39827,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -39839,8 +39839,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -39851,8 +39851,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_birch_zones.txt",
@@ -39863,8 +39863,8 @@
           "field-name": "icon"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_frame_zones.txt",
@@ -40085,8 +40085,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40097,8 +40097,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40109,8 +40109,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40121,8 +40121,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40133,8 +40133,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40157,8 +40157,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40169,8 +40169,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40181,8 +40181,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40193,8 +40193,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40217,8 +40217,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40229,8 +40229,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40241,8 +40241,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40253,8 +40253,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40265,8 +40265,8 @@
           "field-name": "ai_priority"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",
@@ -40277,8 +40277,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/giga_zones.txt",

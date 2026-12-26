@@ -21685,8 +21685,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_zones.txt",
@@ -21697,8 +21697,8 @@
           "field-name": "ai_weight_coefficient"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/02_special_zones.txt",
@@ -27565,8 +27565,8 @@
           "field-name": "immediate"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
@@ -27577,8 +27577,8 @@
           "field-name": "after"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/shroud_events.txt",
