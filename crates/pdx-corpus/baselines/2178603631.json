@@ -14,8 +14,8 @@
           "field-name": "factor"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
@@ -26,8 +26,8 @@
           "field-name": "<resource>"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/buildings/~z_aot_delta_buildings_override.txt",
@@ -467,8 +467,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/colony_types/aot_colony_types.txt",
@@ -482,8 +482,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/colony_types/aot_colony_types.txt",
@@ -497,8 +497,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/colony_types/aot_colony_types.txt",
@@ -512,8 +512,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/colony_types/aot_colony_types.txt",
@@ -527,8 +527,8 @@
           "expected-kind": "localization_key"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-120"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/component_templates/!_aot_2_components_weapons_runic.txt",
@@ -1199,8 +1199,8 @@
           "field-name": "always"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
@@ -1628,8 +1628,8 @@
           "field-name": "SWAP_STATE"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-109"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/aot_custom_megastructures.txt",
@@ -1790,8 +1790,8 @@
           "field-name": "possible_precalc"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-110"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/scripted_effects/aot_phanon_effects.txt",
