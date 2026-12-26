@@ -232,6 +232,26 @@ fn comparisons_require_a_compatible_alternative() {
 }
 
 #[test]
+fn a_not_equal_rule_accepts_only_that_comparison() {
+    let body = "## cardinality = 0..1\nx = int\n## cardinality = 0..1\nx != int";
+    for valid in ["", "x = 4", "x != 4"] {
+        assert!(custom(body, valid).is_empty(), "{valid}");
+    }
+    for (invalid, code) in [
+        ("x > 4", Code::InvalidOperator),
+        ("x < 4", Code::InvalidOperator),
+        ("x >= 4", Code::InvalidOperator),
+        ("x <= 4", Code::InvalidOperator),
+        ("x != yes", Code::InvalidValue),
+        ("x != 4 x = 5", Code::DuplicateField),
+    ] {
+        let errors = custom(body, invalid);
+        assert_eq!(errors.len(), 1, "{invalid}: {errors:?}");
+        assert_eq!(errors[0].code, code, "{invalid}");
+    }
+}
+
+#[test]
 fn value_forms_check_ranges_colours_and_shapes() {
     for (form, valid, invalid) in [
         ("int[-1..100]", "-1", "101"),

@@ -340,7 +340,13 @@ impl<'r> Checker<'r> {
         if let Some(op) = entry.operator()
             && matches!(op.syntax().text(), ">" | "<" | ">=" | "<=" | "!=")
         {
-            forms.retain(|rule| rule.operator == Some(pdx_rules::Operator::Equal));
+            use pdx_rules::Operator::{Equal, NotEqual};
+            let inequality = op.syntax().text() == "!=";
+            forms.retain(|rule| match rule.operator {
+                Some(Equal) => true,
+                Some(NotEqual) => inequality,
+                _ => false,
+            });
             if forms.is_empty() {
                 self.report(
                     op.syntax().text_range().into(),
