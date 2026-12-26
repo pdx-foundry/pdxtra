@@ -256,6 +256,7 @@ both names and the elapsed time for this family.
 The `scope-value` family replaces one known target per input with a link
 that accepts the current scope and returns a type outside the required
 scope or group. The edit must add exactly one `scope-mismatch` at the value.
+When `THIS` is unknown, only links that accept every input qualify.
 The runner skips unknown results, unrestricted targets and ambiguous forms.
 
 The first edit per family and input must also

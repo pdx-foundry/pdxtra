@@ -282,7 +282,8 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     assert_eq!(stdout.matches(" scope trigger is_ai -> ").count(), 5);
     assert_eq!(stdout.matches(" scope effect hidden_effect -> ").count(), 5);
     assert_eq!(stdout.matches(" scope-value value root -> ").count(), 5);
-    assert_eq!(stdout.matches(" | known THIS ").count(), 15);
+    assert_eq!(stdout.matches(" | known THIS ").count(), 10);
+    assert_eq!(stdout.matches(" | known result ").count(), 5);
     assert_eq!(stdout.matches("Scope mutations ").count(), 5);
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);
     assert!(!stdout.contains("Rows "));

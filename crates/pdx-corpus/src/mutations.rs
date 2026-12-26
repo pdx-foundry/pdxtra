@@ -217,9 +217,6 @@ fn same_form(a: &Rule, b: &Rule) -> bool {
 }
 
 fn replacement(rules: &pdx_rules::Rules, site: &ScopeSite, seed: &mut u64) -> Option<String> {
-    let ScopeType::Types(types) = &site.this else {
-        return None;
-    };
     let form = match &site.operand {
         ScopeOperand::Alias { form } => *form,
         ScopeOperand::Value { expected, result } => {
@@ -241,16 +238,27 @@ fn replacement(rules: &pdx_rules::Rules, site: &ScopeSite, seed: &mut u64) -> Op
                         && !matches!(output, "any" | "all" | "unknown")
                         && !output.starts_with("scope_group[")
                         && !accepts(output)
-                        && types.iter().all(|ty| {
-                            link.input_scopes
+                        && match &site.this {
+                            ScopeType::Types(types) if !types.is_empty() => {
+                                types.iter().all(|ty| {
+                                    link.input_scopes
+                                        .iter()
+                                        .any(|s| rules.scopes.accepts(s, ty))
+                                })
+                            }
+                            _ => link
+                                .input_scopes
                                 .iter()
-                                .any(|s| rules.scopes.accepts(s, ty))
-                        }))
+                                .any(|s| matches!(s.as_str(), "any" | "all")),
+                        })
                     .then_some(name)
                 })
                 .collect();
             return (!choices.is_empty()).then(|| choices[draw(seed, choices.len())].clone());
         }
+    };
+    let ScopeType::Types(types) = &site.this else {
+        return None;
     };
     let aliases = &rules.aliases[&site.category];
     let original = &aliases[&site.name][form];
@@ -301,7 +309,13 @@ fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>
     for category in ["trigger", "effect", "value"] {
         let mut group: Vec<_> = sites.iter().filter(|s| s.category == category).collect();
         let total = group.len();
-        group.retain(|s| matches!(&s.this, ScopeType::Types(types) if !types.is_empty()));
+        group.retain(|s| {
+            let ty = match &s.operand {
+                ScopeOperand::Alias { .. } => &s.this,
+                ScopeOperand::Value { result, .. } => result,
+            };
+            matches!(ty, ScopeType::Types(types) if !types.is_empty())
+        });
         coverage.push(Coverage {
             category,
             known: group.len(),
@@ -406,8 +420,13 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
             println!("Scope {} {category} | no eligible mutation", input.id);
             passed = false;
         }
+        let subject = if category == "value" {
+            "result"
+        } else {
+            "THIS"
+        };
         println!(
-            "Scope {} {category} | known THIS {known}/{total} ({:.2}%)",
+            "Scope {} {category} | known {subject} {known}/{total} ({:.2}%)",
             input.id,
             100.0 * known as f64 / total.max(1) as f64
         );
@@ -667,6 +686,42 @@ mod tests {
         assert!(!same_form(
             &effects["else_if"][0],
             &effects["every_envoy"][0]
+        ));
+    }
+
+    #[test]
+    fn known_value_with_unknown_this_requires_an_unrestricted_link() {
+        let rules = pdx_rules::Rules::load(&[(
+            "test.cwt",
+            r#"
+            types = { type[test] = {} }
+            scopes = { country = {} ship = {} planet = {} }
+            links = {
+                owner = { input_scopes = ship output_scope = country }
+                restricted = { input_scopes = ship output_scope = planet }
+                anywhere = { input_scopes = all output_scope = planet }
+            }
+            test = { target = scope[country] }
+        "#,
+        )])
+        .unwrap();
+        let mut db = Database::default();
+        let file = File::new(
+            &db,
+            "mod.pdx".into(),
+            "a: test = { target = prev.owner }".into(),
+        );
+        let p = Project::new(&db, "mod.pdx".into(), vec![file], rules.into());
+        let (sites, _) = scopes(&db, p, 81);
+        assert_eq!(sites.len(), 1);
+        assert_eq!(sites[0].mutation, Mutation::Scope("anywhere".into()));
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scope-value",
+            Code::ScopeMismatch,
+            sites
         ));
     }
 
