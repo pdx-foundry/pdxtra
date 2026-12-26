@@ -271,21 +271,6 @@ fn math_arguments_are_evaluated_before_substitution() {
             "triggered_$n$_modifier",
         ),
         ("n = @mode", "cost = $n$", "cost = @mode"),
-        (
-            r"n = @\[ 1 + 1 ]",
-            "cost = value:x|A|$n$|",
-            "cost = value:x|A|2|",
-        ),
-        (
-            r"n = @\[ @rate + 1 ]",
-            "cost = @[ $n$ * 3 ]",
-            "cost = @[ ( @rate + 1 ) * 3 ]",
-        ),
-        (
-            r"n = @\[ @rate + 1 ]",
-            "cost = value:x|A|$n$|",
-            "cost = value:x|A|$n$|",
-        ),
         // Quoted text is pasted unchanged.
         ("n = \"@[ 1 + 1 ]\"", "cost = $n$", "cost = @[ 1 + 1 ]"),
     ];
@@ -309,15 +294,59 @@ fn math_arguments_are_evaluated_before_substitution() {
     }
 }
 
+// Stellaris 4.6.2 evaluates escaped math only in a call that a script template
+// makes itself.
+#[test]
+fn escaped_math_is_evaluated_only_in_script_templates() {
+    let db = Database::default();
+    let expand = |path: &str, outer: &str| {
+        let caller = r"a = { inline_script = { script = outer n = @\[ 1 + 1 ] } }";
+        let p = project(
+            &db,
+            &[
+                (path, caller),
+                ("common/inline_scripts/outer.txt", outer),
+                ("common/inline_scripts/inner.txt", "cost = @[ $m$ * 3 ]"),
+            ],
+        );
+        definitions(&db, p)
+            .index
+            .values()
+            .flat_map(|ids| &ids["a"])
+            .map(|item| item.syntax().to_string())
+            .next()
+            .unwrap()
+    };
+    let body = "cost = @[ $n$ * 3 ]";
+    for path in [
+        "common/scripted_effects/a.txt",
+        "common/scripted_triggers/a.txt",
+        "common/script_values/a.txt",
+    ] {
+        assert!(expand(path, body).contains("cost = @[ 2 * 3 ]"), "{path}");
+        let nested = expand(
+            path,
+            r"inline_script = { script = inner m = @\[ $n$ + 1 ] }",
+        );
+        assert!(!nested.contains("cost = @[ 3 * 3 ]"), "{path}: {nested}");
+        assert!(nested.contains(r"@\["), "{path}: {nested}");
+    }
+    let text = expand("common/technology/a.txt", body);
+    assert!(text.contains(r"cost = @[ @\[ 1 + 1 ] * 3 ]"), "{text}");
+}
+
 #[test]
 fn a_name_in_a_math_argument_keeps_its_source() {
     let mut db = Database::default();
-    for argument in ["@[ 1 + @missing ]", r"@\[ 1 + @missing ]"] {
+    for (path, argument) in [
+        (CALLER, "@[ 1 + @missing ]"),
+        ("common/scripted_effects/a.txt", r"@\[ 1 + @missing ]"),
+    ] {
         let caller = format!("tech_a = {{ inline_script = {{ script = outer n = {argument} }} }}");
         let p = project(
             &db,
             &[
-                (CALLER, &caller),
+                (path, &caller),
                 ("common/inline_scripts/outer.txt", "cost = @[ $n$ * 3 ]"),
             ],
         );
@@ -328,7 +357,7 @@ fn a_name_in_a_math_argument_keeps_its_source() {
             .unwrap();
         let places: Vec<_> = std::iter::once(&error.location)
             .chain(&error.related)
-            .filter(|l| l.path.to_str() == Some(CALLER))
+            .filter(|l| l.path.to_str() == Some(path))
             .map(|l| &caller[l.range.clone()])
             .collect();
         assert!(places.contains(&"missing"), "{error:?}");
