@@ -5276,6 +5276,24 @@
       "link": null
     },
     {
+      "path": "common/inline_scripts/megastructures/frameworld/outpost_construction.txt",
+      "line": 58,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "common/inline_scripts/megastructures/generic_parts/giga_mega_bulk_matter_calculations.txt",
       "line": 1,
       "code": "unknown-field",
@@ -10550,6 +10568,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_lunar_macroreplicator.txt",
+      "line": 443,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "common/megastructures/zz_i_nidavellir_forge.txt",
@@ -42368,6 +42404,24 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
+      "line": 6548,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:katzen_war_forge_target"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
       "line": 6771,
       "code": "unknown-reference",
       "arguments": [
@@ -42491,6 +42545,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 16198,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:katzen_submarine_target"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 16206,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:katzen_submarine_target"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_012_katzen.txt",
@@ -42665,6 +42755,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "events/giga_017_aeternum.txt",
+      "line": 9020,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:birch_aeternites"
+        },
+        {
+          "expected-form": "target_country"
+        },
+        {
+          "scope-type": "species"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_018_celestial_printers.txt",
@@ -43367,6 +43475,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_027_blokkat_expand.txt",
+      "line": 890,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "ROOT"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_027_blokkat_expand.txt",
@@ -44729,6 +44855,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 23,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_208_origins_squareworld.txt",

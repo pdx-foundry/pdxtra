@@ -3571,6 +3571,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
+      "path": "common/inline_scripts/cosmic_storms/SpawnAtPosition.txt",
+      "line": 4,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "common/inline_scripts/enclaves/champions_forge_guardians_options.txt",
       "line": 201,
       "code": "missing-field",
@@ -6436,6 +6454,24 @@
       "link": null
     },
     {
+      "path": "common/megastructures/05_gateways.txt",
+      "line": 590,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "common/missions/mission_categories/00_mission_categories.txt",
       "line": 19,
       "code": "unknown-reference",
@@ -8578,6 +8614,132 @@
     },
     {
       "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 352,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 353,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 359,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 365,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 368,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 377,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
+      "line": 379,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.from"
+        },
+        {
+          "expected-form": "ideology"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/resolutions/06_resolutions_forceofwill.txt",
       "line": 387,
       "code": "scope-mismatch",
       "arguments": [
@@ -9337,6 +9499,24 @@
     },
     {
       "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 1664,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:clone_background_planet"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
       "line": 2673,
       "code": "unknown-reference",
       "arguments": [
@@ -9364,6 +9544,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_effects/caravaneer_scripted_effects.txt",
+      "line": 809,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root.capital_scope"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "common/scripted_effects/cosmic_storms_scripted_effects.txt",
@@ -10502,6 +10700,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 7276,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/scripted_effects/nomads_effects.txt",
+      "line": 7280,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "common/scripted_effects/overlord_effects.txt",
       "line": 293,
       "code": "unknown-reference",
@@ -11550,6 +11784,42 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 4733,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:selected_vessel_species"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "species"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 4751,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:selected_vessel_species"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "species"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "common/scripted_effects/system_ambient_effects.txt",
@@ -23724,6 +23994,24 @@
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 5134,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
       "line": 6494,
       "code": "unknown-reference",
       "arguments": [
@@ -23739,6 +24027,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_2.txt",
+      "line": 2767,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-form": "megastructure, pop_group, leader, army, starbase, deposit, archaeological_site, pop_job, colony, planet, ship, carrier"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/anomaly_events_2.txt",
@@ -23820,6 +24126,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/aquatics_events.txt",
+      "line": 474,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/assimilation_events.txt",
@@ -23913,6 +24237,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/astral_planes_events.txt",
+      "line": 5332,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/astral_planes_events.txt",
@@ -24171,6 +24513,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/biogenesis_origin_events.txt",
+      "line": 827,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "species"
+        },
+        {
+          "expected-form": "country, ship, pop_group, leader, army, species"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/biogenesis_origin_events.txt",
+      "line": 911,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "species"
+        },
+        {
+          "expected-form": "country, ship, pop_group, leader, army, species"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/biogenesis_origin_events.txt",
@@ -25428,24 +25806,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/distant_stars_events_3.txt",
-      "line": 2152,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "set_owner"
-        },
-        {
-          "expected-form": "megastructure, fleet, leader, army, starbase, colony, planet, ship, carrier"
-        },
-        {
-          "scope-type": "galactic_object"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-135"
     },
     {
       "path": "events/faction_events.txt",
@@ -26754,6 +27114,276 @@
     },
     {
       "path": "events/infernals_1_events.txt",
+      "line": 928,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 938,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 948,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 958,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 968,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 978,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 988,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 998,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1008,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1018,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1028,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1273,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1288,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1303,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 1318,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
       "line": 1573,
       "code": "forbidden-field",
       "arguments": [
@@ -26879,6 +27509,276 @@
       "link": null
     },
     {
+      "path": "events/infernals_1_events.txt",
+      "line": 5341,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5356,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5371,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5386,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5404,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5419,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5434,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5452,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5467,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_1_events.txt",
+      "line": 5485,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 59,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 71,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 157,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 216,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 234,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "events/infernals_crisis_events.txt",
       "line": 987,
       "code": "forbidden-field",
@@ -26916,6 +27816,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 234,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -27114,6 +28032,24 @@
     },
     {
       "path": "events/leviathans_events_1.txt",
+      "line": 8078,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
       "line": 8118,
       "code": "scope-mismatch",
       "arguments": [
@@ -27168,6 +28104,24 @@
     },
     {
       "path": "events/leviathans_events_1.txt",
+      "line": 8119,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
       "line": 8147,
       "code": "scope-mismatch",
       "arguments": [
@@ -27209,6 +28163,24 @@
       "arguments": [
         {
           "field-name": "clear_fleet_actions"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 8148,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
         },
         {
           "expected-form": "fleet"
@@ -27294,6 +28266,24 @@
     },
     {
       "path": "events/leviathans_events_1.txt",
+      "line": 8192,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
       "line": 8218,
       "code": "scope-mismatch",
       "arguments": [
@@ -27335,6 +28325,24 @@
       "arguments": [
         {
           "field-name": "clear_fleet_actions"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 8219,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
         },
         {
           "expected-form": "fleet"
@@ -27407,6 +28415,24 @@
       "arguments": [
         {
           "field-name": "clear_fleet_actions"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 8254,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
         },
         {
           "expected-form": "fleet"
@@ -27519,6 +28545,24 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/leviathans_events_1.txt",
+      "line": 9190,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/leviathans_events_2.txt",
@@ -28079,6 +29123,60 @@
       "link": null
     },
     {
+      "path": "events/machine_age_situation_events_1.txt",
+      "line": 4692,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/machine_age_situation_events_1.txt",
+      "line": 4706,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/machine_age_situation_events_1.txt",
+      "line": 4720,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "events/marauder_events.txt",
       "line": 177,
       "code": "unknown-reference",
@@ -28092,6 +29190,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/marauder_events.txt",
+      "line": 1099,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contact_country"
+        },
+        {
+          "expected-form": "first_contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/marauder_events.txt",
@@ -28125,6 +29241,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/megastructure_events_1.txt",
+      "line": 54,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "megastructure"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/megastructure_events_1.txt",
@@ -28170,6 +29304,60 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/necroids_events_1.txt",
+      "line": 120,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:necrophage_apotheosis_colony"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/necroids_events_1.txt",
+      "line": 135,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:necrophage_apotheosis_colony"
+        },
+        {
+          "expected-form": "target_planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/necroids_events_1.txt",
+      "line": 141,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:necrophage_apotheosis_colony"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/necroids_events_1.txt",
@@ -28305,6 +29493,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4806,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/nemesis_operations_events_1.txt",
@@ -28469,6 +29675,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4886,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4895,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "events/nemesis_operations_events_2.txt",
       "line": 1599,
       "code": "scope-mismatch",
@@ -28503,6 +29745,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_2.txt",
+      "line": 1614,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/nomads_arkship_events.txt",
@@ -29709,6 +30969,24 @@
     },
     {
       "path": "events/nomads_events_1.txt",
+      "line": 12431,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev.from"
+        },
+        {
+          "expected-form": "celestial_coordinate"
+        },
+        {
+          "scope-type": "astral rift, bypass, situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
       "line": 13071,
       "code": "unknown-reference",
       "arguments": [
@@ -29898,6 +31176,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 15737,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "this"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/nomads_events_1.txt",
@@ -31053,39 +32349,21 @@
     },
     {
       "path": "events/origin_events_cosmic_storms.txt",
-      "line": 335,
+      "line": 1236,
       "code": "scope-mismatch",
       "arguments": [
         {
-          "field-name": "random_system_ambient_object"
+          "field-name": "this"
         },
         {
-          "expected-form": "galactic_object"
+          "expected-form": "spatial_object"
         },
         {
           "scope-type": "country"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-135"
-    },
-    {
-      "path": "events/origin_events_cosmic_storms.txt",
-      "line": 597,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "random_system_ambient_object"
-        },
-        {
-          "expected-form": "galactic_object"
-        },
-        {
-          "scope-type": "country"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-135"
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/origin_events_forceofwill.txt",
@@ -32096,6 +33374,24 @@
       "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
+      "path": "events/origin_events_shadows_shroud.txt",
+      "line": 3149,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "events/overlord_enclaves_events.txt",
       "line": 223,
       "code": "unknown-reference",
@@ -32124,6 +33420,24 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 2260,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/overlord_enclaves_events.txt",
@@ -32364,6 +33678,96 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 7728,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "root"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11886,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 12014,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 12064,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 12093,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "from"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/paragon_events.txt",
@@ -32715,6 +34119,96 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/paragon_events_4.txt",
+      "line": 2194,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/paragon_events_4.txt",
+      "line": 2335,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/paragon_events_4.txt",
+      "line": 2707,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/pirate_events.txt",
+      "line": 2305,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/pirate_events.txt",
+      "line": 2325,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/plantoid_events.txt",
@@ -33630,6 +35124,24 @@
     },
     {
       "path": "events/situation_events.txt",
+      "line": 4692,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "target"
+        },
+        {
+          "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "galactic_object"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
       "line": 5121,
       "code": "scope-mismatch",
       "arguments": [
@@ -33959,6 +35471,24 @@
       "link": null
     },
     {
+      "path": "events/synthetic_dawn_events.txt",
+      "line": 1149,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "capital_scope"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
       "path": "events/terraforming_events.txt",
       "line": 836,
       "code": "unknown-reference",
@@ -34119,6 +35649,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/unique_system_events.txt",
+      "line": 1042,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "prev"
+        },
+        {
+          "expected-form": "spatial_object"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/unplugged_events.txt",
