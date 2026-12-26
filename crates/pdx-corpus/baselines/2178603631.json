@@ -1782,42 +1782,6 @@
       "link": null
     },
     {
-      "path": "common/on_actions/aot_on_actions.txt",
-      "line": 4,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "aot_planetary_shields_event.2"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/aot_on_actions.txt",
-      "line": 140,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "aot_events.71"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
       "path": "common/pop_jobs/aot_special_jobs.txt",
       "line": 1421,
       "code": "duplicate-field",

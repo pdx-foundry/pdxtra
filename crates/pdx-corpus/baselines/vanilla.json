@@ -6583,258 +6583,6 @@
     },
     {
       "path": "common/on_actions/00_on_actions.txt",
-      "line": 364,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "action.720"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1000,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "arkship.141"
-        },
-        {
-          "expected-kind": "ship"
-        },
-        {
-          "actual-kind": "carrier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1001,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "arkship.150"
-        },
-        {
-          "expected-kind": "ship"
-        },
-        {
-          "actual-kind": "carrier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1002,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "arkship.160"
-        },
-        {
-          "expected-kind": "ship"
-        },
-        {
-          "actual-kind": "carrier"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1305,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "action.2105"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "planet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1589,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "nomads.99"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "starbase"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1590,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "forceofwill.35"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "starbase"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1591,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "grand_archive.4545"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "starbase"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 1592,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "nomads.9040"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "starbase"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 2188,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5010"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 2207,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5030"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 2256,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "nomads.3015"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "planet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 2944,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5020"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 2958,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5010"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
       "line": 3458,
       "code": "scope-mismatch",
       "arguments": [
@@ -6852,240 +6600,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 3477,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "action.85"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 3758,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5006"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4058,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "shroud.1500"
-        },
-        {
-          "expected-kind": "carrier"
-        },
-        {
-          "actual-kind": "colony"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4377,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5050"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4394,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5040"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4418,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5000"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4438,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5005"
-        },
-        {
-          "expected-kind": "country"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 4786,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5035"
-        },
-        {
-          "expected-kind": "system"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 5129,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.7"
-        },
-        {
-          "expected-kind": "astral_rift"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 5130,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.8"
-        },
-        {
-          "expected-kind": "astral_rift"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 5132,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "astral_planes.5055"
-        },
-        {
-          "expected-kind": "astral_rift"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 5504,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "tutorial.4"
-        },
-        {
-          "expected-kind": "scopeless"
-        },
-        {
-          "actual-kind": "country"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
-      "path": "common/on_actions/00_on_actions.txt",
-      "line": 5692,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "id": "galactic_features.409"
-        },
-        {
-          "expected-kind": "cosmic_storm"
-        },
-        {
-          "actual-kind": "scopeless"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-136"
-    },
-    {
       "path": "common/on_actions/01_planet_destruction.txt",
       "line": 29,
       "code": "scope-mismatch",
@@ -7094,7 +6608,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7112,7 +6626,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7130,7 +6644,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7148,7 +6662,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7166,7 +6680,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7184,7 +6698,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7202,7 +6716,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7220,7 +6734,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
@@ -7238,7 +6752,7 @@
           "id": "fircon.5035"
         },
         {
-          "expected-kind": "carrier"
+          "expected-kind": "planet"
         },
         {
           "actual-kind": "colony"
