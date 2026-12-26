@@ -88,20 +88,28 @@ fn check_bodies(
         .collect();
     let localization = complete.then(|| crate::localization::Lookup::new(db, project));
     // An unknown name has its own diagnostic and does not rule out a subtype.
-    let has_subtype = |kind: &str, subtype: &str, id: &str| {
+    let has_subtype = |kind: &str, subtype: &str, id: &str, unknown: bool| {
         let mut declared = indexes
             .iter()
             .filter_map(|index| index.get(kind)?.get(id))
             .peekable();
-        declared.peek().is_none() || declared.any(|types| types.contains(subtype))
+        if declared.peek().is_none() {
+            return unknown;
+        }
+        declared.any(|types| types.contains(subtype))
     };
     for (kind, ids) in &part.definitions.index {
-        let refine = |item: &Arc<Item>| {
+        let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
-                .then(|| item.refine(rules, &rules.kinds[kind], &has_subtype))
+                .then(|| {
+                    item.refine(rules, &rules.kinds[kind], &|kind, subtype, id| {
+                        has_subtype(kind, subtype, id, unknown)
+                    })
+                })
                 .flatten()
                 .map_or_else(|| item.clone(), Arc::new)
         };
+        let refine = |item: &Arc<Item>| refine_with(item, true);
         if let Some(lookup) = &localization
             && sites.is_none()
             && !rules.kinds[kind].localisation.is_empty()
@@ -110,7 +118,24 @@ fn check_bodies(
             for (id, items) in ids {
                 let mut errors = Vec::new();
                 for item in items {
-                    lookup.definition(&rules.kinds[kind], id, &refine(item), &mut errors, counts);
+                    let refined = refine(item);
+                    let start = errors.len();
+                    lookup.definition(&rules.kinds[kind], id, &refined, &mut errors, counts);
+                    // A text key is missing only if it is needed whether or not
+                    // an unknown name has the subtype.
+                    let other = refine_with(item, false);
+                    if other.subtypes != refined.subtypes {
+                        let mut certain = Vec::new();
+                        lookup.definition(
+                            &rules.kinds[kind],
+                            id,
+                            &other,
+                            &mut certain,
+                            &mut Default::default(),
+                        );
+                        let found = errors.split_off(start);
+                        errors.extend(found.into_iter().filter(|e| certain.contains(e)));
+                    }
                 }
                 push_group(&mut checked.diagnostics, kind, id, errors);
             }
