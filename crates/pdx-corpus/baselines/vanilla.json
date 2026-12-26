@@ -23321,24 +23321,6 @@
       "link": null
     },
     {
-      "path": "events/clone_army_events.txt",
-      "line": 101,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "export_modifier_to_variable"
-        },
-        {
-          "expected-form": "megastructure, country, pop_group, fleet, galactic_object, leader, army, species, pop_faction, planet, ship, carrier"
-        },
-        {
-          "scope-type": "colony"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/20"
-    },
-    {
       "path": "events/colony_events_1.txt",
       "line": 1164,
       "code": "unknown-reference",
@@ -24285,78 +24267,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 2428,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "ideology"
-        },
-        {
-          "expected-form": "planet, country, galactic_object, pop_faction, federation, colony"
-        },
-        {
-          "scope-type": "ideology"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/20"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 2429,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "has_communications"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "ideology"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/20"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 2469,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "ideology"
-        },
-        {
-          "expected-form": "planet, country, galactic_object, pop_faction, federation, colony"
-        },
-        {
-          "scope-type": "ideology"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/20"
-    },
-    {
-      "path": "events/forceofwill_events.txt",
-      "line": 2470,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "has_communications"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "ideology"
-        }
-      ],
-      "class": "rule-defect",
-      "link": "https://github.com/yeager-j/cwtools-stellaris-config/pull/20"
     },
     {
       "path": "events/forceofwill_events.txt",
