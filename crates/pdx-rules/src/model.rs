@@ -48,6 +48,8 @@ pub struct Rules {
     pub bodies: BTreeMap<String, Vec<Rule>>,
     pub enums: BTreeMap<String, Vec<String>>,
     pub complex_enums: BTreeMap<String, Rule>,
+    /// Value set name, then the names and name patterns that need no setter.
+    pub values: BTreeMap<String, Vec<Rule>>,
     pub single_aliases: BTreeMap<String, Rule>,
     /// Category, then source spelling of the key (including dynamic keys).
     pub aliases: BTreeMap<String, BTreeMap<String, Vec<Rule>>>,
@@ -150,6 +152,17 @@ impl Rules {
                                     rules.unions.insert(name.clone(), entry);
                                 }
                                 _ => {}
+                            }
+                        }
+                    }
+                    "values" => {
+                        for entry in node.into_children() {
+                            if let Some(Expression::Value(name)) = &entry.key {
+                                rules
+                                    .values
+                                    .entry(name.clone())
+                                    .or_default()
+                                    .extend(entry.into_children());
                             }
                         }
                     }

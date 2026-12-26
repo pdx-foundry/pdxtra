@@ -76,7 +76,7 @@ fn file_index(db: &dyn Database, project: Project, file: File, complete: bool) -
     index
 }
 
-fn matches_subtype(types: &BTreeSet<String>, subtype: Option<&str>) -> bool {
+pub(super) fn matches_subtype(types: &BTreeSet<String>, subtype: Option<&str>) -> bool {
     subtype.is_none_or(|s| types.contains(s))
 }
 
@@ -360,19 +360,19 @@ impl Checker<'_> {
                     // Value readers all match by shape. Membership can only
                     // distinguish them after later setters have been seen.
                     let mut alternatives = Vec::new();
-                    if matches!(expr, Expression::Value(_)) {
-                        for form in forms {
-                            if let RuleValue::Scalar(Expression::Value(other)) =
-                                &resolve(self.rules, form).value
-                                && other != set
-                            {
-                                if matches!(other.as_str(), "event_target" | "global_event_target")
-                                {
-                                    return None;
-                                }
-                                alternatives.push(other.clone());
-                            }
+                    for form in forms {
+                        let other = match (expr, &resolve(self.rules, form).value) {
+                            (Expression::Value(_), RuleValue::Scalar(Expression::Value(other)))
+                            | (
+                                Expression::ValueSet(_),
+                                RuleValue::Scalar(Expression::ValueSet(other)),
+                            ) if other != set => other,
+                            _ => continue,
+                        };
+                        if matches!(other.as_str(), "event_target" | "global_event_target") {
+                            return None;
                         }
+                        alternatives.push(other.clone());
                     }
                     self.names.push(super::names::Occurrence {
                         alternatives,

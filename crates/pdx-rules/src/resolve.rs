@@ -111,7 +111,10 @@ impl Names {
                 self.kinds.contains_key(name)
                     || table(name)
                     || self.shared.contains(name)
-                    || matches!(name.as_str(), "types" | "enums" | "rows" | "unions")
+                    || matches!(
+                        name.as_str(),
+                        "types" | "enums" | "rows" | "unions" | "values"
+                    )
             }
             _ => false,
         }
