@@ -17,7 +17,8 @@ const MAX_EXPANSIONS: usize = 4096;
 struct Argument {
     text: String,
     source: Option<ArgumentSource>,
-    // An unquoted @[ ] or @\[ ] argument. The game inserts its result, not its text.
+    // An unquoted @[ ] argument, or @\[ ] in a script template. The game inserts
+    // its result, not its text.
     math: bool,
     // An unquoted @name argument. The game inserts its value, which is not
     // known during expansion.
@@ -378,10 +379,25 @@ fn substitute(path: &Path, source: &str, args: &Arguments) -> Expanded {
     result
 }
 
+/// Whether the game reads a file's definitions again at each use. Only there it
+/// turns `@\[` into `@[` before it calls an inline script (Stellaris 4.6.2). An
+/// inline script that such a file calls keeps the backslash.
+fn is_script_template(path: &Path) -> bool {
+    [
+        "common/scripted_effects",
+        "common/scripted_triggers",
+        "common/script_values",
+    ]
+    .iter()
+    .any(|folder| path.starts_with(folder))
+}
+
 fn argument(value: Value, map: &SourceMap) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
-    let math = (raw.starts_with("@[") || raw.starts_with(r"@\[")) && raw.ends_with(']');
+    let math = (raw.starts_with("@[")
+        || (raw.starts_with(r"@\[") && is_script_template(&map.path)))
+        && raw.ends_with(']');
     let variable = raw.starts_with('@') && !raw.contains('[');
     let mut escapes = Vec::new();
     let text = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
