@@ -21,3 +21,7 @@ These rules affect other tools and mod authors. Group diagnostics by cause. Chec
 - Make the smallest change the evidence supports. Check every caller of a shared alias. Preserve scope, value types, limits and intentional warnings. Repeated keys do not prove that the game uses every value. Support for `!=` does not imply support for `>`.
 - Test a valid example and a nearby invalid one. Run `cwt-lint` with the shared plugin rules described in README.md. Compare corpus diagnostics before and after by file, line and arguments. Investigate unexpected additions and removals.
 - Record unresolved cases separately. Submit corrections for independent review on [our config fork](https://github.com/yeager-j/cwtools-stellaris-config). The owner handles [upstream](https://github.com/DragonKnightOfBreeze/cwtools-stellaris-config) submissions. PDXtra can pin a merged fork change before upstream accepts it. Keep a bundled rule revision update in a separate commit.
+
+## Baseline Updates
+
+If your changes caused a baseline update to the diagnostics, triage each change and group them by cause. Take one pass at each group and attempt to eliminate them. If a rules change is required, follow the above standards and submit a PR to our fork. Game knowledge can be found in the `pdx-knowledge` folder. Once the first pass is complete, surface the remaining baseline changes to the user grouped by cause for further discussion.
