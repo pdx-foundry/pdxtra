@@ -19,6 +19,15 @@ impl Report {
         }
     }
 
+    pub fn info(&mut self, code: &str, message: String) {
+        if self.json {
+            self.diagnostics
+                .push(json!({"code": code, "severity": "info", "message": message}));
+        } else {
+            println!("{message}");
+        }
+    }
+
     pub fn error(&mut self, code: &str, message: String) {
         if self.json {
             self.diagnostics

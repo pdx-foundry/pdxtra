@@ -1,3 +1,4 @@
+mod install;
 mod output;
 mod report;
 
@@ -19,6 +20,14 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Download missing pinned project data.
+    Install {
+        #[command(flatten)]
+        common: ProjectOptions,
+        /// Install only the pinned rules.
+        #[arg(value_parser = ["rules"])]
+        target: Option<String>,
+    },
     /// Analyze the project without writing mod files.
     Check(Options),
     /// Write generated files to an absent or empty directory.
@@ -32,13 +41,19 @@ enum Command {
 }
 
 #[derive(clap::Args)]
-struct Options {
+struct ProjectOptions {
     /// Exact project directory. Otherwise search upwards from the current directory.
     #[arg(long)]
     project: Option<PathBuf>,
     /// Print a single JSON report to stdout.
     #[arg(long)]
     json: bool,
+}
+
+#[derive(clap::Args)]
+struct Options {
+    #[command(flatten)]
+    common: ProjectOptions,
     /// Skip reference checks and calls into vanilla without reading Stellaris.
     #[arg(long)]
     reduced: bool,
@@ -57,11 +72,12 @@ fn main() -> ExitCode {
         }
         Err(error) => error.exit(),
     };
-    let options = match &cli.command {
-        Command::Check(options) | Command::Build { options, .. } => options,
+    let common = match &cli.command {
+        Command::Install { common, .. } => common,
+        Command::Check(options) | Command::Build { options, .. } => &options.common,
     };
-    let mut report = Report::new(options.json);
-    let status = run(&cli.command, options, &mut report);
+    let mut report = Report::new(common.json);
+    let status = run(&cli.command, common.project.as_deref(), &mut report);
     report.finish(status)
 }
 
@@ -77,8 +93,7 @@ fn project_root(project: Option<&Path>) -> io::Result<PathBuf> {
     Ok(root)
 }
 
-fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
-    let project = options.project.as_deref();
+fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let root = match project_root(project) {
         Ok(root) => root,
         Err(error) => {
@@ -88,6 +103,11 @@ fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
             );
             return 2;
         }
+    };
+    let (options, destination) = match command {
+        Command::Install { .. } => return install::rules(&root, report),
+        Command::Check(options) => (options, None),
+        Command::Build { options, out } => (options, out.as_deref()),
     };
     let selection = match pdx_project::select_rules(&root) {
         Ok(selection) => selection,
@@ -106,10 +126,6 @@ fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
         .as_ref()
         .is_some_and(pdx_project::Providers::missing);
     let db = Database::default();
-    let destination = match command {
-        Command::Build { out, .. } => out.as_deref(),
-        Command::Check(_) => None,
-    };
     let project = match pdx_project::load_root_with_output(
         &db,
         &root,

@@ -213,18 +213,38 @@ only treats quoted arguments as script.
 
 ## Select a rule revision
 
-Projects use the bundled Stellaris 4.6.0 rules by default. To select a local
-revision, put its full commit hash in `pdx.toml`.
+Projects use the bundled Stellaris 4.6.0 rules by default. To pin a revision
+from [our rules fork](https://github.com/yeager-j/cwtools-stellaris-config),
+put its full commit hash in `pdx.toml`.
 
 ```toml
 [rules]
-revision = "998b1ee43ad6e3601e5589b78045d7ef79e8f870"
+revision = "9296c55fd21ec9535fdddc3b02cb47a5be4406fc"
 ```
 
-Place the checkout under `~/.pdx/rules/<lowercase hash>/`, with `config/`
-and `script-docs/` directly inside it. Set `PDX_RULES_DIR` to replace
-`~/.pdx/rules`. Until the install command ships, populate the store manually.
-A missing or rejected pin stops both commands. The highest stable version
+Run `pdx install` or `pdx install rules` in the project. Both accept
+`--project <directory>` and `--json`. With no pin or an installed revision,
+the command reports why it skipped the download and exits successfully.
+It never edits `pdx.toml`. Only installation downloads rules. A missing or
+rejected pin stops `pdx check` and `pdx build`.
+
+The installer checks the downloaded rules before moving `config/` and
+`script-docs/` together into `~/.pdx/rules/<lowercase hash>/`. For offline
+use, place both directories there manually. Set `PDX_RULES_DIR` to change the
+store. Download or write failures return exit code 4.
+
+To use a trusted mirror, set `PDX_RULES_URL` to a base URL serving GitHub-style
+tar.gz archives at `<base>/<lowercase hash>`. The default is
+`https://codeload.github.com/yeager-j/cwtools-stellaris-config/tar.gz`.
+The installer makes one request with a 60-second timeout. Set
+`PDX_RULES_TIMEOUT_SECS` to change it. To test a real download from GitHub,
+run this optional test from the workspace root.
+
+```sh
+cargo test -p pdx-cli --locked --test install install_real_revision -- --ignored --exact
+```
+
+The highest stable version
 under `script-docs/` estimates the target game version. An unknown rule
 version or a major or minor mismatch with `supported_version` in
 `descriptor.mod` gives a warning. Patch differences are accepted.
