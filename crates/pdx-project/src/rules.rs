@@ -25,12 +25,18 @@ pub struct ConfigDiagnostic {
     pub message: String,
 }
 
-struct Pin {
-    revision: String,
-    range: Range<usize>,
+/// A project's normalized revision and its location in the local rule store.
+pub struct RulePin {
+    /// Lowercase, full commit hash.
+    pub revision: String,
+    /// Absolute path to the revision, whether installed or missing.
+    pub directory: PathBuf,
+    location: ConfigDiagnostic,
 }
 
-fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<Pin>, (Range<usize>, String)> {
+type SpannedText = (Range<usize>, String);
+
+fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<SpannedText>, SpannedText> {
     let Some(item) = doc.get("rules") else {
         return Ok(None);
     };
@@ -65,10 +71,7 @@ fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<Pin>, (Range<usize>, St
             "Expected a full 40-digit hexadecimal rule revision.".into(),
         ));
     };
-    Ok(Some(Pin {
-        revision: hash.to_ascii_lowercase(),
-        range,
-    }))
+    Ok(Some((range, hash.to_ascii_lowercase())))
 }
 
 fn store() -> Option<PathBuf> {
@@ -85,94 +88,142 @@ fn optional_file(path: &Path) -> io::Result<String> {
     }
 }
 
-/// Select rules before analysis. A failed pin never falls back to the bundle.
-pub fn select_rules(root: &Path) -> Result<Selection, Vec<ConfigDiagnostic>> {
-    let path = root.join("pdx.toml");
-    let source = optional_file(&path).map_err(|e| {
-        vec![ConfigDiagnostic {
+struct Manifest {
+    path: PathBuf,
+    source: String,
+}
+
+impl Manifest {
+    fn read(root: &Path) -> Result<Self, Vec<ConfigDiagnostic>> {
+        let path = root.join("pdx.toml");
+        let source = optional_file(&path).map_err(|e| {
+            vec![ConfigDiagnostic {
+                code: "invalid-rules",
+                warning: false,
+                path: path.clone(),
+                range: 0..0,
+                line: 1,
+                message: e.to_string(),
+            }]
+        })?;
+        Ok(Self { path, source })
+    }
+
+    fn resolve_rules(
+        &self,
+    ) -> Result<(toml_edit::Document<&str>, Option<RulePin>), Vec<ConfigDiagnostic>> {
+        let diagnostic = |range: Range<usize>, message| ConfigDiagnostic {
             code: "invalid-rules",
             warning: false,
-            path: path.clone(),
-            range: 0..0,
-            line: 1,
-            message: e.to_string(),
-        }]
-    })?;
-    let error = |range: Range<usize>, message| {
-        vec![ConfigDiagnostic {
-            code: "invalid-rules",
-            warning: false,
-            path: path.clone(),
-            line: 1 + source.as_bytes()[..range.start]
+            path: self.path.clone(),
+            line: 1 + self.source.as_bytes()[..range.start]
                 .iter()
                 .filter(|&&b| b == b'\n')
                 .count(),
             range,
             message,
-        }]
+        };
+        let doc = toml_edit::Document::parse(self.source.as_str()).map_err(|e| {
+            vec![diagnostic(
+                e.span().unwrap_or_default(),
+                e.message().to_owned(),
+            )]
+        })?;
+        let Some((range, revision)) =
+            pin(&doc).map_err(|(range, message)| vec![diagnostic(range, message)])?
+        else {
+            return Ok((doc, None));
+        };
+        let store = store().ok_or_else(|| {
+            vec![diagnostic(
+                range.clone(),
+                "Cannot locate the rule store. Set PDX_RULES_DIR.".into(),
+            )]
+        })?;
+        let directory = std::path::absolute(store.join(&revision))
+            .map_err(|e| vec![diagnostic(range.clone(), e.to_string())])?;
+        let pin = RulePin {
+            revision,
+            directory,
+            location: diagnostic(range, String::new()),
+        };
+        Ok((doc, Some(pin)))
+    }
+}
+
+/// Resolve the project pin without loading rules, dependencies or game files.
+pub fn rule_pin(root: &Path) -> Result<Option<RulePin>, Vec<ConfigDiagnostic>> {
+    let manifest = Manifest::read(root)?;
+    Ok(manifest.resolve_rules()?.1)
+}
+
+/// Select rules before analysis. A failed pin never falls back to the bundle.
+pub fn select_rules(root: &Path) -> Result<Selection, Vec<ConfigDiagnostic>> {
+    let manifest = Manifest::read(root)?;
+    let (doc, pin) = manifest.resolve_rules()?;
+    let (rules, revision, version) = match pin {
+        Some(pin) => (
+            Arc::new(pin.load(&pin.directory)?),
+            pin.revision,
+            highest_stable(&pin.directory.join(RulePin::SCRIPT_DOCS)),
+        ),
+        None => (
+            pdx_rules::bundled(),
+            pdx_rules::REVISION.into(),
+            version_number(pdx_rules::STELLARIS_VERSION),
+        ),
     };
-    let doc = toml_edit::Document::parse(source.as_str())
-        .map_err(|e| error(e.span().unwrap_or_default(), e.message().to_owned()))?;
-    let pin = pin(&doc).map_err(|(range, message)| error(range, message))?;
-    let mut selection = match pin {
-        Some(pin) => load_pin(pin, error),
-        None => Ok(Selection {
-            dependencies: vec![],
-            rules: pdx_rules::bundled(),
-            revision: pdx_rules::REVISION.into(),
-            version: version_number(pdx_rules::STELLARIS_VERSION),
-        }),
-    }?;
-    selection.dependencies = crate::dependencies::parse(&doc, &source, &path)?;
-    Ok(selection)
+    let dependencies = crate::dependencies::parse(&doc, &manifest.source, &manifest.path)?;
+    Ok(Selection {
+        dependencies,
+        rules,
+        revision,
+        version,
+    })
 }
 
 type Version = (u32, u32, u32);
 
-fn load_pin(
-    Pin { revision, range }: Pin,
-    error: impl Fn(Range<usize>, String) -> Vec<ConfigDiagnostic>,
-) -> Result<Selection, Vec<ConfigDiagnostic>> {
-    let store = store().ok_or_else(|| {
-        error(
-            range.clone(),
-            "Cannot locate the rule store. Set PDX_RULES_DIR.".into(),
-        )
-    })?;
-    let dir = std::path::absolute(store.join(&revision))
-        .map_err(|e| error(range.clone(), e.to_string()))?;
-    let files = pdx_rules::read_dir(&dir.join("config"), true).map_err(|e| {
-        error(
-            range,
-            format!("Cannot load rule revision {revision}: {e}. Run pdx install rules."),
-        )
-    })?;
-    let sources = files
-        .iter()
-        .map(|(path, text)| (path.as_str(), text.as_str()))
-        .collect::<Vec<_>>();
-    let rules = Rules::load(&sources).map_err(|errors| {
-        errors
-            .into_iter()
-            .map(|(path, d)| ConfigDiagnostic {
-                code: "invalid-rules",
-                warning: false,
-                path: path.into(),
-                range: d.span.start..d.span.end,
-                line: d.span.line,
-                message: format!(
-                    "{}: {}. Update the compiler or pin an earlier revision.",
-                    d.kind, d.message
-                ),
-            })
-            .collect::<Vec<_>>()
-    })?;
-    Ok(Selection {
-        dependencies: vec![],
-        rules: Arc::new(rules),
-        revision,
-        version: highest_stable(&dir.join("script-docs")),
-    })
+impl RulePin {
+    /// Directory containing the CWT rule files.
+    pub const CONFIG: &str = "config";
+    /// Directory containing the versioned game documentation.
+    pub const SCRIPT_DOCS: &str = "script-docs";
+
+    /// Strictly load a staged or installed revision. Read errors point to the
+    /// manifest pin. Validation errors identify the rule file and line.
+    pub fn load(&self, dir: &Path) -> Result<Rules, Vec<ConfigDiagnostic>> {
+        let files = pdx_rules::read_dir(&dir.join(Self::CONFIG), true).map_err(|e| {
+            let mut message = format!("Cannot load rule revision {}: {e}.", self.revision);
+            if dir == self.directory && !dir.exists() {
+                message.push_str(" Run pdx install rules.");
+            }
+            vec![ConfigDiagnostic {
+                message,
+                ..self.location.clone()
+            }]
+        })?;
+        let sources = files
+            .iter()
+            .map(|(path, text)| (path.as_str(), text.as_str()))
+            .collect::<Vec<_>>();
+        Rules::load(&sources).map_err(|errors| {
+            errors
+                .into_iter()
+                .map(|(path, d)| ConfigDiagnostic {
+                    code: "invalid-rules",
+                    warning: false,
+                    path: path.into(),
+                    range: d.span.start..d.span.end,
+                    line: d.span.line,
+                    message: format!(
+                        "{}: {}. Update the compiler or pin an earlier revision.",
+                        d.kind, d.message
+                    ),
+                })
+                .collect::<Vec<_>>()
+        })
+    }
 }
 
 pub(crate) fn version_number(text: &str) -> Option<Version> {

@@ -209,4 +209,4 @@ fn collect_plain(
 }
 
 mod rules;
-pub use rules::{ConfigDiagnostic, Selection, select_rules};
+pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
