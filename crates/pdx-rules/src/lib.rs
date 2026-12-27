@@ -311,7 +311,7 @@ mod tests {
                 })
                 .count(),
         );
-        assert_eq!(expected, (2652, 266, 7342));
+        assert_eq!(expected, (2652, 266, 7344));
         let (mut aliases, mut types, mut cardinalities) = (0, 0, 0);
         let (nodes, _) = model::read(FILES);
         let retained = bundled()
