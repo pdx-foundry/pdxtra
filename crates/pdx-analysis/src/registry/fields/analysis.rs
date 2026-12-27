@@ -108,21 +108,23 @@ pub(crate) fn script_argument_checks(
     &script_inference(db, project).argument_checks
 }
 
-/// Visible signatures of one script kind. Local declarations shadow library
-/// IDs, including when a duplicate local definition prevents resolution.
+/// Visible signatures and argument checks of one script kind. Local declarations
+/// shadow library IDs, even if duplicate definitions prevent resolution.
 pub fn callable_scripts<'db>(
     db: &'db dyn Database,
     project: Project,
     kind: &str,
-) -> BTreeMap<&'db str, &'db crate::ScriptSignature> {
+) -> BTreeMap<&'db str, crate::CallableScript<'db>> {
+    let local = script_inference(db, project);
     scripts::libraries(db, project)
         .signatures(kind)
         .chain(
-            script_signatures(db, project)
+            local
+                .signatures
                 .get(kind)
                 .into_iter()
-                .flatten()
-                .map(|(id, signature)| (id.as_str(), signature)),
+                .flat_map(|signatures| signatures.keys())
+                .filter_map(|id| Some((id.as_str(), local.callable(kind, id)?))),
         )
         .collect()
 }

@@ -4,7 +4,7 @@ pub mod scope;
 mod signature;
 pub use registry::*;
 pub use signature::{
-    ArgumentCheck, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
+    ArgumentCheck, CallableScript, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
     ScriptInferenceCoverage, ScriptParameter, ScriptSignature, ScriptSignatures,
     ScriptVerificationCoverage,
 };

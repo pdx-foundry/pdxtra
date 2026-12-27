@@ -11,6 +11,16 @@ pub(in crate::registry::fields) struct Provided {
     pub sources: BTreeSet<String>,
 }
 
+impl Provided {
+    pub fn callable(&self) -> crate::CallableScript<'_> {
+        crate::CallableScript {
+            signature: &self.signature,
+            argument_checks: (!self.argument_checks.is_empty()).then_some(&self.argument_checks),
+            sources: Some(&self.sources),
+        }
+    }
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Libraries(
     BTreeMap<String, BTreeMap<String, Option<Provided>>>,
@@ -21,12 +31,15 @@ impl Libraries {
         self.0.get(kind)?.get(id)?.as_ref()
     }
 
-    pub fn signatures(&self, kind: &str) -> impl Iterator<Item = (&str, &ScriptSignature)> {
+    pub fn signatures(
+        &self,
+        kind: &str,
+    ) -> impl Iterator<Item = (&str, crate::CallableScript<'_>)> {
         self.0
             .get(kind)
             .into_iter()
             .flatten()
-            .filter_map(|(id, entry)| Some((id.as_str(), &entry.as_ref()?.signature)))
+            .filter_map(|(id, entry)| Some((id.as_str(), entry.as_ref()?.callable())))
     }
 }
 

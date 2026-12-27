@@ -18,6 +18,16 @@ pub(in crate::registry::fields) struct Report {
     pub coverage: BTreeMap<String, ScriptInferenceCoverage>,
 }
 
+impl Report {
+    pub fn callable(&self, kind: &str, id: &str) -> Option<crate::CallableScript<'_>> {
+        Some(crate::CallableScript {
+            signature: self.signatures.get(kind)?.get(id)?,
+            argument_checks: self.argument_checks.get(kind).and_then(|s| s.get(id)),
+            sources: None,
+        })
+    }
+}
+
 enum Target<'a> {
     Local(usize),
     Library(&'a super::library::Provided),
@@ -133,6 +143,7 @@ impl<'a> Graph<'a> {
 
 // A parameter can forward to a different name, including in the same body.
 type Parameter<'a> = (usize, &'a str);
+type Forwarding<'a> = (Parameter<'a>, &'a parameters::Use, Parameter<'a>);
 
 #[derive(Clone)]
 struct Evidence<'a> {
@@ -343,7 +354,7 @@ fn parameter_inputs<'a>(
 fn guarded_cycle<'a>(
     domain: &scopes::Domain,
     sources: &[Evidence<'a>],
-    edges: &[(Parameter<'a>, &'a parameters::Use, Parameter<'a>)],
+    edges: &[Forwarding<'a>],
 ) -> Option<BTreeMap<Parameter<'a>, ParameterType>> {
     let initial = types::one_of(sources.iter().map(|s| s.check.ty.clone()).collect())?;
     let mut members: BTreeMap<_, Vec<Evidence>> = BTreeMap::new();
@@ -434,6 +445,7 @@ fn parameter_types<'a>(
             graph,
             bodies,
             &sources,
+            &edges,
             &resolved,
         );
     }

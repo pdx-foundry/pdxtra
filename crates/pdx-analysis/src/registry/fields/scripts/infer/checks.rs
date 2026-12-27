@@ -1,15 +1,40 @@
 //! Keep only the information a signature type alone cannot express. A
 //! substituted selector such as PREV is relative to each place it is used.
-use super::{Body, Evidence, Graph, Hint, Parameter, Target};
+use super::{Body, Evidence, Forwarding, Graph, Hint, Parameter, Target};
 use crate::{
     ArgumentCheck, ParameterType, ScriptArgumentChecks,
     scope::{ArgumentScope, Context},
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+impl Evidence<'_> {
+    fn forward(&self, inner: &ArgumentCheck) -> Option<ArgumentCheck> {
+        let Hint::Forward {
+            scope, bindings, ..
+        } = &self.site.hint
+        else {
+            unreachable!("only forwarded arguments have a callee")
+        };
+        let when = bindings.translate(&inner.when, self.check.when.clone())?;
+        let scope = if inner.ty.reads_scope() {
+            Context::open()
+                .at_use(scope)
+                .at_use(&inner.scope)
+                .argument_scope()
+        } else {
+            ArgumentScope::default()
+        };
+        Some(ArgumentCheck {
+            when,
+            scope,
+            ty: inner.ty.clone(),
+        })
+    }
+}
+
 // Resolve conditional uses before inference. A disabled branch cannot
-// conflict with an active type in the wrapper. Edges in a recursive group
-// are handled by the type solver and never expanded here.
+// conflict with an active type in the wrapper. Recursive calls are resolved
+// together once the group has types.
 pub(super) fn specialize<'a>(
     result: &ScriptArgumentChecks,
     graph: &Graph,
@@ -17,13 +42,7 @@ pub(super) fn specialize<'a>(
 ) -> Vec<Evidence<'a>> {
     let mut uses = Vec::new();
     for source in evidence {
-        let Hint::Forward {
-            target,
-            name,
-            scope,
-            bindings,
-        } = &source.site.hint
-        else {
+        let Hint::Forward { target, name, .. } = &source.site.hint else {
             uses.push(source);
             continue;
         };
@@ -36,36 +55,24 @@ pub(super) fn specialize<'a>(
             uses.push(source);
             continue;
         };
-        let caller = Context::open().at_use(scope);
-        for check in inner {
-            let Some(when) = bindings.translate(&check.when, source.check.when.clone()) else {
-                continue;
-            };
-            let scope = if check.ty.reads_scope() {
-                caller.at_use(&check.scope).argument_scope()
-            } else {
-                ArgumentScope::default()
-            };
+        for check in inner.iter().filter_map(|check| source.forward(check)) {
             uses.push(Evidence {
                 parameter: source.parameter,
                 site: source.site,
-                check: ArgumentCheck {
-                    when,
-                    scope,
-                    ty: check.ty.clone(),
-                },
+                check,
             });
         }
     }
     uses
 }
 
-pub(super) fn collect(
+pub(super) fn collect<'a>(
     result: &mut ScriptArgumentChecks,
     graph: &Graph,
     bodies: &[&Body],
-    evidence: &[Evidence],
-    types: &BTreeMap<Parameter, ParameterType>,
+    evidence: &[Evidence<'a>],
+    edges: &[Forwarding<'a>],
+    types: &BTreeMap<Parameter<'a>, ParameterType>,
 ) {
     let mut by_parameter = BTreeMap::new();
     for source in evidence {
@@ -78,6 +85,9 @@ pub(super) fn collect(
             .entry(source.parameter)
             .or_insert_with(BTreeSet::new)
             .insert(source.check.clone());
+    }
+    if !edges.is_empty() {
+        propagate(&mut by_parameter, edges, types);
     }
     for ((i, name), checks) in by_parameter {
         if checks.len() == 1
@@ -95,6 +105,60 @@ pub(super) fn collect(
             .entry(key.id.clone())
             .or_default()
             .insert(name.to_string(), distinct_inputs(checks));
+    }
+}
+
+// The summary type alone cannot say which branch is active. Start with the
+// known uses, and translate each new check back to callers in the same cycle.
+fn propagate<'a>(
+    checks: &mut BTreeMap<Parameter<'a>, BTreeSet<ArgumentCheck>>,
+    edges: &[Forwarding<'a>],
+    types: &BTreeMap<Parameter<'a>, ParameterType>,
+) {
+    let mut readers = BTreeMap::new();
+    for &(caller, site, target) in edges {
+        if types[&caller] == ParameterType::Unknown {
+            continue;
+        }
+        checks.entry(caller).or_default();
+        readers
+            .entry(target)
+            .or_insert_with(Vec::new)
+            .push(Evidence::new(caller, site, types[&target].clone()));
+    }
+    let mut pending = checks.clone();
+    let mut reached = BTreeMap::new();
+    let mut depth = 0;
+    while !pending.is_empty() {
+        let mut next = BTreeMap::new();
+        for (key, uses) in pending {
+            for check in distinct_inputs(uses) {
+                // Each translated guard can enable another branch, even after
+                // a complete turn around the cycle. For an unchanged guard,
+                // give its scope bindings one traversal of the component.
+                // Otherwise repeated pushes could grow PREV without bound.
+                if check.ty.reads_scope() {
+                    let first = reached
+                        .entry((key, check.when.clone(), check.ty.clone()))
+                        .or_insert(depth);
+                    if check.scope.pushes > 0 && depth - *first >= readers.len() {
+                        continue;
+                    }
+                }
+                for reader in readers.get(&key).into_iter().flatten() {
+                    let caller = reader.parameter;
+                    if let Some(use_site) = reader.forward(&check)
+                        && checks.entry(caller).or_default().insert(use_site.clone())
+                    {
+                        next.entry(caller)
+                            .or_insert_with(BTreeSet::new)
+                            .insert(use_site);
+                    }
+                }
+            }
+        }
+        pending = next;
+        depth += 1;
     }
 }
 

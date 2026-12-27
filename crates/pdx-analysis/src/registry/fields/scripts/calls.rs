@@ -5,8 +5,8 @@ use super::{
     types,
 };
 use crate::{
-    Argument, Code, Diagnostic, Origin, ParameterType, Project, Required, ScriptSignature,
-    Severity,
+    Argument, CallableScript, Code, Diagnostic, Origin, ParameterType, Project, Required,
+    ScriptSignature, Severity,
     localization::Lookup,
     registry::{
         fields::{
@@ -197,28 +197,12 @@ pub(in crate::registry::fields) fn verify(
     result
 }
 
-struct Target<'a> {
-    signature: &'a ScriptSignature,
-    argument_checks: Option<&'a crate::ParameterChecks>,
-    sources: Option<&'a BTreeSet<String>>,
-}
-
 impl<'a> Inputs<'a> {
-    fn signature(&self, key: &Key) -> Option<Target<'a>> {
+    fn signature(&self, key: &Key) -> Option<CallableScript<'a>> {
         let Key { kind, id } = key;
-        if let Some(signature) = self.local.signatures.get(kind).and_then(|s| s.get(id)) {
-            return Some(Target {
-                signature,
-                argument_checks: self.local.argument_checks.get(kind).and_then(|s| s.get(id)),
-                sources: None,
-            });
-        }
-        let entry = self.libraries.get(kind, id)?;
-        Some(Target {
-            signature: &entry.signature,
-            argument_checks: Some(&entry.argument_checks),
-            sources: Some(&entry.sources),
-        })
+        self.local
+            .callable(kind, id)
+            .or_else(|| self.libraries.get(kind, id).map(|entry| entry.callable()))
     }
 }
 
@@ -284,7 +268,7 @@ impl Call {
         )
     }
 
-    fn check_arguments(&self, inputs: &Inputs, target: &Target, out: &mut Vec<Diagnostic>) {
+    fn check_arguments(&self, inputs: &Inputs, target: &CallableScript, out: &mut Vec<Diagnostic>) {
         use std::collections::btree_map::Entry;
         let mut supplied = BTreeMap::new();
         let mut first = BTreeMap::<_, &crate::Location>::new();
@@ -330,7 +314,7 @@ impl Call {
     fn check_argument(
         &self,
         inputs: &Inputs,
-        target: &Target,
+        target: &CallableScript,
         arg: &Supplied,
         enabled: &impl Fn(&String) -> Option<bool>,
         out: &mut Vec<Diagnostic>,
@@ -459,10 +443,17 @@ impl Inputs<'_> {
             // A name may be declared by the parameter use itself.
             Name(_) => !text.is_empty(),
             Id(kind) => self.accepts_id(kind, text),
-            LocalizationKey => self
-                .localization
-                .as_ref()
-                .is_none_or(|lookup| lookup.missing(text) != Some(Code::UnknownReference)),
+            LocalizationKey | LocalizationTemplate(_) => {
+                self.localization.as_ref().is_none_or(|lookup| {
+                    let missing = match ty {
+                        LocalizationTemplate(pattern) => {
+                            lookup.missing(&pattern.replace('$', text))
+                        }
+                        _ => lookup.missing(text),
+                    };
+                    missing != Some(Code::UnknownReference)
+                })
+            }
             Scope(expected) => {
                 let tables = &self.rules.scopes;
                 let Some(steps) = scope::parse(tables, text) else {

@@ -890,3 +890,179 @@ fn a_selector_inside_root_and_outside_it_can_have_different_types() {
     assert_eq!(errors[0].code, Code::InvalidArgument);
     assert_eq!(&caller[errors[0].location.range.clone()], "root");
 }
+
+#[test]
+fn guarded_forwarding_cycles_keep_checks_for_each_active_branch() {
+    let mut db = Database::default();
+    let definitions = r#"
+        first = {
+            has_technology = $X$
+            [[PASS] second = { Y = $X$ } ]
+        }
+        second = {
+            [[MODE] root = { has_active_building = $Y$ } ]
+            [[!MODE] first = { X = $Y$ } ]
+        }
+    "#;
+    let caller = country_event(
+        r#"trigger = {
+        second = { Y = tech_probe }
+        second = { Y = nonexistent_tech }
+        second = { MODE = yes Y = building_probe }
+        second = { MODE = yes Y = tech_probe }
+    }"#,
+    );
+    for imported in [false, true] {
+        let game = project(
+            &db,
+            &[
+                ("common/technology/test.txt", "tech_probe = {}"),
+                ("common/buildings/test.txt", "building_probe = {}"),
+                (TRIGGERS, if imported { definitions } else { "" }),
+            ],
+        );
+        let library = facts(&db, game);
+        let p = project(
+            &db,
+            &[
+                (EVENTS, &caller),
+                (TRIGGERS, if imported { "" } else { definitions }),
+            ],
+        );
+        p.set_vanilla(&mut db).to(Some(library.into()));
+        let errors = diagnostics(&db, p);
+        let bad: Vec<_> = errors
+            .iter()
+            .map(|d| {
+                assert_eq!(d.code, Code::InvalidArgument, "{d:?}");
+                &caller[d.location.range.clone()]
+            })
+            .collect();
+        assert_eq!(bad, ["nonexistent_tech", "tech_probe"]);
+    }
+}
+
+#[test]
+fn localization_arguments_apply_the_rule_template_across_forwarding() {
+    let mut db = Database::default();
+    let rules = std::sync::Arc::new(
+        pdx_rules::Rules::load(&[(
+            "template.cwt",
+            r#"
+        types = { type[scripted_trigger] = { path = "game/common/scripted_triggers" } }
+        scripted_trigger = {
+            ## cardinality = 0..inf
+            alias_name[trigger] = alias_match_left[trigger]
+        }
+        alias[trigger:category] = localisation|pop_cat_$
+    "#,
+        )])
+        .unwrap(),
+    );
+    let definitions = "probe = { category = $NAME$ } wrapper = { probe = { NAME = $VALUE$ } }";
+    let caller = "caller = { wrapper = { VALUE = worker } wrapper = { VALUE = missing } }";
+    for imported in [false, true] {
+        let game = project(
+            &db,
+            &[
+                (TRIGGERS, if imported { definitions } else { "" }),
+                (
+                    "localisation/test_l_english.yml",
+                    "\u{feff}l_english:\n pop_cat_worker: \"Worker\"\n missing: \"Unrelated\"\n",
+                ),
+            ],
+        );
+        game.set_rules(&mut db).to(rules.clone());
+        let library = facts(&db, game);
+        let p = project(
+            &db,
+            &[
+                (TRIGGERS, caller),
+                (
+                    "common/scripted_triggers/defs.txt",
+                    if imported { "" } else { definitions },
+                ),
+            ],
+        );
+        p.set_rules(&mut db).to(rules.clone());
+        p.set_vanilla(&mut db).to(Some(library.into()));
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].code, Code::InvalidArgument);
+        assert_eq!(&caller[errors[0].location.range.clone()], "missing");
+    }
+}
+
+#[test]
+fn interpolated_strings_accept_spaces_but_identifier_fragments_require_tokens() {
+    let db = Database::default();
+    let body = r#"
+        greet = { log = "Hello $WHO$" }
+        mark = { set_country_flag = prefix_$WHO$ }
+        wrapper = {
+            greet = { WHO = "United Nations" }
+            mark = { WHO = "United Nations" }
+        }
+    "#;
+    let p = project(&db, &[(EFFECTS, body)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidArgument);
+    assert_eq!(
+        errors[0].location.range.start,
+        body.rfind("\"United Nations\"").unwrap()
+    );
+}
+
+#[test]
+fn recursive_forwarding_translates_guards_and_scope_pushes_together() {
+    let mut db = Database::default();
+    let body = r#"
+        place = {
+            [[ON_PLANET] $AT$ = { set_planet_flag = marker } ]
+            [[!ON_PLANET] root = { capital_scope = {
+                place = { ON_PLANET = $NEXT$ NEXT = yes AT = $AT$ }
+            } } ]
+        }
+    "#;
+    let game = project(&db, &[(EFFECTS, body)]);
+    let library = facts(&db, game);
+    let caller = country_event(
+        r#"immediate = {
+            place = { NEXT = yes AT = this }
+            place = { NEXT = no AT = this }
+            place = { NEXT = no AT = root }
+            place = { ON_PLANET = yes AT = this }
+        }"#,
+    );
+    let p = project(&db, &[(EVENTS, &caller)]);
+    p.set_vanilla(&mut db).to(Some(library.into()));
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors.iter().all(|d| d.code == Code::InvalidArgument));
+    assert_eq!(&caller[errors[0].location.range.clone()], "root");
+    assert_eq!(
+        errors[1].location.range.start,
+        caller.rfind("this").unwrap()
+    );
+}
+
+#[test]
+fn repeated_recursive_pushes_keep_the_changed_scope_without_an_infinite_stack() {
+    let db = Database::default();
+    let body = r#"
+        visit = {
+            $AT$ = { set_country_flag = marker }
+            root = { visit = { AT = $AT$ } }
+        }
+    "#;
+    let p = project(&db, &[(EFFECTS, body)]);
+    let library = facts(&db, p);
+    let checks = &library.script_argument_checks["scripted_effect"]["visit"]["AT"];
+    assert_eq!(checks.len(), 2, "{checks:?}");
+    let nested = checks.iter().find(|check| check.scope.pushes == 1).unwrap();
+    assert_eq!(
+        nested.scope.slots[&ScopeSlot::This],
+        pdx_analysis::scope::ScopeBinding::Caller(ScopeSlot::Root)
+    );
+}

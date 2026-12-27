@@ -24,6 +24,16 @@ pub type ParameterChecks = BTreeMap<String, BTreeSet<ArgumentCheck>>;
 /// Substitution checks by registry kind, then script ID.
 pub type ScriptArgumentChecks = BTreeMap<String, BTreeMap<String, ParameterChecks>>;
 
+/// The signature and per-use checks visible to a call in this project.
+#[derive(Clone, Copy, Debug)]
+pub struct CallableScript<'a> {
+    /// Scope requirements and the summarized type of each parameter.
+    pub signature: &'a ScriptSignature,
+    /// Additional checks for conditional uses and relative scopes.
+    pub argument_checks: Option<&'a ParameterChecks>,
+    pub(crate) sources: Option<&'a BTreeSet<String>>,
+}
+
 /// Counts of local script bodies by their inferred current scope.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ScriptInferenceCoverage {
@@ -84,6 +94,8 @@ pub enum ParameterType {
     Text,
     /// An existing localization key.
     LocalizationKey,
+    /// A rule pattern whose `$` placeholders receive the argument before lookup.
+    LocalizationTemplate(String),
     /// A whole number.
     Int,
     /// An integral or fractional number.

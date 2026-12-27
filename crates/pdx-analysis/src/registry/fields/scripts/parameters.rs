@@ -244,7 +244,8 @@ impl Reader<'_> {
             .strip_prefix('"')
             .and_then(|s| s.strip_suffix('"'))
             .unwrap_or(raw);
-        let base = at + usize::from(text.len() != raw.len());
+        let quoted = text.len() != raw.len();
+        let base = at + usize::from(quoted);
         let mut rest = text;
         while let Some((_, tail)) = rest.split_once('$') {
             let Some((parameter, suffix)) = tail.split_once('$') else {
@@ -293,7 +294,11 @@ impl Reader<'_> {
             let hint = if math {
                 Hint::Value(ParameterType::Float)
             } else if start != 0 || (end != text.len() && !optional_scope) {
-                Hint::Value(ParameterType::Token)
+                Hint::Value(if quoted {
+                    ParameterType::String
+                } else {
+                    ParameterType::Token
+                })
             } else {
                 self.hints.remove(&at).unwrap_or(Hint::Value(if key {
                     ParameterType::Token

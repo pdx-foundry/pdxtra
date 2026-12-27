@@ -1,11 +1,11 @@
 use super::Input;
 use pdx_analysis::{
-    Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
-    definitions, diagnostics, mutation_sites,
+    CallableScript, Required, ScopeOperand, ScopeSite, ScriptSignature, callable_scripts,
+    scope::{self, ScopeSlot, ScopeType},
 };
 use pdx_analysis::{
-    Required, ScopeOperand, ScopeSite, ScriptSignature, callable_scripts,
-    scope::{self, ScopeSlot, ScopeType},
+    Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
+    definitions, diagnostics, mutation_sites,
 };
 use pdx_rules::{Expression, Rule, RuleOption};
 use std::{
@@ -221,7 +221,7 @@ fn same_form(a: &Rule, b: &Rule) -> bool {
 
 fn script_replacement(
     rules: &pdx_rules::Rules,
-    scripts: &BTreeMap<&str, &ScriptSignature>,
+    scripts: &BTreeMap<&str, CallableScript<'_>>,
     site: &ScopeSite,
     has_arguments: bool,
     seed: &mut u64,
@@ -236,28 +236,37 @@ fn script_replacement(
     };
     // The same relative argument can denote a different scope in another
     // body, even when the two parameter types are identical.
-    if rejects(original)
-        || (has_arguments && original.parameters.values().any(|p| p.ty.reads_scope()))
+    let parameters = &original.signature.parameters;
+    if rejects(original.signature)
+        || (has_arguments && parameters.values().any(|p| p.ty.reads_scope()))
     {
         return None;
     }
+    let preserves_arguments = |candidate: &CallableScript| {
+        if has_arguments {
+            candidate.signature.parameters == *parameters
+                && candidate.argument_checks == original.argument_checks
+        } else {
+            candidate
+                .signature
+                .parameters
+                .values()
+                .all(|p| p.required == Required::Never)
+        }
+    };
     let aliases = rules.aliases.get(site.category.strip_prefix("scripted_")?);
     let choices: Vec<_> = scripts
         .iter()
-        .filter_map(|(&name, &candidate)| {
+        .filter_map(|(&name, candidate)| {
             // The replacement must change only THIS. Another slot, a required
             // argument or a built-in command could produce a different error.
-            if !rejects(candidate)
-                || candidate
+            let signature = candidate.signature;
+            if !rejects(signature)
+                || signature
                     .scopes
                     .iter()
                     .any(|(&slot, ty)| slot != ScopeSlot::This && matches!(ty, ScopeType::Types(_)))
-                || (has_arguments && candidate.parameters != original.parameters)
-                || (!has_arguments
-                    && candidate
-                        .parameters
-                        .values()
-                        .any(|p| p.required != Required::Never))
+                || !preserves_arguments(candidate)
                 || aliases.is_some_and(|a| a.contains_key(&name.to_ascii_lowercase()))
                 || scope::parse(&rules.scopes, name).is_some()
             {
@@ -271,7 +280,7 @@ fn script_replacement(
 
 fn replacement(
     rules: &pdx_rules::Rules,
-    scripts: &BTreeMap<&str, &ScriptSignature>,
+    scripts: &BTreeMap<&str, CallableScript<'_>>,
     site: &ScopeSite,
     seed: &mut u64,
 ) -> Option<String> {
@@ -1195,6 +1204,55 @@ mod tests {
                 assert_eq!(references(&db, p).len(), isolated, "{source}");
             }
         }
+    }
+
+    #[test]
+    fn scripted_scope_replacements_must_preserve_conditional_checks() {
+        let mut db = Database::default();
+        let body = r#"
+            valid: scripted_trigger = {
+                is_ai = yes
+                [[FLAG] is_ai = $X$ ]
+                [[!FLAG] has_technology = $X$ ]
+            }
+            at_sea: scripted_trigger = {
+                has_ship_flag = x
+                [[!FLAG] is_ai = $X$ ]
+                [[FLAG] has_technology = $X$ ]
+            }
+        "#;
+        let caller = r#"
+            country_event = { id = test.1 hide_window = yes is_triggered_only = yes
+                trigger = { valid = { FLAG = yes X = yes } }
+            }
+        "#;
+        let file = File::new(&db, "events/test.txt".into(), caller.into());
+        let definitions = File::new(&db, "src/mod.pdx".into(), body.into());
+        let p = project(&db, vec![file, definitions]);
+        let sample = |db: &Database| {
+            scopes(db, p, 81)
+                .0
+                .into_iter()
+                .filter(|s| s.kind == "scripted_trigger")
+                .collect::<Vec<_>>()
+        };
+        let scripts = &pdx_analysis::script_signatures(&db, p)["scripted_trigger"];
+        assert_eq!(scripts["valid"].parameters, scripts["at_sea"].parameters);
+        assert!(sample(&db).is_empty());
+        let same_checks = body
+            .replace("[[!FLAG] is_ai", "[[FLAG] is_ai")
+            .replace("[[FLAG] has_technology", "[[!FLAG] has_technology");
+        definitions.set_text(&mut db).to(same_checks.into());
+        let sites = sample(&db);
+        assert_eq!(sites.len(), 1);
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scripted-scope",
+            Code::ScopeMismatch,
+            sites
+        ));
     }
 
     #[test]
