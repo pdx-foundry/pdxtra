@@ -43,7 +43,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
     assert!(stdout.contains(
-        "Files matched 8 | unmatched 1\nDefinitions event 1\nDefinitions policy 1\nDefinitions scripted_effect 2\nDefinitions scripted_trigger 2\nDefinitions technology 2\n"
+        "Files matched 8 | unmatched 1\nDefinitions event 1\nDefinitions policy 1\nDefinitions scripted_effect 2\nDefinitions scripted_trigger 3\nDefinitions technology 2\n"
     ));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
@@ -52,19 +52,24 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
     assert_eq!(stdout.matches("Events with known FROM | 0\n").count(), 5);
-    for kind in ["scripted_trigger", "scripted_effect"] {
+    for (kind, total, called) in [
+        ("scripted_trigger", 3, "2/3 (66.7%)"),
+        ("scripted_effect", 2, "1/2 (50.0%)"),
+    ] {
         let line = format!(
             "Script inference {kind} THIS | narrowed 0/0 (0.0%) | unrestricted 0/0 (0.0%) | unknown 0/0 (0.0%)\n"
         );
         assert_eq!(stdout.matches(&line).count(), 4);
         assert!(stdout.contains(&format!(
-            "Script inference {kind} THIS | narrowed 2/2 (100.0%)"
+            "Script inference {kind} THIS | narrowed {total}/{total} (100.0%)"
         )));
         let verification = format!(
             "Script verification {kind} | called from known THIS 0/0 (0.0%) | contradicting calls 0\n"
         );
         assert_eq!(stdout.matches(&verification).count(), 4);
-        assert!(stdout.contains(&format!("Script verification {kind} | called from known THIS 1/2 (50.0%) | contradicting calls 0\n")));
+        assert!(stdout.contains(&format!(
+            "Script verification {kind} | called from known THIS {called} | contradicting calls 0\n"
+        )));
     }
     assert_eq!(
         stdout
@@ -73,6 +78,18 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         4
     );
     assert!(stdout.contains("Scripted variable uses resolved only by vanilla | 2\n"));
+    assert_eq!(
+        stdout
+            .matches("Calls using vanilla name templates | 1\n")
+            .count(),
+        1
+    );
+    assert_eq!(
+        stdout
+            .matches("Calls using vanilla name templates | 0\n")
+            .count(),
+        3
+    );
     assert_eq!(stdout.matches("Inline calls expanded ").count(), 5);
     let identities = stdout
         .lines()
@@ -81,6 +98,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
                 "Complex enum ",
                 "Scripted variable ",
                 "Event target reads ",
+                "Calls using vanilla name templates ",
                 "Script inference ",
                 "Script verification ",
                 "Inline ",
@@ -282,6 +300,10 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     );
     assert!(stdout.contains("complex-enum policy_flag | pass"));
     assert!(stdout.contains("localization localization_key | pass"));
+    assert_eq!(
+        stdout.matches(" scripted-name technology | pass").count(),
+        2
+    );
     assert_eq!(
         stdout
             .matches("scripted-variable scripted_variable | pass")

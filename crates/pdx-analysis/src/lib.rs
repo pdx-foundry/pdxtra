@@ -4,9 +4,10 @@ pub mod scope;
 mod signature;
 pub use registry::*;
 pub use signature::{
-    ArgumentCheck, CallableScript, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
-    ScriptInferenceCoverage, ScriptParameter, ScriptSignature, ScriptSignatures,
-    ScriptVerificationCoverage,
+    ArgumentCheck, CallableScript, NameAlternative, NamePart, NamePattern, NameRole, NameScope,
+    NameTemplate, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
+    ScriptInferenceCoverage, ScriptNameTemplates, ScriptParameter, ScriptSignature,
+    ScriptSignatures, ScriptVerificationCoverage,
 };
 mod localization;
 pub use localization::{Localization, localization};

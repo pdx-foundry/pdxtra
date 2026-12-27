@@ -44,6 +44,8 @@ pub struct Facts {
     pub script_signatures: crate::ScriptSignatures,
     /// Conditional and scope-sensitive checks for script arguments.
     pub script_argument_checks: crate::ScriptArgumentChecks,
+    /// Name patterns declared by scripts, including forwarded uses.
+    pub script_name_templates: crate::ScriptNameTemplates,
     /// Global scripted variables keyed by name without `@`.
     /// The form is absent when it depends on an unavailable value.
     pub scripted_variables: std::collections::BTreeMap<String, Option<crate::VariableForm>>,
@@ -61,6 +63,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         script_signatures: script_signatures(db, project).clone(),
         script_argument_checks: crate::registry::fields::script_argument_checks(db, project)
             .clone(),
+        script_name_templates: crate::registry::fields::script_name_templates(db, project),
         scripted_variables: crate::registry::variables::globals(db, project)
             .exported
             .clone(),
@@ -152,6 +155,14 @@ pub enum ReferenceFamily {
     Localization,
     /// A successful value reader. Its ID and origin cover the name before any `@scope`.
     Value,
+    /// A reference built from this scalar argument. The ID is the completed name.
+    ScriptedName {
+        argument: String,
+    },
+    /// The call key or an argument needed to keep a constructed setter intact.
+    ScriptedSetter {
+        spelling: String,
+    },
     EventTarget,
     /// A write that must stay unchanged when mutating a reader.
     ValueSetter,
@@ -164,7 +175,10 @@ pub enum ReferenceFamily {
 impl ReferenceFamily {
     /// Whether this site writes a name and must stay unchanged when mutating a use.
     pub fn is_declaration(&self) -> bool {
-        matches!(self, Self::ValueSetter | Self::ScriptedVariableDeclaration)
+        matches!(
+            self,
+            Self::ValueSetter | Self::ScriptedSetter { .. } | Self::ScriptedVariableDeclaration
+        )
     }
 }
 
@@ -202,7 +216,7 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 pub use crate::registry::fields::{
     ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
     scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
-    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
+    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
 };
 
 #[salsa::tracked(returns(ref))]

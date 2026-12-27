@@ -22,6 +22,8 @@ pub enum ScopeBinding {
     Caller(ScopeSlot),
     /// The body supplies this type independently of the call.
     Fixed(ScopeType),
+    /// Result of an earlier parameter selector in a name template.
+    Selector(usize),
 }
 
 /// Scope changes between a call and a parameter use. A native argument such
@@ -318,6 +320,10 @@ impl Context {
     }
 
     pub fn at_use(&self, changes: &ArgumentScope) -> Self {
+        self.at_use_with(changes, &[])
+    }
+
+    pub(crate) fn at_use_with(&self, changes: &ArgumentScope, selectors: &[Slot]) -> Self {
         let mut context = self.clone();
         context
             .prev
@@ -328,6 +334,7 @@ impl Context {
         for (&slot, binding) in &changes.slots {
             let value = match binding {
                 ScopeBinding::Caller(name) => self.slot(*name),
+                ScopeBinding::Selector(index) => selectors.get(*index).cloned().unwrap_or_default(),
                 ScopeBinding::Fixed(ty) => Slot {
                     ty: ty.clone(),
                     ..Slot::default()

@@ -108,6 +108,20 @@ pub(crate) fn script_argument_checks(
     &script_inference(db, project).argument_checks
 }
 
+pub(crate) fn script_name_templates(
+    db: &dyn Database,
+    project: Project,
+) -> crate::ScriptNameTemplates {
+    let report = script_inference(db, project);
+    let mut exported = crate::ScriptNameTemplates::new();
+    for &file in project.files(db) {
+        for body in file_scripts(db, project, file) {
+            body.export_names(report, &mut exported);
+        }
+    }
+    exported
+}
+
 /// Visible signatures and argument checks of one script kind. Local declarations
 /// shadow library IDs, even if duplicate definitions prevent resolution.
 pub fn callable_scripts<'db>(
@@ -116,16 +130,16 @@ pub fn callable_scripts<'db>(
     kind: &str,
 ) -> BTreeMap<&'db str, crate::CallableScript<'db>> {
     let local = script_inference(db, project);
-    scripts::libraries(db, project)
-        .signatures(kind)
-        .chain(
-            local
-                .signatures
-                .get(kind)
-                .into_iter()
-                .flat_map(|signatures| signatures.keys())
-                .filter_map(|id| Some((id.as_str(), local.callable(kind, id)?))),
-        )
+    let libraries = scripts::libraries(db, project);
+    let imported = libraries.entries(kind).map(|(id, _)| id);
+    let ids = local
+        .signatures
+        .get(kind)
+        .into_iter()
+        .flat_map(|s| s.keys().map(String::as_str));
+    imported
+        .chain(ids)
+        .filter_map(|id| Some((id, local.callable(kind, id, libraries)?)))
         .collect()
 }
 
@@ -141,6 +155,15 @@ pub fn script_inference_coverage(
 // on the diagnostics of its callers. Use the final event and target scopes.
 #[salsa::tracked(returns(ref))]
 fn verified_calls(db: &dyn Database, project: Project, file: File) -> scripts::Verification {
+    check_calls(db, project, file, None)
+}
+
+fn check_calls(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    sites: Option<scripts::NameSites>,
+) -> scripts::Verification {
     let complete = project.checks_references(db);
     let calls = &checked_fields(db, project, file, complete).script_calls;
     if calls.is_empty() {
@@ -153,6 +176,7 @@ fn verified_calls(db: &dyn Database, project: Project, file: File) -> scripts::V
         script_inference(db, project),
         enum_index(db, project, complete),
         target_types(db, project),
+        sites,
     )
 }
 
@@ -240,9 +264,11 @@ fn file_event_scopes(
 #[salsa::tracked(returns(ref))]
 pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::SavedTargets {
     let mut saves = crate::SavedTargets::new();
+    let local = script_inference(db, project);
+    let libraries = scripts::libraries(db, project);
     for &file in project.files(db) {
         let first = file_fields(db, project, file, true);
-        if first.saves.is_empty() {
+        if first.saves.is_empty() && first.script_calls.is_empty() {
             continue;
         }
         // Resolve incoming event slots before target types, without depending on target reads.
@@ -259,6 +285,9 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
                 .entry(name.clone())
                 .or_default()
                 .extend_from_slice(entries);
+        }
+        for call in &fields.script_calls {
+            call.save_targets(local, libraries, project.rules(db), &mut saves);
         }
     }
     saves
@@ -539,7 +568,23 @@ pub fn vanilla_scripted_variable_uses(db: &dyn Database, project: Project) -> us
 #[salsa::tracked(returns(ref))]
 fn file_setters(db: &dyn Database, project: Project, file: File) -> names::Sets {
     let fields = checked_fields(db, project, file, true);
-    names::setters(fields.names.iter().flat_map(|group| &group.entries))
+    let calls = verified_calls(db, project, file);
+    names::setters(
+        fields
+            .names
+            .iter()
+            .flat_map(|group| &group.entries)
+            .chain(calls.names.occurrences()),
+    )
+}
+
+/// Direct calls of a vanilla script that apply at least one name template.
+pub fn vanilla_template_calls(db: &dyn Database, project: Project) -> usize {
+    project
+        .files(db)
+        .iter()
+        .map(|&file| verified_calls(db, project, file).names.vanilla_calls)
+        .sum()
 }
 
 /// Local names written by matched value_set rules, without library names.
@@ -625,9 +670,15 @@ fn target_values<'a>(
     predefined
 }
 
+#[derive(Debug, Default, PartialEq, Eq)]
+struct FileReads {
+    fields: Vec<Group<Diagnostic>>,
+    calls: Vec<Diagnostic>,
+}
+
 // A reader depends on all setters, but cannot change which rule won in a body.
 #[salsa::tracked(returns(ref))]
-fn file_reads(db: &dyn Database, project: Project, file: File) -> Vec<Group<Diagnostic>> {
+fn file_reads(db: &dyn Database, project: Project, file: File) -> FileReads {
     let fields = checked_fields(db, project, file, true);
     let mut errors = Vec::new();
     let sources = names::sources(
@@ -643,7 +694,10 @@ fn file_reads(db: &dyn Database, project: Project, file: File) -> Vec<Group<Diag
             .collect();
         push_group(&mut errors, &group.kind, &group.id, diagnostics);
     }
-    errors
+    FileReads {
+        fields: errors,
+        calls: verified_calls(db, project, file).names.reads(&sources),
+    }
 }
 
 pub(crate) fn diagnostics(
@@ -654,12 +708,15 @@ pub(crate) fn diagnostics(
 ) {
     let mut fields: Vec<&Group<Diagnostic>> = Vec::new();
     let mut reads = Vec::new();
+    let mut call_reads = Vec::new();
     for &file in project.files(db) {
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
-        if complete && !checked.names.is_empty() {
-            reads.extend(file_reads(db, project, file));
+        if complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()) {
+            let errors = file_reads(db, project, file);
+            reads.extend(&errors.fields);
+            call_reads.extend(&errors.calls);
         }
     }
 
@@ -671,6 +728,7 @@ pub(crate) fn diagnostics(
             out.extend_from_slice(&group.entries);
         }
     }
+    out.extend(call_reads.into_iter().cloned());
     out.extend_from_slice(&script_inference(db, project).diagnostics);
     for &file in project.files(db) {
         out.extend_from_slice(&verified_calls(db, project, file).diagnostics);
@@ -700,8 +758,22 @@ pub(crate) fn mutation_sites(
         );
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
-    let local = names::setters(occurrences.iter());
-    let sources = names::sources(&local, external_values(db, project), project.libraries(db));
+    let sources = names::sources(
+        value_sets(db, project),
+        external_values(db, project),
+        project.libraries(db),
+    );
+    for &file in project.files(db) {
+        check_calls(
+            db,
+            project,
+            file,
+            Some(scripts::NameSites {
+                sources: &sources,
+                out: &mut sites,
+            }),
+        );
+    }
     sites.extend(
         occurrences
             .into_iter()

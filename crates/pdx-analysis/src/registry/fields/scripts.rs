@@ -2,10 +2,12 @@
 //! calls refer to definitions by name so a body edit need not recheck its callers.
 mod branches;
 mod calls;
+mod forward;
 mod infer;
 mod library;
 mod parameters;
 mod scopes;
+mod templates;
 mod types;
 
 use super::{Block, Checker, EntryMatch, Item, Span, plain, resolve};
@@ -14,7 +16,7 @@ use crate::{
     scope::{ArgumentScope, Context, ScopeSlot, ScopeType, ScriptInput, Slot, SlotOrigin},
 };
 pub(super) use branches::Branches;
-pub(super) use calls::{Call, Verification, verify};
+pub(super) use calls::{Call, NameSites, Verification, verify};
 pub(super) use infer::{Report, infer};
 pub(super) use library::{Libraries, libraries};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
@@ -38,6 +40,8 @@ pub(super) struct Body {
     // The source of each constraint that can restrict an incoming slot.
     sites: BTreeMap<usize, crate::Location>,
     parameters: BTreeMap<String, parameters::Parameter>,
+    names: Vec<(crate::NameTemplate, crate::Location)>,
+    forwards: Vec<forward::Forward>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -79,11 +83,14 @@ pub(super) enum Hint {
 pub(super) enum Observation {
     Scope(Constraint, Option<Span>),
     Parameter(usize, Hint),
+    Name(Box<crate::NameTemplate>, Span),
+    Forward(forward::Forward),
 }
 
 #[derive(Default)]
 pub(super) struct Collector {
     pub observations: Vec<Observation>,
+    selectors: BTreeMap<usize, (Vec<crate::NamePart>, ArgumentScope)>,
 }
 
 pub(super) fn scalar_arguments(
@@ -166,6 +173,10 @@ impl Collector {
             _ => None,
         };
         self.hint(key, Hint::Scope(at, outer.argument_scope()));
+        if let Some(selector) = crate::NamePattern::parse(plain::text(key).trim_end_matches('?')) {
+            self.selectors
+                .insert(at, (selector.parts, templates::selector_context(outer)));
+        }
         self.scope(Constraint::Parameter(ParameterBlock {
             at,
             outer: input,
@@ -195,6 +206,7 @@ impl Collector {
 
     fn operand(&mut self, rules: &Rules, value: &SyntaxNode, forms: &[&Rule], scope: &Context) {
         if value.text().contains_char('$') {
+            self.name_operand(rules, value, forms, scope);
             self.hint(
                 value,
                 Hint::Operand(types::forms(rules, forms), scope.argument_scope()),
@@ -238,20 +250,22 @@ impl Collector {
         }
     }
 
-    pub fn bare(&mut self, rules: &Rules, node: &SyntaxNode, block: &Block<'_>, input: &Slot) {
+    pub fn bare(&mut self, rules: &Rules, node: &SyntaxNode, block: &Block<'_>, scope: &Context) {
         if !node.text().contains_char('$') {
             return;
         }
         if let Some(category) = block.script_category() {
-            self.hint(node, Hint::Insertion(category.into(), input.clone()));
+            self.hint(node, Hint::Insertion(category.into(), scope.this.clone()));
         } else {
+            self.name_operand(rules, node, &block.bare, scope);
             self.hint(node, Hint::Value(types::forms(rules, &block.bare)));
         }
     }
 
-    pub fn dynamic(&mut self, rules: &Rules, block: &Block<'_>, entry: &Entry, input: &Slot) {
-        if block.script_category().is_some() {
-            self.unknown(input);
+    pub fn dynamic(&mut self, rules: &Rules, block: &Block<'_>, entry: &Entry, scope: &Context) {
+        if let Some(category) = block.script_category() {
+            self.command_name(rules, category, entry, scope);
+            self.unknown(&scope.this);
             return;
         }
         // A computed field can still tell us the kinds of both substitutions
@@ -267,9 +281,11 @@ impl Collector {
         }
         let keys = fields.iter().filter_map(|rule| rule.key.as_ref());
         if let Some(key) = entry.key() {
+            self.name_field(rules, key.syntax(), keys.clone(), scope);
             self.hint(key.syntax(), Hint::Value(types::alternatives(rules, keys)));
         }
         if let Some(Value::Scalar(value)) = entry.value() {
+            self.name_operand(rules, value.syntax(), &fields, scope);
             self.hint(value.syntax(), Hint::Value(types::forms(rules, &fields)));
         }
     }
@@ -293,6 +309,24 @@ impl Collector {
                 },
             );
         });
+        if let Some(when) = parameters::body_guard(entry.syntax())
+            && (bindings.get().is_some()
+                || !when.is_empty()
+                || entry
+                    .value()
+                    .and_then(plain::block)
+                    .is_some_and(|args| args.syntax().children().any(|n| n.kind() == Kind::Region)))
+        {
+            let bindings = bindings
+                .into_inner()
+                .unwrap_or_else(|| std::sync::Arc::new(parameters::Bindings::of(entry)));
+            let command = crate::NamePattern {
+                parts: vec![crate::NamePart::Literal(id.into())],
+                when,
+                commands: BTreeMap::new(),
+            };
+            self.forward(entry, kind, command, scope, bindings);
+        }
         self.scope_at(
             Constraint::Call(target, Box::new(scope.clone())),
             entry.key().unwrap().syntax().text_range().into(),
@@ -303,6 +337,8 @@ impl Collector {
         let mut constraints = Vec::new();
         let mut sites = BTreeMap::new();
         let mut hints = BTreeMap::new();
+        let mut names = Vec::new();
+        let mut forwards = Vec::new();
         for observation in self.observations {
             match observation {
                 Observation::Scope(constraint, span) => {
@@ -314,6 +350,10 @@ impl Collector {
                 Observation::Parameter(offset, hint) => {
                     hints.insert(offset, hint);
                 }
+                Observation::Name(template, span) => {
+                    names.push((*template, item.origin_at(span).source));
+                }
+                Observation::Forward(call) => forwards.push(call),
             }
         }
         let body = Entry::cast(item.syntax())
@@ -336,6 +376,8 @@ impl Collector {
             },
             constraints,
             sites,
+            names,
+            forwards,
             parameters: body.map_or_else(BTreeMap::new, |b| {
                 parameters::collect(item, b.syntax(), hints)
             }),
@@ -357,7 +399,7 @@ fn switch_selector(node: &SyntaxNode) -> Option<(Entry, String, Span)> {
         return None;
     };
     let id = plain::text(value.syntax());
-    if id.contains(['$', '@']) {
+    if id.contains('@') {
         return None;
     }
     Some((selector, id, value.syntax().text_range().into()))
@@ -373,6 +415,23 @@ impl<'r> Checker<'r> {
             }
             return;
         };
+        if id.contains('$') {
+            if let Some(script) = &mut self.script
+                && let Some(Value::Scalar(value)) = selector.value()
+            {
+                script.template(
+                    value.syntax(),
+                    "scripted_trigger".into(),
+                    crate::NameRole::Command {
+                        scope: vec![script.name_scope(&self.scope)],
+                        operand: None,
+                    },
+                    &id,
+                );
+                script.unknown(&self.scope.this);
+            }
+            return;
+        }
         if let Some(forms) = self
             .aliases
             .get("trigger")

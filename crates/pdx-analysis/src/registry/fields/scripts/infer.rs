@@ -1,4 +1,6 @@
 mod checks;
+mod names;
+pub(super) use names::Source;
 
 use super::{Body, Constraint, Hint, Key, Libraries, parameters, scopes, types};
 use crate::{
@@ -13,17 +15,35 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 pub(in crate::registry::fields) struct Report {
     pub signatures: ScriptSignatures,
     pub argument_checks: crate::ScriptArgumentChecks,
+    pub name_templates: crate::ScriptNameTemplates,
+    pub(super) name_sources: BTreeMap<Key, BTreeMap<crate::NameTemplate, Source>>,
     pub(super) sources: BTreeMap<Key, scopes::Sources>,
     pub diagnostics: Vec<Diagnostic>,
     pub coverage: BTreeMap<String, ScriptInferenceCoverage>,
 }
 
 impl Report {
-    pub fn callable(&self, kind: &str, id: &str) -> Option<crate::CallableScript<'_>> {
+    pub fn callable<'a>(
+        &'a self,
+        kind: &str,
+        id: &str,
+        libraries: &'a Libraries,
+    ) -> Option<crate::CallableScript<'a>> {
+        let name_templates = self.name_templates.get(kind).and_then(|s| s.get(id));
+        if let Some(signature) = self.signatures.get(kind).and_then(|s| s.get(id)) {
+            return Some(crate::CallableScript {
+                signature,
+                argument_checks: self.argument_checks.get(kind).and_then(|s| s.get(id)),
+                name_templates,
+                sources: None,
+            });
+        }
+        let entry = libraries.get(kind, id)?;
         Some(crate::CallableScript {
-            signature: self.signatures.get(kind)?.get(id)?,
-            argument_checks: self.argument_checks.get(kind).and_then(|s| s.get(id)),
-            sources: None,
+            signature: &entry.signature,
+            argument_checks: (!entry.argument_checks.is_empty()).then_some(&entry.argument_checks),
+            name_templates,
+            sources: Some(&entry.sources),
         })
     }
 }
@@ -211,17 +231,17 @@ struct Inputs<'a> {
 // Resolve callees before callers. Parameters in a forwarding cycle share
 // their constraints. Find these components with two iterative depth-first
 // walks (Kosaraju) so deep scripts don't need a deep Rust call stack.
-fn parameter_groups<'a>(inputs: &BTreeMap<Parameter<'a>, Inputs<'a>>) -> Vec<Vec<Parameter<'a>>> {
+fn components<T: Ord + Copy>(edges: &BTreeMap<T, Vec<T>>) -> Vec<Vec<T>> {
     let mut readers = BTreeMap::new();
-    for (&caller, input) in inputs {
-        for &(_, callee) in &input.forwarded {
+    for (&caller, targets) in edges {
+        for &callee in targets {
             readers.entry(callee).or_insert_with(Vec::new).push(caller);
         }
     }
 
     let mut seen = BTreeSet::new();
     let mut order = Vec::new();
-    for &start in inputs.keys() {
+    for &start in edges.keys() {
         let mut stack = vec![(start, false)];
         while let Some((key, finish)) = stack.pop() {
             if finish {
@@ -244,7 +264,7 @@ fn parameter_groups<'a>(inputs: &BTreeMap<Parameter<'a>, Inputs<'a>>) -> Vec<Vec
         let mut stack = vec![start];
         while let Some(key) = stack.pop() {
             group.push(key);
-            for &(_, target) in &inputs[&key].forwarded {
+            for &target in &edges[&key] {
                 if seen.remove(&target) {
                     stack.push(target);
                 }
@@ -399,7 +419,17 @@ fn parameter_types<'a>(
 ) -> BTreeMap<Parameter<'a>, ParameterType> {
     let mut inputs = parameter_inputs(graph, bodies, scopes);
     let mut resolved: BTreeMap<Parameter, ParameterType> = BTreeMap::new();
-    let groups = parameter_groups(&inputs);
+    let groups = components(
+        &inputs
+            .iter()
+            .map(|(&key, input)| {
+                (
+                    key,
+                    input.forwarded.iter().map(|&(_, target)| target).collect(),
+                )
+            })
+            .collect(),
+    );
     for group in &groups {
         let mut sources = Vec::new();
         let mut edges = Vec::new();
@@ -475,11 +505,12 @@ pub(in crate::registry::fields) fn infer<'a>(
     libraries: &'a Libraries,
 ) -> Report {
     let mut report = Report::default();
+    let graph = Graph::new(&bodies, libraries);
+    names::collect(&graph, &bodies, &mut report);
     if bodies.is_empty() {
         return report;
     }
     let domain = scopes::Domain::new(tables);
-    let graph = Graph::new(&bodies, libraries);
     let scopes = graph.scopes(&domain, &bodies);
     let types = parameter_types(&domain, &graph, &bodies, &scopes, &mut report);
     for (i, (body, requirements)) in bodies.into_iter().zip(scopes).enumerate() {

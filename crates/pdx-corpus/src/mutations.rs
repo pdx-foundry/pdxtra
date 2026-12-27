@@ -41,14 +41,26 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     let mut sites: Vec<_> = mutation_sites(db, project)
         .into_iter()
         .filter_map(|reference| {
+            let edit_spelling = match &reference.family {
+                ReferenceFamily::ScriptedName { argument } => argument,
+                ReferenceFamily::ScriptedSetter { spelling } => spelling,
+                _ => &reference.id,
+            };
             let report = reference.origin.source;
             let mut edit = report.clone();
+            if matches!(reference.family, ReferenceFamily::ScriptedSetter { .. })
+                && let Some(spelling) = files[&edit.path].get(edit.range.clone())
+                && spelling.strip_prefix('"').and_then(|s| s.strip_suffix('"'))
+                    == Some(edit_spelling)
+            {
+                edit.range = edit.range.start + 1..edit.range.end - 1;
+            }
             // Follow forwarded parameters back through nested calls. Only
             // mutate IDs with a contiguous spelling in a physical file.
             let frames = &reference.origin.expansion;
             for (i, frame) in frames.iter().enumerate().rev() {
                 let spelling = files[&edit.path].get(edit.range.clone())?;
-                if spelling == reference.id {
+                if spelling == edit_spelling {
                     break;
                 }
                 let ExpansionFrame::Call(call) = frame else {
@@ -58,13 +70,15 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                     .strip_prefix('$')
                     .and_then(|s| s.strip_suffix('$'))
                     .filter(|s| !s.contains('$'));
-                // An argument can also build part of a flag or variable name.
+                // An argument can also build part of another name or command.
                 // Editing it would then change several references.
                 if matches!(
                     reference.family,
-                    ReferenceFamily::EventTarget
+                    ReferenceFamily::Definition
+                        | ReferenceFamily::EventTarget
                         | ReferenceFamily::Value
                         | ReferenceFamily::ValueSetter
+                        | ReferenceFamily::ScriptedSetter { .. }
                         | ReferenceFamily::ScriptedVariable
                         | ReferenceFamily::ScriptedVariableDeclaration
                 ) && parameter.is_none()
@@ -87,9 +101,9 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 {
                     return None;
                 }
-                edit = argument_location(&files, call, parameter?, Some(&reference.id))?;
+                edit = argument_location(&files, call, parameter?, Some(edit_spelling))?;
             }
-            if files[&edit.path].get(edit.range.clone())? != reference.id {
+            if files[&edit.path].get(edit.range.clone())? != edit_spelling {
                 return None;
             }
             Some(Site {
@@ -104,8 +118,15 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     // could rename both the declaration and its use.
     let mut uses = HashMap::new();
     let mut definition_uses = HashMap::new();
+    let mut setter_inputs = HashSet::new();
     for site in &sites {
         *uses.entry(site.edit.clone()).or_insert(0usize) += 1;
+        if matches!(
+            site.mutation,
+            Mutation::Reference(ReferenceFamily::ScriptedSetter { .. })
+        ) {
+            setter_inputs.insert(site.edit.clone());
+        }
         if site.mutation == Mutation::Reference(ReferenceFamily::Definition) {
             definition_uses
                 .entry(site.edit.clone())
@@ -115,6 +136,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
     }
     sites.retain(|site| {
         !matches!(&site.mutation, Mutation::Reference(f) if f.is_declaration())
+            && !setter_inputs.contains(&site.edit)
             && !embedded.get(&site.edit.path).is_some_and(|spans| {
                 spans
                     .iter()
@@ -243,6 +265,10 @@ fn script_replacement(
         return None;
     }
     let preserves_arguments = |candidate: &CallableScript| {
+        // Removing a setter can break readers anywhere in the project.
+        if candidate.name_templates != original.name_templates {
+            return false;
+        }
         if has_arguments {
             candidate.signature.parameters == *parameters
                 && candidate.argument_checks == original.argument_checks
@@ -481,6 +507,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
             ReferenceFamily::ScriptedVariable => "scripted-variable",
             ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
+            ReferenceFamily::ScriptedName { .. } => "scripted-name",
             ReferenceFamily::EventTarget => "event-target",
             ReferenceFamily::ComplexEnum => "complex-enum",
             ReferenceFamily::Definition
@@ -489,7 +516,9 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
                 "scripted-call"
             }
             ReferenceFamily::Definition => "reference",
-            ReferenceFamily::ValueSetter | ReferenceFamily::ScriptedVariableDeclaration => continue,
+            ReferenceFamily::ValueSetter
+            | ReferenceFamily::ScriptedSetter { .. }
+            | ReferenceFamily::ScriptedVariableDeclaration => continue,
         };
         families.entry(family).or_insert_with(Vec::new).push(site);
     }
@@ -1043,6 +1072,76 @@ mod tests {
             .new(&db);
         assert_eq!(resolved_references(&db, p).len(), 2);
         assert!(references(&db, p).is_empty());
+    }
+
+    #[test]
+    fn a_scripted_name_edit_must_not_change_an_inline_command() {
+        let db = Database::default();
+        let files = [
+            ("common/scripted_triggers/test.txt", "probe = { has_technology = tech_$N$ } probe_a = { is_ai = yes }"),
+            ("common/technology/test.txt", "tech_a = {} tech_b = {}"),
+            ("common/inline_scripts/check.txt", "probe = { N = $ID$ } probe_$ID$ = yes"),
+            ("events/test.txt", "country_event = { id = test.1 is_triggered_only = yes hide_window = yes trigger = { inline_script = { script = check ID = a } probe = { N = b } } }"),
+        ].into_iter().map(|(path, text)| File::new(&db, path.into(), text.into())).collect();
+        let p = project(&db, files);
+        let sites = references(&db, p);
+        let edits: Vec<_> = sites
+            .iter()
+            .filter_map(|site| match &site.mutation {
+                Mutation::Reference(ReferenceFamily::ScriptedName { argument }) => {
+                    Some(argument.as_str())
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(edits, ["b"], "{sites:?}");
+    }
+
+    #[test]
+    fn an_edit_must_preserve_the_call_and_all_inputs_of_a_setter() {
+        let db = Database::default();
+        let source = r#"
+            mark: scripted_effect = {
+                set_country_flag = chosen_$PREFIX$_$ID$
+                remove_country_flag = old_$ID$
+            }
+            run: scripted_effect = {
+                set_country_flag = old_a
+                "mark" = { PREFIX = prefix ID = a }
+            }
+            check: scripted_trigger = { has_country_flag = chosen_prefix_a }
+        "#;
+        let file = File::new(&db, "src/mod.pdx".into(), source.into());
+        let p = project(&db, vec![file]);
+        assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1, "{sites:?}");
+        assert_eq!(&source[sites[0].edit.range.clone()], "chosen_prefix_a");
+    }
+
+    #[test]
+    fn a_scope_mutation_must_preserve_the_script_name_templates() {
+        let mut db = Database::default();
+        let body = r#"
+            valid: scripted_effect = { set_country_flag = x set_global_flag = flag_$ID$ }
+            at_sea: scripted_effect = { set_ship_flag = x set_global_flag = other_$ID$ }
+        "#;
+        let caller = "country_event = { id = test.1 hide_window = yes is_triggered_only = yes immediate = { valid = { ID = a } } }";
+        let file = File::new(&db, "events/test.txt".into(), caller.into());
+        let definitions = File::new(&db, "src/mod.pdx".into(), body.into());
+        let p = project(&db, vec![file, definitions]);
+        let sample = |db: &Database| {
+            scopes(db, p, 81)
+                .0
+                .into_iter()
+                .filter(|s| s.kind == "scripted_effect")
+                .count()
+        };
+        assert_eq!(sample(&db), 0);
+        definitions
+            .set_text(&mut db)
+            .to(body.replace("other_", "flag_").into());
+        assert_eq!(sample(&db), 1);
     }
 
     #[test]

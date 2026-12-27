@@ -8,17 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(in crate::registry::fields) struct Provided {
     pub signature: ScriptSignature,
     pub argument_checks: crate::ParameterChecks,
+    pub name_templates: BTreeSet<crate::NameTemplate>,
     pub sources: BTreeSet<String>,
-}
-
-impl Provided {
-    pub fn callable(&self) -> crate::CallableScript<'_> {
-        crate::CallableScript {
-            signature: &self.signature,
-            argument_checks: (!self.argument_checks.is_empty()).then_some(&self.argument_checks),
-            sources: Some(&self.sources),
-        }
-    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -31,15 +22,12 @@ impl Libraries {
         self.0.get(kind)?.get(id)?.as_ref()
     }
 
-    pub fn signatures(
-        &self,
-        kind: &str,
-    ) -> impl Iterator<Item = (&str, crate::CallableScript<'_>)> {
+    pub fn entries(&self, kind: &str) -> impl Iterator<Item = (&str, &Provided)> {
         self.0
             .get(kind)
             .into_iter()
             .flatten()
-            .filter_map(|(id, entry)| Some((id.as_str(), entry.as_ref()?.callable())))
+            .filter_map(|(id, entry)| Some((id.as_str(), entry.as_ref()?)))
     }
 }
 
@@ -82,11 +70,18 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                     .script_argument_checks
                     .get(kind)
                     .and_then(|s| s.get(id));
+                let templates = facts
+                    .script_name_templates
+                    .get(kind)
+                    .and_then(|s| s.get(id));
                 by_id
                     .entry(id.clone())
                     .and_modify(|prior| {
                         if let Some(prior) = prior {
                             shared(&mut prior.signature, signature);
+                            prior
+                                .name_templates
+                                .retain(|t| templates.is_some_and(|set| set.contains(t)));
                             for param in prior.signature.parameters.keys() {
                                 if prior.argument_checks.get(param)
                                     != changes.and_then(|c| c.get(param))
@@ -101,6 +96,7 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                         Some(Provided {
                             signature: signature.clone(),
                             argument_checks: changes.cloned().unwrap_or_default(),
+                            name_templates: templates.cloned().unwrap_or_default(),
                             sources: [name.to_string()].into(),
                         })
                     });

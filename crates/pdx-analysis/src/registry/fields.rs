@@ -2,9 +2,11 @@ mod analysis;
 pub use analysis::{
     ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
     scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
-    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
+    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
 };
-pub(crate) use analysis::{diagnostics, mutation_sites, saved_targets, script_argument_checks};
+pub(crate) use analysis::{
+    diagnostics, mutation_sites, saved_targets, script_argument_checks, script_name_templates,
+};
 mod events;
 mod names;
 mod references;
@@ -257,7 +259,7 @@ struct NameCollection<'a> {
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
-    script_call_start: usize,
+    speculative_calls: Option<usize>,
     setters_from: Option<usize>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
@@ -1032,7 +1034,7 @@ impl<'r> Checker<'r> {
             node: node.clone(),
             rules: rules.into_iter(),
             problem_start: self.out.len(),
-            script_call_start: self.script_calls.len(),
+            speculative_calls: Some(self.script_calls.len()),
             setters_from: setters_only.then_some(self.names.len()),
             scopes: self.scopes.take(),
             sites: self.sites.take(),
@@ -1046,8 +1048,11 @@ impl<'r> Checker<'r> {
             self.out.truncate(collection.problem_start);
             // A computed key can be tried against several speculative bodies.
             // A region or a scope selector still has a known script category.
-            if collection.link_scope.is_none() && collection.node.kind() != Kind::Region {
-                self.script_calls.truncate(collection.script_call_start);
+            if collection.link_scope.is_none()
+                && collection.node.kind() != Kind::Region
+                && let Some(start) = collection.speculative_calls
+            {
+                self.script_calls.truncate(start);
             }
         }
         if let Some(start) = &mut collection.setters_from {
@@ -1185,7 +1190,7 @@ impl<'r> Checker<'r> {
                     }
                 } else {
                     if let Some(script) = &mut self.script {
-                        script.bare(self.rules, &child, block, &self.scope.this);
+                        script.bare(self.rules, &child, block, &self.scope);
                     }
                     if !block.bare.is_empty() {
                         self.bare_value(&block.bare, &child);
@@ -1254,6 +1259,9 @@ impl<'r> Checker<'r> {
                 && let Some(block) = entry.value().and_then(plain::block)
             {
                 if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
+                    if let Some(script) = &mut self.script {
+                        script.target_names(key.syntax(), &steps);
+                    }
                     return self.scope_block(
                         category,
                         Selector::DynamicLink(&steps),
@@ -1278,7 +1286,7 @@ impl<'r> Checker<'r> {
                 }
             }
             if let Some(script) = &mut self.script {
-                script.dynamic(self.rules, parent, &entry, &self.scope.this);
+                script.dynamic(self.rules, parent, &entry, &self.scope);
             }
             return self.parameterized_entry(parent, &entry, prefix, suffix);
         }
@@ -1375,12 +1383,19 @@ impl<'r> Checker<'r> {
             .iter()
             .filter(|field| field.rule.literal_key().is_none())
             .flat_map(|field| field.alternatives.iter().copied());
-        let rules = clause
+        let rules: Vec<_> = clause
             .into_iter()
             .chain(computed)
             .map(|rule| resolve(self.rules, rule))
             .collect();
-        Some(Frame::Names(self.block_names(block.syntax(), rules, true)))
+        // A weight in a random list can be unknown while its effect body
+        // is unambiguous. Calls inside it can still supply concrete setters.
+        let known_body = clause.is_none() && rules.len() == 1;
+        let mut collection = self.block_names(block.syntax(), rules, true);
+        if known_body {
+            collection.speculative_calls = None;
+        }
+        Some(Frame::Names(collection))
     }
 
     // A possible occurrence can satisfy a minimum. Only a definite field
