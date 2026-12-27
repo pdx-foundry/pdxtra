@@ -62,6 +62,11 @@ fn run_fixture(
         }
     }
     let project = Project::builder(path.clone(), files, pdx_rules::bundled())
+        .conflicting_scripts(if directory.ends_with("conflicting-inline-script") {
+            ["fields".to_string()].into()
+        } else {
+            Default::default()
+        })
         .dependencies(dependencies)
         .vanilla(vanilla)
         .complete(directory.ends_with("conflicting-localization"))

@@ -102,7 +102,9 @@ Full checks analyze each dependency against vanilla. They ignore dependencies
 listed in `descriptor.mod` and nested `pdx.toml` files. Dependency diagnostics
 and files stay out of the report and build output. Entry order has no effect.
 When two dependencies disagree on a scripted trigger or effect signature,
-each call gets a warning and only shared requirements apply.
+each call gets a warning and only shared requirements apply. If dependencies
+supply different bodies for the same inline script, PDXtra warns at the call
+and skips expansion. A project-local body always takes precedence.
 
 A missing dependency gives an error at its entry and blocks output with exit
 code 2. Independent checks still run. Reduced checks skip dependency analysis.

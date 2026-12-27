@@ -1074,3 +1074,33 @@ fn repeated_recursive_pushes_keep_the_changed_scope_without_an_infinite_stack() 
         pdx_analysis::scope::ScopeBinding::Caller(ScopeSlot::Root)
     );
 }
+
+#[test]
+fn dependencies_keep_the_shared_guarded_argument_check() {
+    let mut db = Database::default();
+    let library = |name: &str, body: &str| {
+        (
+            name.to_owned(),
+            facts(&db, project(&db, &[(TRIGGERS, body)])).into(),
+        )
+    };
+    let deps = vec![
+        library("a", "probe = { [[MODE] is_ai = $VALUE$ ] }"),
+        library(
+            "b",
+            "probe = { [[MODE] is_ai = $VALUE$ ] [[OTHER] is_ai = $VALUE$ ] }",
+        ),
+    ];
+    let caller = country_event(
+        "trigger = { probe = { MODE = yes VALUE = bad } probe = { OTHER = yes VALUE = ignored } }",
+    );
+    let p = project(&db, &[(EVENTS, &caller)]);
+    p.set_dependencies(&mut db).to(deps);
+    let errors = diagnostics(&db, p);
+    let invalid: Vec<_> = errors
+        .iter()
+        .filter(|d| d.code == Code::InvalidArgument)
+        .map(|d| &caller[d.location.range.clone()])
+        .collect();
+    assert_eq!(invalid, ["bad"], "{errors:?}");
+}

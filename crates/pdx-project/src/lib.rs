@@ -84,11 +84,13 @@ pub fn load_root_with_output(
     if let Some(Providers {
         vanilla,
         dependencies,
+        conflicting_scripts,
         missing,
     }) = providers
     {
         builder = builder
             .dependencies(dependencies)
+            .conflicting_scripts(conflicting_scripts)
             .missing_dependency(missing)
             .vanilla(Some(vanilla.facts))
             .external_scripts(vanilla.scripts);

@@ -109,6 +109,10 @@ pub struct Project {
     pub external_scripts: InlineScripts,
     #[default]
     #[returns(ref)]
+    /// Paths with multiple distinct dependency bodies and no known load order.
+    pub conflicting_scripts: std::collections::BTreeSet<String>,
+    #[default]
+    #[returns(ref)]
     /// Named libraries augment lookup. They do not enable checks on their own.
     pub dependencies: Vec<(String, Arc<Facts>)>,
     /// Set for the game itself. Supplying vanilla also enables checking.

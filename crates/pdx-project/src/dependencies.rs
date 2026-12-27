@@ -11,6 +11,7 @@ pub struct Providers {
     pub(crate) vanilla: Vanilla,
     pub(crate) dependencies: Vec<(String, Arc<Facts>)>,
     pub(crate) missing: bool,
+    pub(crate) conflicting_scripts: std::collections::BTreeSet<String>,
 }
 
 enum Source {
@@ -145,6 +146,7 @@ impl Selection {
         let mut dependencies = Vec::new();
         let mut scripts = pdx_analysis::InlineScripts::new();
         let mut missing = false;
+        let mut conflicting_scripts = std::collections::BTreeSet::new();
         let libraries = std::cell::LazyCell::new(|| steam_libraries(game));
         for dep in &self.dependencies {
             let name = &dep.name;
@@ -205,7 +207,13 @@ impl Selection {
                 .external_scripts(vanilla.scripts.clone())
                 .new(&db);
             dependencies.push((name.clone(), Arc::new(facts(&db, project))));
-            scripts.extend(inline_scripts(&db, project));
+            for (path, body) in inline_scripts(&db, project) {
+                if scripts.get(&path).is_some_and(|prior| prior != &body) {
+                    conflicting_scripts.insert(path);
+                } else {
+                    scripts.insert(path, body);
+                }
+            }
         }
         let mut vanilla = vanilla;
         vanilla.scripts.extend(scripts);
@@ -213,6 +221,7 @@ impl Selection {
             vanilla,
             dependencies,
             missing,
+            conflicting_scripts,
         }
     }
 }

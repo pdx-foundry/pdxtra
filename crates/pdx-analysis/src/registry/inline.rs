@@ -754,7 +754,21 @@ impl<'a> Expander<'a> {
                 args,
             });
         }
-        if let Some(body) = self.project.external_scripts(self.db).get(&path) {
+        if self.project.conflicting_scripts(self.db).contains(&path) {
+            self.diagnostics.push(Diagnostic {
+                code: Code::ConflictingInlineScript,
+                severity: Severity::Warning,
+                location: template.original(entry.syntax().text_range().into()),
+                arguments: vec![crate::Argument::Id(path)],
+                scope_source: None,
+                related: vec![],
+            });
+            self.stats.external_script += 1;
+            return None;
+        }
+        if !*self.project.missing_dependency(self.db)
+            && let Some(body) = self.project.external_scripts(self.db).get(&path)
+        {
             return Some(ResolvedScript {
                 source: TemplateSource::External {
                     name: path,

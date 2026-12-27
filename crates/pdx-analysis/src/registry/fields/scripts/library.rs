@@ -140,8 +140,16 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                                 .name_templates
                                 .retain(|t| templates.is_some_and(|set| set.contains(t)));
                             for param in prior.signature.parameters.keys() {
-                                if prior.argument_checks.get(param) != changes.get(param) {
-                                    prior.argument_checks.insert(param.clone(), BTreeSet::new());
+                                match (prior.argument_checks.get_mut(param), changes.get(param)) {
+                                    (Some(checks), Some(other)) => {
+                                        checks.retain(|check| other.contains(check))
+                                    }
+                                    (None, None) => {}
+                                    _ => {
+                                        prior
+                                            .argument_checks
+                                            .insert(param.clone(), BTreeSet::new());
+                                    }
                                 }
                             }
                             prior.sources.insert(name.into());

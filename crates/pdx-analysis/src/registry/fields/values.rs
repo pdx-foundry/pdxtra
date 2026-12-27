@@ -41,7 +41,7 @@ impl Checker<'_> {
                 prefix,
                 reference,
                 suffix,
-            } if self.complete && self.reference_key(reference) => {
+            } if self.reference_key(reference) => {
                 text.is_some_and(|s| inner_id(&s, prefix, suffix).is_some())
             }
             E::Colour(kind) => self.colour(value, Some(kind)),

@@ -819,3 +819,52 @@ fn missing_game_skips_dependency_analysis_with_a_warning() {
             .contains("STELLARIS_PATH")
     );
 }
+
+#[test]
+fn inline_expansion_requires_an_unambiguous_body() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        &root.join("mod"),
+        EVENT,
+        "country_event = { id = probe.1 hide_window = yes is_triggered_only = yes immediate = { inline_script = grant } }",
+    );
+    write(
+        root,
+        "game/common/inline_scripts/grant.txt",
+        "set_ship_flag = wrong_scope",
+    );
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\na = { path = '../a' }\nb = { path = '../b' }",
+    );
+    write(root, "a/descriptor.mod", "");
+    let missing = run(root, &["check"], 2);
+    assert_eq!(missing["diagnostics"].as_array().unwrap().len(), 1);
+    assert_eq!(missing["diagnostics"][0]["code"], "missing-dependency");
+    write(
+        root,
+        "a/common/inline_scripts/grant.txt",
+        "set_country_flag = ok",
+    );
+    write(
+        root,
+        "b/common/inline_scripts/grant.txt",
+        "set_ship_flag = wrong_scope",
+    );
+    let conflict = run(root, &["check"], 0);
+    assert_eq!(
+        conflict["diagnostics"][0]["code"],
+        "conflicting-inline-script"
+    );
+    write(
+        root,
+        "mod/common/inline_scripts/grant.txt",
+        "set_country_flag = local",
+    );
+    assert_eq!(
+        run(root, &["check"], 0)["diagnostics"],
+        serde_json::json!([])
+    );
+}

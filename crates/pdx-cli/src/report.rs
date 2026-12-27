@@ -196,6 +196,12 @@ fn message(d: &Diagnostic) -> String {
             ),
             _ => "Incompatible types for a script parameter.".into(),
         },
+        ConflictingInlineScript => match arguments {
+            [Argument::Id(path)] => format!(
+                "Dependencies supply different bodies for inline script '{path}'. Skipped expansion."
+            ),
+            _ => "Conflicting inline scripts. Skipped expansion.".into(),
+        },
         ConflictingSignatures => {
             let [Argument::Id(id)] = arguments else {
                 unreachable!()

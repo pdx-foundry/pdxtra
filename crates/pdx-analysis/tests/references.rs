@@ -505,3 +505,16 @@ fn scope_keys_leave_unknown_words_to_the_reference_rule() {
         .collect();
     assert_eq!(errors, ["reptilian_01"]);
 }
+
+#[test]
+fn missing_provider_keeps_template_shape_checks() {
+    let mut db = Database::default();
+    let source = "probe: test = { prerequisites = { tech } keys = { tech = yes } picture = pic grant = { target = malformed } grant = { target = pre_unknown_suf } }";
+    let (p, _) = project(&db, source, "", false);
+    p.set_vanilla(&mut db).to(Some(Default::default()));
+    p.set_missing_dependency(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidValue);
+    assert_eq!(&source[errors[0].location.range.clone()], "malformed");
+}

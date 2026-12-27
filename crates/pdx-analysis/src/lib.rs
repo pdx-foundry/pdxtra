@@ -54,6 +54,7 @@ diagnostic_codes! {
     DuplicateField => "duplicate-field",
     ForbiddenField => "forbidden-field",
     ParameterConflict => "parameter-conflict",
+    ConflictingInlineScript => "conflicting-inline-script",
     ConflictingSignatures => "conflicting-signatures",
     MissingArgument => "missing-argument",
     UnknownArgument => "unknown-argument",
