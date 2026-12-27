@@ -217,6 +217,20 @@ impl<'a> Inputs<'a> {
         mut sites: Option<NameSites>,
     ) -> Verification {
         let mut check = |call: &Call, result: &mut Verification, seen: &mut _| {
+            if sites.is_none()
+                && let Some(names) = self.libraries.conflicts.get(&call.target)
+            {
+                let mut warning = diagnostic(
+                    &call.origin,
+                    Code::ConflictingSignatures,
+                    vec![
+                        Argument::Id(call.target.id.clone()),
+                        Argument::Library(names.clone()),
+                    ],
+                );
+                warning.severity = Severity::Warning;
+                result.diagnostics.push(warning);
+            }
             let Some(target) = self.signature(&call.target) else {
                 return;
             };

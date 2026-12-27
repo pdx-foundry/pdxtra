@@ -28,22 +28,32 @@ pub struct Vanilla {
 
 impl Installation {
     /// Use STELLARIS_PATH exclusively when set, otherwise the default Steam library.
-    pub fn find() -> Result<Self, String> {
-        let root = game_path()?;
+    pub fn find() -> io::Result<Self> {
+        let root = game_path().map_err(io::Error::other)?;
         let launcher = root.join("launcher-settings.json");
-        let source = fs::read_to_string(&launcher).map_err(|e| format!(
-            "No Stellaris installation found. Searched {} ({e}). Set STELLARIS_PATH to the Stellaris directory containing launcher-settings.json.",
-            launcher.display()
-        ))?;
-        let settings: serde_json::Value = serde_json::from_str(&source)
-            .map_err(|_| format!("Invalid Stellaris settings at {}", launcher.display()))?;
+        let source = fs::read_to_string(&launcher).map_err(|e| {
+            let message = format!(
+                "No Stellaris installation found. Searched {} ({e}). Set STELLARIS_PATH to the Stellaris directory containing launcher-settings.json.",
+                launcher.display()
+            );
+            io::Error::new(e.kind(), message)
+        })?;
+        let settings: serde_json::Value = serde_json::from_str(&source).map_err(|_| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("Invalid Stellaris settings at {}", launcher.display()),
+            )
+        })?;
         let (label, version, checksum) = settings["version"]
             .as_str()
             .and_then(parse_label)
             .ok_or_else(|| {
-                format!(
-                    "Missing Stellaris version or checksum at {}",
-                    launcher.display()
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!(
+                        "Missing Stellaris version or checksum at {}",
+                        launcher.display()
+                    ),
                 )
             })?;
         Ok(Self {
@@ -78,13 +88,7 @@ impl Installation {
 
     fn analyze_files(&self, rules: Arc<Rules>, paths: Vec<PathBuf>) -> io::Result<Vanilla> {
         let db = Database::default();
-        // As in the corpus, unreadable encodings contribute no declarations.
-        let mut files = Vec::with_capacity(paths.len());
-        for path in paths {
-            if let Ok(text) = String::from_utf8(fs::read(self.root.join(&path))?) {
-                files.push(pdx_analysis::File::new(&db, path, text.into()));
-            }
-        }
+        let files = external_files(&db, &self.root, paths)?;
         let project = Project::builder("src/mod.pdx".into(), files, rules)
             .complete(true)
             .new(&db);
@@ -93,6 +97,21 @@ impl Installation {
             scripts: inline_scripts(&db, project),
         })
     }
+}
+
+pub(super) fn external_files(
+    db: &Database,
+    root: &std::path::Path,
+    paths: Vec<PathBuf>,
+) -> io::Result<Vec<pdx_analysis::File>> {
+    // As in the corpus, unreadable encodings contribute no declarations.
+    let mut files = Vec::with_capacity(paths.len());
+    for path in paths {
+        if let Ok(text) = String::from_utf8(fs::read(root.join(&path))?) {
+            files.push(pdx_analysis::File::new(db, path, text.into()));
+        }
+    }
+    Ok(files)
 }
 
 fn parse_label(label: &str) -> Option<(&str, &str, &str)> {
@@ -110,6 +129,10 @@ fn game_path() -> Result<PathBuf, String> {
     if let Some(path) = env::var_os("STELLARIS_PATH") {
         return Ok(PathBuf::from(path));
     }
+    Ok(default_steam()?.join("steamapps/common/Stellaris"))
+}
+
+pub(super) fn default_steam() -> Result<PathBuf, String> {
     #[cfg(windows)]
     let steam = env::var_os("ProgramFiles(x86)")
         .map(PathBuf::from)
@@ -124,5 +147,5 @@ fn game_path() -> Result<PathBuf, String> {
             home.join(".local/share/Steam")
         }
     };
-    Ok(steam.join("steamapps/common/Stellaris"))
+    Ok(steam)
 }

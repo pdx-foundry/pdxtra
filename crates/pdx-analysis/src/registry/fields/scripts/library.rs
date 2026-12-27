@@ -16,22 +16,68 @@ pub(in crate::registry::fields) struct Provided {
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
-pub(in crate::registry::fields) struct Libraries(
-    BTreeMap<String, BTreeMap<String, Option<Provided>>>,
-);
+pub(in crate::registry::fields) struct Libraries {
+    signatures: BTreeMap<String, BTreeMap<String, Option<Provided>>>,
+    pub(super) conflicts: BTreeMap<super::Key, String>,
+}
 
 impl Libraries {
     pub fn get(&self, kind: &str, id: &str) -> Option<&Provided> {
-        self.0.get(kind)?.get(id)?.as_ref()
+        self.signatures.get(kind)?.get(id)?.as_ref()
     }
 
     pub fn entries(&self, kind: &str) -> impl Iterator<Item = (&str, &Provided)> {
-        self.0
+        self.signatures
             .get(kind)
             .into_iter()
             .flatten()
             .filter_map(|(id, entry)| Some((id.as_str(), entry.as_ref()?)))
     }
+}
+
+fn dependency_conflicts(
+    db: &dyn Database,
+    project: Project,
+    local: &super::super::Index,
+) -> BTreeMap<super::Key, String> {
+    let mut conflicts = BTreeMap::new();
+    // An ambiguous provider can prevent checking a call without erasing
+    // the disagreement between two other providers.
+    if project.dependencies(db).len() > 1 {
+        let mut definitions = BTreeMap::new();
+        for (name, facts) in project.dependencies(db) {
+            for (kind, signatures) in &facts.script_signatures {
+                for (id, signature) in signatures {
+                    if !local.get(kind).is_some_and(|ids| ids.contains_key(id)) {
+                        definitions
+                            .entry((kind, id))
+                            .or_insert_with(Vec::new)
+                            .push((name, signature));
+                    }
+                }
+            }
+        }
+        for ((kind, id), providers) in definitions {
+            if providers
+                .iter()
+                .any(|(_, signature)| *signature != providers[0].1)
+            {
+                let mut names: Vec<_> = providers
+                    .into_iter()
+                    .map(|(name, _)| name.as_str())
+                    .collect();
+                names.sort_unstable();
+                conflicts.insert(
+                    super::Key {
+                        kind: kind.clone(),
+                        id: id.clone(),
+                    },
+                    names.join(", "),
+                );
+            }
+        }
+    }
+    conflicts
 }
 
 #[salsa::tracked(returns(ref))]
@@ -43,6 +89,11 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
     // A local declaration shadows every library with that ID, even when
     // duplicate declarations prevent us from exporting a local signature.
     let local = super::super::index(db, project, project.checks_references(db));
+    exports.conflicts = dependency_conflicts(db, project, local);
+    // An unavailable mod could weaken any imported requirement.
+    if *project.missing_dependency(db) {
+        return exports;
+    }
     let vanilla = project.vanilla(db).iter().map(|f| ("vanilla", f));
     let dependencies = project
         .dependencies(db)
@@ -56,7 +107,7 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                 continue;
             }
             let signatures = facts.script_signatures.get(kind);
-            let by_id = exports.0.entry(kind.clone()).or_default();
+            let by_id = exports.signatures.entry(kind.clone()).or_default();
             for id in ids.keys() {
                 if signatures.is_none_or(|s| !s.contains_key(id)) {
                     by_id.insert(id.clone(), None);
@@ -64,7 +115,7 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
             }
         }
         for (kind, signatures) in &facts.script_signatures {
-            let by_id = exports.0.entry(kind.clone()).or_default();
+            let by_id = exports.signatures.entry(kind.clone()).or_default();
             for (id, signature) in signatures {
                 if local.get(kind).is_some_and(|ids| ids.contains_key(id)) {
                     continue;

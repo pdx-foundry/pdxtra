@@ -51,7 +51,18 @@ fn run_fixture(
         let library = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
         pdx_analysis::facts(&db, library).into()
     });
+    let mut dependencies = vec![];
+    for name in ["alpha", "beta"] {
+        let dir = directory.join(name);
+        if dir.is_dir() {
+            let mut files = vec![];
+            project_files(&db, &dir, &dir, &mut files);
+            let provider = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+            dependencies.push((name.into(), pdx_analysis::facts(&db, provider).into()));
+        }
+    }
     let project = Project::builder(path.clone(), files, pdx_rules::bundled())
+        .dependencies(dependencies)
         .vanilla(vanilla)
         .complete(directory.ends_with("conflicting-localization"))
         .new(&db);

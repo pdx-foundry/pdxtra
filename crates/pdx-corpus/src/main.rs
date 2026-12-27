@@ -91,7 +91,7 @@ fn run() -> Result<bool, String> {
     let mutation_seed =
         matches!(mode, Mode::Full | Mode::MutationsOnly).then_some(seed.unwrap_or(81));
 
-    let inputs = identify(pdx_project::Installation::find()?)?;
+    let inputs = identify(pdx_project::Installation::find().map_err(|e| e.to_string())?)?;
     let dir = env::var_os("PDX_BASELINE_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("baselines"));

@@ -93,32 +93,42 @@ fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
         Ok(selection) => selection,
         Err(errors) => {
             for error in errors {
-                report.rule_error(&root, error);
+                report.config_diagnostic(&root, error);
             }
             return 2;
         }
     };
-    let vanilla = match prepare_check(&root, &selection, options, report) {
-        Ok(vanilla) => vanilla,
+    let providers = match prepare_check(&root, &selection, options, report) {
+        Ok(providers) => providers,
         Err(status) => return status,
     };
+    let missing = providers
+        .as_ref()
+        .is_some_and(pdx_project::Providers::missing);
     let db = Database::default();
     let destination = match command {
         Command::Build { out, .. } => out.as_deref(),
         Command::Check(_) => None,
     };
-    let project =
-        match pdx_project::load_root_with_output(&db, &root, selection.rules, destination, vanilla)
-        {
-            Ok(project) => project,
-            Err(error) => {
-                report.error("analysis-failed", format!("{}: {error}", root.display()));
-                return 3;
-            }
-        };
+    let project = match pdx_project::load_root_with_output(
+        &db,
+        &root,
+        selection.rules,
+        destination,
+        providers,
+    ) {
+        Ok(project) => project,
+        Err(error) => {
+            report.error("analysis-failed", format!("{}: {error}", root.display()));
+            return 3;
+        }
+    };
     let diagnostics = diagnostics(&db, project);
     for diagnostic in diagnostics {
         report.diagnostic(&root, diagnostic);
+    }
+    if missing {
+        return 2;
     }
     let Some(checked) = checked_mod(&db, project) else {
         return 1;
@@ -141,15 +151,24 @@ fn prepare_check(
     selection: &pdx_project::Selection,
     options: &Options,
     report: &mut Report,
-) -> Result<Option<pdx_project::Vanilla>, u8> {
+) -> Result<Option<pdx_project::Providers>, u8> {
     let installation = if options.reduced {
         report.reduced();
         None
     } else {
-        Some(pdx_project::Installation::find().map_err(|error| {
-            report.error("invalid-installation", error);
-            2
-        })?)
+        match pdx_project::Installation::find() {
+            Ok(game) => Some(game),
+            Err(error)
+                if selection.has_dependencies() && error.kind() == io::ErrorKind::NotFound =>
+            {
+                report.missing_game(error);
+                None
+            }
+            Err(error) => {
+                report.error("invalid-installation", error.to_string());
+                return Err(2);
+            }
+        }
     };
     if let Some((code, message)) = selection.version_warning(root, installation.as_ref()) {
         report.warning(code, message);
@@ -171,5 +190,7 @@ fn prepare_check(
         3
     })?;
     report.game(&game, start.elapsed());
-    Ok(Some(vanilla))
+    Ok(Some(selection.providers(root, &game, vanilla, |d| {
+        report.config_diagnostic(root, d)
+    })))
 }

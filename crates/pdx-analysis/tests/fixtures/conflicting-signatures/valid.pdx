@@ -1,0 +1,2 @@
+probe: scripted_trigger = { is_ai = yes }
+wrapper: scripted_trigger = { probe = no }

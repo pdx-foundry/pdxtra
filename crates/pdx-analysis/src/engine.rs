@@ -114,11 +114,14 @@ pub struct Project {
     /// Set for the game itself. Supplying vanilla also enables checking.
     #[default]
     pub complete: bool,
+    /// An unavailable provider makes absence checks inconclusive.
+    #[default]
+    pub missing_dependency: bool,
 }
 
 impl Project {
     pub(crate) fn checks_references(self, db: &dyn Database) -> bool {
-        *self.complete(db) || self.vanilla(db).is_some()
+        *self.complete(db) || (self.vanilla(db).is_some() && !*self.missing_dependency(db))
     }
 
     /// Search vanilla first, then each named dependency.
@@ -262,7 +265,7 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     }
     let mut results = crate::registry::definition_diagnostics(db, project);
     crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
-    if project.checks_references(db) {
+    if *project.complete(db) || project.vanilla(db).is_some() {
         results.extend_from_slice(&crate::localization::report(db, project).conflicts);
     }
     for &file in files {

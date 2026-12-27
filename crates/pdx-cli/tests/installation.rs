@@ -377,6 +377,23 @@ fn vanilla_calls_check_arguments() {
         report["diagnostics"][0]["code"], "missing-argument",
         "{report}"
     );
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\npartner = { path = '../partner' }",
+    );
+    let report = run(root, &["check"], 2);
+    assert_eq!(report["diagnostics"].as_array().unwrap().len(), 1);
+    assert_eq!(report["diagnostics"][0]["code"], "missing-dependency");
+    write(
+        root,
+        "partner/common/scripted_effects/test.txt",
+        "grant = {}",
+    );
+    assert_eq!(
+        run(root, &["check"], 0)["diagnostics"],
+        serde_json::json!([])
+    );
 }
 
 #[test]
@@ -579,5 +596,226 @@ fn top_level_call_emits_once_and_quoted_vanilla_text_is_a_key() {
             .any(|d| d["code"] == "unknown-reference"
                 && d["message"].as_str().unwrap().contains("probe_missing_key")),
         "{report}"
+    );
+}
+
+#[test]
+fn path_dependency_supplies_ids_and_inline_bodies_only() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\npartner = { path = '../partner' }",
+    );
+    write(
+        root,
+        "partner/common/technology/test.txt",
+        "tech_space_sciense_1 = {}",
+    );
+    write(root, "partner/pdx.toml", "[dependencies]\nignored = {}");
+    write(root, "partner/events/invalid.txt", "country_event = {");
+    fs::write(root.join("partner/events/legacy.txt"), [0xff]).unwrap();
+    let report = run(root, &["build"], 0);
+    assert_eq!(report["diagnostics"], serde_json::json!([]));
+    assert!(!root.join("mod/out/common").exists());
+    assert!(!root.join("mod/out/events/invalid.txt").exists());
+
+    write(
+        &root.join("mod"),
+        EVENT,
+        "country_event = { id = probe.1 inline_script = fields }",
+    );
+    write(
+        root,
+        "partner/common/inline_scripts/fields.txt",
+        "hide_window = yes is_triggered_only = yes immediate = { give_technology = { tech = tech_missing } }",
+    );
+    let report = run(root, &["check"], 1);
+    let d = &report["diagnostics"][0];
+    assert_eq!(d["code"], "unknown-reference");
+    assert!(d["message"].as_str().unwrap().contains("tech_missing"));
+    assert_eq!(Path::new(d["path"].as_str().unwrap()), Path::new(EVENT));
+}
+
+#[test]
+fn missing_workshop_item_blocks_output_but_keeps_local_errors() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\npartner = { workshop = '9876543210' }",
+    );
+    write(root, "mod/src/mod.pdx", "broken = {}");
+    write(
+        root,
+        "mod/localisation/test_l_english.yml",
+        "\u{feff}l_english:\n key: \"one\"\n key: \"two\"",
+    );
+    let report = run(root, &["build"], 2);
+    let ds = report["diagnostics"].as_array().unwrap();
+    assert_eq!(ds.len(), 3, "{ds:?}");
+    assert_eq!(ds[0]["code"], "missing-dependency");
+    assert_eq!(ds[0]["path"], "pdx.toml");
+    assert_eq!(ds[0]["line"], 2);
+    let message = ds[0]["message"].as_str().unwrap().replace('\\', "/");
+    assert!(
+        message.contains("partner")
+            && message.contains("steamapps/workshop/content/281990/9876543210")
+    );
+    assert!(ds.iter().any(|d| d["code"] == "missing-registry-marker"));
+    assert!(ds.iter().any(|d| d["code"] == "conflicting-localization"));
+    assert!(!root.join("mod/out").exists());
+}
+
+#[test]
+fn workshop_item_in_a_second_steam_library() {
+    let dir = fixture();
+    let root = dir.path();
+    let game = root.join("steamapps/common/Stellaris");
+    fs::create_dir_all(game.parent().unwrap()).unwrap();
+    fs::rename(root.join("game"), &game).unwrap();
+    let library = root.join("Steam Library");
+    write(
+        root,
+        "steamapps/libraryfolders.vdf",
+        &format!(
+            "\"libraryfolders\"\n{{\n\"1\"\n{{\n\"path\" \"{}\"\n}}\n}}",
+            library.display().to_string().replace('\\', "\\\\")
+        ),
+    );
+    write(
+        &library,
+        "steamapps/workshop/content/281990/9876543210/common/technology/test.txt",
+        "tech_space_sciense_1 = {}",
+    );
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\npartner = { workshop = '9876543210' }",
+    );
+    let output = pdx(root)
+        .env("STELLARIS_PATH", game)
+        .args(["check", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["diagnostics"], serde_json::json!([]));
+}
+
+#[test]
+fn invalid_dependency_sources_are_configuration_errors() {
+    let dir = fixture();
+    let root = dir.path();
+    for spec in [
+        "path = 'a', workshop = '1'",
+        "",
+        "library = 'future'",
+        "workshop = '../mod'",
+    ] {
+        write(
+            root,
+            "mod/pdx.toml",
+            &format!("[dependencies]\nx = {{ {spec} }}"),
+        );
+        let report = run(root, &["check"], 2);
+        let d = &report["diagnostics"][0];
+        assert_eq!(d["code"], "invalid-dependency");
+        assert_eq!(d["severity"], "error");
+        if spec.contains("library") {
+            assert!(d["message"].as_str().unwrap().contains("deferred"));
+        }
+    }
+}
+
+#[test]
+fn absolute_dependency_warns_once() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        root,
+        "partner/common/technology/test.txt",
+        "tech_space_sciense_1 = {}",
+    );
+    write(
+        root,
+        "mod/pdx.toml",
+        &format!(
+            "[dependencies]\nx = {{ path = '{}' }}",
+            root.join("partner").display()
+        ),
+    );
+    let report = run(root, &["check"], 0);
+    let ds = report["diagnostics"].as_array().unwrap();
+    assert_eq!(ds.len(), 1);
+    assert_eq!(ds[0]["code"], "absolute-dependency-path");
+    assert_eq!(ds[0]["severity"], "warning");
+}
+
+#[test]
+fn differing_effect_signatures_warn_at_each_call_in_either_order() {
+    let dir = fixture();
+    let root = dir.path();
+    for name in ["alpha", "beta"] {
+        write(
+            root,
+            &format!("{name}/common/scripted_effects/test.txt"),
+            &format!("probe = {{ set_country_flag = ${name}$ }}"),
+        );
+    }
+    write(
+        &root.join("mod"),
+        EVENT,
+        "country_event = { id = probe.1 hide_window = yes is_triggered_only = yes immediate = { probe = yes probe = yes } }",
+    );
+    let check = |first, second| {
+        write(
+            root,
+            "mod/pdx.toml",
+            &format!(
+                "[dependencies]\n{first} = {{ path = '../{first}' }}\n{second} = {{ path = '../{second}' }}"
+            ),
+        );
+        run(root, &["check"], 0)["diagnostics"].clone()
+    };
+    let ds = check("alpha", "beta");
+    assert_eq!(ds, check("beta", "alpha"));
+    write(
+        root,
+        "game/common/scripted_effects/test.txt",
+        "probe = {} probe = {}",
+    );
+    assert_eq!(ds, check("alpha", "beta"));
+    assert_eq!(ds.as_array().unwrap().len(), 2, "{ds}");
+    assert_ne!(ds[0]["range"], ds[1]["range"]);
+    for d in ds.as_array().unwrap() {
+        assert_eq!(d["code"], "conflicting-signatures");
+        assert_eq!(d["severity"], "warning");
+        assert!(d["message"].as_str().unwrap().contains("alpha, beta"));
+    }
+}
+
+#[test]
+fn missing_game_skips_dependency_analysis_with_a_warning() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        root,
+        "mod/pdx.toml",
+        "[dependencies]\npartner = { path = '../missing' }",
+    );
+    fs::rename(root.join("game"), root.join("elsewhere")).unwrap();
+    let report = run(root, &["check"], 0);
+    assert_eq!(report["reduced"], true);
+    let ds = report["diagnostics"].as_array().unwrap();
+    assert_eq!(ds.len(), 1);
+    assert_eq!(ds[0]["severity"], "warning");
+    assert!(
+        ds[0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("STELLARIS_PATH")
     );
 }

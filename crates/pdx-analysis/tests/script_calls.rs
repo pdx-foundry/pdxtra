@@ -466,7 +466,15 @@ fn dependency_disagreement_leaves_shared_requirements_and_local_shadowing_intact
     let p = project(&db, &[(TRIGGERS, ""), (EVENTS, &caller)]);
     p.set_dependencies(&mut db).to(vec![b, a]);
     let errors = diagnostics(&db, p);
-    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    assert!(
+        errors.iter().any(|d| d.code == Code::ConflictingSignatures
+            && d.severity == pdx_analysis::Severity::Warning)
+    );
+    let errors: Vec<_> = errors
+        .iter()
+        .filter(|d| d.severity == pdx_analysis::Severity::Error)
+        .collect();
     assert_eq!(errors[0].code, Code::ScopeMismatch);
     assert!(
         errors[0]

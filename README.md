@@ -31,7 +31,8 @@ nearest `pdx.toml` or `descriptor.mod`. Both commands read the local Stellaris
 version and checksum on every full run. Set `STELLARIS_PATH` to the game directory
 containing `launcher-settings.json`. When unset, PDXtra looks under
 `steamapps/common/Stellaris` in the platform's default Steam library.
-If it cannot find the game, it reports the searched path and exits with code 2.
+If the game is missing, projects with compiler dependencies get a warning
+and reduced checks. Other projects report the searched path and exit with code 2.
 
 Full runs use the selected rules to analyze vanilla and the mod. They read
 `.txt` scripts under `common`, `events`, `flags`, `map`, `prescripted_countries`
@@ -81,6 +82,30 @@ covers loading or deriving the vanilla inputs for this run. Reduced
 reports set `game` to `null` and `reduced` to `true`. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
+
+### Compiler dependencies
+
+Declare installed mods in `pdx.toml` to check references and expand inline scripts.
+
+```toml
+[dependencies]
+gigastructures = { workshop = "1121692237" }
+partner = { path = "../PartnerMod" }
+```
+
+Use one source per name. A path points to a playable mod directory relative to
+`pdx.toml`. Absolute paths give a warning because they depend on the machine.
+Workshop IDs are quoted digits. PDXtra checks local Steam libraries under
+`steamapps/workshop/content/281990/<id>` and never downloads mods.
+
+Full checks analyze each dependency against vanilla. They ignore dependencies
+listed in `descriptor.mod` and nested `pdx.toml` files. Dependency diagnostics
+and files stay out of the report and build output. Entry order has no effect.
+When two dependencies disagree on a scripted trigger or effect signature,
+each call gets a warning and only shared requirements apply.
+
+A missing dependency gives an error at its entry and blocks output with exit
+code 2. Independent checks still run. Reduced checks skip dependency analysis.
 
 ### Scripted variables and inline math
 
