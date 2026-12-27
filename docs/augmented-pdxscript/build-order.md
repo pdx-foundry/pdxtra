@@ -12,7 +12,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 | 4 | Rule model and field checks | `pdx-rules` reads the Paradox Language Support dialect. Kinds of plain files and definitions. Subtypes, cardinality and value forms. Trigger, effect and modifier blocks through aliases. Selection of a rule pin. Plain game files in `pdx check`. | The rules load in full, or are rejected with a location. Vanilla field diagnostics match the baseline. A technology with no fields fails. |
 | 5 | Index and references | Expansion of native inline scripts. The facts of vanilla and of dependencies. The index of the full project. Complex enums, scripted variables and inline math. Registry ids, event ids, scripted trigger and effect names, localization keys and flags by kind. The localization reader. Seeded mutations for references. | Reference diagnostics match the baseline on the corpus. Each mutation gives exactly one new diagnostic. |
 | 6 | Scopes and scripted parameter inference | The scope model, script signatures, saved event targets, and the reference checks that need a script parameter. Seeded mutations for scopes. | Scope diagnostics match the baseline. Inference coverage and verification coverage are reported separately for the current game version. |
-| 7 | Libraries | The `.pdxlib` format, writer, validator and loader. `pdx library stellaris` and `pdx library dependency`. Asset relationships and asset checks. `pdx install`. A 4.5 library made from the 4.5.4 beta branch. | A check against the library equals a check against the game files. The compiler works with no game installed. Only the harness and the library generator read game files. |
+| 7 | Libraries | The `.pdxlib` format, writer, validator and loader. The library and the compiler dependencies of a project in `pdx.toml`. A bundled library. `pdx library stellaris` and `pdx library dependency`. Asset relationships and asset checks. `pdx install`. A 4.5 library made from the 4.5.4 beta branch. | A check against the library equals a check against the game files. The compiler works with no game installed. Only the harness and the library generator read game files. |
 | 8 | Thin language server and VS Code client | `pdx-lsp` with unsaved documents, cancellation and stale results. Live diagnostics. Quick fixes for a missing pin. The TextMate grammar. | The agreement test, the position test and the scripted sessions pass. |
 | 9 | Authoring features | Modules and output names, pass-through of existing mod files, registry markers, localization next to the definition, flag and event target declarations, scripted trigger and effect declarations, event scope contracts, on-action wiring, scope casts, suppressions and rule overrides. | Each feature has fixtures, and its emitted script matches golden output. |
 | 10 | Basic expansion | Macro declarations, calls, labels, names and visibility, `for!`, `if!` and build settings. | `study!` from [Eleven Seconds Early](echo.pdx), a loop over a list and a build condition expand correctly. An error marks the argument that the author can correct. |
@@ -26,7 +26,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M6 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+Only M1 to M7 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
 
 ## Parallel tracks
 
@@ -59,11 +59,12 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 
 ## Open points
 
-The checks do not report what the tool cannot decide. These points are open after the tickets for step 6:
+The checks do not report what the tool cannot decide. These points are open after the tickets for step 7:
 
-- **Inline scripts of vanilla and of a dependency.** A library holds facts and no script text, so a call from a mod to an inline script of vanilla cannot be expanded. Its block stays uncertain. All 398 calls of Ancient Cache of Technologies: Override are of this type. This needs a decision before step 7 fixes the library format.
+- **The contents of a library.** [Contents of a library in format version 1](https://linear.app/yeager-j/issue/PDX-141) must decide which facts a library can hold, and what a mod gets for an inline script of vanilla. A library holds no script text, so a call from a mod to an inline script of vanilla cannot be expanded: 603 calls in Gigastructural Engineering, 398 in Ancient Cache of Technologies: Override and 309 in Acquisition of Technology. This decision blocks the library format.
 - **Facts that the library format does not list.** Step 5 needs flag names and the names of scripted variables with the form of their values. Step 6 needs name templates of scripted triggers and effects. [Saved event targets](https://linear.app/yeager-j/issue/PDX-132/type-saved-event-targets-by-the-saves-that-can-reach-a-read) also need scoped saves and clears in execution order, event fires, phases and delays, calls between scripts, on-action lists, simple existence guards and unknown entrances. Preserve these facts without source text or locations so a mod can supply or replace a callee. [Stellaris library format and validation](https://linear.app/yeager-j/issue/PDX-33/stellaris-library-format-and-validation) lists none of them. Step 7 must add them to format version 1.
-- **`pdx check` and references.** Until step 7 supplies a library, `pdx check` has no facts of vanilla and reports no reference diagnostic. Only the corpus run does.
+- **Optional providers.** Gigastructural Engineering refers to ids of mods that a player possibly has. Its baseline has 485 rows for names of a different mod. Step 7 reads only the dependencies that a project names. [Optional mod content at game load](https://linear.app/yeager-j/issue/PDX-39/optional-mod-content-at-game-load) is not resolved.
+- **Published libraries.** Step 7 tests the download of a library against a local server. The first published library revision comes with the release in step 15.
 - **Modifier names.** No step checks a modifier name against the modifier table and the modifiers that a kind generates.
 - **Event namespaces.** No step checks that the namespace of an event id is declared.
 - **Values that end in a scope chain.** No step checks a `value_field` or `int_value_field` value that is a chain with a value link and not a number.
