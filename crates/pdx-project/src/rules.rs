@@ -8,13 +8,17 @@ use std::{
 };
 
 pub struct Selection {
+    pub(crate) dependencies: Vec<crate::dependencies::Dependency>,
     pub rules: Arc<Rules>,
     pub(crate) revision: String,
     version: Option<Version>,
 }
 
 /// A pdx.toml or CWT diagnostic with a half-open UTF-8 byte range and one-based line.
-pub struct RuleError {
+#[derive(Clone)]
+pub struct ConfigDiagnostic {
+    pub code: &'static str,
+    pub warning: bool,
     pub path: PathBuf,
     pub range: Range<usize>,
     pub line: usize,
@@ -26,9 +30,7 @@ struct Pin {
     range: Range<usize>,
 }
 
-fn pin(source: &str) -> Result<Option<Pin>, (Range<usize>, String)> {
-    let doc = toml_edit::Document::parse(source)
-        .map_err(|e| (e.span().unwrap_or_default(), e.message().to_owned()))?;
+fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<Pin>, (Range<usize>, String)> {
     let Some(item) = doc.get("rules") else {
         return Ok(None);
     };
@@ -84,10 +86,12 @@ fn optional_file(path: &Path) -> io::Result<String> {
 }
 
 /// Select rules before analysis. A failed pin never falls back to the bundle.
-pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
+pub fn select_rules(root: &Path) -> Result<Selection, Vec<ConfigDiagnostic>> {
     let path = root.join("pdx.toml");
     let source = optional_file(&path).map_err(|e| {
-        vec![RuleError {
+        vec![ConfigDiagnostic {
+            code: "invalid-rules",
+            warning: false,
             path: path.clone(),
             range: 0..0,
             line: 1,
@@ -95,7 +99,9 @@ pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
         }]
     })?;
     let error = |range: Range<usize>, message| {
-        vec![RuleError {
+        vec![ConfigDiagnostic {
+            code: "invalid-rules",
+            warning: false,
             path: path.clone(),
             line: 1 + source.as_bytes()[..range.start]
                 .iter()
@@ -105,23 +111,28 @@ pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
             message,
         }]
     };
-    let pin = pin(&source).map_err(|(range, message)| error(range, message))?;
-    match pin {
+    let doc = toml_edit::Document::parse(source.as_str())
+        .map_err(|e| error(e.span().unwrap_or_default(), e.message().to_owned()))?;
+    let pin = pin(&doc).map_err(|(range, message)| error(range, message))?;
+    let mut selection = match pin {
         Some(pin) => load_pin(pin, error),
         None => Ok(Selection {
+            dependencies: vec![],
             rules: pdx_rules::bundled(),
             revision: pdx_rules::REVISION.into(),
             version: version_number(pdx_rules::STELLARIS_VERSION),
         }),
-    }
+    }?;
+    selection.dependencies = crate::dependencies::parse(&doc, &source, &path)?;
+    Ok(selection)
 }
 
 type Version = (u32, u32, u32);
 
 fn load_pin(
     Pin { revision, range }: Pin,
-    error: impl Fn(Range<usize>, String) -> Vec<RuleError>,
-) -> Result<Selection, Vec<RuleError>> {
+    error: impl Fn(Range<usize>, String) -> Vec<ConfigDiagnostic>,
+) -> Result<Selection, Vec<ConfigDiagnostic>> {
     let store = store().ok_or_else(|| {
         error(
             range.clone(),
@@ -143,7 +154,9 @@ fn load_pin(
     let rules = Rules::load(&sources).map_err(|errors| {
         errors
             .into_iter()
-            .map(|(path, d)| RuleError {
+            .map(|(path, d)| ConfigDiagnostic {
+                code: "invalid-rules",
+                warning: false,
                 path: path.into(),
                 range: d.span.start..d.span.end,
                 line: d.span.line,
@@ -155,6 +168,7 @@ fn load_pin(
             .collect::<Vec<_>>()
     })?;
     Ok(Selection {
+        dependencies: vec![],
         rules: Arc::new(rules),
         revision,
         version: highest_stable(&dir.join("script-docs")),

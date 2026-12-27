@@ -1,0 +1,1 @@
+wrapper: scripted_trigger = { probe = no }

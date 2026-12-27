@@ -466,7 +466,15 @@ fn dependency_disagreement_leaves_shared_requirements_and_local_shadowing_intact
     let p = project(&db, &[(TRIGGERS, ""), (EVENTS, &caller)]);
     p.set_dependencies(&mut db).to(vec![b, a]);
     let errors = diagnostics(&db, p);
-    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    assert!(
+        errors.iter().any(|d| d.code == Code::ConflictingSignatures
+            && d.severity == pdx_analysis::Severity::Warning)
+    );
+    let errors: Vec<_> = errors
+        .iter()
+        .filter(|d| d.severity == pdx_analysis::Severity::Error)
+        .collect();
     assert_eq!(errors[0].code, Code::ScopeMismatch);
     assert!(
         errors[0]
@@ -1065,4 +1073,34 @@ fn repeated_recursive_pushes_keep_the_changed_scope_without_an_infinite_stack() 
         nested.scope.slots[&ScopeSlot::This],
         pdx_analysis::scope::ScopeBinding::Caller(ScopeSlot::Root)
     );
+}
+
+#[test]
+fn dependencies_keep_the_shared_guarded_argument_check() {
+    let mut db = Database::default();
+    let library = |name: &str, body: &str| {
+        (
+            name.to_owned(),
+            facts(&db, project(&db, &[(TRIGGERS, body)])).into(),
+        )
+    };
+    let deps = vec![
+        library("a", "probe = { [[MODE] is_ai = $VALUE$ ] }"),
+        library(
+            "b",
+            "probe = { [[MODE] is_ai = $VALUE$ ] [[OTHER] is_ai = $VALUE$ ] }",
+        ),
+    ];
+    let caller = country_event(
+        "trigger = { probe = { MODE = yes VALUE = bad } probe = { OTHER = yes VALUE = ignored } }",
+    );
+    let p = project(&db, &[(EVENTS, &caller)]);
+    p.set_dependencies(&mut db).to(deps);
+    let errors = diagnostics(&db, p);
+    let invalid: Vec<_> = errors
+        .iter()
+        .filter(|d| d.code == Code::InvalidArgument)
+        .map(|d| &caller[d.location.range.clone()])
+        .collect();
+    assert_eq!(invalid, ["bad"], "{errors:?}");
 }

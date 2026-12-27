@@ -6,6 +6,8 @@ use std::{fs, sync::Arc};
 use pdx_analysis::{Database, File, Project};
 use pdx_rules::Rules;
 
+mod dependencies;
+pub use dependencies::Providers;
 mod installation;
 pub use installation::{Installation, Vanilla};
 
@@ -55,7 +57,7 @@ pub fn load_root_with_output(
     root: &Path,
     rules: Arc<Rules>,
     output: Option<&Path>,
-    vanilla: Option<Vanilla>,
+    providers: Option<Providers>,
 ) -> io::Result<Project> {
     let entry = root.join("src").join("mod.pdx");
     let mut files = match fs::read_to_string(&entry) {
@@ -68,7 +70,7 @@ pub fn load_root_with_output(
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
-    let paths = if vanilla.is_some() {
+    let paths = if providers.is_some() {
         script_paths(root, &rules, output.as_deref())?
     } else {
         Inputs {
@@ -79,8 +81,17 @@ pub fn load_root_with_output(
     };
     files.extend(plain_files(db, root, paths)?);
     let mut builder = Project::builder(entry, files, rules);
-    if let Some(vanilla) = vanilla {
+    if let Some(Providers {
+        vanilla,
+        dependencies,
+        conflicting_scripts,
+        missing,
+    }) = providers
+    {
         builder = builder
+            .dependencies(dependencies)
+            .conflicting_scripts(conflicting_scripts)
+            .missing_dependency(missing)
             .vanilla(Some(vanilla.facts))
             .external_scripts(vanilla.scripts);
     }
@@ -198,4 +209,4 @@ fn collect_plain(
 }
 
 mod rules;
-pub use rules::{RuleError, Selection, select_rules};
+pub use rules::{ConfigDiagnostic, Selection, select_rules};

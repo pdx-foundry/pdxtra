@@ -28,23 +28,34 @@ impl Report {
         }
     }
 
-    pub fn rule_error(&mut self, root: &Path, error: pdx_project::RuleError) {
-        let pdx_project::RuleError {
+    pub fn config_diagnostic(&mut self, root: &Path, error: pdx_project::ConfigDiagnostic) {
+        let pdx_project::ConfigDiagnostic {
+            code,
+            warning,
             path,
             range,
             line,
             message,
         } = error;
+        let severity = if warning { "warning" } else { "error" };
         let path = path
             .strip_prefix(root)
             .unwrap_or(&path)
             .display()
             .to_string();
         if self.json {
-            self.diagnostics.push(json!({"code":"invalid-rules","severity":"error","path":path,"line":line,"range":range,"message":message,"related":[]}));
+            self.diagnostics.push(json!({"code":code,"severity":severity,"path":path,"line":line,"range":range,"message":message,"related":[]}));
         } else {
-            eprintln!("{path}:{line}: error[invalid-rules]: {message}");
+            eprintln!("{path}:{line}: {severity}[{code}]: {message}");
         }
+    }
+
+    pub fn missing_game(&mut self, error: std::io::Error) {
+        self.reduced = true;
+        self.warning(
+            "reduced-checks",
+            format!("{error} Skipped dependency analysis and reference checks."),
+        );
     }
 
     pub fn reduced(&mut self) {
@@ -185,6 +196,20 @@ fn message(d: &Diagnostic) -> String {
             ),
             _ => "Incompatible types for a script parameter.".into(),
         },
+        ConflictingInlineScript => match arguments {
+            [Argument::Id(path)] => format!(
+                "Dependencies supply different bodies for inline script '{path}'. Skipped expansion."
+            ),
+            _ => "Conflicting inline scripts. Skipped expansion.".into(),
+        },
+        ConflictingSignatures => {
+            let [Argument::Id(id)] = arguments else {
+                unreachable!()
+            };
+            format!(
+                "Conflicting signatures for '{id}'{source}. Only shared requirements were checked."
+            )
+        }
         MissingArgument | UnknownArgument | DuplicateArgument | InvalidArgument => {
             let [Argument::Id(id), Argument::FieldName(name), details @ ..] = arguments else {
                 return "Invalid script call.".into();

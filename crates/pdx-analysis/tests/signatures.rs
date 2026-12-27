@@ -705,7 +705,10 @@ fn dependency_order_does_not_select_a_signature_when_requirements_differ() {
             signature.parameters["T"].ty,
             ParameterType::Id("technology".into())
         );
-        assert!(diagnostics(&db, p).is_empty());
+        let warnings = diagnostics(&db, p);
+        assert_eq!(warnings.len(), 1);
+        assert_eq!(warnings[0].code, Code::ConflictingSignatures);
+        assert_eq!(warnings[0].severity, Severity::Warning);
     }
 }
 
