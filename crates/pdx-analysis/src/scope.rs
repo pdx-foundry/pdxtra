@@ -184,6 +184,8 @@ pub(crate) enum SlotOrigin {
     Linked(usize, String),
     /// A script input that the caller will supply.
     Open(ScriptInput),
+    /// A target whose saved type is available after script inference.
+    EventTarget(usize),
     /// Every possible caller must satisfy the command or link.
     Inferred,
 }
@@ -288,6 +290,41 @@ impl Context {
         self.prev.insert(0, std::mem::replace(&mut self.this, slot));
         if let Some(pushes) = &mut self.script_pushes {
             *pushes += 1;
+        }
+    }
+
+    // A subsequent link reads one slot. Match PREV by distance from the
+    // insertion, even when different paths pushed different numbers of
+    // slots. The link must accept every known type for that position.
+    pub(crate) fn include_alternative(&mut self, other: Self) {
+        fn include(slot: &mut Slot, other: Slot) {
+            if *slot == other {
+                return;
+            }
+            let ScopeType::Types(types) = &other.ty else {
+                return;
+            };
+            if let ScopeType::Types(known) = &mut slot.ty {
+                known.extend(types.iter().cloned());
+                slot.origin = SlotOrigin::Inferred;
+                slot.source = None;
+            } else {
+                *slot = other;
+            }
+        }
+        if self.script_pushes != other.script_pushes {
+            self.script_pushes = None;
+        }
+        include(&mut self.this, other.this);
+        include(&mut self.root, other.root);
+        for (slots, alternatives) in [(&mut self.from, other.from), (&mut self.prev, other.prev)] {
+            for (i, slot) in alternatives.into_iter().enumerate() {
+                if let Some(prior) = slots.get_mut(i) {
+                    include(prior, slot);
+                } else {
+                    slots.push(slot);
+                }
+            }
         }
     }
 

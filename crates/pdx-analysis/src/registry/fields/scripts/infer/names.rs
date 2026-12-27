@@ -11,6 +11,7 @@ use std::{
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::registry::fields::scripts) enum Source {
     Body(Location),
+    Insertions(Vec<Location>),
     Library(String),
 }
 

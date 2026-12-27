@@ -78,7 +78,7 @@ impl NamePattern {
         let when = call.bindings.translate(&self.when, outer)?;
         let mut commands = BTreeMap::new();
         for (parts, id) in &self.commands {
-            let parts = call.parts(parts)?;
+            let parts = call.bindings.forward_parts(parts)?;
             if commands
                 .insert(parts, id.clone())
                 .is_some_and(|prior| prior != *id)
@@ -87,7 +87,7 @@ impl NamePattern {
             }
         }
         Some(Self {
-            parts: call.parts(&self.parts)?,
+            parts: call.bindings.forward_parts(&self.parts)?,
             when,
             commands,
         })
@@ -106,6 +106,37 @@ fn exported_parts(parts: &[NamePart]) -> Option<Vec<NamePart>> {
             NamePart::Default(_) => None,
         })
         .collect()
+}
+
+impl crate::ArgumentCheck {
+    pub(super) fn map_selectors(&mut self, map: impl Fn(&[NamePart]) -> Option<Vec<NamePart>>) {
+        for paths in &mut self.steps {
+            for mut path in std::mem::take(paths) {
+                path.map_selectors(&map);
+                paths.insert(path);
+            }
+        }
+    }
+}
+
+impl super::Report {
+    pub(in crate::registry::fields) fn export_checks(&self) -> crate::ScriptArgumentChecks {
+        let mut exported = self.argument_checks.clone();
+        for checks in exported
+            .values_mut()
+            .flat_map(BTreeMap::values_mut)
+            .flat_map(BTreeMap::values_mut)
+        {
+            if checks.iter().all(|check| check.steps.is_empty()) {
+                continue;
+            }
+            for mut check in std::mem::take(checks) {
+                check.map_selectors(exported_parts);
+                checks.insert(check);
+            }
+        }
+        exported
+    }
 }
 
 impl Forward {
@@ -177,8 +208,10 @@ impl Forward {
             bindings: Arc::new(parameters::Bindings::from_names(arguments)),
         })
     }
+}
 
-    fn parts(&self, pattern: &[NamePart]) -> Option<Vec<NamePart>> {
+impl parameters::Bindings {
+    pub(super) fn forward_parts(&self, pattern: &[NamePart]) -> Option<Vec<NamePart>> {
         // A wrapper that supplies $N$$N$ doubles the number of fragments
         // at every layer, even without a cycle. Defer just that name.
         const MAX_FORWARDED_PARTS: usize = 4096;
@@ -187,7 +220,7 @@ impl Forward {
             match part {
                 NamePart::Literal(_) | NamePart::Default(_) => parts.push(part.clone()),
                 NamePart::Parameter { name, fallback } => {
-                    parts.extend(self.bindings.parts(name, fallback)?);
+                    parts.extend(self.parts(name, fallback)?);
                 }
             }
             if parts.len() > MAX_FORWARDED_PARTS {
@@ -285,7 +318,7 @@ impl Forward {
         }
         if let Some(scopes) = role.scopes_mut() {
             for scope in scopes.iter_mut() {
-                scope.map_selectors(|parts| self.parts(parts));
+                scope.map_selectors(|parts| self.bindings.forward_parts(parts));
                 depends_on_caller |= !scope.selectors.is_empty();
             }
             // Fold adjacent fixed contexts. A selector has to be evaluated

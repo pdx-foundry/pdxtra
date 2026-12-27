@@ -11,12 +11,16 @@ use crate::{
 use pdx_rules::ScopeTables;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+type InsertionSites = BTreeMap<String, BTreeMap<crate::ArgumentCheck, Vec<crate::Location>>>;
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Report {
     pub signatures: ScriptSignatures,
     pub argument_checks: crate::ScriptArgumentChecks,
     pub name_templates: crate::ScriptNameTemplates,
     pub(super) name_sources: BTreeMap<Key, BTreeMap<crate::NameTemplate, Source>>,
+    // Source paths stay in the local report. Library callers only need the checks.
+    pub(super) insertions: BTreeMap<Key, InsertionSites>,
     pub(super) sources: BTreeMap<Key, scopes::Sources>,
     pub diagnostics: Vec<Diagnostic>,
     pub coverage: BTreeMap<String, ScriptInferenceCoverage>,
@@ -178,18 +182,29 @@ impl<'a> Evidence<'a> {
         if site.guarded_by_self {
             when.insert(parameter.1.into(), true);
         }
-        let scope = match &site.hint {
-            Hint::Scope(_, scope) | Hint::Operand(_, scope) | Hint::Forward { scope, .. }
-                if ty.reads_scope() =>
-            {
-                scope.clone()
+        let (scope, steps) = match &site.hint {
+            Hint::Scope(_, scope) | Hint::Operand(_, scope) if ty.reads_scope() => {
+                (scope.clone(), Vec::new())
             }
+            Hint::Insertion(_, _, scope) | Hint::Forward { scope, .. } if ty.script().is_some() => {
+                if scope.selectors.is_empty() {
+                    (scope.context.clone(), Vec::new())
+                } else {
+                    (Default::default(), vec![[scope.clone()].into()])
+                }
+            }
+            Hint::Forward { scope, .. } if ty.reads_scope() => (scope.context.clone(), Vec::new()),
             _ => Default::default(),
         };
         Self {
             parameter,
             site,
-            check: crate::ArgumentCheck { when, scope, ty },
+            check: crate::ArgumentCheck {
+                when,
+                scope,
+                steps,
+                ty,
+            },
         }
     }
 
@@ -329,7 +344,7 @@ fn parameter_inputs<'a>(
                         Some(ty @ ScopeType::Types(_)) => ParameterType::Scope(ty.clone()),
                         _ => ParameterType::Token,
                     },
-                    Hint::Insertion(category, slot) => {
+                    Hint::Insertion(category, slot, _) => {
                         let scope = match slot.origin {
                             SlotOrigin::Open(input) => scopes[i].get(input),
                             _ => &slot.ty,
@@ -470,14 +485,7 @@ fn parameter_types<'a>(
                 resolved.insert(key, ty.clone());
             }
         }
-        checks::collect(
-            &mut report.argument_checks,
-            graph,
-            bodies,
-            &sources,
-            &edges,
-            &resolved,
-        );
+        checks::collect(report, graph, bodies, &sources, &edges, &resolved);
     }
     resolved
 }

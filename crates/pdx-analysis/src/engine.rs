@@ -61,8 +61,7 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         event_targets: crate::registry::fields::saved_targets(db, project).clone(),
         values: value_sets(db, project).clone(),
         script_signatures: script_signatures(db, project).clone(),
-        script_argument_checks: crate::registry::fields::script_argument_checks(db, project)
-            .clone(),
+        script_argument_checks: crate::registry::fields::script_argument_checks(db, project),
         script_name_templates: crate::registry::fields::script_name_templates(db, project),
         scripted_variables: crate::registry::variables::globals(db, project)
             .exported

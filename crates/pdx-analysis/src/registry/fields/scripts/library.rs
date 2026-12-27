@@ -1,6 +1,9 @@
 //! Inference and checking share the same view of the libraries, including
 //! names whose definitions disagree or lack a usable signature.
-use crate::{ParameterType, Project, ScriptParameter, ScriptSignature, scope::ScopeType};
+use crate::{
+    ArgumentCheck, ParameterChecks, ParameterType, Project, ScriptParameter, ScriptSignature,
+    scope::{ArgumentScope, ScopeBinding, ScopeSlot, ScopeType},
+};
 use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -66,10 +69,13 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                 if local.get(kind).is_some_and(|ids| ids.contains_key(id)) {
                     continue;
                 }
-                let changes = facts
+                let mut changes = facts
                     .script_argument_checks
                     .get(kind)
-                    .and_then(|s| s.get(id));
+                    .and_then(|s| s.get(id))
+                    .cloned()
+                    .unwrap_or_default();
+                insertion_checks(signature, &mut changes);
                 let templates = facts
                     .script_name_templates
                     .get(kind)
@@ -83,9 +89,7 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                                 .name_templates
                                 .retain(|t| templates.is_some_and(|set| set.contains(t)));
                             for param in prior.signature.parameters.keys() {
-                                if prior.argument_checks.get(param)
-                                    != changes.and_then(|c| c.get(param))
-                                {
+                                if prior.argument_checks.get(param) != changes.get(param) {
                                     prior.argument_checks.insert(param.clone(), BTreeSet::new());
                                 }
                             }
@@ -95,7 +99,7 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
                     .or_insert_with(|| {
                         Some(Provided {
                             signature: signature.clone(),
-                            argument_checks: changes.cloned().unwrap_or_default(),
+                            argument_checks: changes,
                             name_templates: templates.cloned().unwrap_or_default(),
                             sources: [name.to_string()].into(),
                         })
@@ -104,6 +108,40 @@ pub(in crate::registry::fields) fn libraries(db: &dyn Database, project: Project
         }
     }
     exports
+}
+
+// A signature alone can list several insertion scopes. Make one check
+// per scope so direct and forwarded arguments use the same constraints.
+fn insertion_checks(signature: &ScriptSignature, checks: &mut ParameterChecks) {
+    for (name, parameter) in &signature.parameters {
+        let Some((_, ty)) = parameter.ty.script() else {
+            continue;
+        };
+        if checks.contains_key(name) {
+            continue;
+        }
+        let check = |scope| ArgumentCheck {
+            when: BTreeMap::new(),
+            scope,
+            steps: Vec::new(),
+            ty: parameter.ty.clone(),
+        };
+        let fixed = |ty| {
+            check(ArgumentScope {
+                slots: [(ScopeSlot::This, ScopeBinding::Fixed(ty))].into(),
+                ..Default::default()
+            })
+        };
+        let uses = match ty {
+            ScopeType::Types(types) => types
+                .iter()
+                .map(|ty| fixed(ScopeType::single(ty)))
+                .collect(),
+            ScopeType::Unknown => [fixed(ScopeType::Unknown)].into(),
+            ScopeType::Any => [check(ArgumentScope::default())].into(),
+        };
+        checks.insert(name.clone(), uses);
+    }
 }
 
 // Dependency order does not predict the game's load order. Only shared

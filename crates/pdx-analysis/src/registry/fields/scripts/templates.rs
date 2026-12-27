@@ -128,7 +128,9 @@ fn name_kind<'a>(rules: &Rules, forms: impl Iterator<Item = &'a E>) -> Option<(S
 pub(super) fn selector_context(scope: &Context) -> ArgumentScope {
     let mut context = scope.argument_scope();
     for (&slot, binding) in &mut context.slots {
-        if let SlotOrigin::Open(ScriptInput::Parameter(at)) = scope.slot(slot).origin {
+        if let SlotOrigin::Open(ScriptInput::Parameter(at)) | SlotOrigin::EventTarget(at) =
+            scope.slot(slot).origin
+        {
             *binding = ScopeBinding::Selector(at);
         }
     }
@@ -136,6 +138,19 @@ pub(super) fn selector_context(scope: &Context) -> ArgumentScope {
 }
 
 impl Collector {
+    // Saves depend on script inference. Retain only the target name here,
+    // then evaluate it alongside parameter selectors when checking the call.
+    pub(in crate::registry::fields) fn target_selector(
+        &mut self,
+        at: usize,
+        name: &str,
+    ) -> Option<SlotOrigin> {
+        let target = NamePattern::parse(&format!("event_target:{name}"))?;
+        self.selectors
+            .insert(at, (target.parts, ArgumentScope::default()));
+        Some(SlotOrigin::EventTarget(at))
+    }
+
     pub(super) fn name_scope(&self, scope: &Context) -> NameScope {
         let mut context = selector_context(scope);
         let mut inputs = BTreeMap::new();

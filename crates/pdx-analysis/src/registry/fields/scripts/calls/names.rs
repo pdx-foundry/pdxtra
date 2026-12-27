@@ -23,10 +23,18 @@ pub(in crate::registry::fields) struct Checks {
 #[derive(Debug, PartialEq, Eq)]
 struct ValueUse {
     occurrence: names::Occurrence,
-    source: Source,
+    source: Option<Source>,
 }
 
 impl Checks {
+    pub(super) fn include_quoted(&mut self, names: Vec<names::Occurrence>) {
+        self.values
+            .extend(names.into_iter().map(|occurrence| ValueUse {
+                occurrence,
+                source: None,
+            }));
+    }
+
     pub fn occurrences(&self) -> impl Iterator<Item = &names::Occurrence> {
         self.values.iter().map(|v| &v.occurrence)
     }
@@ -40,7 +48,9 @@ impl Checks {
                 && seen.insert((&use_site.origin.source, &use_site.set, &use_site.name))
                 && let Some(mut error) = use_site.diagnostic(sources)
             {
-                value.source.attach(&mut error);
+                if let Some(source) = &value.source {
+                    source.attach(&mut error);
+                }
                 out.push(error);
             }
         }
@@ -56,10 +66,24 @@ pub(in crate::registry::fields) struct NameSites<'a> {
 }
 
 impl Source {
+    pub(super) fn attach_to_scopes(&self, errors: &mut [Diagnostic]) {
+        for error in errors {
+            if error.code == Code::ScopeMismatch {
+                self.attach(error);
+            }
+        }
+    }
+
     fn attach(&self, error: &mut Diagnostic) {
         match self {
             Source::Body(location) => error.related.push(location.clone()),
-            Source::Library(name) => error.arguments.push(Argument::Library(name.clone())),
+            Source::Insertions(locations) => error.related.extend_from_slice(locations),
+            Source::Library(name) => {
+                let source = Argument::Library(name.clone());
+                if !error.arguments.contains(&source) {
+                    error.arguments.push(source);
+                }
+            }
         }
     }
 }
@@ -345,7 +369,7 @@ impl Check<'_, '_> {
         }
         self.names.values.push(ValueUse {
             occurrence,
-            source: self.source.clone(),
+            source: Some(self.source.clone()),
         });
     }
 

@@ -462,10 +462,24 @@ impl FileVariables {
         }
         let globals = globals(db, project);
         let mut resolver = Resolver::new(&self.declarations, &globals.values);
+        let mut caller = self
+            .map
+            .as_ref()
+            .and_then(|map| map.argument_start())
+            .map(|at| {
+                let outer = &file_definitions(db, project, file).variables;
+                (Resolver::new(&outer.declarations, &globals.values), at)
+            });
         for expression in &self.uses {
             let at = expression.start;
             let value = expression.evaluate(|name, range| {
-                let value = resolver.lookup(name, at);
+                let (scope, pos) = match &mut caller {
+                    Some((outer, pos)) if visible(&self.declarations, name, at).is_none() => {
+                        (outer, *pos)
+                    }
+                    _ => (&mut resolver, at),
+                };
+                let value = scope.lookup(name, pos);
                 match (&mut check, &value) {
                     (Check::Mutations(sites), Some(_)) => {
                         sites.push(ResolvedReference {
@@ -476,10 +490,10 @@ impl FileVariables {
                         });
                     }
                     (Check::Diagnostics(report), None) => {
-                        let locals = self
+                        let locals = scope
                             .declarations
                             .keys()
-                            .filter(|id| visible(&self.declarations, id, at).is_some());
+                            .filter(|id| visible(scope.declarations, id, pos).is_some());
                         let candidates = locals.chain(globals.values.keys());
                         let argument = self
                             .map
@@ -491,7 +505,7 @@ impl FileVariables {
                     }
                     (Check::Diagnostics(report), Some(_))
                         if globals.vanilla_only.contains(name)
-                            && visible(&self.declarations, name, at).is_none() =>
+                            && visible(scope.declarations, name, pos).is_none() =>
                     {
                         report.vanilla_only += 1
                     }

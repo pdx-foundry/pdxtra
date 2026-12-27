@@ -177,6 +177,7 @@ enum Details {
 struct Checker<'a> {
     scope: crate::scope::Context,
     script: Option<&'a mut scripts::Collector>,
+    supplied_script: bool,
     script_calls: &'a mut Vec<scripts::Call>,
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
@@ -792,7 +793,7 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
-        let (slot, errors) =
+        let (mut slot, errors) =
             self.scope
                 .evaluate_links(&self.rules.scopes, steps, self.targets, |input, link| {
                     if let Some(script) = &mut self.script {
@@ -801,6 +802,16 @@ impl<'r> Checker<'r> {
                 });
         for (name, link, found, _) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
+        }
+        if let Some(script) = &mut self.script
+            && self.targets.is_none()
+            && let Some(crate::scope::Step::EventTarget(name)) = steps
+                .iter()
+                .rev()
+                .find(|step| !matches!(step, crate::scope::Step::This))
+            && let Some(origin) = script.target_selector(span.start, name)
+        {
+            slot.origin = origin;
         }
         self.scope.push(slot);
     }
@@ -840,6 +851,13 @@ impl<'r> Checker<'r> {
         }
         if let Some(clause) = clause {
             let clause = self.scoped_body(clause);
+            if self.supplied_script {
+                // The insertion fixes the script category, even when a
+                // parameter in an event target leaves its type unknown.
+                let mut block = self.block(node, clause, node.text_range().into());
+                block.outer_scope = Some(Box::new(outer));
+                return Some(Frame::Block(block));
+            }
             let mut collection = self.block_names(node, vec![clause], false);
             if !matches!(selector, Selector::Link(_)) {
                 // The selector has a known role in the signature, but its
@@ -1169,6 +1187,10 @@ impl<'r> Checker<'r> {
                 script.scope(scripts::Constraint::Arm);
             }
             if child.kind() == Kind::Scalar {
+                if self.supplied_script && child.text().contains_char('$') {
+                    // An unresolved entry may supply any required field.
+                    block.dynamic = true;
+                }
                 if let Some((operator, value)) = parameterized_operator(&child)
                     && !(self.script.is_some() && child.text().contains_char('$'))
                 {
@@ -1254,7 +1276,7 @@ impl<'r> Checker<'r> {
         {
             // The target's name can be dynamic even when the selector is
             // known. Its block still has independent ROOT and PREV slots.
-            if self.script.is_some()
+            if (self.script.is_some() || self.supplied_script)
                 && let Some(category) = parent.script_category()
                 && let Some(block) = entry.value().and_then(plain::block)
             {

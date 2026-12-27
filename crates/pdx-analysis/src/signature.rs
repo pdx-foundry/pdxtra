@@ -12,7 +12,11 @@ pub struct ArgumentCheck {
     pub when: BTreeMap<String, bool>,
     /// How to evaluate a relative selector at this use. Sort shallower
     /// contexts first so failures prefer a use closer to the caller.
-    pub scope: crate::scope::ArgumentScope,
+    pub scope: ArgumentScope,
+    /// Before applying `scope`, evaluate these calls in order. Each set
+    /// holds alternative paths through a single body. Keeping the selectors
+    /// of each path together preserves references to earlier selections.
+    pub steps: Vec<BTreeSet<NameScope>>,
     /// The expected type at this use of the argument.
     pub ty: ParameterType,
 }
@@ -204,6 +208,14 @@ pub enum ParameterType {
 }
 
 impl ParameterType {
+    pub(crate) fn script(&self) -> Option<(&'static str, &ScopeType)> {
+        match self {
+            Self::Trigger(scope) => Some(("trigger", scope)),
+            Self::Effect(scope) => Some(("effect", scope)),
+            _ => None,
+        }
+    }
+
     /// Whether this type can interpret a relative scope selector.
     pub fn reads_scope(&self) -> bool {
         match self {

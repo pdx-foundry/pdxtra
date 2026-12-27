@@ -1,8 +1,8 @@
 //! Resolve a single name and its execution scope with the current arguments.
 //! During the earlier target pass, saved names have no target types to read.
-use super::{Call, Key, Supplied};
+use super::{Call, Inputs, Key, Supplied};
 use crate::{
-    NamePart, NamePattern, NameRole, NameScope,
+    ArgumentCheck, NamePart, NamePattern, NameRole, NameScope,
     registry::variables::Resolved,
     scope::{self, Context},
 };
@@ -22,23 +22,47 @@ impl Call {
     ) -> Context {
         let mut context = self.scope.clone();
         for step in scopes {
-            let mut selected = Vec::new();
-            for (parts, at) in &step.selectors {
-                let value = self.build_name(parts).and_then(|name| {
-                    let links = scope::parse(&rules.scopes, &name.text)?;
-                    let (value, _) = context.at_use_with(at, &selected).evaluate_links(
-                        &rules.scopes,
-                        &links,
-                        targets,
-                        |_, _| {},
-                    );
-                    Some(value)
-                });
-                selected.push(value.unwrap_or_default());
-            }
-            context = context.at_use_with(&step.context, &selected);
+            context = self.apply_step(step, &context, rules, targets);
         }
         context
+    }
+
+    fn apply_step(
+        &self,
+        step: &NameScope,
+        context: &Context,
+        rules: &pdx_rules::Rules,
+        targets: Option<&super::targets::Types>,
+    ) -> Context {
+        let mut selected = Vec::new();
+        for (parts, at) in &step.selectors {
+            let at = context.at_use_with(at, &selected);
+            let value = self
+                .build_name(parts)
+                .and_then(|name| scope::parse(&rules.scopes, &name.text))
+                .map(|links| {
+                    at.evaluate_links(&rules.scopes, &links, targets, |_, _| {})
+                        .0
+                });
+            selected.push(value.unwrap_or_default());
+        }
+        context.at_use_with(&step.context, &selected)
+    }
+
+    pub(super) fn insertion_context(&self, check: &ArgumentCheck, inputs: &Inputs) -> Context {
+        let mut context = self.scope.clone();
+        for paths in &check.steps {
+            let mut choices = paths
+                .iter()
+                .map(|path| self.apply_step(path, &context, inputs.rules, Some(inputs.targets)));
+            if let Some(mut next) = choices.next() {
+                for other in choices {
+                    next.include_alternative(other);
+                }
+                context = next;
+            }
+        }
+        context.at_use(&check.scope)
     }
 
     // This pass runs before target types are available. A save under an
@@ -104,15 +128,16 @@ impl Call {
         }
     }
 
+    pub(super) fn enabled(&self, key: &str) -> Option<bool> {
+        match self.supplied(key)? {
+            Some(arg) => arg.enables_region(),
+            None => Some(false),
+        }
+    }
+
     pub(super) fn active(&self, when: &std::collections::BTreeMap<String, bool>) -> bool {
-        when.iter().all(|(key, &expected)| {
-            let enabled = match self.supplied(key) {
-                Some(Some(arg)) => arg.enables_region(),
-                Some(None) => Some(false),
-                None => None,
-            };
-            enabled == Some(expected)
-        })
+        when.iter()
+            .all(|(key, &expected)| self.enabled(key) == Some(expected))
     }
 
     pub(super) fn substitute(&self, pattern: &NamePattern) -> Option<Name<'_>> {

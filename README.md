@@ -128,9 +128,25 @@ in the scope where the body uses it. An unknown name such as `tech_9z`
 in `has_technology = tech_$TIER$` points to the argument `TIER = 9z` and
 identifies the body use or the library that supplied the pattern. For
 dynamic flags, the part before `@` identifies the flag family. The checker
-defers names with unknown arguments and the contents of script-valued
-arguments. It also defers a forwarded name if substitution would exceed
+defers names with unknown arguments and forwarded names that would exceed
 4,096 fragments. This bounds repeated substitutions such as `$N$$N$`.
+
+When a parameter stands for a trigger or effect, the checker parses its
+quoted argument as script. It checks the script in each scope where the
+body inserts it. For example, a country can call this effect, but the
+action runs on its capital colony.
+
+```pdx
+at_capital = { capital_scope = { $ACTION$ } }
+at_capital = { ACTION = "set_planet_flag = visited" }
+```
+
+If the caller uses `set_country_flag`, the scope error points to that
+command inside the quotes and to `$ACTION$` in the body. The checker
+continues with other arguments after a syntax error. As in ordinary
+script, unknown names require complete reference data. Quoted values
+of other types keep their usual meaning. In plain files, the checker
+only treats quoted arguments as script.
 
 ## Select a rule revision
 

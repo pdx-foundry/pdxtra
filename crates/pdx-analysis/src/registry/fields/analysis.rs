@@ -104,8 +104,8 @@ pub fn script_signatures(db: &dyn Database, project: Project) -> &crate::ScriptS
 pub(crate) fn script_argument_checks(
     db: &dyn Database,
     project: Project,
-) -> &crate::ScriptArgumentChecks {
-    &script_inference(db, project).argument_checks
+) -> crate::ScriptArgumentChecks {
+    script_inference(db, project).export_checks()
 }
 
 pub(crate) fn script_name_templates(
@@ -154,30 +154,36 @@ pub fn script_inference_coverage(
 // Checking calls during inference would make the signature of a body depend
 // on the diagnostics of its callers. Use the final event and target scopes.
 #[salsa::tracked(returns(ref))]
-fn verified_calls(db: &dyn Database, project: Project, file: File) -> scripts::Verification {
-    check_calls(db, project, file, None)
+fn verified_calls(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    complete: bool,
+) -> scripts::Verification {
+    check_calls(db, project, file, complete, None)
 }
 
 fn check_calls(
     db: &dyn Database,
     project: Project,
     file: File,
+    complete: bool,
     sites: Option<scripts::NameSites>,
 ) -> scripts::Verification {
-    let complete = project.checks_references(db);
     let calls = &checked_fields(db, project, file, complete).script_calls;
     if calls.is_empty() {
         return scripts::Verification::default();
     }
-    scripts::verify(
+    scripts::CallInputs::new(
         db,
         project,
-        calls,
+        file,
+        complete,
         script_inference(db, project),
         enum_index(db, project, complete),
         target_types(db, project),
-        sites,
     )
+    .verify(calls, sites)
 }
 
 /// Count local definitions reached from known current scopes and calls with
@@ -198,7 +204,7 @@ pub fn script_verification_coverage(
     }
     let mut reached: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for &file in project.files(db) {
-        let checks = verified_calls(db, project, file);
+        let checks = verified_calls(db, project, file, project.checks_references(db));
         for (kind, ids) in &checks.called {
             reached
                 .entry(kind)
@@ -288,6 +294,23 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
         }
         for call in &fields.script_calls {
             call.save_targets(local, libraries, project.rules(db), &mut saves);
+        }
+        if fields
+            .script_calls
+            .iter()
+            .any(scripts::Call::has_quoted_argument)
+        {
+            // As for ordinary fields, collect saves before resolving reads.
+            scripts::CallInputs::new(
+                db,
+                project,
+                file,
+                true,
+                local,
+                enum_index(db, project, true),
+                &Default::default(),
+            )
+            .save_quoted_targets(&fields.script_calls, &mut saves);
         }
     }
     saves
@@ -493,6 +516,7 @@ fn check_bodies(
                 let checker = Checker {
                     scope: Default::default(),
                     script: script.as_mut(),
+                    supplied_script: false,
                     script_calls: &mut checked.script_calls,
                     caller,
                     calls: calls.as_deref_mut(),
@@ -568,7 +592,7 @@ pub fn vanilla_scripted_variable_uses(db: &dyn Database, project: Project) -> us
 #[salsa::tracked(returns(ref))]
 fn file_setters(db: &dyn Database, project: Project, file: File) -> names::Sets {
     let fields = checked_fields(db, project, file, true);
-    let calls = verified_calls(db, project, file);
+    let calls = verified_calls(db, project, file, true);
     names::setters(
         fields
             .names
@@ -583,7 +607,11 @@ pub fn vanilla_template_calls(db: &dyn Database, project: Project) -> usize {
     project
         .files(db)
         .iter()
-        .map(|&file| verified_calls(db, project, file).names.vanilla_calls)
+        .map(|&file| {
+            verified_calls(db, project, file, project.checks_references(db))
+                .names
+                .vanilla_calls
+        })
         .sum()
 }
 
@@ -696,7 +724,9 @@ fn file_reads(db: &dyn Database, project: Project, file: File) -> FileReads {
     }
     FileReads {
         fields: errors,
-        calls: verified_calls(db, project, file).names.reads(&sources),
+        calls: verified_calls(db, project, file, true)
+            .names
+            .reads(&sources),
     }
 }
 
@@ -731,7 +761,7 @@ pub(crate) fn diagnostics(
     out.extend(call_reads.into_iter().cloned());
     out.extend_from_slice(&script_inference(db, project).diagnostics);
     for &file in project.files(db) {
-        out.extend_from_slice(&verified_calls(db, project, file).diagnostics);
+        out.extend_from_slice(&verified_calls(db, project, file, complete).diagnostics);
     }
 }
 
@@ -768,6 +798,7 @@ pub(crate) fn mutation_sites(
             db,
             project,
             file,
+            complete,
             Some(scripts::NameSites {
                 sources: &sources,
                 out: &mut sites,

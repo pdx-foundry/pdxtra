@@ -6,7 +6,7 @@ use pdxscript::script::{
 };
 use rowan::WalkEvent;
 use salsa::Database;
-use std::{borrow::Cow, collections::BTreeMap, ops::Range, path::Path};
+use std::{borrow::Cow, collections::BTreeMap, ops::Range, path::Path, sync::Arc};
 
 // Gigastructural Engineering nests over 768 calls to fill its ship slots.
 pub(super) const MAX_DEPTH: usize = 896;
@@ -61,7 +61,7 @@ impl Argument {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct ArgumentSource {
+pub(super) struct ArgumentSource {
     location: Location,
     // Byte positions in the unescaped text where a backslash was removed.
     escapes: Vec<usize>,
@@ -76,6 +76,28 @@ impl ArgumentSource {
             range: offset(span.start)..offset(span.end),
         }
     }
+}
+
+// Scripted calls and inline scripts both insert the contents of a quoted
+// argument. Keep byte positions in the decoded text for mapping spans back.
+fn unquote(mut inner: &str) -> (String, Vec<usize>) {
+    let mut text = String::with_capacity(inner.len());
+    let mut escapes = Vec::new();
+    while let Some((before, after)) = inner.split_once(r#"\""#) {
+        // In a nested quote, each pair of preceding backslashes escapes
+        // one backslash for the next level. Leave other sequences intact.
+        let plain = before.trim_end_matches('\\');
+        text.push_str(plain);
+        for _ in 0..(before.len() - plain.len()) / 2 {
+            escapes.push(text.len());
+            text.push('\\');
+        }
+        escapes.push(text.len());
+        text.push('"');
+        inner = after;
+    }
+    text.push_str(inner);
+    (text, escapes)
 }
 
 type Arguments = BTreeMap<String, Argument>;
@@ -219,12 +241,12 @@ struct ScriptMap {
 // Calls index completed scripts so lookup, comparison and drop all use
 // constant stack space, even for a long chain of calls.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) struct SourceMap {
+pub(super) struct InlineMap {
     root: ScriptMap,
     scripts: Box<[ScriptMap]>,
 }
 
-impl SourceMap {
+impl InlineMap {
     fn trace(
         &self,
         mut span: Range<usize>,
@@ -241,27 +263,92 @@ impl SourceMap {
             span = range;
         }
     }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum SourceMap {
+    Inline(InlineMap),
+    Quoted {
+        source: ArgumentSource,
+        parent: Option<Arc<SourceMap>>,
+    },
+}
+
+impl SourceMap {
+    // The containing file's variables are visible at the outermost quote.
+    pub(super) fn argument_start(&self) -> Option<usize> {
+        let mut start = None;
+        let mut current = self;
+        while let Self::Quoted { source, parent } = current {
+            start = Some(source.location.range.start);
+            let Some(parent) = parent else { break };
+            current = parent;
+        }
+        start
+    }
+
+    pub(super) fn quoted(
+        raw: &str,
+        path: &Path,
+        start: usize,
+        parent: Option<Arc<Self>>,
+    ) -> (String, Self) {
+        let (text, escapes) = unquote(&raw[1..raw.len() - 1]);
+        let location = Location {
+            path: path.into(),
+            range: start + 1..start + raw.len() - 1,
+        };
+        let source = ArgumentSource { location, escapes };
+        (text, Self::Quoted { source, parent })
+    }
 
     // Keep the call and template locations for grouping. A name supplied by a
     // parameter can additionally point to the exact bytes in the argument.
     pub(super) fn argument(&self, span: Range<usize>) -> Option<Location> {
-        let (template, range) = self.trace(span, |_, _| {});
+        let Self::Inline(map) = self else {
+            return None;
+        };
+        let (template, range) = map.trace(span, |_, _| {});
         template.argument(range)
     }
 
     // A variable or math argument embedded in a word keeps the placeholder
     // spelling. The enclosing script does not declare that parameter.
     pub(super) fn deferred_argument(&self, span: Range<usize>) -> bool {
-        let (template, range) = self.trace(span, |_, _| {});
+        let Self::Inline(map) = self else {
+            return false;
+        };
+        let (template, range) = map.trace(span, |_, _| {});
         template.deferred.binary_search(&range.start).is_ok()
     }
 
     /// Map an expanded byte range to its source and outermost-first calls.
-    pub(super) fn origin(&self, span: Range<usize>) -> Origin {
+    pub(super) fn origin(&self, mut span: Range<usize>) -> Origin {
         let mut expansion = Vec::new();
-        let (template, range) = self.trace(span, |caller, call| {
+        // Decode a nested span through each enclosing quote before looking
+        // up the inline call that supplied those bytes.
+        let mut current = self;
+        let map = loop {
+            match current {
+                Self::Inline(map) => break map,
+                Self::Quoted { source, parent } => {
+                    let source = source.location(span);
+                    let Some(parent) = parent else {
+                        return Origin { source, expansion };
+                    };
+                    span = source.range;
+                    current = parent;
+                }
+            }
+        };
+        let (template, range) = map.trace(span, |caller, call| {
             expansion.push(ExpansionFrame::Call(caller.original(call)));
         });
+        if matches!(self, Self::Quoted { .. })
+            && let Some(source) = template.argument(range.clone())
+        {
+            return Origin { source, expansion };
+        }
         Origin {
             source: template.original(range),
             expansion,
@@ -445,17 +532,13 @@ fn argument(value: Value, map: &TemplateMap) -> Argument {
         || (raw.starts_with(r"@\[") && is_script_template(&map.path)))
         && raw.ends_with(']');
     let variable = raw.starts_with('@') && !raw.contains('[');
-    let mut escapes = Vec::new();
-    let text = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+    let (text, escapes) = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
         Some(inner) => {
             range.start += 1;
             range.end -= 1;
-            for (i, _) in inner.match_indices(r#"\""#) {
-                escapes.push(i - escapes.len());
-            }
-            inner.replace(r#"\""#, "\"")
+            unquote(inner)
         }
-        None => raw,
+        None => (raw, Vec::new()),
     };
     // Only a literal or one contiguous forwarded argument has a byte-for-byte source.
     let location = if let Some(location) = map.argument(range.clone()) {
@@ -712,10 +795,10 @@ impl<'a> Expander<'a> {
         Some(Expanded {
             max_depth,
             text,
-            map: SourceMap {
+            map: SourceMap::Inline(InlineMap {
                 root,
                 scripts: scripts.into_boxed_slice(),
-            },
+            }),
         })
     }
 }
@@ -757,8 +840,12 @@ pub(crate) fn group(diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
         result.push(diagnostic);
     }
     for (index, repeated) in groups.into_values() {
-        if !repeated {
-            let diagnostic = &mut result[index];
+        let diagnostic = &mut result[index];
+        if repeated {
+            // Repeated calls can point to the same script parameter use.
+            let mut seen = std::collections::HashSet::new();
+            diagnostic.related.retain(|site| seen.insert(site.clone()));
+        } else {
             std::mem::swap(&mut diagnostic.location, &mut diagnostic.related[0]);
         }
     }
