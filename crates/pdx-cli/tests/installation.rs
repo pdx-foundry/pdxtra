@@ -1,5 +1,9 @@
 use serde_json::Value;
-use std::{fs, path::Path, process::Command};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 use tempfile::TempDir;
 
 const EVENT: &str = "events/probe_events.txt";
@@ -33,6 +37,8 @@ fn fixture() -> TempDir {
 fn pdx(root: &Path) -> Command {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_pdx"));
     cmd.current_dir(root.join("mod"))
+        .env("HOME", root)
+        .env("USERPROFILE", root)
         .env("STELLARIS_PATH", root.join("game"))
         .env("PDX_RULES_DIR", root.join("store"));
     cmd
@@ -43,6 +49,213 @@ fn run(root: &Path, args: &[&str], status: i32) -> Value {
     assert_eq!(output.status.code(), Some(status), "{output:?}");
     assert!(output.stderr.is_empty(), "{output:?}");
     serde_json::from_slice(&output.stdout).unwrap()
+}
+
+fn cache_file(root: &Path) -> PathBuf {
+    let mut files = fs::read_dir(root.join(".pdx/vanilla")).unwrap();
+    let path = files.next().unwrap().unwrap().path();
+    assert!(files.next().is_none(), "unexpected extra cache file");
+    path
+}
+
+#[test]
+fn a_hit_supplies_facts_and_inline_text_without_opening_game_inputs() {
+    let dir = fixture();
+    let root = dir.path();
+    write(
+        &root.join("mod"),
+        EVENT,
+        "country_event = { id = probe.1 inline_script = fields }",
+    );
+    let fields = "game/common/inline_scripts/fields.txt";
+    let localization = "game/localisation/probe_l_english.yml";
+    write(
+        root,
+        fields,
+        "hide_window = yes is_triggered_only = yes immediate = { give_technology = { tech = tech_space_sciense_1 } }",
+    );
+    write(
+        root,
+        localization,
+        "\u{feff}l_english:\n probe:0 \"Example\"",
+    );
+
+    let expected = run(root, &["check", "--no-cache"], 1);
+    assert!(!root.join(".pdx/vanilla").exists());
+    assert!(
+        expected["diagnostics"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("tech_space_science_1")
+    );
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+    let cache = cache_file(root);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(cache.metadata().unwrap().permissions().mode() & 0o077, 0);
+    }
+    #[cfg(windows)]
+    let _locks = [fields, localization, "game/common/technology/test.txt"].map(|path| {
+        use std::os::windows::fs::OpenOptionsExt;
+        fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(root.join(path))
+            .unwrap()
+    });
+
+    let modified = cache.metadata().unwrap().modified().unwrap();
+    for command in ["check", "build"] {
+        let hit = run(root, &[command], 1);
+        assert_eq!(hit["diagnostics"], expected["diagnostics"]);
+        assert_eq!(cache.metadata().unwrap().modified().unwrap(), modified);
+        #[cfg(windows)]
+        {
+            let fresh = run(root, &[command, "--no-cache"], 3);
+            assert_eq!(fresh["diagnostics"][0]["code"], "analysis-failed");
+        }
+    }
+}
+
+#[test]
+fn a_local_edit_or_a_new_or_removed_input_invalidates_the_cache() {
+    let dir = fixture();
+    let root = dir.path();
+    let script = root.join("game/common/technology/test.txt");
+    let expected = run(root, &["check"], 1);
+    let cache = cache_file(root);
+    // Change one letter and restore the original modification time.
+    let modified = script.metadata().unwrap().modified().unwrap();
+    fs::write(&script, "tech_space_sciense_1 = {}").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&script)
+        .unwrap()
+        .set_modified(modified)
+        .unwrap();
+    run(root, &["check"], 0);
+    fs::remove_file(script).unwrap();
+    let missing = run(root, &["check"], 1);
+    assert_ne!(missing["diagnostics"], expected["diagnostics"]);
+    write(
+        root,
+        "game/common/technology/added.txt",
+        "tech_space_science_1 = {}",
+    );
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+    assert_eq!(cache_file(root), cache);
+}
+
+#[test]
+fn edited_rules_under_the_same_pin_do_not_reuse_old_ids() {
+    let dir = fixture();
+    let root = dir.path();
+    let pin = "998b1ee43ad6e3601e5589b78045d7ef79e8f870";
+    write(
+        root,
+        "mod/pdx.toml",
+        &format!("[rules]\nrevision = \"{pin}\""),
+    );
+    write(
+        root,
+        "mod/src/mod.pdx",
+        "probe: test = { needs = tech_space_science_1 }",
+    );
+    fs::remove_file(root.join("mod").join(EVENT)).unwrap();
+    let config = format!("store/{pin}/config/test.cwt");
+    let rules = "types = { type[technology] = { path = game/common/technology } type[test] = {} }
+        test = { needs = <technology> }";
+    write(root, &config, rules);
+    run(root, &["check"], 0);
+
+    write(
+        root,
+        &config,
+        &rules.replace("common/technology", "common/other"),
+    );
+    let expected = run(root, &["check", "--no-cache"], 1);
+    assert!(
+        expected["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "unknown-reference")
+    );
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+}
+
+#[test]
+fn damaged_entries_are_replaced_unless_the_cache_is_bypassed() {
+    let dir = fixture();
+    let root = dir.path();
+    let expected = run(root, &["check"], 1);
+    let path = cache_file(root);
+    let original = fs::read(&path).unwrap();
+    let mut changed = original.clone();
+    let middle = changed.len() / 2;
+    changed[middle] ^= 1;
+    for damaged in [changed, b"short".to_vec()] {
+        fs::write(&path, &damaged).unwrap();
+        for command in ["check", "build"] {
+            let bypass = run(root, &[command, "--no-cache"], 1);
+            assert_eq!(bypass["diagnostics"], expected["diagnostics"]);
+            assert_eq!(fs::read(&path).unwrap(), damaged);
+        }
+        assert_eq!(
+            run(root, &["check"], 1)["diagnostics"],
+            expected["diagnostics"]
+        );
+        assert_eq!(fs::read(&path).unwrap(), original);
+    }
+}
+
+#[test]
+fn an_unavailable_cache_does_not_stop_analysis() {
+    let dir = fixture();
+    let root = dir.path();
+    let expected = run(root, &["check", "--no-cache"], 1);
+    write(root, ".pdx/vanilla", "not a directory");
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+    assert_eq!(
+        fs::read_to_string(root.join(".pdx/vanilla")).unwrap(),
+        "not a directory"
+    );
+}
+
+#[test]
+fn concurrent_commands_leave_one_reusable_file() {
+    let dir = fixture();
+    let root = dir.path();
+    let expected = run(root, &["check", "--no-cache"], 1);
+    std::thread::scope(|scope| {
+        let check = scope.spawn(|| run(root, &["check"], 1));
+        let build = run(root, &["build"], 1);
+        assert_eq!(
+            check.join().unwrap()["diagnostics"],
+            expected["diagnostics"]
+        );
+        assert_eq!(build["diagnostics"], expected["diagnostics"]);
+    });
+    let path = cache_file(root);
+    let modified = path.metadata().unwrap().modified().unwrap();
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+    assert_eq!(path.metadata().unwrap().modified().unwrap(), modified);
 }
 
 #[test]

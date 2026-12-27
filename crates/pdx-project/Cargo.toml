@@ -5,12 +5,14 @@ edition = "2024"
 publish = false
 
 [dependencies]
+postcard = { version = "1", default-features = false, features = ["alloc"] }
 serde_json = "1"
+tempfile = "3"
 pdx-localization = { path = "../pdx-localization" }
 toml_edit = "0.25"
 pdxscript.workspace = true
-pdx-analysis = { path = "../pdx-analysis" }
+pdx-analysis = { path = "../pdx-analysis", features = ["vanilla-cache"] }
 pdx-rules = { path = "../pdx-rules" }
 
-[dev-dependencies]
-tempfile = "3"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }

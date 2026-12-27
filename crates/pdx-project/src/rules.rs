@@ -9,6 +9,7 @@ use std::{
 
 pub struct Selection {
     pub rules: Arc<Rules>,
+    pub(crate) revision: String,
     version: Option<Version>,
 }
 
@@ -105,14 +106,14 @@ pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
         }]
     };
     let pin = pin(&source).map_err(|(range, message)| error(range, message))?;
-    let (rules, version) = match pin {
-        Some(pin) => load_pin(pin, error)?,
-        None => (
-            pdx_rules::bundled(),
-            version_number(pdx_rules::STELLARIS_VERSION),
-        ),
-    };
-    Ok(Selection { rules, version })
+    match pin {
+        Some(pin) => load_pin(pin, error),
+        None => Ok(Selection {
+            rules: pdx_rules::bundled(),
+            revision: pdx_rules::REVISION.into(),
+            version: version_number(pdx_rules::STELLARIS_VERSION),
+        }),
+    }
 }
 
 type Version = (u32, u32, u32);
@@ -120,7 +121,7 @@ type Version = (u32, u32, u32);
 fn load_pin(
     Pin { revision, range }: Pin,
     error: impl Fn(Range<usize>, String) -> Vec<RuleError>,
-) -> Result<(Arc<Rules>, Option<Version>), Vec<RuleError>> {
+) -> Result<Selection, Vec<RuleError>> {
     let store = store().ok_or_else(|| {
         error(
             range.clone(),
@@ -153,7 +154,11 @@ fn load_pin(
             })
             .collect::<Vec<_>>()
     })?;
-    Ok((Arc::new(rules), highest_stable(&dir.join("script-docs"))))
+    Ok(Selection {
+        rules: Arc::new(rules),
+        revision,
+        version: highest_stable(&dir.join("script-docs")),
+    })
 }
 
 pub(crate) fn version_number(text: &str) -> Option<Version> {

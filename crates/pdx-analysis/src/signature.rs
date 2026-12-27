@@ -1,4 +1,6 @@
 use crate::scope::{ArgumentScope, ScopeSlot, ScopeType};
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.
@@ -6,6 +8,7 @@ pub type ScriptSignatures = BTreeMap<String, BTreeMap<String, ScriptSignature>>;
 
 /// A typed substitution whose guard or scope changes how an argument is
 /// checked. No source locations, default values or script text are exported.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ArgumentCheck {
     /// Required region tests by argument name. An empty map means always.
@@ -32,6 +35,7 @@ pub type ScriptArgumentChecks = BTreeMap<String, BTreeMap<String, ParameterCheck
 pub type ScriptNameTemplates = BTreeMap<String, BTreeMap<String, BTreeSet<NameTemplate>>>;
 
 /// A single name use. Library facts contain no body, call sites or source paths.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NameTemplate {
     /// Registry, enum, value set or script kind expected by this use.
@@ -43,6 +47,7 @@ pub struct NameTemplate {
 }
 
 /// A name token, optionally guarded by native parameter tests.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NamePattern {
     /// Name fragments in substitution order.
@@ -56,6 +61,7 @@ pub struct NamePattern {
 }
 
 /// One fragment in a name. A library retains only literals and parameter names.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum NamePart {
     Literal(String),
@@ -70,6 +76,7 @@ pub enum NamePart {
 
 /// The scope at a name use, relative to one scripted call. If a slot
 /// comes from a parameter, evaluate the selector where the block opens.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NameScope {
     pub context: ArgumentScope,
@@ -78,6 +85,7 @@ pub struct NameScope {
 }
 
 /// What a name denotes after applying the arguments of a call.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum NameRole {
     /// A name passed to a second script. Keep only the arguments used by
@@ -105,6 +113,7 @@ pub enum NameRole {
 }
 
 /// Other ways a rule can accept the same name, such as a star flag or a precursor.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum NameAlternative {
     Set(String),
@@ -148,6 +157,7 @@ pub struct ScriptVerificationCoverage {
 }
 
 /// The contract of a scripted trigger or effect, whether declared or inferred.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ScriptSignature {
     /// Requirements on the incoming scope slots. Omitted slots are unrestricted.
@@ -164,6 +174,7 @@ impl ScriptSignature {
 }
 
 /// One argument in a script signature. Defaults belong to the body only.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ScriptParameter {
     /// Most specific type consistent with the parameter's uses.
@@ -173,6 +184,7 @@ pub struct ScriptParameter {
 }
 
 /// A constraint on a script argument.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ParameterType {
     /// No type could be determined.
@@ -227,6 +239,7 @@ impl ParameterType {
 }
 
 /// The condition under which a script parameter is required.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Required {
     /// The argument cannot be omitted.

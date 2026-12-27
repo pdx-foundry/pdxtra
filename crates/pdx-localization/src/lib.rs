@@ -1,5 +1,7 @@
 //! Line-oriented Stellaris localization. Ranges are half-open UTF-8 byte
 //! offsets in the original file, including its byte-order mark.
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::{ops::Range, path::Path};
 
 /// Whether a project-relative path supplies localization.
@@ -8,6 +10,7 @@ pub fn is_localization(path: &Path) -> bool {
 }
 
 /// Lookup layer selected by the file path.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 pub enum Layer {
     Ordinary,

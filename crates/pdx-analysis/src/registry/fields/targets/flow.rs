@@ -9,11 +9,14 @@ use crate::{
     scope::{ArgumentScope, Context, ScopeBinding, ScopeSlot, ScriptInput, Slot, SlotOrigin},
 };
 use pdxscript::script::syntax::{Entry, SyntaxNode};
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(in crate::registry::fields) enum Key {
     Event(String),
@@ -58,12 +61,14 @@ impl Key {
     }
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TargetFlowFacts {
     pub(super) bodies: Vec<Arc<Body>>,
     pub(super) complete: bool,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Body {
     pub(super) key: Key,
@@ -72,12 +77,16 @@ pub(in crate::registry::fields) struct Body {
     pub(super) steps: Vec<Step>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Step {
+    // Body::export clears this local source location before it becomes a fact.
+    #[cfg_attr(feature = "vanilla-cache", serde(skip))]
     pub site: Option<Origin>,
     pub op: Op,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Invocation {
     pub key: Key,
@@ -89,6 +98,7 @@ pub(super) struct Invocation {
     pub quoted: BTreeMap<String, Arc<Body>>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::registry::fields) enum Operand {
     Name(String),
@@ -105,6 +115,7 @@ impl Invocation {
     }
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Isolation {
     Preview,
@@ -112,6 +123,7 @@ pub(super) enum Isolation {
     Abort,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Op {
     Read {
@@ -164,6 +176,7 @@ pub(super) enum Op {
     },
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Fire {
     pub key: Key,

@@ -3,6 +3,8 @@ use pdx_localization::Layer;
 use pdx_rules::{RegistryKind, RuleOption};
 use pdxscript::script::syntax::Entry;
 use salsa::Database;
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const KEY: &str = "localization_key";
@@ -10,6 +12,7 @@ pub const KEY: &str = "localization_key";
 /// Keys and the language sections that supply them. No translation text.
 pub type Keys = BTreeMap<String, BTreeSet<(String, Layer)>>;
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Default, Debug, PartialEq, Eq)]
 pub struct Localization {
     pub usable: Keys,

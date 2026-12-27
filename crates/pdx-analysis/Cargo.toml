@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+# Only pdx-project needs the private encoding of extracted facts.
+vanilla-cache = ["dep:serde", "pdx-localization/vanilla-cache"]
+
 [dependencies]
 pdx-localization = { path = "../pdx-localization" }
 pdxscript.workspace = true
@@ -12,3 +16,4 @@ salsa = { version = "0.29", default-features = false, features = ["macros", "inv
 self_cell = "1"
 rowan = "0.16"
 strsim = "0.11"
+serde = { version = "1", features = ["derive", "rc"], optional = true }
