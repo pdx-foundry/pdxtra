@@ -93,6 +93,10 @@ pub(super) struct Collector {
     selectors: BTreeMap<usize, (Vec<crate::NamePart>, ArgumentScope)>,
 }
 
+pub(super) fn target_arguments(entry: &Entry) -> BTreeMap<String, crate::NamePattern> {
+    parameters::Bindings::of(entry).patterns
+}
+
 pub(super) fn scalar_arguments(
     entry: &Entry,
     marker: char,
@@ -227,9 +231,14 @@ impl Collector {
             return;
         };
         // A scope operand reads links in this context without pushing a block.
-        let (output, _) = scope.evaluate_links(&rules.scopes, &steps, None, |slot, link| {
-            self.restrict(slot, &link.input_scopes, value.text_range().into());
-        });
+        let (output, _) = scope.evaluate_links(
+            &rules.scopes,
+            &steps,
+            |_| ScopeType::Unknown,
+            |slot, link| {
+                self.restrict(slot, &link.input_scopes, value.text_range().into());
+            },
+        );
         if let SlotOrigin::Open(slot) = output.origin
             && let ParameterType::Scope(ty) = types::forms(rules, forms)
             && ty != ScopeType::Any

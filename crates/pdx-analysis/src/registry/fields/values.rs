@@ -104,9 +104,12 @@ impl Checker<'_> {
         let Some(steps) = scope::parse(tables, &text) else {
             return;
         };
-        let (result, errors) = self
-            .scope
-            .evaluate_links(tables, &steps, self.targets, |_, _| {});
+        let (result, errors) = self.scope.evaluate_links(
+            tables,
+            &steps,
+            super::targets::lookup(self.targets, self.item, node.text_range().into(), &steps),
+            |_, _| {},
+        );
         let severity = self.severity(rule, false);
         let span: super::Span = node.text_range().into();
         if !errors.is_empty() {

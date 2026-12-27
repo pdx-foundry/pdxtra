@@ -186,6 +186,8 @@ pub(crate) enum SlotOrigin {
     Open(ScriptInput),
     /// A target whose saved type is available after script inference.
     EventTarget(usize),
+    /// An explicit FROM override reads a saved name at the fire site.
+    SavedInput(String),
     /// Every possible caller must satisfy the command or link.
     Inferred,
 }
@@ -356,6 +358,20 @@ impl Context {
         }
     }
 
+    /// Compare the inputs a completed call inspected. Deeper PREV slots
+    /// cannot affect that invocation unless some operation reads them.
+    pub(crate) fn same_inputs(&self, other: &Self, previous: usize) -> bool {
+        self.this == other.this
+            && self.root == other.root
+            && self.from == other.from
+            && self.script_pushes == other.script_pushes
+            && self
+                .prev
+                .iter()
+                .take(previous)
+                .eq(other.prev.iter().take(previous))
+    }
+
     pub fn at_use(&self, changes: &ArgumentScope) -> Self {
         self.at_use_with(changes, &[])
     }
@@ -454,14 +470,14 @@ impl Context {
         tables: &ScopeTables,
         steps: &[Step<'a>],
     ) -> (Slot, Vec<LinkError<'a>>) {
-        self.evaluate_links(tables, steps, None, |_, _| {})
+        self.evaluate_links(tables, steps, |_| ScopeType::Unknown, |_, _| {})
     }
 
     pub fn evaluate_links<'a>(
         &self,
         tables: &ScopeTables,
         steps: &[Step<'a>],
-        targets: Option<&std::collections::BTreeMap<String, ScopeType>>,
+        target: impl Fn(&str) -> ScopeType,
         mut visit: impl FnMut(&Slot, &Link),
     ) -> (Slot, Vec<LinkError<'a>>) {
         let mut errors = Vec::new();
@@ -473,11 +489,9 @@ impl Context {
                 Step::From(n) => self.slot(ScopeSlot::From(*n)),
                 Step::Prev(n) => self.slot(ScopeSlot::Prev(*n)),
                 Step::EventTarget(name) => Slot {
-                    ty: targets
-                        .and_then(|t| t.get(name))
-                        .cloned()
-                        .unwrap_or_default(),
-                    ..Default::default()
+                    ty: target(name),
+                    origin: SlotOrigin::Inferred,
+                    source: None,
                 },
                 Step::Link(name, link, range) => {
                     visit(&current, link);

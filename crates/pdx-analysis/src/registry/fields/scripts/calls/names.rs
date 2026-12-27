@@ -310,8 +310,12 @@ impl Check<'_, '_> {
                 }
             }
         }
-        let (_, problems) =
-            context.evaluate_links(tables, &steps, Some(self.inputs.targets), |_, _| {});
+        let (_, problems) = context.evaluate_links(
+            tables,
+            &steps,
+            |id| self.inputs.targets.scope(&self.call.origin, id),
+            |_, _| {},
+        );
         for (link, rule, found, _) in problems {
             errors.push(mismatch(
                 name.at(self.call),
@@ -342,6 +346,8 @@ impl Check<'_, '_> {
             return;
         }
         let occurrence = names::Occurrence {
+            target: (!write && kind == "event_target")
+                .then(|| self.inputs.targets.read(&self.call.origin, id)),
             name: id.into(),
             set: kind.into(),
             write,
@@ -360,8 +366,10 @@ impl Check<'_, '_> {
         if let Some(sites) = &mut self.sites {
             if write {
                 self.setter_inputs(kind, id);
-            } else if occurrence.matching_set(sites.sources).is_some()
-                && let Some(site) = name.site(kind, self.target)
+            } else if occurrence.target.as_ref().map_or_else(
+                || occurrence.matching_set(sites.sources).is_some(),
+                |target| target.can_mutate(),
+            ) && let Some(site) = name.site(kind, self.target)
             {
                 sites.out.push(site);
             }

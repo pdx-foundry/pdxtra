@@ -1,6 +1,11 @@
 //! Event callers use the same expanded items, scope stack and winning forms
-//! as ordinary field checks. Library bodies never enter the caller graph.
-use super::{Checker, Details, Problem, plain, references::inner_id};
+//! as ordinary field checks. FROM inference uses local calls. Target flow
+//! also carries the selected fire edges into consuming projects.
+use super::{
+    Checker, Details, Problem, plain,
+    references::inner_id,
+    targets::{Fire, Key, Operand},
+};
 use crate::{
     Argument, Severity,
     registry::variables::Resolved,
@@ -19,6 +24,23 @@ pub(super) struct Call {
     target: String,
     caller: Option<String>,
     from: Vec<Slot>,
+}
+
+// A reference such as set_next_astral_rift_event does not fire an event.
+pub(super) fn fires_event(rules: &pdx_rules::Rules, rule: &Rule, spelling: &str) -> bool {
+    rule.children().iter().any(|field| {
+        field.literal_key() == Some("id")
+            && matches!(&field.value,
+            RuleValue::Scalar(Expression::Kind {name, ..}) if name == "event")
+    }) && rules.kinds.get("event").is_some_and(|events| {
+        events.subtypes.values().any(|subtype| {
+            subtype.group.as_deref() == Some("event_type")
+                && subtype
+                    .key_filter
+                    .as_ref()
+                    .is_some_and(|filter| crate::registry::subtypes::matches_key(filter, spelling))
+        })
+    })
 }
 
 impl Checker<'_> {
@@ -48,13 +70,15 @@ impl Checker<'_> {
             return;
         };
         let mut context = Context::default();
-        let expected = self.action_rule(id).and_then(|rule| {
+        let action = self.action_rule(id);
+        let expected = action.and_then(|rule| {
             context.apply(&self.rules.scopes, &rule.options, rule.into(), true);
             rule.options.iter().find_map(|option| match option {
                 RuleOption::EventType(kind) => Some((kind.clone(), rule.into())),
                 _ => None,
             })
         });
+        self.flow.engine_hook = action.is_some();
         for field in body.entries() {
             let Some(key) = field.key() else { continue };
             let Some(list) = field.value().and_then(plain::block) else {
@@ -92,6 +116,8 @@ impl Checker<'_> {
             return;
         }
         if let Some(calls) = &mut self.calls {
+            self.flow
+                .fire(node, Fire::new(Key::Event(id.clone()), from));
             calls.push(Call {
                 target: id.clone(),
                 caller: None,
@@ -168,29 +194,86 @@ impl Checker<'_> {
         else {
             return;
         };
-        if category != "effect"
-            || !rule.children().iter().any(|field| {
-                field.literal_key() == Some("id")
-                    && matches!(&field.value,
-                RuleValue::Scalar(Expression::Kind {name, ..}) if name == "event")
-            })
-        {
+        if category != "effect" {
             return;
         }
-        // A reference such as set_next_astral_rift_event does not fire an event.
-        if !self.rules.kinds.get("event").is_some_and(|events| {
-            events.subtypes.values().any(|subtype| {
-                subtype.group.as_deref() == Some("event_type")
-                    && subtype.key_filter.as_ref().is_some_and(|filter| {
-                        crate::registry::subtypes::matches_key(filter, spelling)
-                    })
-            })
-        }) {
+        if spelling.eq_ignore_ascii_case("clear_global_event_target") {
+            if let Some(Value::Scalar(value)) = entry.value() {
+                let name = self.target_id(value.syntax());
+                self.flow
+                    .clear(value.syntax().text_range().start().into(), Some(name));
+            }
             return;
         }
-        let Some(block) = entry.value().and_then(plain::block) else {
+        if spelling.eq_ignore_ascii_case("clear_global_event_targets") {
+            self.flow
+                .clear(entry.syntax().text_range().start().into(), None);
+            return;
+        }
+        if spelling.eq_ignore_ascii_case("fire_on_action") {
+            if let Some(block) = entry.value().and_then(plain::block) {
+                for field in block.entries() {
+                    if field
+                        .key()
+                        .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
+                        && let Some(Value::Scalar(value)) = field.value()
+                    {
+                        let id = self.target_id(value.syntax());
+                        self.flow
+                            .fire(value.syntax(), Fire::new(Key::Action(id), &[]));
+                    }
+                }
+            }
+            return;
+        }
+        if !fires_event(self.rules, rule, spelling) {
+            return;
+        }
+        let Some((node, fire)) = self.event_fire(entry) else {
             return;
         };
+        if let Resolved::Literal(target) = self.scalar(&node)
+            && let Some(calls) = &mut self.calls
+        {
+            calls.push(Call {
+                target,
+                caller: self.caller.map(str::to_owned),
+                from: fire.from.clone(),
+            });
+        }
+        self.flow.fire(&node, fire);
+    }
+
+    // A parameter can supply the effect name. Record the possible transfer
+    // and apply it only when the substituted command is a real event effect.
+    pub(super) fn computed_operand(&self, entry: &Entry) -> Option<Operand> {
+        if let Some(Value::Scalar(value)) = entry.value() {
+            let value = self.target_id(value.syntax());
+            crate::NamePattern::parse(&value)?;
+            let name = value.split('@').next().filter(|name| !name.is_empty())?;
+            return Some(Operand::Name(name.into()));
+        }
+        if let Some((_, fire)) = self.event_fire(entry) {
+            return Some(Operand::Fire(fire));
+        }
+        let block = entry.value().and_then(plain::block)?;
+        for field in block.entries() {
+            if field
+                .key()
+                .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
+                && let Some(Value::Scalar(value)) = field.value()
+            {
+                return Some(Operand::Fire(Fire::new(
+                    Key::Action(self.target_id(value.syntax())),
+                    &[],
+                )));
+            }
+        }
+        None
+    }
+
+    fn event_fire(&self, entry: &Entry) -> Option<(SyntaxNode, Fire)> {
+        let block = entry.value().and_then(plain::block)?;
         // Stellaris 4.6.2 script_documentation/scopes.log defines FROM
         // as the previous event's ROOT, even inside a scope change.
         let first = if self.caller.is_some() {
@@ -198,32 +281,49 @@ impl Checker<'_> {
         } else {
             &self.scope.this
         };
+        let mut use_root = self.script.is_some() || self.supplied_script;
         let mut from = vec![first.clone()];
         from.extend(self.scope.from.iter().take(DEPTH - 1).cloned());
         let mut target = None;
+        let mut delay = None;
         for field in block.entries() {
             let Some(key) = field.key() else { continue };
-            let key = plain::text(key.syntax());
-            if key.eq_ignore_ascii_case("id")
-                && let Some(Value::Scalar(id)) = field.value()
-                && let Resolved::Literal(id) = self.scalar(id.syntax())
-            {
-                target = Some(id);
-            } else if key.eq_ignore_ascii_case("scopes")
-                && let Some(overrides) = field.value().and_then(plain::block)
-            {
-                for entry in overrides.entries() {
-                    self.override_from(&entry, &mut from);
+            match plain::text(key.syntax()).to_ascii_lowercase().as_str() {
+                "id" => {
+                    if let Some(Value::Scalar(id)) = field.value() {
+                        target = Some(id.syntax().clone());
+                    }
                 }
+                "scopes" => {
+                    if let Some(overrides) = field.value().and_then(plain::block) {
+                        for entry in overrides.entries() {
+                            if entry.key().is_some_and(|k| {
+                                plain::text(k.syntax()).eq_ignore_ascii_case("from")
+                            }) {
+                                use_root = false;
+                            }
+                            self.override_from(&entry, &mut from);
+                        }
+                    }
+                }
+                // A random addition may be zero. Only a single positive,
+                // fixed base delay proves that this fire cannot interrupt.
+                "days" | "months" | "years" => {
+                    delay = Some(
+                        delay.is_none()
+                            && field.value().is_some_and(|v| {
+                                plain::text(v.syntax()).parse::<u32>().is_ok_and(|n| n > 0)
+                            }),
+                    );
+                }
+                _ => {}
             }
         }
-        if let (Some(target), Some(calls)) = (target, &mut self.calls) {
-            calls.push(Call {
-                target,
-                caller: self.caller.map(str::to_owned),
-                from,
-            });
-        }
+        let node = target?;
+        let mut fire = Fire::new(Key::Event(self.target_id(&node)), &from);
+        fire.event_root = use_root;
+        fire.delayed = delay == Some(true);
+        Some((node, fire))
     }
 
     fn override_from(&self, entry: &Entry, from: &mut Vec<Slot>) {
@@ -240,7 +340,12 @@ impl Checker<'_> {
             let Resolved::Literal(name) = self.scalar(s.syntax()) else {
                 return None;
             };
-            Some(self.scope.evaluate(tables, &scope::parse(tables, &name)?).0)
+            let steps = scope::parse(tables, &name)?;
+            let mut slot = self.scope.evaluate(tables, &steps).0;
+            if let Some(scope::Step::EventTarget(name)) = steps.last() {
+                slot.origin = SlotOrigin::SavedInput(name.clone());
+            }
+            Some(slot)
         });
         from.resize_with(DEPTH, Slot::default);
         from[depth - 1] = value.unwrap_or_default();
@@ -268,7 +373,12 @@ pub(super) fn infer<'a>(
                     continue;
                 }
                 (Some(caller), SlotOrigin::Linked(i, link)) => {
-                    links.push(((caller, *i), &tables.links[link], target));
+                    let Some(rule) = tables.links.get(link) else {
+                        // A library can have been built with other scope links.
+                        pending.push((target, Slot::default()));
+                        continue;
+                    };
+                    links.push(((caller, *i), rule, target));
                 }
                 _ => {}
             }

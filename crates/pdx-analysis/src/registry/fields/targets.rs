@@ -1,10 +1,53 @@
+//! Target reads, saved scopes and control flow share the selected rule traversal.
 use super::{Checker, names::Occurrence, plain, resolve, values::deferred};
-use crate::{ParameterType, SavedTarget, Severity, scope::ScopeType};
+use crate::{Origin, ParameterType, SavedTarget, Severity, scope::ScopeType};
 use pdx_rules::{Expression, Rule, RuleValue};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
-use std::collections::BTreeMap;
 
-pub(super) type Types = BTreeMap<String, ScopeType>;
+mod flow;
+mod graph;
+mod overwrite;
+mod report;
+mod solve;
+mod state;
+mod window;
+
+pub use flow::TargetFlowFacts;
+pub(super) use flow::{Body, Collector, Fire, Key, Mark, Operand};
+pub(super) use report::{Report as Types, Solution};
+pub(super) use solve::solve;
+pub(super) use state::Read;
+
+/// Counts expanded read sites, independently of execution frequency.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EventTargetCoverage {
+    /// Every possible type is known.
+    pub known: usize,
+    /// A caller, save, or saved type could not be established.
+    pub uncertain: usize,
+    /// No path supplies this name and all inputs are known.
+    pub missing: usize,
+}
+
+pub(super) fn lookup<'a>(
+    targets: Option<&'a Types>,
+    item: &crate::Item,
+    span: super::Span,
+    steps: &[crate::scope::Step<'_>],
+) -> impl Fn(&str) -> ScopeType + 'a {
+    let site = targets
+        .filter(|_| {
+            steps
+                .iter()
+                .any(|step| matches!(step, crate::scope::Step::EventTarget(_)))
+        })
+        .map(|t| (t, item.origin_at(span)));
+    move |name| {
+        site.as_ref()
+            .map(|(t, site)| t.scope(site, name))
+            .unwrap_or_default()
+    }
+}
 
 pub(super) fn save_global(key: &str) -> Option<bool> {
     if key.eq_ignore_ascii_case("save_event_target_as") {
@@ -17,6 +60,45 @@ pub(super) fn save_global(key: &str) -> Option<bool> {
 }
 
 impl Checker<'_> {
+    pub(super) fn target_id(&self, node: &SyntaxNode) -> String {
+        match self.scalar(node) {
+            crate::registry::variables::Resolved::Literal(id) => id,
+            _ => plain::text(node),
+        }
+    }
+
+    // A direct callback field can supply a caller outside an effect block.
+    // Keep that entrance even when this ID also has an ordinary fire edge.
+    pub(super) fn target_entry(&mut self, node: &SyntaxNode, rule: &Rule) {
+        if self.targets.is_some() {
+            return;
+        }
+        let RuleValue::Scalar(Expression::Kind { name, .. }) = &resolve(self.rules, rule).value
+        else {
+            return;
+        };
+        if name == "solar_system_initializer" && rule.literal_key() == Some("initializer") {
+            self.flow
+                .fire(node, Fire::new(Key::Initializer(self.target_id(node)), &[]));
+        }
+        if matches!(
+            name.as_str(),
+            "event" | "on_action" | "scripted_effect" | "scripted_trigger"
+        ) {
+            if rule.literal_key() == Some("base") {
+                // Inheritance can supply an unmodeled body to the derived event.
+                if let Some(id) = self.caller {
+                    self.flow.external(node, Key::Event(id.into()));
+                }
+            } else {
+                let id = self.target_id(node);
+                if id != "0" {
+                    self.flow.external(node, Key::new(name, &id));
+                }
+            }
+        }
+    }
+
     // Dynamic branches can discard speculative field checks. Keep their
     // concrete target reads, except where a rule identified literal data.
     pub(super) fn collect_targets(&mut self) {
@@ -40,7 +122,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn target_value(&mut self, node: &SyntaxNode, forms: &[&Rule]) {
-        if !node.text().contains_char(':') {
+        let parameter =
+            self.targets.is_none() && self.script.is_some() && node.text().contains_char('$');
+        if !node.text().contains_char(':') && !parameter {
             return;
         }
         let reads_scope = forms
@@ -60,15 +144,39 @@ impl Checker<'_> {
             });
         if !reads_scope {
             self.literal_values.insert(node.text_range().start().into());
+        } else if parameter && !node.text().contains_char(':') {
+            let selector = plain::text(node);
+            if let Some((_, owner)) = selector.split_once('@')
+                && owner.contains('$')
+            {
+                self.flow.owner(node.text_range().start().into(), owner);
+            } else if selector.starts_with('$') && selector.ends_with('$') {
+                self.flow
+                    .select(node.text_range().start().into(), &selector, &self.scope);
+            }
         }
     }
 
     pub(super) fn target_arguments(&mut self, kind: &str, id: &str, entry: &Entry) {
         super::scripts::scalar_arguments(entry, ':', |name, value| {
-            // Before signatures are available, mark potential reads for a second pass.
-            if self.targets.is_some() && !self.scope_argument(kind, id, &name, value) {
-                self.literal_values
-                    .insert(value.text_range().start().into());
+            // A token may be a selector even if no command under it
+            // restricts the type. Its use can be after an intervening save.
+            let Some(targets) = self.targets else { return };
+            let Some(key) = entry.key() else { return };
+            let call = self.item.origin_at(key.syntax().text_range().into());
+            let at = value.text_range().start().into();
+            if let Some(steps) = crate::scope::parse(&self.rules.scopes, &plain::text(value)) {
+                for step in steps {
+                    if let crate::scope::Step::EventTarget(id) = step
+                        && let Some(read) = targets.argument(&call, &name, &id)
+                    {
+                        self.target_calls.entry(at).or_default().insert(id, read);
+                    }
+                }
+            }
+            if !self.target_calls.contains_key(&at) && !self.scope_argument(kind, id, &name, value)
+            {
+                self.literal_values.insert(at);
             }
         });
     }
@@ -86,7 +194,10 @@ impl Checker<'_> {
     fn read_node(&mut self, node: &SyntaxNode) {
         let raw = node.to_string();
         let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
-        self.collect_reads(raw.trim_matches('"'), start);
+        let span: super::Span = node.text_range().into();
+        let at = span.start;
+        let site = self.item.origin_at(span);
+        self.collect_reads(raw.trim_matches('"'), start, at, site);
     }
 
     fn collect_save(&mut self, key: &SyntaxNode, global: bool) {
@@ -94,28 +205,77 @@ impl Checker<'_> {
             return;
         };
         let raw = value.to_string();
-        let name = raw.trim_matches('"').split('@').next().unwrap();
-        if name.is_empty() || deferred(name) {
+        let token = raw.trim_matches('"');
+        let resolved;
+        // A leading @ is a variable. A trailing @scope qualifies a name.
+        // Keep the spelling's range even when the resolved id is longer.
+        let (name, width) = if token.starts_with('@') {
+            resolved = self.target_id(&value);
+            let name = if resolved.starts_with('@') {
+                resolved.as_str()
+            } else {
+                resolved.split('@').next().unwrap()
+            };
+            (name, token.len())
+        } else {
+            let name = token.split('@').next().unwrap();
+            (name, name.len())
+        };
+        if name.is_empty() {
             return;
         }
         let offset = usize::from(key.text_range().start());
-        let scope = self.save_scopes.remove(&offset).unwrap_or_default();
+        let slot = self.save_scopes.remove(&offset).unwrap_or_default();
+        let start = usize::from(value.text_range().start()) + usize::from(raw.starts_with('"'));
+        if self.targets.is_none() {
+            self.flow.save(
+                offset,
+                self.item.origin_at(start..start + width),
+                name,
+                global,
+                &slot,
+            );
+        }
+        if deferred(name) {
+            return;
+        }
+        let scope = slot.ty;
         self.saves
             .entry(name.into())
             .or_default()
             .push(SavedTarget { global, scope });
-        let start = usize::from(value.text_range().start()) + usize::from(raw.starts_with('"'));
-        self.target_name(name, start, true);
+        self.target_name(name, start..start + width, true, None);
     }
 
-    fn collect_reads(&mut self, text: &str, mut pos: usize) {
-        for part in text.split(['.', '@', '|']) {
+    fn collect_reads(&mut self, text: &str, mut pos: usize, at: usize, site: Origin) {
+        // A fallback within $PARAM|default$ belongs to the name, unlike
+        // the separator between two arguments of a value link.
+        let mut parameter = false;
+        for part in text.split(|c| {
+            if c == '$' {
+                parameter = !parameter;
+            }
+            !parameter && matches!(c, '.' | '@' | '|')
+        }) {
             let step = part.trim_end_matches('?');
             let mut prefix = step;
             while let Some((_, tail)) = prefix.split_once(':') {
                 if let Some(name) = crate::scope::target_name(prefix) {
-                    if !name.contains([':', ' ', '$']) {
-                        self.target_name(name, pos + step.len() - name.len(), false);
+                    if !name.contains([':', ' ']) {
+                        if self.targets.is_none() {
+                            self.flow.read(at, site.clone(), name);
+                        }
+                        if !name.contains('$') || self.targets.is_some_and(|t| t.unresolved(&site))
+                        {
+                            let read = self
+                                .target_calls
+                                .get(&at)
+                                .and_then(|names| names.get(name))
+                                .cloned()
+                                .or_else(|| self.targets.map(|t| t.read(&site, name)));
+                            let end = pos + step.len();
+                            self.target_name(name, end - name.len()..end, false, read);
+                        }
                     }
                     break;
                 }
@@ -125,14 +285,15 @@ impl Checker<'_> {
         }
     }
 
-    fn target_name(&mut self, name: &str, start: usize, write: bool) {
+    fn target_name(&mut self, name: &str, span: super::Span, write: bool, target: Option<Read>) {
         self.names.push(Occurrence {
+            target,
             set: "event_target".into(),
             alternatives: vec![],
             name: name.into(),
             write,
             severity: Severity::Error,
-            origin: self.item.origin_at(start..start + name.len()),
+            origin: self.item.origin_at(span),
         });
     }
 }

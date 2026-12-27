@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Occurrence {
+    pub target: Option<super::targets::Read>,
     pub set: String,
     pub name: String,
     /// Other sets in the same field. A reader needs one of them. A setter
@@ -79,13 +80,13 @@ impl Occurrence {
     pub(super) fn into_site(self, sources: &[&Sets]) -> Option<ResolvedReference> {
         let (family, expected) = if self.write {
             (ReferenceFamily::ValueSetter, self.set)
-        } else {
-            let set = self.matching_set(sources)?;
-            if self.set == "event_target" {
-                (ReferenceFamily::EventTarget, self.set)
-            } else {
-                (ReferenceFamily::Value, set.clone())
+        } else if self.set == "event_target" {
+            if !self.target.as_ref()?.can_mutate() {
+                return None;
             }
+            (ReferenceFamily::EventTarget, self.set)
+        } else {
+            (ReferenceFamily::Value, self.matching_set(sources)?.clone())
         };
         Some(ResolvedReference {
             family,
@@ -96,7 +97,12 @@ impl Occurrence {
     }
 
     pub(super) fn diagnostic(&self, sources: &[&Sets]) -> Option<Diagnostic> {
-        if self.write || self.matching_set(sources).is_some() {
+        if self.write
+            || match &self.target {
+                Some(target) => !target.missing(),
+                None => self.matching_set(sources).is_some(),
+            }
+        {
             return None;
         }
         let Self {
@@ -110,13 +116,20 @@ impl Occurrence {
             .iter()
             .copied()
             .flatten()
-            .filter(|(_, ids)| ids.contains(name))
+            .filter(|(kind, ids)| {
+                (*kind != set && (*kind != "global_event_target" || self.target.is_none()))
+                    && ids.contains(name)
+            })
             .map(|(key, _)| key)
             .min()
         {
             arguments.push(Argument::ActualKind(other.clone()));
         }
-        if let Some((_, suggestion)) = sources
+        if let Some(target) = &self.target {
+            if let Some(suggestion) = target.suggestion() {
+                arguments.push(Argument::SuggestedId(suggestion.into()));
+            }
+        } else if let Some((_, suggestion)) = sources
             .iter()
             .filter_map(|s| s.get(set))
             .flatten()

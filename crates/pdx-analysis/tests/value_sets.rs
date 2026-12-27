@@ -388,13 +388,17 @@ fn a_mod_can_read_game_names_with_its_own_and_vanilla_definitions() {
 }
 
 #[test]
-fn saved_target_reads_use_only_unanimous_known_scopes() {
+fn connected_scripts_check_local_saves_but_defer_a_conflicting_global() {
     let mut db = Database::default();
     let source = r#"
+    on_game_start_country: on_action = { events = { probe.1 } }
+    country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes
+        immediate = { writes = yes if = { limit = { reads = { TARGET = probe_capital } } } }
+    }
     writes: scripted_effect = {
         capital_scope = { save_event_target_as = probe_capital save_global_event_target_as = both save_event_target_as = uncertain }
-        owner = { save_event_target_as = both }
-        save_event_target_as = uncertain
+        root = { save_event_target_as = both }
+        from = { save_event_target_as = uncertain }
     }
     reads: scripted_trigger = {
         event_target:probe_capital = { is_capital = yes }
@@ -455,7 +459,10 @@ fn dependency_saves_contribute_to_scope_agreement_and_vanilla_counts() {
     );
     let p = project(
         &db,
-        "r: scripted_trigger = { event_target:both = { is_ai = no } }",
+        "r: scripted_trigger = { event_target:both = { is_ai = no } }
+        country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { v = yes if = { limit = { r = yes } } }
+        }",
     );
     let vanilla = facts(&db, base);
     let dependency = facts(&db, dep);
@@ -472,7 +479,9 @@ fn dependency_saves_contribute_to_scope_agreement_and_vanilla_counts() {
 #[test]
 fn script_value_arguments_are_reads_but_log_text_is_not() {
     let mut db = Database::default();
-    let source = r#"a: scripted_effect = {
+    let source = r#"on_game_start_country: on_action = { events = { probe.1 } }
+    country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes immediate = { a = yes } }
+    a: scripted_effect = {
         log = "event_target:missing"
         save_event_target_as = tested
         random = { chance = value:roll|SCOPE|event_target:tested| }
@@ -505,10 +514,14 @@ fn only_scope_fields_dereference_target_spellings() {
         .complete(true)
         .new(&db);
     let errors = diagnostics(&db, p);
-    assert_eq!(errors.len(), 1, "{errors:?}");
+    // This definition has no known caller. Only the scope operand is a read.
+    assert!(errors.is_empty(), "{errors:?}");
     assert_eq!(
-        errors[0].location.range.start,
-        source.rfind("missing").unwrap()
+        pdx_analysis::event_target_coverage(&db, p),
+        pdx_analysis::EventTargetCoverage {
+            uncertain: 1,
+            ..Default::default()
+        }
     );
 }
 
@@ -516,6 +529,10 @@ fn only_scope_fields_dereference_target_spellings() {
 fn scripted_arguments_use_the_parameter_type_for_target_reads() {
     let mut db = Database::default();
     let source = r#"
+        on_game_start_country: on_action = { events = { probe.1 } }
+        country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { capital_scope = { use_it = yes } }
+        }
         show: scripted_effect = { log = "$LABEL$" set_owner = $OWNER$ }
         use_it: scripted_effect = { show = { LABEL = "event_target:label" OWNER = event_target:missing } }
     "#;
@@ -537,7 +554,9 @@ fn literal_arguments_are_not_mutation_sites_or_vanilla_reads() {
     "#,
     );
     let vanilla = facts(&db, base);
-    let source = r#"run: scripted_effect = {
+    let source = r#"on_game_start_country: on_action = { events = { probe.1 } }
+    country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes immediate = { save = yes run = yes } }
+    run: scripted_effect = {
         show = { LABEL = "event_target:known" COUNT = event_target:known.amount }
     }"#;
     let p = project(&db, source);

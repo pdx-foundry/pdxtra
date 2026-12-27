@@ -41,8 +41,17 @@ impl Call {
                 .build_name(parts)
                 .and_then(|name| scope::parse(&rules.scopes, &name.text))
                 .map(|links| {
-                    at.evaluate_links(&rules.scopes, &links, targets, |_, _| {})
-                        .0
+                    at.evaluate_links(
+                        &rules.scopes,
+                        &links,
+                        |name| {
+                            targets
+                                .map(|t| t.scope(&self.origin, name))
+                                .unwrap_or_default()
+                        },
+                        |_, _| {},
+                    )
+                    .0
                 });
             selected.push(value.unwrap_or_default());
         }

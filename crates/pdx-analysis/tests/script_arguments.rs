@@ -5,6 +5,10 @@ use pdx_analysis::{
 
 const EFFECTS: &str = "common/scripted_effects/probe.txt";
 const TRIGGERS: &str = "common/scripted_triggers/probe.txt";
+const START: (&str, &str) = (
+    "common/on_actions/start.txt",
+    "on_game_start_country = { events = { probe.1 } }",
+);
 const EVENTS: &str = "events/probe.txt";
 const PROBE: &str = r#"
     probe_each_planet = {
@@ -515,7 +519,7 @@ fn a_save_in_a_quoted_action_has_its_insertion_scope() {
         event_target:saved = { set_country_flag = bad }
     }"#,
     );
-    let p = project(&db, &[(EFFECTS, PROBE), (EVENTS, &caller)]);
+    let p = project(&db, &[START, (EFFECTS, PROBE), (EVENTS, &caller)]);
     let errors = diagnostics(&db, p);
     assert_eq!(
         locations(errors, &caller),
@@ -869,7 +873,7 @@ fn an_inactive_script_use_does_not_hide_a_flag_owner() {
     let db = Database::default();
     let body = "run = { [[SCRIPT] $ARG$ ] [[!SCRIPT] set_country_flag = done@$ARG$ ] }";
     let caller = country("immediate = { run = { SCRIPT = no ARG = event_target:missing } }");
-    let p = project(&db, &[(EFFECTS, body), (EVENTS, &caller)]);
+    let p = project(&db, &[START, (EFFECTS, body), (EVENTS, &caller)]);
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].code, Code::UnknownReference);

@@ -183,6 +183,16 @@ fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
+        EventTargetOverwrite => match arguments {
+            [
+                Argument::Id(name),
+                Argument::ExpectedForm(previous),
+                Argument::ScopeType(found),
+            ] => format!(
+                "Saving {found} as '{name}' can replace an incompatible {previous} target{source}."
+            ),
+            _ => "This save can replace an incompatible event target.".into(),
+        },
         ScopeMismatch => match arguments {
             [
                 Argument::FieldName(name),

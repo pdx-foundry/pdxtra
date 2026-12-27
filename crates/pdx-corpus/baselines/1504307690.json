@@ -1470,6 +1470,42 @@
       "link": null
     },
     {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 1056,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/acot_crisis_events_2.txt",
+      "line": 1061,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "events/acot_test_events_2.txt",
       "line": 666,
       "code": "unknown-reference",

@@ -299,6 +299,11 @@ fn analyze(scan: &mut Scan, project: Project) {
         "Events with known FROM | {}",
         pdx_analysis::known_event_from_count(&scan.db, project)
     );
+    let targets = pdx_analysis::event_target_coverage(&scan.db, project);
+    println!(
+        "Event target reads | known {} | uncertain {} | no reaching save {}",
+        targets.known, targets.uncertain, targets.missing
+    );
     let coverage = pdx_analysis::script_inference_coverage(&scan.db, project);
     let verification = pdx_analysis::script_verification_coverage(&scan.db, project);
     for kind in ["scripted_trigger", "scripted_effect"] {

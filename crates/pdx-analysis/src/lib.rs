@@ -59,6 +59,7 @@ diagnostic_codes! {
     DuplicateArgument => "duplicate-argument",
     InvalidArgument => "invalid-argument",
     ScopeMismatch => "scope-mismatch",
+    EventTargetOverwrite => "event-target-overwrite",
     UnknownField => "unknown-field",
     UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",

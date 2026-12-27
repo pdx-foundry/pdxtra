@@ -4,6 +4,10 @@ use pdx_analysis::{
 
 const TRIGGERS: &str = "common/scripted_triggers/probe.txt";
 const EFFECTS: &str = "common/scripted_effects/probe.txt";
+const START: (&str, &str) = (
+    "common/on_actions/start.txt",
+    "on_game_start_country = { events = { test.1 } }",
+);
 const EVENTS: &str = "events/probe.txt";
 const MARK: &str = "probe_mark = { set_country_flag = $BUILDING$_can_build }";
 const READ: &str = "probe_read = { has_country_flag = affluence_emporium_can_build }";
@@ -240,7 +244,7 @@ fn a_generated_global_target_is_visible_to_local_reads_with_its_saved_scope() {
         }
     "#,
     );
-    let p = project(&db, &[(EVENTS, &source), (EFFECTS, effects)]);
+    let p = project(&db, &[START, (EVENTS, &source), (EFFECTS, effects)]);
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 2, "{errors:?}");
     assert_eq!(errors[0].code, Code::ScopeMismatch);
@@ -355,16 +359,21 @@ fn dynamic_flag_owners_and_constructed_target_reads_use_their_own_checks() {
     "#;
     let caller = event(
         r#"
-        immediate = { mark = { OWNER = root NUM = 1 } }
-        trigger = {
+        immediate = { mark = { OWNER = root NUM = 1 }
+        if = { limit = {
             read = { OWNER = prev NUM = 1 }
             read = { OWNER = root.invalid_link NUM = 2 }
-        }
+        } } }
     "#,
     );
     let p = project(
         &db,
-        &[(EFFECTS, effects), (TRIGGERS, triggers), (EVENTS, &caller)],
+        &[
+            START,
+            (EFFECTS, effects),
+            (TRIGGERS, triggers),
+            (EVENTS, &caller),
+        ],
     );
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 2, "{errors:?}");
@@ -736,7 +745,7 @@ fn a_flag_owner_that_names_a_saved_target_requires_a_matching_save() {
         mark = { OWNER = event_target:absent }
     }",
     );
-    let p = project(&db, &[(EFFECTS, effects), (EVENTS, &caller)]);
+    let p = project(&db, &[START, (EFFECTS, effects), (EVENTS, &caller)]);
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].code, Code::UnknownReference);

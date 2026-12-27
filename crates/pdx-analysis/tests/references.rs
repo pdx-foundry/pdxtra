@@ -456,7 +456,10 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
         args.extend(extra);
         assert_eq!(error.arguments, args);
     }
-    assert_eq!(resolved_references(&db, p).len(), 5);
+    // The uncalled trigger cannot see the separate effect's local save.
+    let resolved = resolved_references(&db, p);
+    assert_eq!(resolved.len(), 4);
+    assert!(!resolved.iter().any(|r| r.expected == "event_target"));
 }
 
 #[test]

@@ -52,6 +52,12 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     );
     assert_eq!(stdout.matches("Rows ").count(), 5);
     assert_eq!(stdout.matches("Events with known FROM | 0\n").count(), 5);
+    assert_eq!(
+        stdout
+            .matches("Event target reads | known 0 | uncertain 0 | no reaching save 0\n")
+            .count(),
+        5
+    );
     for (kind, total, called) in [
         ("scripted_trigger", 3, "2/3 (66.7%)"),
         ("scripted_effect", 2, "1/2 (50.0%)"),
