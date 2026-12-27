@@ -43,6 +43,8 @@ A **script signature** describes the scope requirements and **script parameters*
 
 A **script parameter** is a name in a scripted trigger or scripted effect that stands for script supplied by a caller. An optional parameter can be omitted. A default supplies a replacement at a use when the caller omits the argument.
 
+A **name template** is a pattern that a scripted trigger or effect uses to form a name from **script parameters**. For example, an effect that sets the country flag `$BUILDING$_can_build` sets `refinery_can_build` when called with `BUILDING = refinery`.
+
 An **effect parameter** accepts actions and a **trigger parameter** accepts conditions. Their scope arguments describe where the supplied script runs. For example, `effect<planet>` accepts actions that run on a planet, even when the caller is a country.
 
 A **token** (`token`) is a single unquoted script value that can also form part of a name. For example, `pacifist` supplies the suffix in `is_pacifist`.
