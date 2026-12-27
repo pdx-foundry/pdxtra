@@ -5911,6 +5911,96 @@
     },
     {
       "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 3346,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:new_location"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7693,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_event_chain"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7695,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_event_chain_counter"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7704,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "add_event_chain_counter"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 7716,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "country_event"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
       "line": 8110,
       "code": "unknown-reference",
       "arguments": [
@@ -5934,6 +6024,42 @@
         },
         {
           "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 9129,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "source_pop_group"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "pop group"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/00_scripted_effects.txt",
+      "line": 9204,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "source_pop_group"
+        },
+        {
+          "expected-form": "pop group"
+        },
+        {
+          "scope-type": "country"
         }
       ],
       "class": "input-defect",
@@ -6013,6 +6139,78 @@
     },
     {
       "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 2608,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "behemoth_rage_target"
+        },
+        {
+          "expected-form": "fleet, megastructure"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 2621,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "behemoth_rage_target"
+        },
+        {
+          "expected-form": "fleet, planet"
+        },
+        {
+          "scope-type": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 2649,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "behemoth_rage_target"
+        },
+        {
+          "expected-form": "fleet, megastructure"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 2662,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "behemoth_rage_target"
+        },
+        {
+          "expected-form": "fleet, planet"
+        },
+        {
+          "scope-type": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
       "line": 2673,
       "code": "unknown-reference",
       "arguments": [
@@ -6036,6 +6234,24 @@
         },
         {
           "expected-kind": "ship_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/biogenesis_effects.txt",
+      "line": 2686,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "behemoth_rage_target"
+        },
+        {
+          "expected-form": "megastructure, planet"
+        },
+        {
+          "scope-type": "fleet"
         }
       ],
       "class": "input-defect",
@@ -6109,6 +6325,132 @@
       "line": 2100,
       "code": "operator-less-entry",
       "arguments": [],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 3857,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "ideology_suppression_message_target"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 3860,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "ideology_suppression_message_target"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 3881,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "ethic_shift_message_target"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/forceofwill_scripted_effects.txt",
+      "line": 3884,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "ethic_shift_message_target"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/marauder_scripted_effects.txt",
+      "line": 1327,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "marauder_rally_point"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/marauder_scripted_effects.txt",
+      "line": 1338,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "marauder_rally_point"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/marauder_scripted_effects.txt",
+      "line": 1349,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "marauder_rally_point"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
       "class": "input-defect",
       "link": null
     },
@@ -13424,21 +13766,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-107"
     },
     {
-      "path": "common/solar_system_initializers/overlord_initializers.txt",
-      "line": 1498,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "origin_imperial_homeland_co"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "input-defect",
-      "link": null
-    },
-    {
       "path": "common/solar_system_initializers/shroud_initializers.txt",
       "line": 158,
       "code": "missing-field",
@@ -15708,6 +16035,36 @@
     },
     {
       "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 3568,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "mechanocalibrator_country"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
+      "line": 3569,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "mechanocalibrator_country"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/ancient_relics_arcsite_events_1.txt",
       "line": 4214,
       "code": "unknown-reference",
       "arguments": [
@@ -15816,6 +16173,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/anomaly_events_1.txt",
+      "line": 5632,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "potential_target"
+        },
+        {
+          "expected-form": "colony"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/anomaly_events_2.txt",
@@ -16484,6 +16859,51 @@
       "link": null
     },
     {
+      "path": "events/crisis_events_1.txt",
+      "line": 2784,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "feral_prethoryn_species"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_1.txt",
+      "line": 3085,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "prethoryn"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_1.txt",
+      "line": 3141,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "prethoryn"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
       "path": "events/crisis_events_2.txt",
       "line": 1158,
       "code": "unknown-reference",
@@ -16545,6 +16965,102 @@
     },
     {
       "path": "events/crisis_events_2.txt",
+      "line": 1785,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "portal_killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 1791,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "portal_killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2333,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "portal_killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2339,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "portal_killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2666,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2671,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_2.txt",
       "line": 2677,
       "code": "scope-mismatch",
       "arguments": [
@@ -16584,6 +17100,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2754,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2759,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "dimensional_portal"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/crisis_events_2.txt",
@@ -16758,6 +17310,36 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 4188,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/crisis_events_3.txt",
+      "line": 4194,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "killer"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
     },
     {
       "path": "events/crisis_trigger_events.txt",
@@ -17201,21 +17783,6 @@
       "link": null
     },
     {
-      "path": "events/distant_stars_events_3.txt",
-      "line": 2146,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "new_dragon"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
       "path": "events/faction_events.txt",
       "line": 381,
       "code": "forbidden-field",
@@ -17250,6 +17817,42 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/faction_events.txt",
+      "line": 1224,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "manifesti_world"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/faction_events.txt",
+      "line": 1626,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "manifesti_world"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/fallen_empire_awakening_events.txt",
@@ -17460,6 +18063,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 8169,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "subterranean_country"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/first_contact_dlc_events.txt",
+      "line": 9950,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pre_ftl_planet"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/first_contact_dlc_situation_events.txt",
@@ -17873,6 +18506,180 @@
       "arguments": [
         {
           "field-name": "is_triggered_only"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 100,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "prethoryn"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 101,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "prethoryn"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5414,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5417,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5477,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5480,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5870,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5873,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5930,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/grand_archive_events.txt",
+      "line": 5934,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "grand_archive_location"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "system"
         }
       ],
       "class": "input-defect",
@@ -19344,6 +20151,60 @@
     },
     {
       "path": "events/machine_age_crisis_events.txt",
+      "line": 6930,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "synth_queen_system"
+        },
+        {
+          "expected-kind": "event_target"
+        },
+        {
+          "actual-kind": "star_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/machine_age_crisis_events.txt",
+      "line": 13229,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:cetana_face"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/machine_age_crisis_events.txt",
+      "line": 13506,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:cetana_face"
+        },
+        {
+          "expected-form": "situation"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/machine_age_crisis_events.txt",
       "line": 14710,
       "code": "unknown-reference",
       "arguments": [
@@ -19665,6 +20526,21 @@
     },
     {
       "path": "events/marauder_events.txt",
+      "line": 1032,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "attacked_system"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/marauder_events.txt",
       "line": 1099,
       "code": "scope-mismatch",
       "arguments": [
@@ -19715,22 +20591,22 @@
       "link": null
     },
     {
-      "path": "events/megastructure_events_1.txt",
-      "line": 54,
+      "path": "events/marauder_events.txt",
+      "line": 10815,
       "code": "scope-mismatch",
       "arguments": [
         {
-          "field-name": "capital_scope"
+          "field-name": "has_country_flag"
         },
         {
           "expected-form": "country"
         },
         {
-          "scope-type": "megastructure"
+          "scope-type": "species"
         }
       ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-138"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/megastructure_events_1.txt",
@@ -21564,6 +22440,24 @@
     },
     {
       "path": "events/observation_events.txt",
+      "line": 813,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:pre_ftl_planet"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/observation_events.txt",
       "line": 2285,
       "code": "unknown-reference",
       "arguments": [
@@ -21620,6 +22514,21 @@
         },
         {
           "suggested-id": "mat_vs_spir_development"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/observer_events.txt",
+      "line": 643,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "extradimensional_system"
+        },
+        {
+          "expected-kind": "event_target"
         }
       ],
       "class": "input-defect",
@@ -22130,6 +23039,24 @@
       "link": null
     },
     {
+      "path": "events/origin_events_broken_shackles.txt",
+      "line": 930,
+      "code": "event-target-overwrite",
+      "arguments": [
+        {
+          "id": "source_pop_group"
+        },
+        {
+          "expected-form": "pop group"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "events/origin_events_cosmic_storms.txt",
       "line": 1236,
       "code": "scope-mismatch",
@@ -22242,6 +23169,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/origin_events_grand_archive.txt",
+      "line": 1519,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:frenzied_voidworms_target"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/origin_events_grand_archive.txt",
+      "line": 1774,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "event_target:frenzied_voidworms_target"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
     },
     {
       "path": "events/origin_events_grand_archive.txt",
@@ -22860,6 +23823,21 @@
     },
     {
       "path": "events/overlord_enclaves_events.txt",
+      "line": 440,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "merc_system"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
       "line": 2260,
       "code": "scope-mismatch",
       "arguments": [
@@ -22875,6 +23853,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 4098,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "mercenary_enclave_species"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/overlord_enclaves_events.txt",
@@ -22899,222 +23892,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4717,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4721,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4750,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4817,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4821,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4850,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4917,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4921,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 4950,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 5017,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 5021,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
-      "path": "events/overlord_enclaves_events.txt",
-      "line": 5050,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "add_resource"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/overlord_enclaves_events.txt",
@@ -23738,6 +24515,66 @@
       "link": null
     },
     {
+      "path": "events/precursor_events.txt",
+      "line": 7412,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artifact_seller"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/precursor_events.txt",
+      "line": 7414,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artifact_seller"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/precursor_events.txt",
+      "line": 7875,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artifact_giver"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
+      "path": "events/precursor_events.txt",
+      "line": 7877,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "artifact_giver"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-140"
+    },
+    {
       "path": "events/precursor_events_cosmic_storms.txt",
       "line": 1026,
       "code": "forbidden-field",
@@ -24125,21 +24962,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
-      "path": "events/shroud_forged_events.txt",
-      "line": 3933,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "owner_main_species"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
-    },
-    {
       "path": "events/situation_events.txt",
       "line": 1502,
       "code": "forbidden-field",
@@ -24216,21 +25038,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/situation_events.txt",
-      "line": 4071,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "gifted_sphere"
-        },
-        {
-          "expected-kind": "event_target"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
       "path": "events/situation_events.txt",
@@ -24630,6 +25437,36 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/synthetic_dawn_events.txt",
+      "line": 2543,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "current_uprising"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/synthetic_dawn_events.txt",
+      "line": 2551,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "current_uprising"
+        },
+        {
+          "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/terraforming_events.txt",
