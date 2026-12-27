@@ -725,3 +725,28 @@ fn repeated_fragments_do_not_exhaust_the_other_names_in_a_wrapper() {
         ["ok_small".into()].into()
     );
 }
+
+#[test]
+fn a_flag_owner_that_names_a_saved_target_requires_a_matching_save() {
+    let db = Database::default();
+    let effects = "mark = { set_country_flag = seeded@$OWNER$ }";
+    let caller = event(
+        "immediate = { save_event_target_as = known
+        mark = { OWNER = event_target:known }
+        mark = { OWNER = event_target:absent }
+    }",
+    );
+    let p = project(&db, &[(EFFECTS, effects), (EVENTS, &caller)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+    assert_eq!(errors[0].arguments[0], Argument::Id("absent".into()));
+    assert_eq!(
+        &caller[errors[0].location.range.clone()],
+        "event_target:absent"
+    );
+    assert_eq!(
+        &effects[errors[0].related[0].range.clone()],
+        "seeded@$OWNER$"
+    );
+}

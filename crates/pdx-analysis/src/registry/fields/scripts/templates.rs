@@ -341,7 +341,6 @@ pub(super) fn field_names<'a>(
             && let Some((name, owner)) = spelling.split_once('@')
         {
             if kind.ends_with("_flag") {
-                selector = Some(owner.to_owned());
                 uses.push((kind.clone(), NameRole::FlagScope(scope()), owner.to_owned()));
             }
             spelling = name.to_owned();

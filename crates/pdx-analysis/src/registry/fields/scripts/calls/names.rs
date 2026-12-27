@@ -111,6 +111,10 @@ impl Name<'_> {
         let Some(Resolved::Literal(text)) = &arg.scalar else {
             return None;
         };
+        // Appending a suffix to a selector can edit a link after the target.
+        if kind == "event_target" && text.contains(':') {
+            return None;
+        }
         let parameter = target.signature.parameters.get(&arg.name)?;
         if !matches!(
             parameter.ty,
@@ -240,7 +244,7 @@ impl Check<'_, '_> {
         }
     }
 
-    fn flag_owner(&self, scope: &[NameScope], name: &Name, errors: &mut Vec<Diagnostic>) {
+    fn flag_owner(&mut self, scope: &[NameScope], name: &Name, errors: &mut Vec<Diagnostic>) {
         let tables = &self.inputs.rules.scopes;
         let context = self
             .call
@@ -260,6 +264,28 @@ impl Check<'_, '_> {
             ));
             return;
         };
+        // A token after @ can supply the entire event_target: selector.
+        // Ordinary scope arguments already get this check at the call.
+        let checked = name.argument.is_some_and(|arg| {
+            self.target
+                .signature
+                .parameters
+                .get(&arg.name)
+                .is_some_and(|param| param.ty.reads_scope())
+                && matches!(&arg.scalar, Some(Resolved::Literal(text)) if text.contains(':'))
+        });
+        if !checked {
+            for step in &steps {
+                if let scope::Step::EventTarget(id) = step {
+                    let target = Name {
+                        text: id.clone(),
+                        argument: name.argument,
+                        owner: None,
+                    };
+                    self.value("event_target", &target, false, Vec::new());
+                }
+            }
+        }
         let (_, problems) =
             context.evaluate_links(tables, &steps, Some(self.inputs.targets), |_, _| {});
         for (link, rule, found, _) in problems {
