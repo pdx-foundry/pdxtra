@@ -216,6 +216,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn bare_value(&mut self, rules: &[&Rule], node: &SyntaxNode) {
+        if let [rule] = rules {
+            self.scope_value(rule, node, true);
+        }
         let scripted = self.variable_at(node).is_some();
         if !scripted && !self.complete {
             return;
