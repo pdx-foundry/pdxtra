@@ -2133,66 +2133,6 @@
       "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
     },
     {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
-      "line": 320,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "dm_planetary_shield_01"
-        },
-        {
-          "expected-kind": "ambient_object_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
-      "line": 321,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "ae_planetary_shield_01"
-        },
-        {
-          "expected-kind": "ambient_object_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
-      "line": 322,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "phanon_planetary_shield_01"
-        },
-        {
-          "expected-kind": "ambient_object_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/z_aot_scripted_triggers_events.txt",
-      "line": 323,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "stellarite_planetary_shield_01"
-        },
-        {
-          "expected-kind": "ambient_object_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
       "line": 130,
       "code": "unknown-reference",
@@ -4963,66 +4903,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/aot_planetary_shields.txt",
-      "line": 49,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_ae_planetary_shield_01"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/aot_planetary_shields.txt",
-      "line": 50,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_dm_planetary_shield_01"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/aot_planetary_shields.txt",
-      "line": 51,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_stellarite_planetary_shield_01"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/aot_planetary_shields.txt",
-      "line": 52,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "has_phanon_planetary_shield_01"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "localisation/braz_por/aot_00_events_l_braz_por.yml",

@@ -140,51 +140,6 @@
       "link": null
     },
     {
-      "path": "common/archaeological_site_types/giga_arc_sites.txt",
-      "line": 29,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "ehof_precursor"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/archaeological_site_types/giga_arc_sites.txt",
-      "line": 37,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "ehof_precursor"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/archaeological_site_types/giga_arc_sites.txt",
-      "line": 39,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "ehof_precursor"
-        },
-        {
-          "expected-kind": "country_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "common/armies/aeternum_armies.txt",
       "line": 1,
       "code": "unknown-reference",
@@ -1030,8 +985,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1048,8 +1003,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1066,8 +1021,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 65,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1084,8 +1147,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1102,8 +1165,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1120,8 +1183,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 71,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1138,8 +1309,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1156,8 +1327,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1174,8 +1345,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 77,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1192,8 +1471,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1210,8 +1489,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1228,8 +1507,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 83,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1246,8 +1633,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1264,8 +1651,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1282,8 +1669,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 89,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1300,8 +1795,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1318,8 +1813,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/button_effects/giga_megastructure_view.txt",
@@ -1336,8 +1831,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/button_effects/giga_megastructure_view.txt",
+      "line": 95,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/bypass/ehof_giga_new_bypass.txt",
@@ -3077,96 +3680,6 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 28,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_1_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 84,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_2_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 140,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_3_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 196,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_4_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 252,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_5_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_defensive_stations.txt",
-      "line": 308,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_defensive_station_6_destroyed"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "common/decisions/giga_frameworld_expansion.txt",
       "line": 72,
       "code": "scope-mismatch",
@@ -3462,81 +3975,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-134"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_expansion.txt",
-      "line": 1366,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_reorganise_expansions"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_expansion.txt",
-      "line": 1376,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_asteroids"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_expansion.txt",
-      "line": 1386,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_planets"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_expansion.txt",
-      "line": 1396,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_nanite_expansions"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/decisions/giga_frameworld_expansion.txt",
-      "line": 1406,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_frameworld_devour_expansions"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/decisions/giga_frameworld_expansion.txt",
@@ -10598,6 +11036,156 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_c_crystal_megabore.txt",
+      "line": 41,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_c_crystal_megabore.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_c_succ.txt",
+      "line": 41,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_c_succ.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_attack_moon.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_attack_moon.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_dyson_sphere.txt",
+      "line": 38,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_equatorial_shipyard.txt",
       "line": 289,
       "code": "unknown-reference",
@@ -10658,6 +11246,156 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_e_maginot_world.txt",
+      "line": 104,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_maginot_world.txt",
+      "line": 105,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_matter_decompressor.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_matter_decompressor.txt",
+      "line": 38,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_mega_art_installation.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_mega_art_installation.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_mega_shipyard.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_mega_shipyard.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_neutronium_gigaforge.txt",
+      "line": 34,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_neutronium_gigaforge.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_neutronium_gigaforge.txt",
       "line": 70,
       "code": "unknown-reference",
@@ -10671,6 +11409,66 @@
       ],
       "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_nomad_war_moon.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_nomad_war_moon.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_planetary_computer.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_planetary_computer.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/zz_e_planetary_drive_yard.txt",
@@ -10790,6 +11588,66 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_e_science_nexus.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_science_nexus.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_sentry_array.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_sentry_array.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_sentry_array.txt",
       "line": 43,
       "code": "unknown-reference",
@@ -10820,6 +11678,66 @@
         },
         {
           "suggested-id": "vanilla_array_capped_1"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_star_lifter.txt",
+      "line": 32,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_star_lifter.txt",
+      "line": 33,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_star_lifter_revised.txt",
+      "line": 222,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_star_lifter_revised.txt",
+      "line": 222,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
         }
       ],
       "class": "input-defect",
@@ -10924,6 +11842,36 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_e_strategic_coordination.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_strategic_coordination.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_e_substellar_compressor.txt",
       "line": 297,
       "code": "unknown-reference",
@@ -10996,6 +11944,36 @@
         },
         {
           "expected-kind": "localization_key"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_yggdrasil_orchid.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_yggdrasil_orchid.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
         }
       ],
       "class": "input-defect",
@@ -11137,6 +12115,66 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_i_hrae_mc.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_hrae_mc.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_hyperstructural_assembly.txt",
+      "line": 37,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_hyperstructural_assembly.txt",
+      "line": 38,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/megastructures/zz_i_lunar_macroreplicator.txt",
       "line": 443,
       "code": "scope-mismatch",
@@ -11153,6 +12191,66 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 40,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
+      "line": 41,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_nidavellir_forge.txt",
+      "line": 35,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_alloys"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_i_nidavellir_forge.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "root.giga_ai_savings_refund_unity"
+        },
+        {
+          "expected-kind": "variable"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/zz_i_nidavellir_forge.txt",
@@ -17275,6 +18373,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-137"
     },
     {
+      "path": "common/scripted_effects/giga_combat_effects.txt",
+      "line": 33,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_combat_ship_interstellar_speed_mult"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/scripted_effects/giga_corrona_effects.txt",
       "line": 1905,
       "code": "unknown-reference",
@@ -22360,81 +23473,6 @@
       "link": null
     },
     {
-      "path": "common/scripted_loc/giga_scripted_loc.txt",
-      "line": 745,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/giga_scripted_loc.txt",
-      "line": 754,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/giga_scripted_loc.txt",
-      "line": 763,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/giga_scripted_loc.txt",
-      "line": 772,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_loc/giga_scripted_loc.txt",
-      "line": 781,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
       "path": "common/scripted_modifiers/giga_birch_modifiers.txt",
       "line": 51,
       "code": "unknown-reference",
@@ -22724,81 +23762,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "common/scripted_triggers/giga_asteroid_industry_triggers.txt",
-      "line": 8,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_alloys"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/giga_asteroid_industry_triggers.txt",
-      "line": 27,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_consumer_goods"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/giga_asteroid_industry_triggers.txt",
-      "line": 49,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_energy"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/giga_asteroid_industry_triggers.txt",
-      "line": 65,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_food"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "common/scripted_triggers/giga_asteroid_industry_triggers.txt",
-      "line": 81,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_supertensiles"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "common/scripted_triggers/giga_blokkat_scripted_triggers.txt",
@@ -40471,6 +41434,99 @@
       "link": null
     },
     {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 138,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "macro_stabilizer_restored"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 138,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "macro_stabilizer_ruined"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 403,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "substellar_compressor_3"
+        },
+        {
+          "expected-kind": "megastructure"
+        },
+        {
+          "suggested-id": "substellar_compressor_0"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "penrose_sphere_armed"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "penrose_sphere_detonate"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/giga_01_physics.txt",
+      "line": 438,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "penrose_sphere_unarmed"
+        },
+        {
+          "expected-kind": "megastructure"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/technology/giga_02_society.txt",
       "line": 54,
       "code": "invalid-value",
@@ -42494,6 +43550,111 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 425,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 427,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 429,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 431,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 433,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 435,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 437,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_nothing_flag"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 1098,
       "code": "invalid-argument",
       "arguments": [
@@ -42557,51 +43718,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 1827,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "dormant_war_moon"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 1828,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "dormant_war_planet"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 1846,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "dormant_war_moon"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -42764,21 +43880,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
-    },
-    {
-      "path": "events/giga_007_fallen_empire.txt",
-      "line": 1920,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "dormant_war_planet"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -43835,21 +44936,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
-    },
-    {
-      "path": "events/giga_012_katzen.txt",
-      "line": 6771,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "kaiser_months_present"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/giga_012_katzen.txt",
@@ -46145,6 +47231,81 @@
     },
     {
       "path": "events/giga_105_ehof.txt",
+      "line": 1602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_spawn_initializers"
+        },
+        {
+          "expected-kind": "archaeology_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_spawn_initializers"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_spawn_initializers"
+        },
+        {
+          "expected-kind": "fleet_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_spawn_initializers"
+        },
+        {
+          "expected-kind": "global_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1602,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_spawn_initializers"
+        },
+        {
+          "expected-kind": "planet_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
       "line": 1627,
       "code": "missing-argument",
       "arguments": [
@@ -46258,6 +47419,81 @@
         },
         {
           "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_wormhole_spawn_initializers_forbidden"
+        },
+        {
+          "expected-kind": "archaeology_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_wormhole_spawn_initializers_forbidden"
+        },
+        {
+          "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_wormhole_spawn_initializers_forbidden"
+        },
+        {
+          "expected-kind": "fleet_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_wormhole_spawn_initializers_forbidden"
+        },
+        {
+          "expected-kind": "global_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1787,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "special_ehof_beginning_wormhole_spawn_initializers_forbidden"
+        },
+        {
+          "expected-kind": "planet_flag"
         }
       ],
       "class": "input-defect",
@@ -46675,169 +47911,22 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
-      "path": "events/giga_211_origins_scorched.txt",
-      "line": 232,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_211_origins_scorched.txt",
-      "line": 304,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_211_origins_scorched.txt",
-      "line": 376,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_211_origins_scorched.txt",
-      "line": 444,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_scorched_questions_answered"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
+      "path": "events/giga_223_vat.txt",
       "line": 9,
       "code": "unknown-reference",
       "arguments": [
         {
-          "id": "giga_compound_death_counter_temp"
+          "id": "giga_vat_02_grow_toxic_god"
         },
         {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 16,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
+          "expected-kind": "megastructure_flag"
         },
         {
-          "expected-kind": "variable"
+          "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 34,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 41,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 59,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 67,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_222_compound_internals.txt",
-      "line": 70,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_compound_death_counter_temp"
-        },
-        {
-          "expected-kind": "variable"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46854,12 +47943,66 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
-      "line": 9,
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 12,
       "code": "unknown-reference",
       "arguments": [
         {
@@ -46872,8 +48015,44 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 12,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_02_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46890,8 +48069,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46908,8 +48087,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 18,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_03_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46926,8 +48213,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46944,8 +48231,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 24,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_04_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46962,8 +48357,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46980,8 +48375,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 30,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_05_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -46998,8 +48501,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -47016,8 +48519,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 36,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_06_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -47034,8 +48645,8 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -47052,8 +48663,116 @@
           "suggested-id": "giga_vat_01_grow_toxic_god"
         }
       ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_ether_drake"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_ether_drake"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_stellarite_devourer"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_stellarite_devourer"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_tiyanki_matriarch"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_tiyanki_matriarch"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_toxic_god"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_toxic_god"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_voidspawn"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_voidspawn"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_223_vat.txt",
+      "line": 42,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_vat_07_grow_wraith"
+        },
+        {
+          "expected-kind": "megastructure_flag"
+        },
+        {
+          "suggested-id": "giga_vat_01_grow_wraith"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_223_vat.txt",
@@ -47069,81 +48788,6 @@
       ],
       "class": "input-defect",
       "link": null
-    },
-    {
-      "path": "events/giga_998_logging.txt",
-      "line": 240,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_alloys"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_998_logging.txt",
-      "line": 251,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_consumer_goods"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_998_logging.txt",
-      "line": 262,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_energy"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_998_logging.txt",
-      "line": 273,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_food"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
-    },
-    {
-      "path": "events/giga_998_logging.txt",
-      "line": 284,
-      "code": "unknown-reference",
-      "arguments": [
-        {
-          "id": "giga_asteroid_industry_candidate_supertensiles"
-        },
-        {
-          "expected-kind": "planet_flag"
-        }
-      ],
-      "class": "tool-defect",
-      "link": "https://linear.app/yeager-j/issue/PDX-117"
     },
     {
       "path": "events/giga_998_logging.txt",
