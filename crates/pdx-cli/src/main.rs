@@ -39,6 +39,9 @@ struct Options {
     /// Print a single JSON report to stdout.
     #[arg(long)]
     json: bool,
+    /// Skip reference checks and calls into vanilla without reading Stellaris.
+    #[arg(long)]
+    reduced: bool,
 }
 
 fn main() -> ExitCode {
@@ -55,7 +58,7 @@ fn main() -> ExitCode {
         Command::Check(options) | Command::Build { options, .. } => options,
     };
     let mut report = Report::new(options.json);
-    let status = run(&cli.command, options.project.as_deref(), &mut report);
+    let status = run(&cli.command, options, &mut report);
     report.finish(status)
 }
 
@@ -71,7 +74,8 @@ fn project_root(project: Option<&Path>) -> io::Result<PathBuf> {
     Ok(root)
 }
 
-fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
+fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
+    let project = options.project.as_deref();
     let root = match project_root(project) {
         Ok(root) => root,
         Err(error) => {
@@ -91,22 +95,24 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             return 2;
         }
     };
-    if let Some(message) = selection.warning {
-        report.version_warning(message);
-    }
+    let vanilla = match prepare_check(&root, &selection, options.reduced, report) {
+        Ok(vanilla) => vanilla,
+        Err(status) => return status,
+    };
     let db = Database::default();
     let destination = match command {
         Command::Build { out, .. } => out.as_deref(),
         Command::Check(_) => None,
     };
-    let project = match pdx_project::load_root_with_output(&db, &root, selection.rules, destination)
-    {
-        Ok(project) => project,
-        Err(error) => {
-            report.error("analysis-failed", format!("{}: {error}", root.display()));
-            return 3;
-        }
-    };
+    let project =
+        match pdx_project::load_root_with_output(&db, &root, selection.rules, destination, vanilla)
+        {
+            Ok(project) => project,
+            Err(error) => {
+                report.error("analysis-failed", format!("{}: {error}", root.display()));
+                return 3;
+            }
+        };
     let diagnostics = diagnostics(&db, project);
     for diagnostic in diagnostics {
         report.diagnostic(&root, diagnostic);
@@ -125,4 +131,37 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         }
     }
     0
+}
+
+fn prepare_check(
+    root: &Path,
+    selection: &pdx_project::Selection,
+    reduced: bool,
+    report: &mut Report,
+) -> Result<Option<pdx_project::Vanilla>, u8> {
+    let installation = if reduced {
+        report.reduced();
+        None
+    } else {
+        Some(pdx_project::Installation::find().map_err(|error| {
+            report.error("invalid-installation", error);
+            2
+        })?)
+    };
+    if let Some((code, message)) = selection.version_warning(root, installation.as_ref()) {
+        report.warning(code, message);
+    }
+    let Some(game) = installation else {
+        return Ok(None);
+    };
+    let start = std::time::Instant::now();
+    let vanilla = game.analyze(selection.rules.clone()).map_err(|error| {
+        report.error(
+            "analysis-failed",
+            format!("Cannot analyze Stellaris: {error}"),
+        );
+        3
+    })?;
+    report.game(&game, start.elapsed());
+    Ok(Some(vanilla))
 }

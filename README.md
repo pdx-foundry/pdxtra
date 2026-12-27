@@ -1,7 +1,8 @@
 # PDXtra
 
 Run these commands from the workspace root with stable Rust, rustfmt and Clippy.
-No game installation is required. PDXtra embeds a pinned revision of
+Building the compiler and running workspace tests require no game installation.
+PDXtra embeds a pinned revision of
 [our Stellaris rules fork](https://github.com/yeager-j/cwtools-stellaris-config)
 for offline use. Run the submodule commands after cloning or when the source
 or revision changes. The sync step updates the remote in existing checkouts.
@@ -26,13 +27,31 @@ cargo run --bin pdx -- build --project ./my-mod
 ```
 
 Omit `--project` to search the current directory and its parents for the
-nearest `pdx.toml` or `descriptor.mod`. Both commands check plain game files in
-directories named by the selected rules, such as `common/technology/*.txt`,
-load `.txt` files in `common/scripted_variables/` and `common/inline_scripts/`,
-and read `src/mod.pdx` if present. Plain file discovery skips `src/`, `out/`,
-the build destination and directories whose names start with a dot. If neither
-an entry nor a plain game file exists, the command reports `missing-entry`
-and exits with code 1.
+nearest `pdx.toml` or `descriptor.mod`. Both commands read the local Stellaris
+installation on every full run. Set `STELLARIS_PATH` to the game directory
+containing `launcher-settings.json`. When unset, PDXtra looks under
+`steamapps/common/Stellaris` in the platform's default Steam library.
+If it cannot find the game, it reports the searched path and exits with code 2.
+
+Full runs use the selected rules to analyze vanilla and the mod. They read
+`.txt` scripts under `common`, `events`, `flags`, `map`, `prescripted_countries`
+and `unchecked_defines`, localization files under `localisation` and additional
+files named by the rules. They skip asset directories such as `gfx` and `interface`.
+The checker resolves references, checks calls into vanilla and expands
+vanilla inline scripts. Mod scripts take precedence. Generated files keep
+native inline calls so the game resolves them at load time. Diagnostics point
+to mod files. The report includes the game version, checksum and analysis time.
+A major or minor difference from `supported_version` in `descriptor.mod`
+gives a warning. Patch differences are accepted.
+
+Use `pdx check --reduced` or `pdx build --reduced` to skip reading the game.
+A warning identifies the skipped checks. Reduced runs read plain files in
+directories named by the selected rules, `.txt` files in
+`common/scripted_variables/` and `common/inline_scripts/`, and localization.
+Both modes read `src/mod.pdx` if present. Plain file discovery skips `src/`,
+`out/`, the build destination and directories whose names start with a dot.
+If neither an entry nor a plain game file exists, the command reports
+`missing-entry` and exits with code 1.
 
 `pdx check` reports diagnostics for all inputs without writing files.
 `pdx build` writes only generated files to the project's `out/` directory.
@@ -42,7 +61,9 @@ or empty, including on repeat builds.
 
 Both commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
-end. The `complete` field reports whether analysis finished. Exit codes are
+end. The `complete` field reports whether analysis finished. Full reports
+include `game.version`, `game.checksum` and `game.analysis_seconds`. Reduced
+reports set `game` to `null` and `reduced` to `true`. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
 
@@ -57,7 +78,7 @@ The checker applies field rules to resolved values, including numeric ranges.
 Inline math such as `@[ cost * 2 ]` accepts `+`, `-`, `*`, `/`, `%`, parentheses
 and absolute value bars. The escaped form `@\[ ... ]` also works. The checker
 defers unresolved parameters and reports missing variable names only in a
-complete project. The command-line checker has no vanilla facts yet.
+complete project.
 
 In a complete project, localization fields require a usable key in any
 language. Quoted values in plain script are keys too. A library that supplies
@@ -270,8 +291,8 @@ after inline script expansion. The checker skips asset directories and checks
 membership only when the project or a library supplies members.
 The inline script report counts expansions (including nested calls),
 distinct source sites expanded at least once, unresolved calls by reason,
-and definitions inserted by calls. Only scripts in the current project
-under `common/inline_scripts` can expand. The report counts calls to
+and definitions inserted by calls. The corpus runner supplies only the paths
+of external inline scripts, so it expands only local scripts. The report counts calls to
 scripts known only by their external paths separately from missing scripts.
 Each call in a project file can nest up to 896 levels deep and perform
 up to 4,096 expansions including nested calls.

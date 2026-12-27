@@ -634,8 +634,12 @@ impl<'r> Checker<'r> {
             return None;
         }
         let replaced = self.item.origin_at(field.previous.clone()).source;
-        let current = self.item.origin_at(span.clone()).source;
-        (replaced.path != current.path).then_some(replaced)
+        let previous = self.item.external_script(field.previous.clone());
+        let current = self.item.external_script(span.clone());
+        if previous.is_some() || current.is_some() {
+            return (previous != current).then_some(replaced);
+        }
+        (replaced.path != self.item.origin_at(span.clone()).source.path).then_some(replaced)
     }
 
     fn invalid_value(&mut self, forms: &[&Rule], span: Span) {

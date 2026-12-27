@@ -87,6 +87,12 @@ impl Item {
         }
     }
 
+    fn external_script(&self, span: std::ops::Range<usize>) -> Option<&str> {
+        self.map
+            .as_ref()?
+            .external_script(self.offset + span.start..self.offset + span.end)
+    }
+
     /// Offsets are relative to the expanded item.
     pub fn syntax(&self) -> SyntaxNode {
         SyntaxNode::new_root(self.syntax.clone())
@@ -170,6 +176,9 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
     } else if path == project.entry(db) {
         augmented(&mut result, rules, path, tree.root(), map.as_ref());
+        if let Some(map) = &map {
+            preserve_inline_calls(&mut result.output, path, original.root(), map);
+        }
     }
     if let Some(map) = map {
         for diagnostic in &mut result.diagnostics {
@@ -449,6 +458,44 @@ fn augmented(
             items.extend_from_slice(&locals);
             items.sort_by_key(|item| item.offset);
         }
+    }
+}
+
+// Expansion determines the destination and the checks. Emit each original
+// declaration or top-level call once per destination, without copying its body.
+fn preserve_inline_calls(
+    output: &mut OutputPlan,
+    path: &Path,
+    root: pdxscript::script::syntax::Root,
+    map: &inline::SourceMap,
+) {
+    let originals: BTreeMap<usize, _> = root
+        .items()
+        .map(|node| (node.text_range().start().into(), node))
+        .collect();
+    for items in output.values_mut() {
+        items.retain_mut(|item| {
+            let offset = map.original_start(item.offset);
+            // A repaired parse can contain a synthetic item with no source declaration.
+            let Some(node) = originals.get(&offset) else {
+                return false;
+            };
+            *item = Arc::new(Item {
+                origin: Origin {
+                    source: Location {
+                        path: path.into(),
+                        range: node.text_range().into(),
+                    },
+                    expansion: vec![],
+                },
+                subtypes: item.subtypes.clone(),
+                map: None,
+                offset,
+                syntax: node.green().into_owned(),
+            });
+            true
+        });
+        items.dedup_by_key(|item| item.offset);
     }
 }
 

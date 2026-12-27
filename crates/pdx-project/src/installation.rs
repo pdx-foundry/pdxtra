@@ -1,0 +1,105 @@
+use std::{env, fs, io, path::PathBuf, sync::Arc};
+
+use pdx_analysis::{Database, Facts, InlineScripts, Project, facts, inline_scripts};
+use pdx_rules::Rules;
+
+use crate::rules::version_number;
+
+/// The installed game identified by its launcher settings.
+pub struct Installation {
+    /// Directory containing launcher-settings.json.
+    pub root: PathBuf,
+    /// Complete launcher version including the release name and checksum.
+    pub label: String,
+    /// Numeric game version without a leading v.
+    pub version: String,
+    /// Game checksum, preserving leading zeroes.
+    pub checksum: String,
+}
+
+/// Inputs retained after dropping the game's analysis database.
+pub struct Vanilla {
+    pub(crate) facts: Arc<Facts>,
+    pub(crate) scripts: InlineScripts,
+}
+
+impl Installation {
+    /// Use STELLARIS_PATH exclusively when set, otherwise the default Steam library.
+    pub fn find() -> Result<Self, String> {
+        let root = game_path()?;
+        let launcher = root.join("launcher-settings.json");
+        let source = fs::read_to_string(&launcher).map_err(|e| format!(
+            "No Stellaris installation found. Searched {} ({e}). Set STELLARIS_PATH to the Stellaris directory containing launcher-settings.json.",
+            launcher.display()
+        ))?;
+        let settings: serde_json::Value = serde_json::from_str(&source)
+            .map_err(|_| format!("Invalid Stellaris settings at {}", launcher.display()))?;
+        let (label, version, checksum) = settings["version"]
+            .as_str()
+            .and_then(parse_label)
+            .ok_or_else(|| {
+                format!(
+                    "Missing Stellaris version or checksum at {}",
+                    launcher.display()
+                )
+            })?;
+        Ok(Self {
+            root,
+            label: label.into(),
+            version: version.into(),
+            checksum: checksum.into(),
+        })
+    }
+
+    /// Extract declarations and inline bodies without checking or emitting game files.
+    pub fn analyze(&self, rules: Arc<Rules>) -> io::Result<Vanilla> {
+        let db = Database::default();
+        let paths = crate::script_paths(&self.root, &rules, None)?;
+        // As in the corpus, unreadable encodings contribute no declarations.
+        let mut files = Vec::with_capacity(paths.len());
+        for path in paths {
+            if let Ok(text) = String::from_utf8(fs::read(self.root.join(&path))?) {
+                files.push(pdx_analysis::File::new(&db, path, text.into()));
+            }
+        }
+        let project = Project::builder("src/mod.pdx".into(), files, rules)
+            .complete(true)
+            .new(&db);
+        Ok(Vanilla {
+            facts: Arc::new(facts(&db, project)),
+            scripts: inline_scripts(&db, project),
+        })
+    }
+}
+
+fn parse_label(label: &str) -> Option<(&str, &str, &str)> {
+    let (release, checksum) = label.trim().strip_suffix(')')?.rsplit_once('(')?;
+    let version = release
+        .split_whitespace()
+        .next_back()?
+        .trim_start_matches('v');
+    version_number(version)?;
+    let checksum = checksum.trim();
+    (!checksum.is_empty()).then_some((label, version, checksum))
+}
+
+fn game_path() -> Result<PathBuf, String> {
+    if let Some(path) = env::var_os("STELLARIS_PATH") {
+        return Ok(PathBuf::from(path));
+    }
+    #[cfg(windows)]
+    let steam = env::var_os("ProgramFiles(x86)")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(r"C:\Program Files (x86)"))
+        .join("Steam");
+    #[cfg(not(windows))]
+    let steam = {
+        let home = env::home_dir().ok_or("Cannot locate Steam. Set STELLARIS_PATH.")?;
+        if cfg!(target_os = "macos") {
+            home.join("Library/Application Support/Steam")
+        } else {
+            home.join(".local/share/Steam")
+        }
+    };
+    Ok(steam.join("steamapps/common/Stellaris"))
+}

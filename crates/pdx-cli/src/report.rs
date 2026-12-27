@@ -5,6 +5,8 @@ use std::{path::Path, process::ExitCode};
 pub struct Report {
     json: bool,
     diagnostics: Vec<Value>,
+    reduced: bool,
+    game: Option<Value>,
 }
 
 impl Report {
@@ -12,6 +14,8 @@ impl Report {
         Self {
             json,
             diagnostics: Vec::new(),
+            reduced: false,
+            game: None,
         }
     }
 
@@ -43,12 +47,28 @@ impl Report {
         }
     }
 
-    pub fn version_warning(&mut self, message: String) {
+    pub fn reduced(&mut self) {
+        self.reduced = true;
+        self.warning("reduced-checks", "Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.".into());
+    }
+
+    pub fn game(&mut self, game: &pdx_project::Installation, elapsed: std::time::Duration) {
+        let seconds = elapsed.as_secs_f64();
+        if self.json {
+            self.game = Some(json!({
+                "version": game.version, "checksum": game.checksum, "analysis_seconds": seconds,
+            }));
+        } else {
+            eprintln!("Stellaris {} | analysis {seconds:.3}s", game.label);
+        }
+    }
+
+    pub fn warning(&mut self, code: &str, message: String) {
         if self.json {
             self.diagnostics
-                .push(json!({"code":"rules-version","severity":"warning","message":message}));
+                .push(json!({"code":code,"severity":"warning","message":message}));
         } else {
-            eprintln!("warning[rules-version]: {message}");
+            eprintln!("warning[{code}]: {message}");
         }
     }
 
@@ -97,6 +117,8 @@ impl Report {
                 json!({
                     "compiler_version": env!("CARGO_PKG_VERSION"),
                     "complete": !matches!(status, 2 | 3),
+                    "game": self.game,
+                    "reduced": self.reduced,
                     "diagnostics": self.diagnostics,
                 })
             );
@@ -129,7 +151,18 @@ fn message(d: &Diagnostic) -> String {
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }
-        UnknownReference => "Unknown definition reference.".into(),
+        UnknownReference => {
+            let mut message = match arguments {
+                [Argument::Id(id), Argument::ExpectedKind(kind), ..] => {
+                    format!("Unknown {kind} '{id}'{source}.")
+                }
+                _ => "Unknown definition reference.".into(),
+            };
+            if let Some(Argument::SuggestedId(near)) = arguments.last() {
+                message.push_str(&format!(" Did you mean '{near}'?"));
+            }
+            message
+        }
         UnknownKind => match d.arguments.first() {
             Some(Argument::SuggestedKind(kind)) => {
                 format!("Unknown registry kind. Did you mean '{kind}'?")

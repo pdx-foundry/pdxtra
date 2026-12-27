@@ -17,7 +17,9 @@ fn run(cwd: &Path, args: &[&str], status: i32) -> Value {
     let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
         .current_dir(cwd)
         .env("PDX_RULES_DIR", "store")
+        .env("STELLARIS_PATH", "no-game")
         .args(args)
+        .arg("--reduced")
         .arg("--json")
         .output()
         .unwrap();
@@ -26,7 +28,15 @@ fn run(cwd: &Path, args: &[&str], status: i32) -> Value {
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["compiler_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(report["complete"], !matches!(status, 2 | 3));
-    report["diagnostics"].clone()
+    let mut diagnostics = report["diagnostics"].clone();
+    if status != 2 {
+        assert_eq!(report["reduced"], true);
+        assert!(report["game"].is_null());
+        let warning = diagnostics.as_array_mut().unwrap().remove(0);
+        assert_eq!(warning["code"], "reduced-checks");
+        assert_eq!(warning["severity"], "warning");
+    }
+    diagnostics
 }
 
 #[test]
@@ -119,7 +129,7 @@ fn readable_diagnostic_includes_path_range_and_suggestion() {
     let project = fixture("x: technlogy = {}");
     let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
         .current_dir(project.path())
-        .arg("check")
+        .args(["check", "--reduced"])
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
@@ -367,7 +377,7 @@ fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
     let errors = run(root, &["check"], 1);
     let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
         .current_dir(root)
-        .arg("check")
+        .args(["check", "--reduced"])
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
