@@ -303,6 +303,39 @@ fn build_checks_the_body_but_emits_the_native_call() {
 }
 
 #[test]
+fn build_preserves_all_calls_that_form_a_declaration() {
+    let dir = fixture();
+    let root = dir.path();
+    fs::remove_file(root.join("mod").join(EVENT)).unwrap();
+    write(
+        root,
+        "mod/src/mod.pdx",
+        "inline_script = open inline_script = bridge inline_script = close",
+    );
+    write(
+        root,
+        "game/common/inline_scripts/open.txt",
+        "country_event = { id = probe.1",
+    );
+    // This call ends the first event and starts the second.
+    write(
+        root,
+        "mod/common/inline_scripts/bridge.txt",
+        "hide_window = yes is_triggered_only = yes } country_event = { id = probe.2",
+    );
+    write(
+        root,
+        "game/common/inline_scripts/close.txt",
+        "hide_window = yes is_triggered_only = yes }",
+    );
+    run(root, &["build"], 0);
+    assert_eq!(
+        fs::read_to_string(root.join("mod/out/events/mod.txt")).unwrap(),
+        "inline_script = open\ninline_script = bridge\ninline_script = close\n"
+    );
+}
+
+#[test]
 fn top_level_call_emits_once_and_quoted_vanilla_text_is_a_key() {
     let dir = fixture();
     let root = dir.path();

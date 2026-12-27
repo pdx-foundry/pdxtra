@@ -305,11 +305,11 @@ impl SourceMap {
         }
     }
 
-    pub(super) fn original_start(&self, offset: usize) -> usize {
+    pub(super) fn original_span(&self, span: Range<usize>) -> Range<usize> {
         let Self::Inline(map) = self else {
-            return offset;
+            return span;
         };
-        input_span(&map.root.calls, offset..offset).start
+        input_span(&map.root.calls, span)
     }
 
     // Byte position in the immediately enclosing script or expanded file.

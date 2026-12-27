@@ -474,28 +474,28 @@ fn preserve_inline_calls(
         .map(|node| (node.text_range().start().into(), node))
         .collect();
     for items in output.values_mut() {
-        items.retain_mut(|item| {
-            let offset = map.original_start(item.offset);
-            // A repaired parse can contain a synthetic item with no source declaration.
-            let Some(node) = originals.get(&offset) else {
-                return false;
-            };
-            *item = Arc::new(Item {
-                origin: Origin {
-                    source: Location {
-                        path: path.into(),
-                        range: node.text_range().into(),
+        for item in std::mem::take(items) {
+            let end = item.offset + usize::from(item.syntax.text_len());
+            for (&offset, node) in originals.range(map.original_span(item.offset..end)) {
+                // One call can close a declaration and open the next one.
+                if items.last().is_some_and(|last| last.offset == offset) {
+                    continue;
+                }
+                items.push(Arc::new(Item {
+                    origin: Origin {
+                        source: Location {
+                            path: path.into(),
+                            range: node.text_range().into(),
+                        },
+                        expansion: vec![],
                     },
-                    expansion: vec![],
-                },
-                subtypes: item.subtypes.clone(),
-                map: None,
-                offset,
-                syntax: node.green().into_owned(),
-            });
-            true
-        });
-        items.dedup_by_key(|item| item.offset);
+                    subtypes: item.subtypes.clone(),
+                    map: None,
+                    offset,
+                    syntax: node.green().into_owned(),
+                }));
+            }
+        }
     }
 }
 
