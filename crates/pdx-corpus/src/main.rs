@@ -91,7 +91,7 @@ fn run() -> Result<bool, String> {
     let mutation_seed =
         matches!(mode, Mode::Full | Mode::MutationsOnly).then_some(seed.unwrap_or(81));
 
-    let inputs = identify(game_path()?)?;
+    let inputs = identify(pdx_project::Installation::find()?)?;
     let dir = env::var_os("PDX_BASELINE_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("baselines"));
@@ -171,40 +171,9 @@ fn run() -> Result<bool, String> {
     Ok(passed)
 }
 
-fn game_path() -> Result<PathBuf, String> {
-    if let Some(path) = env::var_os("STELLARIS_PATH") {
-        return Ok(PathBuf::from(path));
-    }
-    #[cfg(windows)]
-    let steam = env::var_os("ProgramFiles(x86)")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(r"C:\Program Files (x86)"))
-        .join("Steam");
-    #[cfg(not(windows))]
-    let steam = {
-        let home = env::home_dir().ok_or("Cannot locate Steam. Set STELLARIS_PATH.")?;
-        if cfg!(target_os = "macos") {
-            home.join("Library/Application Support/Steam")
-        } else {
-            home.join(".local/share/Steam")
-        }
-    };
-    Ok(steam.join("steamapps/common/Stellaris"))
-}
-
-fn identify(game: PathBuf) -> Result<Vec<Input>, String> {
-    let launcher = game.join("launcher-settings.json");
-    let settings: serde_json::Value = serde_json::from_str(&read("Stellaris", &launcher)?)
-        .map_err(|_| format!("Invalid Stellaris settings at {}", launcher.display()))?;
-    let version = settings["version"]
-        .as_str()
-        .filter(|v| v.contains('(') && v.ends_with(')'))
-        .ok_or_else(|| {
-            format!(
-                "Missing Stellaris version or checksum at {}",
-                launcher.display()
-            )
-        })?;
+fn identify(installation: pdx_project::Installation) -> Result<Vec<Input>, String> {
+    let game = installation.root;
+    let version = installation.label;
     let mut inputs = vec![Input {
         id: "vanilla",
         root: game.clone(),

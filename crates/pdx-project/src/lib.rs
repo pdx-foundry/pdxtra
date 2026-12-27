@@ -6,6 +6,19 @@ use std::{fs, sync::Arc};
 use pdx_analysis::{Database, File, Project};
 use pdx_rules::Rules;
 
+mod installation;
+pub use installation::{Installation, Vanilla};
+
+/// Stellaris script roots shared by full analysis and the corpus runner.
+const SCRIPT_DIRS: &[&str] = &[
+    "common",
+    "events",
+    "flags",
+    "map",
+    "prescripted_countries",
+    "unchecked_defines",
+];
+
 /// Search from the start directory, including ancestors of a relative path.
 pub fn discover(start: &Path) -> io::Result<PathBuf> {
     for dir in fs::canonicalize(start)?.ancestors() {
@@ -31,15 +44,18 @@ pub fn load(db: &Database, start: &Path, rules: Arc<Rules>) -> io::Result<Projec
 
 /// Load the entry and plain files at an already discovered project root.
 pub fn load_root(db: &Database, root: &Path, rules: Arc<Rules>) -> io::Result<Project> {
-    load_root_with_output(db, root, rules, None)
+    load_root_with_output(db, root, rules, None, None)
 }
 
-/// Load a project, excluding an optional custom build destination from plain files.
+/// Load a project, excluding an optional build destination from plain files.
+/// Vanilla enables all script roots, reference checks and fallback inline bodies.
+/// Without it, load the reduced set of files selected by the rules.
 pub fn load_root_with_output(
     db: &Database,
     root: &Path,
     rules: Arc<Rules>,
     output: Option<&Path>,
+    vanilla: Option<Vanilla>,
 ) -> io::Result<Project> {
     let entry = root.join("src").join("mod.pdx");
     let mut files = match fs::read_to_string(&entry) {
@@ -52,9 +68,93 @@ pub fn load_root_with_output(
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
-    let mut paths = Vec::new();
-    collect_plain(root, Path::new(""), &rules, output.as_deref(), &mut paths)?;
-    paths.sort();
+    let paths = if vanilla.is_some() {
+        script_paths(root, &rules, output.as_deref())?
+    } else {
+        Inputs {
+            rules: &rules,
+            full: false,
+        }
+        .paths(root, output.as_deref())?
+    };
+    files.extend(plain_files(db, root, paths)?);
+    let mut builder = Project::builder(entry, files, rules);
+    if let Some(vanilla) = vanilla {
+        builder = builder
+            .vanilla(Some(vanilla.facts))
+            .external_scripts(vanilla.scripts);
+    }
+    Ok(builder.new(db))
+}
+
+#[derive(Clone, Copy)]
+struct Inputs<'a> {
+    rules: &'a Rules,
+    full: bool,
+}
+
+/// Relative script and localization paths for full analysis, in load order.
+/// Exclude the canonical build destination when checking the author's mod.
+pub fn script_paths(root: &Path, rules: &Rules, output: Option<&Path>) -> io::Result<Vec<PathBuf>> {
+    Inputs { rules, full: true }.paths(root, output)
+}
+
+impl Inputs<'_> {
+    fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<Vec<PathBuf>> {
+        let mut paths = Vec::new();
+        collect_plain(root, Path::new(""), self, output, &mut paths)?;
+        paths.sort();
+        Ok(paths)
+    }
+
+    fn script_dirs(self) -> &'static [&'static str] {
+        // Enum members and global names can come from files with no registry kind.
+        if self.full {
+            SCRIPT_DIRS
+        } else {
+            &["common/inline_scripts", "common/scripted_variables"]
+        }
+    }
+
+    fn visits(self, path: &Path) -> bool {
+        // The corpus does not check asset files as scripts.
+        if self.full
+            && ["gfx", "interface", "sound", "music", "fonts"]
+                .iter()
+                .any(|dir| path == Path::new(dir))
+        {
+            return false;
+        }
+        path.starts_with("localisation")
+            || self
+                .script_dirs()
+                .iter()
+                .any(|dir| path.starts_with(dir) || Path::new(dir).starts_with(path))
+            || self
+                .rules
+                .kinds
+                .values()
+                .flat_map(|kind| &kind.paths)
+                .any(|base| path.starts_with(base) || Path::new(base).starts_with(path))
+    }
+
+    fn reads(self, path: &Path) -> bool {
+        path.extension().is_none_or(|ext| ext != "pdx")
+            && (pdx_localization::is_localization(path)
+                || (self.script_dirs().iter().any(|dir| path.starts_with(dir))
+                    && path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("txt")))
+                || self
+                    .rules
+                    .kinds
+                    .values()
+                    .any(|kind| !kind.paths.is_empty() && kind.matches_path(path)))
+    }
+}
+
+fn plain_files(db: &Database, root: &Path, paths: Vec<PathBuf>) -> io::Result<Vec<File>> {
+    let mut files = Vec::with_capacity(paths.len());
     for path in paths {
         let text = String::from_utf8(fs::read(root.join(&path))?).map_err(|error| {
             io::Error::new(
@@ -64,17 +164,16 @@ pub fn load_root_with_output(
         })?;
         files.push(File::new(db, path, text.into()));
     }
-    Ok(Project::new(db, entry, files, rules))
+    Ok(files)
 }
 
 fn collect_plain(
     root: &Path,
     dir: &Path,
-    rules: &Rules,
+    inputs: Inputs<'_>,
     output: Option<&Path>,
     files: &mut Vec<PathBuf>,
 ) -> io::Result<()> {
-    let script_dirs = ["common/inline_scripts", "common/scripted_variables"];
     for entry in fs::read_dir(root.join(dir))? {
         let entry = entry?;
         let name = entry.file_name();
@@ -88,30 +187,10 @@ fn collect_plain(
             {
                 continue;
             }
-            if path.starts_with("localisation")
-                || script_dirs
-                    .iter()
-                    .any(|dir| path.starts_with(dir) || Path::new(dir).starts_with(&path))
-                || rules
-                    .kinds
-                    .values()
-                    .flat_map(|kind| &kind.paths)
-                    .any(|base| path.starts_with(base) || Path::new(base).starts_with(&path))
-            {
-                collect_plain(root, &path, rules, output, files)?;
+            if inputs.visits(&path) {
+                collect_plain(root, &path, inputs, output, files)?;
             }
-        } else if ty.is_file()
-            && path.extension().is_none_or(|ext| ext != "pdx")
-            && (pdx_localization::is_localization(&path)
-                || (script_dirs.iter().any(|dir| path.starts_with(dir))
-                    && path
-                        .extension()
-                        .is_some_and(|ext| ext.eq_ignore_ascii_case("txt")))
-                || rules
-                    .kinds
-                    .values()
-                    .any(|kind| !kind.paths.is_empty() && kind.matches_path(&path)))
-        {
+        } else if ty.is_file() && inputs.reads(&path) {
             files.push(path);
         }
     }

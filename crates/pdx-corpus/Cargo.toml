@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+pdx-project = { path = "../pdx-project" }
 pdxscript.workspace = true
 pdx-localization = { path = "../pdx-localization" }
 pdx-rules = { path = "../pdx-rules" }

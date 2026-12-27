@@ -291,6 +291,7 @@ impl Checker<'_> {
                 || values::deferred(id)
                 || (matches!(expr, Expression::LocalisationInline) && is_bracket_command(id))
                 || (quoted
+                    && self.item.external_script(start..start + id.len()).is_none()
                     && crate::engine::is_augmented(
                         &self.item.origin_at(start..start + id.len()).source.path,
                     ))

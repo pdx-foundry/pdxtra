@@ -1,7 +1,7 @@
 use std::{
     collections::{BTreeMap, HashSet},
     fs, io,
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 use pdx_analysis::{
@@ -90,57 +90,21 @@ pub(super) struct Scan {
     languages: BTreeMap<String, HashSet<String>>,
 }
 
-pub(super) fn scripts(
+fn read_scripts(
     input: &Input,
     mut visit: impl FnMut(&Path, &[u8]) -> io::Result<()>,
-) -> io::Result<()> {
-    for folder in [
-        "common",
-        "events",
-        "flags",
-        "map",
-        "prescripted_countries",
-        "unchecked_defines",
-    ] {
-        let path = input.root.join(folder);
-        if path.try_exists()? {
-            visit_files(&input.root, &path, &mut visit)?;
+) -> io::Result<Vec<PathBuf>> {
+    let mut localization = Vec::new();
+    for path in pdx_project::script_paths(&input.root, &pdx_rules::bundled(), None)? {
+        if pdx_localization::is_localization(&path) {
+            localization.push(path);
+            continue;
         }
+        let bytes = fs::read(input.root.join(&path))
+            .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))?;
+        visit(&path, &bytes)?;
     }
-    Ok(())
-}
-
-fn visit_files(
-    root: &Path,
-    dir: &Path,
-    visit: &mut impl FnMut(&Path, &[u8]) -> io::Result<()>,
-) -> io::Result<()> {
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        let kind = entry.file_type()?;
-        if kind.is_dir() {
-            visit_files(root, &path, visit)?;
-            continue;
-        }
-        let relative = path.strip_prefix(root).unwrap();
-        if kind.is_file() && pdx_localization::is_localization(relative) {
-            visit(relative, &fs::read(&path)?)?;
-            continue;
-        }
-        if !kind.is_file()
-            || relative.starts_with("localisation")
-            || !path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("txt"))
-        {
-            continue;
-        }
-        let bytes = fs::read(&path)
-            .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", relative.display())))?;
-        visit(relative, &bytes)?;
-    }
-    Ok(())
+    Ok(localization)
 }
 
 fn physical_line(bytes: &[u8], offset: usize) -> usize {
@@ -380,14 +344,10 @@ fn analyze(scan: &mut Scan, project: Project) {
     }
 }
 
-fn read_localization(input: &Input, scan: &mut Scan) -> io::Result<()> {
+fn read_localization(input: &Input, paths: Vec<PathBuf>, scan: &mut Scan) -> io::Result<()> {
     let start = Instant::now();
-    let localization = input.root.join("localisation");
-    if localization.try_exists()? {
-        visit_files(&input.root, &localization, &mut |path, bytes| {
-            check_localization(path, bytes, scan);
-            Ok(())
-        })?;
+    for path in paths {
+        check_localization(&path, &fs::read(input.root.join(&path))?, scan);
     }
     report_localization(input, scan, start.elapsed());
     scan.sort_files();
@@ -409,14 +369,14 @@ fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
 
 pub(super) fn load_project(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
-    scripts(input, |path, bytes| {
+    let localization = read_scripts(input, |path, bytes| {
         if let Ok(text) = str::from_utf8(bytes) {
             scan.files
                 .push(File::new(&scan.db, path.into(), text.into()));
         }
         Ok(())
     })?;
-    read_localization(input, &mut scan)?;
+    read_localization(input, localization, &mut scan)?;
     Ok(scan)
 }
 
@@ -429,7 +389,7 @@ impl Scan {
 
 pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
-    scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
+    let localization = read_scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
@@ -437,7 +397,7 @@ pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
         scan.parse_time.as_secs_f64()
     );
 
-    read_localization(input, &mut scan)?;
+    read_localization(input, localization, &mut scan)?;
     Ok(scan)
 }
 

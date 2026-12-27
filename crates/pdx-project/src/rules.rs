@@ -9,7 +9,7 @@ use std::{
 
 pub struct Selection {
     pub rules: Arc<Rules>,
-    pub warning: Option<String>,
+    version: Option<Version>,
 }
 
 /// A pdx.toml or CWT diagnostic with a half-open UTF-8 byte range and one-based line.
@@ -112,13 +112,7 @@ pub fn select_rules(root: &Path) -> Result<Selection, Vec<RuleError>> {
             version_number(pdx_rules::STELLARIS_VERSION),
         ),
     };
-    let warning = match optional_file(&root.join("descriptor.mod")) {
-        Ok(text) => compatibility(version, &text),
-        Err(e) => Some(format!(
-            "Cannot check supported_version in descriptor.mod: {e}"
-        )),
-    };
-    Ok(Selection { rules, warning })
+    Ok(Selection { rules, version })
 }
 
 type Version = (u32, u32, u32);
@@ -162,7 +156,7 @@ fn load_pin(
     Ok((Arc::new(rules), highest_stable(&dir.join("script-docs"))))
 }
 
-fn version_number(text: &str) -> Option<Version> {
+pub(crate) fn version_number(text: &str) -> Option<Version> {
     fn number(part: &str) -> Option<u32> {
         if !part.bytes().all(|b| b.is_ascii_digit()) {
             return None;
@@ -191,31 +185,79 @@ fn highest_stable(dir: &Path) -> Option<Version> {
         .max()
 }
 
-fn compatibility(version: Option<Version>, descriptor: &str) -> Option<String> {
-    let Some((a, b, patch)) = version else {
-        return Some("The Stellaris version of the selected rules is unknown.".into());
+impl Selection {
+    /// Report a game mismatch once, even if the rules target the same release.
+    pub fn version_warning(
+        &self,
+        root: &Path,
+        game: Option<&crate::Installation>,
+    ) -> Option<(&'static str, String)> {
+        let descriptor = match optional_file(&root.join("descriptor.mod")) {
+            Ok(text) => text,
+            Err(e) => {
+                return Some((
+                    "rules-version",
+                    format!("Cannot check supported_version in descriptor.mod: {e}"),
+                ));
+            }
+        };
+        compatibility(self.version, game, &descriptor)
+    }
+}
+
+fn compatibility(
+    version: Option<Version>,
+    game: Option<&crate::Installation>,
+    descriptor: &str,
+) -> Option<(&'static str, String)> {
+    let unknown_rules = || {
+        (
+            "rules-version",
+            "The Stellaris version of the selected rules is unknown.".into(),
+        )
     };
     let tree = parse_syntax(descriptor.trim_start_matches('\u{feff}'), Mode::Plain);
-    let entry = tree.root().entries().find(|e| {
+    let Some(entry) = tree.root().entries().find(|e| {
         e.key()
             .is_some_and(|k| k.syntax().text().to_string().trim_matches('"') == "supported_version")
-    })?;
+    }) else {
+        return version.is_none().then(unknown_rules);
+    };
     let value = entry
         .value()
         .map(|v| v.syntax().to_string())
         .unwrap_or_default();
     let target = value.trim_matches('"');
-    let Some((major, minor, _)) = version_number(target.strip_suffix(".*").unwrap_or(target))
+    let number = target.strip_prefix('v').unwrap_or(target);
+    let Some((major, minor, _)) = version_number(number.strip_suffix(".*").unwrap_or(number))
     else {
-        return Some(format!(
-            "Unknown supported_version '{target}' in descriptor.mod."
+        return Some((
+            "rules-version",
+            format!("Unknown supported_version '{target}' in descriptor.mod."),
         ));
     };
-
+    if let Some(game) = game
+        && let Some((a, b, _)) = version_number(&game.version)
+        && (major, minor) != (a, b)
+    {
+        return Some((
+            "game-version",
+            format!(
+                "Installed Stellaris {} differs from supported_version '{target}' in descriptor.mod.",
+                game.version
+            ),
+        ));
+    }
+    let Some((a, b, patch)) = version else {
+        return Some(unknown_rules());
+    };
     if (major, minor) == (a, b) {
         return None;
     }
-    Some(format!(
-        "Rules for Stellaris {a}.{b}.{patch} differ from supported_version '{target}' in descriptor.mod."
+    Some((
+        "rules-version",
+        format!(
+            "Rules for Stellaris {a}.{b}.{patch} differ from supported_version '{target}' in descriptor.mod."
+        ),
     ))
 }

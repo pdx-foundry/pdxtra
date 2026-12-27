@@ -76,6 +76,17 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
     }
 }
 
+/// Optional inline script bodies keyed by their call spelling.
+pub type InlineScripts = std::collections::BTreeMap<String, Arc<str>>;
+
+/// Export local script text separately from the project's facts.
+pub fn inline_scripts(db: &dyn Database, project: Project) -> InlineScripts {
+    crate::registry::inline::scripts(db, project)
+        .iter()
+        .map(|(name, file)| (name.clone(), file.text(db).clone()))
+        .collect()
+}
+
 #[salsa::input]
 pub struct Project {
     #[returns(ref)]
@@ -88,6 +99,10 @@ pub struct Project {
     #[returns(ref)]
     /// Supplying vanilla enables reference checks for a mod.
     pub vanilla: Option<Arc<Facts>>,
+    #[default]
+    #[returns(ref)]
+    /// Fallback bodies for inline scripts absent from this project.
+    pub external_scripts: InlineScripts,
     #[default]
     #[returns(ref)]
     /// Named libraries augment lookup. They do not enable checks on their own.

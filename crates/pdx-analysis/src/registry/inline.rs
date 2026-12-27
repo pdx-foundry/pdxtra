@@ -212,17 +212,27 @@ fn containing<'a, T>(edits: &'a [Edit<T>], span: &Range<usize>) -> Option<(&'a T
 }
 
 #[derive(Debug, PartialEq, Eq)]
+enum TemplateSource {
+    Local(std::path::PathBuf),
+    // External bodies have no author-visible path. Anchor literals at the call.
+    External { name: String, call: Location },
+}
+
+#[derive(Debug, PartialEq, Eq)]
 struct TemplateMap {
-    path: std::path::PathBuf,
+    source: TemplateSource,
     edits: Box<[Edit<Option<ArgumentSource>>]>,
     deferred: Box<[usize]>,
 }
 
 impl TemplateMap {
     fn original(&self, span: Range<usize>) -> Location {
-        Location {
-            path: self.path.clone(),
-            range: input_span(&self.edits, span),
+        match &self.source {
+            TemplateSource::Local(path) => Location {
+                path: path.clone(),
+                range: input_span(&self.edits, span),
+            },
+            TemplateSource::External { call, .. } => call.clone(),
         }
     }
 
@@ -275,6 +285,33 @@ pub(super) enum SourceMap {
 }
 
 impl SourceMap {
+    // Validation needs the template identity even when diagnostics point at the call.
+    pub(super) fn external_script(&self, mut span: Range<usize>) -> Option<&str> {
+        let mut current = self;
+        loop {
+            match current {
+                Self::Inline(map) => {
+                    let (template, _) = map.trace(span, |_, _| {});
+                    return match &template.source {
+                        TemplateSource::Local(_) => None,
+                        TemplateSource::External { name, .. } => Some(name),
+                    };
+                }
+                Self::Quoted { source, parent } => {
+                    span = source.location(span).range;
+                    current = parent.as_deref()?;
+                }
+            }
+        }
+    }
+
+    pub(super) fn original_span(&self, span: Range<usize>) -> Range<usize> {
+        let Self::Inline(map) = self else {
+            return span;
+        };
+        input_span(&map.root.calls, span)
+    }
+
     // Byte position in the immediately enclosing script or expanded file.
     pub(super) fn argument_start(&self) -> Option<usize> {
         match self {
@@ -338,8 +375,20 @@ impl SourceMap {
             }
         };
         let (template, range) = map.trace(span, |caller, call| {
-            expansion.push(ExpansionFrame::Call(caller.original(call)));
+            if matches!(caller.source, TemplateSource::Local(_)) {
+                expansion.push(ExpansionFrame::Call(caller.original(call)));
+            }
         });
+        if let TemplateSource::External { call, .. } = &template.source {
+            // The local call is already the source of an external literal.
+            if matches!(expansion.last(), Some(ExpansionFrame::Call(site)) if site == call) {
+                expansion.pop();
+            }
+            return Origin {
+                source: template.argument(range).unwrap_or_else(|| call.clone()),
+                expansion,
+            };
+        }
         if matches!(self, Self::Quoted { .. })
             && let Some(source) = template.argument(range.clone())
         {
@@ -525,7 +574,8 @@ fn argument(value: Value, map: &TemplateMap) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
     let math = (raw.starts_with("@[")
-        || (raw.starts_with(r"@\[") && is_script_template(&map.path)))
+        || (raw.starts_with(r"@\[")
+            && matches!(&map.source, TemplateSource::Local(path) if is_script_template(path))))
         && raw.ends_with(']');
     let variable = raw.starts_with('@') && !raw.contains('[');
     let (text, escapes) = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
@@ -547,7 +597,7 @@ fn argument(value: Value, map: &TemplateMap) -> Argument {
             .edits
             .get(i)
             .is_none_or(|edit| edit.output.start >= range.end);
-        literal.then(|| map.original(range))
+        (literal && matches!(map.source, TemplateSource::Local(_))).then(|| map.original(range))
     };
     let source = location.map(|location| ArgumentSource { location, escapes });
     Argument {
@@ -584,6 +634,12 @@ fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(String, Arguments)> {
         _ => return None,
     };
     Some((path.replace('\\', "/"), args))
+}
+
+struct ResolvedScript {
+    source: TemplateSource,
+    body: Arc<str>,
+    args: Arguments,
 }
 
 pub(super) struct Expander<'a> {
@@ -623,7 +679,7 @@ struct Frame<'a> {
 }
 
 impl Frame<'_> {
-    fn script(path: &Path, script: Substituted, start: usize) -> Self {
+    fn script(source: TemplateSource, script: Substituted, start: usize) -> Self {
         let pending = if script.text.contains("inline_script") {
             calls(parse_syntax(&script.text, Mode::Plain).root())
         } else {
@@ -633,7 +689,7 @@ impl Frame<'_> {
             source: Cow::Owned(script.text),
             pending,
             template: TemplateMap {
-                path: path.into(),
+                source,
                 edits: script.edits.into_boxed_slice(),
                 deferred: script.deferred.into_boxed_slice(),
             },
@@ -682,7 +738,7 @@ impl<'a> Expander<'a> {
         }
     }
 
-    fn resolve(&mut self, entry: &Entry, template: &TemplateMap) -> Option<(File, Arguments)> {
+    fn resolve(&mut self, entry: &Entry, template: &TemplateMap) -> Option<ResolvedScript> {
         let Some((path, args)) = arguments(entry, template) else {
             self.stats.invalid_call += 1;
             return None;
@@ -692,7 +748,21 @@ impl<'a> Expander<'a> {
             return None;
         }
         if let Some(&file) = scripts(self.db, self.project).get(&path) {
-            return Some((file, args));
+            return Some(ResolvedScript {
+                source: TemplateSource::Local(file.path(self.db).clone()),
+                body: file.text(self.db).clone(),
+                args,
+            });
+        }
+        if let Some(body) = self.project.external_scripts(self.db).get(&path) {
+            return Some(ResolvedScript {
+                source: TemplateSource::External {
+                    name: path,
+                    call: template.original(entry.syntax().text_range().into()),
+                },
+                body: body.clone(),
+                args,
+            });
         }
         if self
             .project
@@ -721,7 +791,7 @@ impl<'a> Expander<'a> {
             source: Cow::Borrowed(source),
             pending: calls(root),
             template: TemplateMap {
-                path: path.into(),
+                source: TemplateSource::Local(path.into()),
                 edits: Box::default(),
                 deferred: Box::default(),
             },
@@ -744,7 +814,9 @@ impl<'a> Expander<'a> {
                 continue;
             };
 
-            let Some((file, args)) = self.resolve(&entry, &current.template) else {
+            let Some(ResolvedScript { source, body, args }) =
+                self.resolve(&entry, &current.template)
+            else {
                 continue;
             };
             let span: Range<usize> = entry.syntax().text_range().into();
@@ -780,8 +852,8 @@ impl<'a> Expander<'a> {
             callers.push((current, span));
             max_depth = max_depth.max(callers.len());
 
-            let script = substitute(file.text(self.db), &args);
-            current = Frame::script(file.path(self.db), script, text.len());
+            let script = substitute(&body, &args);
+            current = Frame::script(source, script, text.len());
         }
 
         if scripts.is_empty() {
