@@ -427,7 +427,14 @@ impl Check<'_, '_> {
                 let (base, subtype) = kind
                     .split_once('.')
                     .map_or((kind, None), |(k, s)| (k, Some(s)));
-                references::definition_arguments(&self.inputs.indexes, None, id, base, subtype)
+                references::definition_arguments(
+                    self.inputs.rules,
+                    &self.inputs.indexes,
+                    None,
+                    id,
+                    base,
+                    subtype,
+                )
             };
             Some(diagnostic(
                 name.at(self.call),
@@ -523,7 +530,14 @@ impl Check<'_, '_> {
             errors.push(diagnostic(
                 at,
                 Code::UnknownReference,
-                references::definition_arguments(&self.inputs.indexes, aliases, id, kind, None),
+                references::definition_arguments(
+                    self.inputs.rules,
+                    &self.inputs.indexes,
+                    aliases,
+                    id,
+                    kind,
+                    None,
+                ),
             ));
         }
     }

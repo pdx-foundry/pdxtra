@@ -119,3 +119,104 @@ fn scripted_variables_are_loaded_without_a_registry_kind() {
     );
     assert!(diagnostics(&db, project).is_empty());
 }
+
+#[test]
+fn mod_sees_vanilla_sprite_and_file_inventory_without_reexporting_them() {
+    use pdx_analysis::{AssetReference, facts};
+    use pdx_project::{Installation, load_root_with_output, select_rules};
+    let temp = tempfile::tempdir().unwrap();
+    let game = Installation {
+        root: temp.path().join("game"),
+        label: "Test v4.6.2 (9281)".into(),
+        version: "4.6.2".into(),
+        checksum: "9281".into(),
+    };
+    let texture = "gfx/event_pictures/asteroid_approaching_planet.dds";
+    let sprite = "GFX_evt_asteroid_approaching_planet";
+    fs::create_dir_all(game.root.join("interface")).unwrap();
+    fs::create_dir_all(game.root.join("gfx/event_pictures")).unwrap();
+    fs::write(
+        game.root.join("interface/eventpictures.gfx"),
+        format!(
+            r#"spriteTypes = {{ spriteType = {{ name = "{sprite}" texturefile = "{texture}" }} }}"#
+        ),
+    )
+    .unwrap();
+    fs::write(game.root.join(texture), [0xff]).unwrap();
+    let root = temp.path().join("mod");
+    fs::create_dir_all(root.join("interface")).unwrap();
+    fs::write(root.join("interface/test.gui"), "guiTypes = {}").unwrap();
+    let selection = select_rules(&root).ok().unwrap();
+    let vanilla = game.analyze(selection.rules.clone()).unwrap();
+    let providers = selection.providers(&root, &game, vanilla, |_| panic!("unexpected dependency"));
+    let db = Database::default();
+    let project =
+        load_root_with_output(&db, &root, selection.rules, None, Some(providers)).unwrap();
+
+    let library = project.libraries(&db).next().unwrap();
+    assert_eq!(library.assets["sprite"][sprite].len(), 1);
+    assert_eq!(
+        library.assets["sprite"][sprite][0].relationships,
+        [AssetReference::SpriteTexture(texture.into())]
+    );
+    assert!(library.inventory.contains(texture));
+    assert!(
+        library
+            .inventory
+            .contains(r"GFX\event_pictures\Asteroid_approaching_planet.DDS")
+    );
+    assert_eq!(library.inventory.paths().len(), 2);
+    let local = facts(&db, project);
+    assert!(!local.assets.contains_key("sprite"));
+    assert!(!local.inventory.contains(texture));
+    assert!(local.inventory.contains("interface/test.gui"));
+}
+
+#[test]
+fn inventory_includes_binary_and_unmatched_files_but_only_scripts_are_read() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    for relative in [
+        "gfx/test.dds",
+        "gfx/models/test.mesh",
+        "sound/test.wav",
+        "music/test.ogg",
+        "other/test.bin",
+        "out/ignored.dds",
+        "build/ignored.dds",
+        ".git/ignored.dds",
+        "src/ignored.dds",
+    ] {
+        let path = root.join(relative);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, [0xff]).unwrap();
+    }
+    for relative in ["gfx/test.GFX", "music/test.asset", "interface/test.gui"] {
+        let path = root.join(relative);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "").unwrap();
+    }
+    let db = Database::default();
+    let project = pdx_project::load_root_with_output(
+        &db,
+        &root,
+        Default::default(),
+        Some(&root.join("build")),
+        None,
+    )
+    .unwrap();
+    assert_eq!(project.files(&db).len(), 3);
+    assert_eq!(
+        project.inventory(&db).paths().collect::<Vec<_>>(),
+        [
+            "gfx/models/test.mesh",
+            "gfx/test.GFX",
+            "gfx/test.dds",
+            "interface/test.gui",
+            "music/test.asset",
+            "music/test.ogg",
+            "other/test.bin",
+            "sound/test.wav",
+        ]
+    );
+}

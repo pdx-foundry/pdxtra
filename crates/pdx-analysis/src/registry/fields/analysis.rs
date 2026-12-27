@@ -479,6 +479,11 @@ fn check_bodies(
     mut scopes: Option<&mut Vec<ScopeSite>>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
+    // Full analysis loads assets for facts only. Reduced mode already
+    // checks the bodies selected by the project's rules.
+    if project.is_full(db) && crate::is_asset_path(file.path(db)) {
+        return FileFields::default();
+    }
     let targets = inferred.and_then(|(_, targets)| targets);
     // Local signatures depend on the first field pass. Resolve arguments only
     // on the second pass, once the parameter types are available.

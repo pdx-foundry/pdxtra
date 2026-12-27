@@ -36,6 +36,10 @@ pub type SavedTargets = std::collections::BTreeMap<String, Vec<SavedTarget>>;
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Facts {
+    /// Files present in this project, including non-script assets.
+    pub inventory: crate::FileInventory,
+    /// Asset declarations and their outgoing references, without script bodies.
+    pub assets: crate::Assets,
     pub localization: Arc<crate::Localization>,
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
@@ -61,6 +65,8 @@ pub struct Facts {
 /// Export only this project's own declarations and script paths.
 pub fn facts(db: &dyn Database, project: Project) -> Facts {
     Facts {
+        inventory: project.inventory(db).clone(),
+        assets: crate::asset_definitions(db, project).clone(),
         localization: crate::localization::report(db, project).keys.clone(),
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
@@ -101,6 +107,11 @@ pub struct Project {
     pub rules: Arc<Rules>,
     #[default]
     #[returns(ref)]
+    /// All project-relative paths, including files with no text input.
+    /// In-memory callers supply this separately and update it on file additions or removals.
+    pub inventory: crate::FileInventory,
+    #[default]
+    #[returns(ref)]
     /// Supplying vanilla enables reference checks for a mod.
     pub vanilla: Option<Arc<Facts>>,
     #[default]
@@ -124,6 +135,10 @@ pub struct Project {
 }
 
 impl Project {
+    pub(crate) fn is_full(self, db: &dyn Database) -> bool {
+        *self.complete(db) || self.vanilla(db).is_some()
+    }
+
     pub(crate) fn checks_references(self, db: &dyn Database) -> bool {
         *self.complete(db) || (self.vanilla(db).is_some() && !*self.missing_dependency(db))
     }
@@ -269,7 +284,7 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     }
     let mut results = crate::registry::definition_diagnostics(db, project);
     crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
-    if *project.complete(db) || project.vanilla(db).is_some() {
+    if project.is_full(db) {
         results.extend_from_slice(&crate::localization::report(db, project).conflicts);
     }
     for &file in files {

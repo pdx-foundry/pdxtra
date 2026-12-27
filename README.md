@@ -37,8 +37,14 @@ and reduced checks. Other projects report the searched path and exit with code 2
 Full runs use the selected rules to analyze vanilla and the mod. They read
 `.txt` scripts under `common`, `events`, `flags`, `map`, `prescripted_countries`
 and `unchecked_defines`, localization files under `localisation` and additional
-files named by the rules. They skip asset directories such as `gfx` and `interface`.
-The checker resolves references, checks calls into vanilla and expands
+files named by the rules. Under `interface`, `gfx`, `sound`, `music` and `fonts`
+they parse `.gfx`, `.asset`, `.gui` and rule-selected `.txt` files. The inventory
+records relative file paths without reading texture, mesh or audio contents.
+It preserves spelling for display. Lookup ignores ASCII case and accepts
+either slash. The checker reports syntax errors in asset scripts. It does
+not yet check asset references.
+
+For other scripts, the checker resolves references, checks calls into vanilla and expands
 vanilla inline scripts. Mod scripts take precedence. Generated files keep
 native inline calls so the game resolves them at load time. Diagnostics point
 to mod files. The report includes the game version, checksum and analysis time.
@@ -51,7 +57,7 @@ or share it.** You can delete it safely. The next full run rebuilds it.
 
 Both commands reuse the cache for the same installation, game version,
 checksum, rule revision and tool version. They check local rule contents and
-game file paths, sizes and timestamps without opening the game scripts.
+the file inventory, script sizes and timestamps without opening the game scripts.
 PDXtra analyzes the installation again if these change or the cache is
 damaged. Checks continue if the cache cannot be saved.
 
@@ -61,8 +67,9 @@ delete the cache to refresh it.
 
 Use `pdx check --reduced` or `pdx build --reduced` to skip reading the game.
 A warning identifies the skipped checks. Reduced runs read plain files in
-directories named by the selected rules, `.txt` files in
+directories named by the selected rules, asset scripts, `.txt` files in
 `common/scripted_variables/` and `common/inline_scripts/`, and localization.
+Reduced runs retain field checks for rule-matched assets.
 Both modes read `src/mod.pdx` if present. Plain file discovery skips `src/`,
 `out/`, the build destination and directories whose names start with a dot.
 If neither an entry nor a plain game file exists, the command reports
@@ -294,7 +301,12 @@ can resolve. Libraries supply each variable's name and, when known, its form
 (integer, float or other). Checks that need the exact value, such as a range,
 are deferred.
 
-The command parses `.txt` files under `common`, `events`, `flags`, `map`,
+For every input, including the read-only dependency, the report counts files,
+asset declarations per kind and references from sprites, meshes, sound
+effects and sounds. Duplicate declarations count separately. A reference
+counts even if its target is missing.
+
+The command parses asset scripts and `.txt` files under `common`, `events`, `flags`, `map`,
 `prescripted_countries` and `unchecked_defines` for vanilla and the four
 checked mods. For each input it reports how many files match at least one
 registry kind or supply global variables, how many match neither, and how many
@@ -349,8 +361,9 @@ A new event always starts without its caller's reset. These are analysis
 assumptions. The checker does not simulate simultaneous player or AI choices.
 
 The report also counts distinct local members of each complex enum
-after inline script expansion. The checker skips asset directories and checks
-membership only when the project or a library supplies members.
+after inline script expansion. The checker skips asset directories for
+these enums and checks membership only when the project or a library
+supplies members.
 The inline script report counts expansions (including nested calls),
 distinct source sites expanded at least once, unresolved calls by reason,
 and definitions inserted by calls. The corpus runner supplies only the paths

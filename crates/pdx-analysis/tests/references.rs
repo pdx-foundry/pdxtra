@@ -518,3 +518,26 @@ fn missing_provider_keeps_template_shape_checks() {
     assert_eq!(errors[0].code, Code::InvalidValue);
     assert_eq!(&source[errors[0].location.range.clone()], "malformed");
 }
+
+#[test]
+fn unchecked_assets_do_not_change_wrong_kind_suggestions() {
+    let mut db = Database::default();
+    let (p, _) = project(
+        &db,
+        "probe: test = { prerequisites = { shared_name } }",
+        "",
+        true,
+    );
+    let before = diagnostics(&db, p).clone();
+    assert_eq!(before[0].code, Code::UnknownReference);
+    let sprite = File::new(
+        &db,
+        "interface/pictures.gfx".into(),
+        "shared_name = {}".into(),
+    );
+    let mut files = p.files(&db).clone();
+    files.push(sprite);
+    p.set_files(&mut db).to(files);
+    assert!(pdx_analysis::facts(&db, p).ids["sprite"].contains_key("shared_name"));
+    assert_eq!(*diagnostics(&db, p), before);
+}

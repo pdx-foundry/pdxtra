@@ -1,5 +1,5 @@
 //! One level of installed, playable mods. Never load their project configuration.
-use crate::{ConfigDiagnostic, Installation, Selection, Vanilla, script_paths};
+use crate::{ConfigDiagnostic, Installation, Selection, Vanilla, project_paths};
 use pdx_analysis::{Database, Facts, Project, facts, inline_scripts};
 use std::{
     fs,
@@ -185,9 +185,10 @@ impl Selection {
                 continue;
             };
             let db = Database::default();
-            let files = match script_paths(dir, &self.rules, None)
-                .and_then(|paths| crate::installation::external_files(&db, dir, paths))
-            {
+            let (files, inventory) = match project_paths(dir, &self.rules, None).and_then(|paths| {
+                let files = crate::installation::external_files(&db, dir, paths.scripts)?;
+                Ok((files, paths.inventory))
+            }) {
                 Ok(files) => files,
                 Err(error) => {
                     missing = true;
@@ -203,6 +204,7 @@ impl Selection {
                 }
             };
             let project = Project::builder("src/mod.pdx".into(), files, self.rules.clone())
+                .inventory(inventory)
                 .vanilla(Some(vanilla.facts.clone()))
                 .external_scripts(vanilla.scripts.clone())
                 .new(&db);

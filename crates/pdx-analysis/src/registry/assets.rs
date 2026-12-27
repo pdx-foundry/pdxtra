@@ -1,0 +1,165 @@
+use super::{Item, file_definitions, plain};
+use crate::Project;
+use pdx_rules::RegistryKind;
+use pdxscript::script::syntax::{Block, Entry, Value};
+use salsa::Database;
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+/// Project-relative file names, independent of references to those files.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
+#[derive(Debug, Default, Clone, PartialEq, Eq, Hash)]
+pub struct FileInventory {
+    paths: BTreeSet<String>,
+    // Only mixed-case paths need an additional key for lookup.
+    folded: BTreeSet<String>,
+}
+
+impl FileInventory {
+    /// Record a file without reading its contents.
+    pub fn insert(&mut self, path: &Path) {
+        let path = path.to_string_lossy().replace('\\', "/");
+        if path.bytes().any(|byte| byte.is_ascii_uppercase()) {
+            self.folded.insert(path.to_ascii_lowercase());
+        }
+        self.paths.insert(path);
+    }
+
+    /// Look up a game-relative path using either separator and ignoring ASCII case.
+    pub fn contains(&self, path: &str) -> bool {
+        let key = path.replace('\\', "/").to_ascii_lowercase();
+        self.paths.contains(&key) || self.folded.contains(&key)
+    }
+
+    /// Iterate over distinct paths in stable order with their original spelling.
+    pub fn paths(&self) -> impl ExactSizeIterator<Item = &str> {
+        self.paths.iter().map(String::as_str)
+    }
+}
+
+/// Asset roots shared by file discovery, indexing and reference checks.
+pub fn is_asset_path(path: &Path) -> bool {
+    ["interface", "gfx", "sound", "music", "fonts"]
+        .iter()
+        .any(|dir| path.starts_with(dir))
+}
+
+/// Whether the rules locate this kind under an asset root.
+pub fn is_asset_kind(kind: &RegistryKind) -> bool {
+    kind.paths.iter().any(|path| is_asset_path(Path::new(path)))
+}
+
+/// Local asset declarations grouped by kind and ID, including duplicates.
+pub type Assets = BTreeMap<String, BTreeMap<String, Vec<AssetDefinition>>>;
+
+/// A declaration retains its file so relative audio paths can be resolved later.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct AssetDefinition {
+    /// Project-relative path of the declaring script.
+    pub path: String,
+    /// References in source order, whether or not the target exists.
+    pub relationships: Vec<AssetReference>,
+}
+
+/// A target spelled as in the script, without surrounding quotes.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub enum AssetReference {
+    /// A sprite's texture path from the game root.
+    SpriteTexture(String),
+    /// A sprite from which the declaration inherits.
+    ParentSprite(String),
+    /// A sprite that supplies the sheet for an individual frame.
+    SpriteSheet(String),
+    /// A mesh path from the game root.
+    MeshFile(String),
+    /// A texture name in a mesh settings block.
+    MeshTexture(String),
+    /// One selectable sound in a sound effect.
+    Sound(String),
+    /// An audio path relative to the declaring script.
+    AudioFile(String),
+}
+
+/// Extract this project's assets with the same path, key and ID rules as other definitions.
+#[salsa::tracked(returns(ref))]
+pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
+    let mut assets = Assets::new();
+    let rules = project.rules(db);
+    for &file in project.files(db) {
+        for (kind, ids) in &file_definitions(db, project, file).definitions.index {
+            if !is_asset_kind(&rules.kinds[kind]) {
+                continue;
+            }
+
+            // Inline definitions belong to the calling file. For augmented
+            // sources, use the generated game path, never the author's absolute path.
+            let source = file.path(db);
+            let path = if crate::engine::is_augmented(source) {
+                super::output_path(&rules.kinds[kind], source).expect("asset kinds have a path")
+            } else {
+                source.clone()
+            };
+            let path = path.to_string_lossy().replace('\\', "/");
+            let declarations = assets.entry(kind.clone()).or_default();
+            for (id, items) in ids {
+                declarations
+                    .entry(id.clone())
+                    .or_default()
+                    .extend(items.iter().map(|item| AssetDefinition {
+                        path: path.clone(),
+                        relationships: relationships(kind, item),
+                    }));
+            }
+        }
+    }
+    assets
+}
+
+fn relationships(kind: &str, item: &Item) -> Vec<AssetReference> {
+    let mut references = Vec::new();
+    if let Some(body) = Entry::cast(item.syntax())
+        .and_then(|entry| entry.value())
+        .and_then(plain::block)
+    {
+        collect(kind, body, &mut references);
+    }
+    references
+}
+
+fn collect(context: &str, body: Block, references: &mut Vec<AssetReference>) {
+    use AssetReference::*;
+    for field in body.entries() {
+        let (Some(key), Some(value)) = (field.key(), field.value()) else {
+            continue;
+        };
+        let key = plain::text(key.syntax()).to_ascii_lowercase();
+        let target = match (context, key.as_str()) {
+            ("sprite", "texturefile" | "texturefile1" | "texturefile2") => SpriteTexture,
+            ("sprite", "parent") => ParentSprite,
+            ("sprite", "sprite_sheet_sprite_type") => SpriteSheet,
+            ("model_mesh", "file") => MeshFile,
+            (
+                "meshsettings",
+                "texture_diffuse" | "texture_normal" | "texture_specular" | "texture_wpo",
+            ) => MeshTexture,
+            ("sounds" | "weighted_sound", "sound") => Sound,
+            ("sound", "file") => AudioFile,
+            ("model_mesh", "meshsettings")
+            | ("sound_effect", "sounds")
+            | ("sounds", "weighted_sound") => {
+                if let Some(block) = plain::block(value) {
+                    collect(&key, block, references);
+                }
+                continue;
+            }
+            _ => continue,
+        };
+        if let Value::Scalar(scalar) = value {
+            references.push(target(plain::text(scalar.syntax())));
+        }
+    }
+}

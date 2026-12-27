@@ -3,7 +3,7 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::{fs, sync::Arc};
 
-use pdx_analysis::{Database, File, Project};
+use pdx_analysis::{Database, File, FileInventory, Project, is_asset_path};
 use pdx_rules::Rules;
 
 mod dependencies;
@@ -70,17 +70,13 @@ pub fn load_root_with_output(
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
-    let paths = if providers.is_some() {
-        script_paths(root, &rules, output.as_deref())?
-    } else {
-        Inputs {
-            rules: &rules,
-            full: false,
-        }
-        .paths(root, output.as_deref())?
-    };
-    files.extend(plain_files(db, root, paths)?);
-    let mut builder = Project::builder(entry, files, rules);
+    let paths = Inputs {
+        rules: &rules,
+        full: providers.is_some(),
+    }
+    .paths(root, output.as_deref())?;
+    files.extend(plain_files(db, root, paths.scripts)?);
+    let mut builder = Project::builder(entry, files, rules).inventory(paths.inventory);
     if let Some(Providers {
         vanilla,
         dependencies,
@@ -104,17 +100,29 @@ struct Inputs<'a> {
     full: bool,
 }
 
-/// Relative script and localization paths for full analysis, in load order.
-/// Exclude the canonical build destination when checking the author's mod.
-pub fn script_paths(root: &Path, rules: &Rules, output: Option<&Path>) -> io::Result<Vec<PathBuf>> {
+/// One directory walk supplies both file existence and the subset to parse.
+#[derive(Default)]
+pub struct ProjectPaths {
+    /// All regular files outside source, hidden and output directories.
+    pub inventory: FileInventory,
+    /// Relative script and localization paths in load order.
+    pub scripts: Vec<PathBuf>,
+}
+
+/// Discover full analysis inputs, excluding the canonical build destination.
+pub fn project_paths(
+    root: &Path,
+    rules: &Rules,
+    output: Option<&Path>,
+) -> io::Result<ProjectPaths> {
     Inputs { rules, full: true }.paths(root, output)
 }
 
 impl Inputs<'_> {
-    fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<Vec<PathBuf>> {
-        let mut paths = Vec::new();
+    fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<ProjectPaths> {
+        let mut paths = ProjectPaths::default();
         collect_plain(root, Path::new(""), self, output, &mut paths)?;
-        paths.sort();
+        paths.scripts.sort();
         Ok(paths)
     }
 
@@ -127,29 +135,22 @@ impl Inputs<'_> {
         }
     }
 
-    fn visits(self, path: &Path) -> bool {
-        // The corpus does not check asset files as scripts.
-        if self.full
-            && ["gfx", "interface", "sound", "music", "fonts"]
-                .iter()
-                .any(|dir| path == Path::new(dir))
-        {
-            return false;
-        }
-        path.starts_with("localisation")
-            || self
-                .script_dirs()
-                .iter()
-                .any(|dir| path.starts_with(dir) || Path::new(dir).starts_with(path))
-            || self
-                .rules
-                .kinds
-                .values()
-                .flat_map(|kind| &kind.paths)
-                .any(|base| path.starts_with(base) || Path::new(base).starts_with(path))
-    }
-
     fn reads(self, path: &Path) -> bool {
+        if is_asset_path(path) {
+            let Some(ext) = path.extension() else {
+                return false;
+            };
+            if ["gfx", "asset", "gui"]
+                .iter()
+                .any(|script| ext.eq_ignore_ascii_case(script))
+            {
+                return true;
+            }
+            // A broad path rule must never open textures, meshes or audio.
+            if !ext.eq_ignore_ascii_case("txt") {
+                return false;
+            }
+        }
         path.extension().is_none_or(|ext| ext != "pdx")
             && (pdx_localization::is_localization(path)
                 || (self.script_dirs().iter().any(|dir| path.starts_with(dir))
@@ -183,7 +184,7 @@ fn collect_plain(
     dir: &Path,
     inputs: Inputs<'_>,
     output: Option<&Path>,
-    files: &mut Vec<PathBuf>,
+    paths: &mut ProjectPaths,
 ) -> io::Result<()> {
     for entry in fs::read_dir(root.join(dir))? {
         let entry = entry?;
@@ -198,11 +199,12 @@ fn collect_plain(
             {
                 continue;
             }
-            if inputs.visits(&path) {
-                collect_plain(root, &path, inputs, output, files)?;
+            collect_plain(root, &path, inputs, output, paths)?;
+        } else if ty.is_file() {
+            paths.inventory.insert(&path);
+            if inputs.reads(&path) {
+                paths.scripts.push(path);
             }
-        } else if ty.is_file() && inputs.reads(&path) {
-            files.push(path);
         }
     }
     Ok(())

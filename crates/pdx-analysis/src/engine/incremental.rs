@@ -142,3 +142,34 @@ fn removing_and_restoring_area_matches_fresh_analysis() {
         [true, false, true]
     );
 }
+
+#[test]
+fn adding_and_removing_a_texture_matches_fresh_facts() {
+    let mut db = Database::default();
+    let make = |db: &Database, inventory| {
+        let file = File::new(
+            db,
+            "interface/probe.gfx".into(),
+            "spriteTypes = { spriteType = { name = probe texturefile = gfx/probe.dds } }".into(),
+        );
+        Project::builder(ENTRY.into(), vec![file], pdx_rules::bundled())
+            .inventory(inventory)
+            .new(db)
+    };
+    let project = make(&db, Default::default());
+    for present in [false, true, false] {
+        let mut inventory = crate::FileInventory::default();
+        inventory.insert("interface/probe.gfx".as_ref());
+        if present {
+            inventory.insert("gfx/probe.dds".as_ref());
+        }
+        project.set_inventory(&mut db).to(inventory.clone());
+        let fresh = Database::default();
+        let baseline = make(&fresh, inventory);
+        let actual = crate::facts(&db, project);
+        assert_eq!(actual.inventory.contains("gfx/probe.dds"), present);
+        assert_eq!(actual.assets["sprite"]["probe"][0].relationships.len(), 1);
+        assert_eq!(actual, crate::facts(&fresh, baseline));
+        assert_eq!(diagnostics(&db, project), diagnostics(&fresh, baseline));
+    }
+}

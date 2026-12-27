@@ -85,6 +85,7 @@ pub(super) struct Scan {
     keys: Vec<Key>,
     pub db: Database,
     pub files: Vec<File>,
+    pub inventory: pdx_analysis::FileInventory,
     parse_time: Duration,
     localization_files: usize,
     languages: BTreeMap<String, HashSet<String>>,
@@ -92,17 +93,20 @@ pub(super) struct Scan {
 
 fn read_scripts(
     input: &Input,
-    mut visit: impl FnMut(&Path, &[u8]) -> io::Result<()>,
+    scan: &mut Scan,
+    mut visit: impl FnMut(&Path, &[u8], &mut Scan) -> io::Result<()>,
 ) -> io::Result<Vec<PathBuf>> {
     let mut localization = Vec::new();
-    for path in pdx_project::script_paths(&input.root, &pdx_rules::bundled(), None)? {
+    let paths = pdx_project::project_paths(&input.root, &pdx_rules::bundled(), None)?;
+    scan.inventory = paths.inventory;
+    for path in paths.scripts {
         if pdx_localization::is_localization(&path) {
             localization.push(path);
             continue;
         }
         let bytes = fs::read(input.root.join(&path))
             .map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", path.display())))?;
-        visit(&path, &bytes)?;
+        visit(&path, &bytes, scan)?;
     }
     Ok(localization)
 }
@@ -337,6 +341,9 @@ fn analyze(scan: &mut Scan, project: Project) {
             - result.matched_files
     );
     for (kind, ids) in &result.index {
+        if pdx_analysis::is_asset_kind(&project.rules(db).kinds[kind]) {
+            continue;
+        }
         println!(
             "Definitions {kind} {}",
             ids.values().map(Vec::len).sum::<usize>()
@@ -369,7 +376,7 @@ fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
 
 pub(super) fn load_project(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
-    let localization = read_scripts(input, |path, bytes| {
+    let localization = read_scripts(input, &mut scan, |path, bytes, scan| {
         if let Ok(text) = str::from_utf8(bytes) {
             scan.files
                 .push(File::new(&scan.db, path.into(), text.into()));
@@ -389,7 +396,7 @@ impl Scan {
 
 pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
     let mut scan = Scan::default();
-    let localization = read_scripts(input, |path, bytes| check_script(path, bytes, &mut scan))?;
+    let localization = read_scripts(input, &mut scan, check_script)?;
     println!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
