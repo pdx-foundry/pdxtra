@@ -34,6 +34,25 @@ fn espionage_callbacks_run_on_the_operation_but_allow_uses_the_network() {
 }
 
 #[test]
+fn failed_roll_sets_the_operation_root_but_allow_keeps_the_spy_network() {
+    mismatches(
+        "common/espionage_operation_types/probe.txt",
+        r#"
+        probe = {
+            allow = {
+                root = { has_available_spy_power > 5 has_espionage_category = probe }
+            }
+            on_roll_failed = {
+                root.spynetwork = { add_spy_network_level = 1 }
+                root = { set_espionage_operation_flag = p add_spy_network_level = 1 }
+            }
+        }
+    "#,
+        &["has_espionage_category", "add_spy_network_level"],
+    );
+}
+
+#[test]
 fn background_weights_use_the_colony_not_the_pop_group() {
     for folder in ["pop_jobs", "pop_categories"] {
         mismatches(
