@@ -2,6 +2,7 @@ mod checks;
 mod names;
 pub(super) use names::Source;
 
+use super::super::components;
 use super::{Body, Constraint, Hint, Key, Libraries, parameters, scopes, types};
 use crate::{
     Argument, Code, Diagnostic, ParameterType, ScriptInferenceCoverage, ScriptParameter,
@@ -241,53 +242,6 @@ impl<'a> Evidence<'a> {
 struct Inputs<'a> {
     direct: Vec<Evidence<'a>>,
     forwarded: Vec<(&'a parameters::Use, Parameter<'a>)>,
-}
-
-// Resolve callees before callers. Parameters in a forwarding cycle share
-// their constraints. Find these components with two iterative depth-first
-// walks (Kosaraju) so deep scripts don't need a deep Rust call stack.
-fn components<T: Ord + Copy>(edges: &BTreeMap<T, Vec<T>>) -> Vec<Vec<T>> {
-    let mut readers = BTreeMap::new();
-    for (&caller, targets) in edges {
-        for &callee in targets {
-            readers.entry(callee).or_insert_with(Vec::new).push(caller);
-        }
-    }
-
-    let mut seen = BTreeSet::new();
-    let mut order = Vec::new();
-    for &start in edges.keys() {
-        let mut stack = vec![(start, false)];
-        while let Some((key, finish)) = stack.pop() {
-            if finish {
-                order.push(key);
-            } else if seen.insert(key) {
-                stack.push((key, true));
-                if let Some(callers) = readers.get(&key) {
-                    stack.extend(callers.iter().map(|&caller| (caller, false)));
-                }
-            }
-        }
-    }
-
-    let mut groups = Vec::new();
-    for start in order.into_iter().rev() {
-        if !seen.remove(&start) {
-            continue;
-        }
-        let mut group = Vec::new();
-        let mut stack = vec![start];
-        while let Some(key) = stack.pop() {
-            group.push(key);
-            for &target in &edges[&key] {
-                if seen.remove(&target) {
-                    stack.push(target);
-                }
-            }
-        }
-        groups.push(group);
-    }
-    groups
 }
 
 fn infer_type(domain: &scopes::Domain, sources: &[Evidence]) -> Option<ParameterType> {

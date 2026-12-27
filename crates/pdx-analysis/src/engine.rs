@@ -38,6 +38,8 @@ pub struct Facts {
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Local and global saves grouped by target name, excluding libraries.
     pub event_targets: SavedTargets,
+    /// Target transfers and caller edges, without source paths or script bodies.
+    pub target_flow: TargetFlowFacts,
     /// Set name, then names written by script in this project.
     pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Script signatures declared in this project, without bodies or default values.
@@ -58,7 +60,8 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         localization: crate::localization::report(db, project).keys.clone(),
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
-        event_targets: crate::registry::fields::saved_targets(db, project).clone(),
+        event_targets: crate::registry::fields::exported_targets(db, project),
+        target_flow: crate::registry::fields::target_flow(db, project),
         values: value_sets(db, project).clone(),
         script_signatures: script_signatures(db, project).clone(),
         script_argument_checks: crate::registry::fields::script_argument_checks(db, project),
@@ -213,9 +216,10 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
-    scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
-    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
+    EventTargetCoverage, ScopeOperand, ScopeSite, TargetFlowFacts, callable_scripts,
+    event_target_coverage, known_event_from_count, missing_localization_counts, scope_sites,
+    script_inference_coverage, script_signatures, script_verification_coverage, value_sets,
+    vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
 };
 
 #[salsa::tracked(returns(ref))]

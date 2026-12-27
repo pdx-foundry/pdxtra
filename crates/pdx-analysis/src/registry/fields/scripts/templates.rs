@@ -13,7 +13,7 @@ use pdxscript::script::{
 use std::{collections::BTreeMap, sync::Arc};
 
 impl NamePattern {
-    pub(super) fn parse(text: &str) -> Option<Self> {
+    pub(in crate::registry::fields) fn parse(text: &str) -> Option<Self> {
         // In particular, never retain a quoted condition, an operator or
         // arbitrary text from a call argument or a parameter fallback.
         if text.starts_with('@')

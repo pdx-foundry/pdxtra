@@ -79,6 +79,16 @@ impl Checker<'_> {
         if self.sites.is_some() {
             return;
         }
+        if self.targets.is_none() {
+            self.flow.call(
+                span.start,
+                self.item.origin_at(span.clone()),
+                targets::Key::new(kind, id),
+                &self.scope,
+                entry,
+                None,
+            );
+        }
         let mut call = Call {
             target: Key {
                 kind: kind.into(),
@@ -407,7 +417,7 @@ impl Call {
             return;
         }
         let accepts = |ty: &ParameterType, context: &Context| {
-            inputs.accepts(ty, arg.scalar.as_ref(), context)
+            inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name))
         };
         let invalid_type = match target
             .argument_checks
@@ -479,11 +489,21 @@ fn diagnostic(origin: &Origin, code: Code, arguments: Vec<Argument>) -> Diagnost
 }
 
 impl Inputs<'_> {
-    fn accepts(&self, ty: &ParameterType, scalar: Option<&Resolved>, context: &Context) -> bool {
+    fn accepts(
+        &self,
+        ty: &ParameterType,
+        scalar: Option<&Resolved>,
+        context: &Context,
+        site: (&Origin, &str),
+    ) -> bool {
         use ParameterType::*;
         match ty {
             Unknown | Trigger(_) | Effect(_) | Scope(ScopeType::Unknown) => return true,
-            OneOf(options) => return options.iter().any(|t| self.accepts(t, scalar, context)),
+            OneOf(options) => {
+                return options
+                    .iter()
+                    .any(|t| self.accepts(t, scalar, context, site));
+            }
             _ => {}
         }
         let text = match scalar {
@@ -525,8 +545,16 @@ impl Inputs<'_> {
                 let Some(steps) = scope::parse(tables, text) else {
                     return false;
                 };
-                let (result, errors) =
-                    context.evaluate_links(tables, &steps, Some(self.targets), |_, _| {});
+                let (result, errors) = context.evaluate_links(
+                    tables,
+                    &steps,
+                    |name| {
+                        self.targets
+                            .argument(site.0, site.1, name)
+                            .map_or_else(|| self.targets.scope(site.0, name), |read| read.scope())
+                    },
+                    |_, _| {},
+                );
                 errors.is_empty()
                     && match expected {
                         ScopeType::Types(types) => result.rejected(tables, types).is_none(),

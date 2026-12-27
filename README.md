@@ -201,7 +201,8 @@ the filename count.
 
 The runner extracts IDs, subtypes, script signatures, name patterns,
 complex enum members, script-set names, localization keys and languages,
-global scripted variable forms and inline script paths once from vanilla and supplies them to all
+global scripted variable forms, inline script paths and saved target facts
+once from vanilla and supplies them to all
 four mods. Acquisition of Technology and Ancient Cache
 of Technologies: Override also receive the facts of Ancient Cache of
 Technologies. The dependency contributes no baseline rows. The report includes the time to extract vanilla facts.
@@ -225,6 +226,44 @@ type. On-actions also check the event kinds in `events` and `random_events`,
 including events supplied by libraries. A scopeless event accepts any target.
 A carrier event accepts planets, ships and colonies. A planet event on a
 colony action still reports an error because the colony can be on an arkship.
+
+The `Event target reads` line counts each checked read once by its expanded
+location and name, including reads supplied by script arguments. Repeated
+calls and loop iterations contribute types to the same read. A known read
+has one or more possible types. Each command must accept all of them.
+A `scope-mismatch` lists only the types that fail. If no save can reach
+a read and the inputs are known, the checker reports `unknown-reference`
+at the name. An uncertain read gives no target diagnostic. When reference
+checks are disabled, missing reads count as uncertain.
+
+A local target takes the last save on each path. Branches join after their
+effects. Scripted effects return changes only to the caller. The event
+trigger runs before `immediate`. Display fields and each option see its
+results, and `after` sees the possible option results. An event fire passes
+a snapshot of the targets at the call, even with a delay. On-action entries
+receive independent snapshots. An engine hook with no script caller starts
+a new chain. If the checker cannot establish the incoming targets, as in
+an event with no visible caller, a definite save can still establish a type.
+
+A global target normally includes every save of its name across the project
+and libraries. A conflicting local and global type leaves the read uncertain.
+When two saves in the same store can occur in order with incompatible types,
+`event-target-overwrite` warns at the later save and points to the earlier one.
+
+An event can reuse a global name for a new selection. If `immediate` clears
+it on every path, subsequent reads in that window use the types saved after
+the clear. This includes display fields, options and `after`. A clear guarded
+only by a positive existence test of that same name also qualifies. The test
+can be a single scripted trigger. Without a refill, the normal global rule
+applies. Copies retain the type at the time of the copy.
+
+This rule assumes that other windows cannot change the selection while the
+player chooses an option. An undelayed fire can still interrupt the caller.
+If the fired event, its scripts or its on-actions can write or clear the name
+before the next statement, the checker uses the full set again. A positive
+fixed delay and an option awaiting selection cannot interrupt the caller.
+A new event always starts without its caller's reset. These are analysis
+assumptions. The checker does not simulate simultaneous player or AI choices.
 
 The report also counts distinct local members of each complex enum
 after inline script expansion. The checker skips asset directories and checks
@@ -284,9 +323,9 @@ excluding declarations, values that also accept any scalar, and edits that
 change several references at once. The `flag-reader` family samples one
 reader per value set and edits the name before any `@` scope suffix.
 Setters in the project, vanilla or dependencies supply names. Reads and
-clears do not. The `event-target` family edits only the name in a resolved
-`event_target:name` read. Local and global saves share a namespace. Checks
-use the saved scope only when all saves agree on one known type.
+clears do not. The `event-target` family edits only the name in a typed
+`event_target:name` read whose incoming connections are known. An unknown
+caller could supply the changed name, so such reads cannot test absence.
 The `scripted-name` family changes a scalar argument that builds a resolved
 name, such as the tier in `tech_$TIER$`. It samples by the kind of the
 completed name and skips arguments shared with a setter.

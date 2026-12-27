@@ -1,17 +1,20 @@
 mod analysis;
 pub use analysis::{
-    ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
-    scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
-    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
+    ScopeOperand, ScopeSite, callable_scripts, event_target_coverage, known_event_from_count,
+    missing_localization_counts, scope_sites, script_inference_coverage, script_signatures,
+    script_verification_coverage, value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
+    vanilla_template_calls,
 };
 pub(crate) use analysis::{
-    diagnostics, mutation_sites, saved_targets, script_argument_checks, script_name_templates,
+    diagnostics, exported_targets, mutation_sites, script_argument_checks, script_name_templates,
+    target_flow,
 };
 mod events;
 mod names;
 mod references;
 mod targets;
 pub(crate) use references::{Index, index};
+pub use targets::{EventTargetCoverage, TargetFlowFacts};
 mod scripts;
 mod values;
 
@@ -19,7 +22,7 @@ use super::{Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, Script, SyntaxNode};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn level(name: &str) -> Option<Severity> {
     match name {
@@ -186,8 +189,10 @@ struct Checker<'a> {
     libraries: &'a scripts::Libraries,
     saves: &'a mut crate::SavedTargets,
     targets: Option<&'a targets::Types>,
+    flow: targets::Collector,
     literal_values: std::collections::BTreeSet<usize>,
-    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
+    target_calls: BTreeMap<usize, BTreeMap<String, targets::Read>>,
+    save_scopes: BTreeMap<usize, crate::scope::Slot>,
     names: &'a mut Vec<names::Occurrence>,
     aliases: &'a BTreeMap<&'a str, Aliases<'a>>,
     item: &'a Item,
@@ -261,6 +266,7 @@ struct NameCollection<'a> {
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
     speculative_calls: Option<usize>,
+    flow_start: usize,
     setters_from: Option<usize>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
@@ -275,6 +281,7 @@ struct Alternatives<'a> {
     name_start: usize,
     call_start: usize,
     script_call_start: usize,
+    flow_start: usize,
     script_start: usize,
     scope_start: usize,
     site_start: usize,
@@ -283,12 +290,14 @@ struct Alternatives<'a> {
 
 struct Alternative {
     literal_values: std::collections::BTreeSet<usize>,
-    save_scopes: BTreeMap<usize, crate::scope::ScopeType>,
+    target_calls: BTreeMap<usize, BTreeMap<String, targets::Read>>,
+    save_scopes: BTreeMap<usize, crate::scope::Slot>,
     score: (usize, usize, usize),
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
     calls: Option<Vec<events::Call>>,
     script_calls: Vec<scripts::Call>,
+    flow: Vec<targets::Mark>,
     script: Vec<scripts::Observation>,
     scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
@@ -466,6 +475,7 @@ impl<'r> Checker<'r> {
             name_start: self.names.len(),
             call_start: self.calls.as_ref().map_or(0, |s| s.len()),
             script_call_start: self.script_calls.len(),
+            flow_start: self.flow.marks.len(),
             script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
@@ -517,6 +527,7 @@ impl<'r> Checker<'r> {
         }
         if let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value() {
             self.scope_value(rule, value.syntax(), forms.len() == 1);
+            self.target_entry(value.syntax(), rule);
         }
         self.check_scoped_entry(entry, rule, &name, &span)
     }
@@ -533,9 +544,11 @@ impl<'r> Checker<'r> {
                 let names = self.names.split_off(choices.name_start);
                 let start = usize::from(choices.entry.syntax().text_range().start());
                 let literal_values = self.literal_values.split_off(&(start + 1));
+                let target_calls = self.target_calls.split_off(&(start + 1));
                 let save_scopes = self.save_scopes.split_off(&(start + 1));
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
                 let script_calls = self.script_calls.split_off(choices.script_call_start);
+                let flow = self.flow.marks.split_off(choices.flow_start);
                 let script = self
                     .script
                     .as_mut()
@@ -560,10 +573,12 @@ impl<'r> Checker<'r> {
                     choices.best = Some(Alternative {
                         score,
                         literal_values,
+                        target_calls,
                         save_scopes,
                         problems,
                         calls,
                         script_calls,
+                        flow,
                         script,
                         names,
                         scopes,
@@ -587,7 +602,9 @@ impl<'r> Checker<'r> {
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
             self.script_calls.extend(best.script_calls);
+            self.flow.marks.extend(best.flow);
             self.literal_values.extend(best.literal_values);
+            self.target_calls.extend(best.target_calls);
             self.save_scopes.extend(best.save_scopes);
             if let Some(script) = &mut self.script {
                 script.observations.extend(best.script);
@@ -670,7 +687,9 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
-        if self.calls.is_some() {
+        if self.targets.is_none() {
+            // A selector or a parameter guard can suppress unconditional
+            // FROM inference while still supplying a conditional fire.
             self.event_effect(entry, rule);
         }
         if let Some(sites) = &mut self.scopes
@@ -793,9 +812,10 @@ impl<'r> Checker<'r> {
         span: Span,
         severity: Severity,
     ) {
+        let target = targets::lookup(self.targets, self.item, span.clone(), steps);
         let (mut slot, errors) =
             self.scope
-                .evaluate_links(&self.rules.scopes, steps, self.targets, |input, link| {
+                .evaluate_links(&self.rules.scopes, steps, target, |input, link| {
                     if let Some(script) = &mut self.script {
                         script.restrict(input, &link.input_scopes, span.clone());
                     }
@@ -803,15 +823,16 @@ impl<'r> Checker<'r> {
         for (name, link, found, _) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }
-        if let Some(script) = &mut self.script
-            && self.targets.is_none()
+        if self.targets.is_none()
             && let Some(crate::scope::Step::EventTarget(name)) = steps
                 .iter()
                 .rev()
                 .find(|step| !matches!(step, crate::scope::Step::This))
-            && let Some(origin) = script.target_selector(span.start, name)
         {
-            slot.origin = origin;
+            slot.origin = crate::scope::SlotOrigin::EventTarget(span.start);
+            if let Some(script) = &mut self.script {
+                script.target_selector(span.start, name);
+            }
         }
         self.scope.push(slot);
     }
@@ -846,6 +867,9 @@ impl<'r> Checker<'r> {
                     script.unknown(&self.scope.this);
                     return None;
                 }
+                if self.targets.is_none() {
+                    self.flow.select(span.start, &plain::text(key), &self.scope);
+                }
                 self.scope.push(script.parameter(key, &self.scope, or_arm));
             }
         }
@@ -859,7 +883,9 @@ impl<'r> Checker<'r> {
                 return Some(Frame::Block(block));
             }
             let mut collection = self.block_names(node, vec![clause], false);
-            if !matches!(selector, Selector::Link(_)) {
+            let resolved_target = matches!(selector, Selector::DynamicLink(_))
+                && matches!(self.scope.this.ty, crate::scope::ScopeType::Types(_));
+            if !matches!(selector, Selector::Link(_)) && !resolved_target {
                 // The selector has a known role in the signature, but its
                 // expansion is still speculative for event and name checks.
                 collection.setters_from = Some(self.names.len());
@@ -881,6 +907,7 @@ impl<'r> Checker<'r> {
         id: &str,
         from: &[crate::scope::Slot],
         bodies: &'r [Rule],
+        flows: &mut Vec<std::sync::Arc<targets::Body>>,
         out: &mut Vec<Diagnostic>,
     ) {
         let node = self.item.syntax();
@@ -923,6 +950,13 @@ impl<'r> Checker<'r> {
             }
         }
         self.collect_targets();
+        if self.targets.is_none()
+            && self.calls.is_some()
+            && let Some(body) =
+                std::mem::take(&mut self.flow).finish(targets::Key::new(&kind.name, id), self.item)
+        {
+            flows.push(std::sync::Arc::new(body));
+        }
         if self.sites.is_some() || self.scopes.is_some() {
             return;
         }
@@ -1053,6 +1087,7 @@ impl<'r> Checker<'r> {
             rules: rules.into_iter(),
             problem_start: self.out.len(),
             speculative_calls: Some(self.script_calls.len()),
+            flow_start: self.flow.marks.len(),
             setters_from: setters_only.then_some(self.names.len()),
             scopes: self.scopes.take(),
             sites: self.sites.take(),
@@ -1071,6 +1106,7 @@ impl<'r> Checker<'r> {
                 && let Some(start) = collection.speculative_calls
             {
                 self.script_calls.truncate(start);
+                self.flow.marks.truncate(collection.flow_start);
             }
         }
         if let Some(start) = &mut collection.setters_from {
@@ -1211,6 +1247,16 @@ impl<'r> Checker<'r> {
                 } else {
                     if let Some(script) = &mut self.script {
                         script.bare(self.rules, &child, block, &self.scope);
+                        if self.targets.is_none()
+                            && block.script_category().is_some()
+                            && child.text().contains_char('$')
+                            && let Some(name) = plain::text(&child)
+                                .strip_prefix('$')
+                                .and_then(|s| s.strip_suffix('$'))
+                        {
+                            self.flow
+                                .insert(child.text_range().start().into(), name, &self.scope);
+                        }
                     }
                     if !block.bare.is_empty() {
                         self.bare_value(&block.bare, &child);
@@ -1255,10 +1301,12 @@ impl<'r> Checker<'r> {
         }
         let span: Span = key.syntax().text_range().into();
         if targets::save_global(&name).is_some() {
-            self.save_scopes
-                .insert(span.start, self.scope.this.ty.clone());
+            self.save_scopes.insert(span.start, self.scope.this.clone());
         }
         if name == "inline_script" {
+            if self.targets.is_none() {
+                self.flow.opaque(span.start);
+            }
             parent.dynamic = true;
             if let Some(script) = &mut self.script {
                 script.unknown(&self.scope.this);
@@ -1272,6 +1320,11 @@ impl<'r> Checker<'r> {
         if let Some((prefix, tail)) = name.split_once('$')
             && let Some((parameter, suffix)) = tail.rsplit_once('$')
         {
+            let operand = if self.script.is_some() && parent.script_category() == Some("effect") {
+                self.computed_operand(&entry)
+            } else {
+                None
+            };
             // The target's name can be dynamic even when the selector is
             // known. Its block still has independent ROOT and PREV slots.
             if (self.script.is_some() || self.supplied_script)
@@ -1289,7 +1342,10 @@ impl<'r> Checker<'r> {
                         span,
                     );
                 }
+                // A substituted event command also has a block operand.
+                // Its id or on_action field distinguishes it from a selector.
                 if prefix.is_empty()
+                    && !matches!(operand, Some(targets::Operand::Fire(_)))
                     && matches!(suffix, "" | "?")
                     && !parameter.contains('$')
                     && pdxscript::script::is_param_name(parameter.split('|').next().unwrap())
@@ -1304,6 +1360,23 @@ impl<'r> Checker<'r> {
                         span,
                     );
                 }
+            }
+            if self.targets.is_none()
+                && parent.script_category() == Some("effect")
+                && self.script.is_some()
+            {
+                let location = entry
+                    .value()
+                    .filter(|v| v.syntax().kind() == Kind::Scalar)
+                    .map_or_else(|| span.clone(), |v| v.syntax().text_range().into());
+                self.flow.call(
+                    span.start,
+                    self.item.origin_at(location),
+                    targets::Key::Effect(name.clone()),
+                    &self.scope,
+                    &entry,
+                    operand,
+                );
             }
             if let Some(script) = &mut self.script {
                 script.dynamic(self.rules, parent, &entry, &self.scope);
@@ -1348,6 +1421,16 @@ impl<'r> Checker<'r> {
                 }
                 if self.known(kind, None, &name) {
                     self.record_script_call(kind, &name, &entry, span);
+                } else if self.targets.is_none() {
+                    // A library may call a script supplied by its consumer.
+                    self.flow.call(
+                        span.start,
+                        self.item.origin_at(span),
+                        targets::Key::new(kind, &name),
+                        &self.scope,
+                        &entry,
+                        None,
+                    );
                 }
                 if self.complete {
                     self.scripted_call(kind, category, &name, key.syntax());
@@ -1476,4 +1559,51 @@ impl<'r> Checker<'r> {
         }
         (EntryMatch::Forms(forms), indices)
     }
+}
+
+// Resolve callees before callers. Find strongly connected groups with two
+// iterative depth-first
+// walks (Kosaraju) so deep scripts don't need a deep Rust call stack.
+pub(super) fn components<T: Ord + Copy>(edges: &BTreeMap<T, Vec<T>>) -> Vec<Vec<T>> {
+    let mut readers = BTreeMap::new();
+    for (&caller, targets) in edges {
+        for &callee in targets {
+            readers.entry(callee).or_insert_with(Vec::new).push(caller);
+        }
+    }
+
+    let mut seen = BTreeSet::new();
+    let mut order = Vec::new();
+    for &start in edges.keys() {
+        let mut stack = vec![(start, false)];
+        while let Some((key, finish)) = stack.pop() {
+            if finish {
+                order.push(key);
+            } else if seen.insert(key) {
+                stack.push((key, true));
+                if let Some(callers) = readers.get(&key) {
+                    stack.extend(callers.iter().map(|&caller| (caller, false)));
+                }
+            }
+        }
+    }
+
+    let mut groups = Vec::new();
+    for start in order.into_iter().rev() {
+        if !seen.remove(&start) {
+            continue;
+        }
+        let mut group = Vec::new();
+        let mut stack = vec![start];
+        while let Some(key) = stack.pop() {
+            group.push(key);
+            for &target in &edges[&key] {
+                if seen.remove(&target) {
+                    stack.push(target);
+                }
+            }
+        }
+        groups.push(group);
+    }
+    groups
 }

@@ -48,13 +48,13 @@ fn rule_tables(db: &dyn Database, project: Project) -> RuleTables {
     })
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Origin {
     pub source: Location,
     pub expansion: Vec<ExpansionFrame>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ExpansionFrame {
     Call(Location),
     Iteration { site: Location, value: String },

@@ -230,6 +230,7 @@ impl Checker<'_> {
     pub(super) fn bare_value(&mut self, rules: &[&Rule], node: &SyntaxNode) {
         if let [rule] = rules {
             self.scope_value(rule, node, true);
+            self.target_entry(node, rule);
         }
         let scripted = self.variable_at(node).is_some();
         if !scripted && !self.complete {
@@ -394,6 +395,7 @@ impl Checker<'_> {
                         alternatives.push(other.clone());
                     }
                     self.names.push(super::names::Occurrence {
+                        target: None,
                         alternatives,
                         set: set.clone(),
                         name: name.into(),

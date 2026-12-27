@@ -1147,10 +1147,18 @@ mod tests {
     #[test]
     fn event_target_mutations_preserve_the_save_prefix_and_chain() {
         let mut db = Database::default();
-        let source = "a: scripted_effect = { save_event_target_as = probe } b: scripted_trigger = { exists = event_target:probe.owner }";
+        let source = "on_game_start_country: on_action = { events = { probe.1 } }
+        country_event: event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { capital_scope = { save_event_target_as = probe }
+                if = { limit = { exists = event_target:probe.owner } }
+            }
+        }";
         let file = File::new(&db, "src/mod.pdx".into(), source.into());
         let p = project(&db, vec![file]);
-        let sites = references(&db, p);
+        let sites: Vec<_> = references(&db, p)
+            .into_iter()
+            .filter(|s| s.kind == "event_target")
+            .collect();
         assert_eq!(sites.len(), 1);
         assert_eq!(
             sites[0].mutation,

@@ -1,6 +1,7 @@
 //! Check caller-supplied script only after resolving the callee's signature.
 //! The text belongs to the caller. The rule category and scope come from the body.
 use super::{Call, Checker, Context, Inputs, ScopeType, Supplied, inline};
+use crate::registry::fields::targets;
 use crate::{
     CallableScript, Diagnostic, Item, Origin, SavedTargets, Severity,
     registry::{
@@ -37,6 +38,7 @@ pub(super) struct Fields {
     pub(super) names: Vec<names::Occurrence>,
     pub(super) diagnostics: Vec<Diagnostic>,
     saves: SavedTargets,
+    flow: Option<Vec<(Origin, String, targets::Body)>>,
 }
 
 struct Insertion {
@@ -170,22 +172,39 @@ impl Inputs<'_> {
         }
     }
 
+    pub(in crate::registry::fields) fn attach_quoted_flows(
+        &self,
+        calls: &[Call],
+        bodies: &mut [Arc<targets::Body>],
+    ) {
+        let mut fields = Fields {
+            flow: Some(Vec::new()),
+            ..Default::default()
+        };
+        self.walk_quoted(calls, &mut fields);
+        targets::Body::attach_quotes(bodies, fields.flow.as_mut().unwrap());
+    }
+
     pub(super) fn quoted_fields(&self, calls: &[Call]) -> Fields {
         let mut fields = Fields::default();
+        self.walk_quoted(calls, &mut fields);
+        fields
+    }
+
+    fn walk_quoted(&self, calls: &[Call], fields: &mut Fields) {
         for call in calls {
-            call.check_quoted(self, &mut fields);
+            call.check_quoted(self, fields);
         }
         // A supplied action can itself call a script with quoted arguments.
         // Only descend into the text of the call, never the callee's body.
         let mut nested = Vec::new();
         while !fields.calls.is_empty() {
             for (call, site) in std::mem::take(&mut fields.calls) {
-                call.check_quoted(self, &mut fields);
+                call.check_quoted(self, fields);
                 nested.push((call, site));
             }
         }
         fields.calls = nested;
-        fields
     }
 }
 
@@ -211,7 +230,10 @@ impl Call {
                 continue;
             };
             for site in uses {
-                site.check(inputs, &parsed, fields);
+                site.check(inputs, &parsed, fields, &self.origin, &arg.name);
+                if fields.flow.is_some() {
+                    break;
+                }
             }
         }
     }
@@ -274,7 +296,14 @@ impl Call {
 }
 
 impl Insertion {
-    fn check(self, inputs: &Inputs, parsed: &Parsed, fields: &mut Fields) {
+    fn check(
+        self,
+        inputs: &Inputs,
+        parsed: &Parsed,
+        fields: &mut Fields,
+        site: &Origin,
+        parameter: &str,
+    ) {
         let (clause, kind) = if self.category == "trigger" {
             ("trigger_clause", "scripted_trigger")
         } else {
@@ -291,21 +320,25 @@ impl Insertion {
         let item = &parsed.item;
         let names_start = fields.names.len();
         let mut calls = Vec::new();
+        let mut event_calls = Vec::new();
+        let collect = fields.flow.is_some();
         let mut checker = Checker {
-            scope: self.scope,
+            scope: if collect { Context::open() } else { self.scope },
             script: None,
             supplied_script: true,
             script_calls: &mut calls,
             caller: None,
-            calls: None,
+            calls: collect.then_some(&mut event_calls),
             item,
             name_field: None,
             variables: &parsed.values,
             signatures: Some(&inputs.local.signatures),
             libraries: inputs.libraries,
             saves: &mut fields.saves,
-            targets: Some(inputs.targets),
+            targets: (!collect).then_some(inputs.targets),
+            flow: Default::default(),
             literal_values: Default::default(),
+            target_calls: Default::default(),
             save_scopes: Default::default(),
             names: &mut fields.names,
             aliases: inputs.aliases,
@@ -322,6 +355,11 @@ impl Insertion {
         let root = checker.block(&item.syntax(), rule, 0..0);
         checker.check_block(root);
         checker.collect_targets();
+        if let Some(quoted) = &mut fields.flow
+            && let Some(body) = std::mem::take(&mut checker.flow).finish(targets::Key::Quote, item)
+        {
+            quoted.push((site.clone(), parameter.to_string(), body));
+        }
         let start = fields.diagnostics.len();
         checker.finish(&mut fields.diagnostics);
         if let Some(source) = &self.source {
