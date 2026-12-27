@@ -6,6 +6,27 @@
   ],
   "rows": [
     {
+      "path": "common/bombardment_stances/aot_bombardment_stances.txt",
+      "line": 58,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "aot_has_planetary_shield_building"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "carrier, colony"
+        },
+        {
+          "scope-type": "fleet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
       "path": "common/buildings/z_aot_ae_buildings_overwrite.txt",
       "line": 1819,
       "code": "duplicate-field",
@@ -1855,6 +1876,24 @@
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 29,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "checked_modifier_remove"
+        },
+        {
+          "field-name": "MODIFIER"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1121692237"
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
       "line": 101,
       "code": "unknown-reference",
       "arguments": [
@@ -1966,6 +2005,27 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_effects/aot_scripted_effects.txt",
+      "line": 770,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "spawn_support_pylons"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/scripted_effects/aot_scripted_effects.txt",
@@ -2856,6 +2916,60 @@
       "link": null
     },
     {
+      "path": "common/technology/z_aot_phanon_building_tech.txt",
+      "line": 312,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/z_aot_phanon_building_tech.txt",
+      "line": 657,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/z_aot_phanon_building_tech.txt",
+      "line": 759,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/technology/z_aot_ship_tech.txt",
       "line": 25,
       "code": "unknown-reference",
@@ -2869,6 +2983,60 @@
       ],
       "class": "other-mod",
       "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816360131"
+    },
+    {
+      "path": "common/technology/z_aot_stellarite_building_tech.txt",
+      "line": 212,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/z_aot_stellarite_building_tech.txt",
+      "line": 557,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/technology/z_aot_stellarite_building_tech.txt",
+      "line": 659,
+      "code": "unknown-argument",
+      "arguments": [
+        {
+          "id": "has_trait_in_council"
+        },
+        {
+          "field-name": "LEVEL"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/zones/00_aot_vanilla_zones.txt",
@@ -4713,6 +4881,57 @@
       "link": null
     },
     {
+      "path": "events/aot_habitat_events.txt",
+      "line": 117,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "upgrade_all_system_orbitals"
+        },
+        {
+          "field-name": "TIER_FROM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/aot_habitat_events.txt",
+      "line": 117,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "upgrade_all_system_orbitals"
+        },
+        {
+          "field-name": "TIER_TO"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/aot_phanon_digitizer_events.txt",
+      "line": 28,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "exterminatus_planet_effect_phanon_digitizer"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
       "path": "events/aot_phanon_digitizer_events.txt",
       "line": 43,
       "code": "unknown-reference",
@@ -4726,6 +4945,24 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-137"
+    },
+    {
+      "path": "events/aot_phanon_events.txt",
+      "line": 675,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "AoT_add_phanon_vault_tracker"
+        },
+        {
+          "field-name": "COUNTRY"
+        },
+        {
+          "expected-kind": "scope<country>"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/aot_planetary_shields.txt",
