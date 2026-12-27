@@ -12,11 +12,11 @@ mod types;
 
 use super::{Block, Checker, EntryMatch, Item, Span, plain, resolve};
 use crate::{
-    ParameterType,
+    NameScope, ParameterType,
     scope::{ArgumentScope, Context, ScopeSlot, ScopeType, ScriptInput, Slot, SlotOrigin},
 };
 pub(super) use branches::Branches;
-pub(super) use calls::{Call, NameSites, Verification, verify};
+pub(super) use calls::{Call, Inputs as CallInputs, NameSites, Verification};
 pub(super) use infer::{Report, infer};
 pub(super) use library::{Libraries, libraries};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
@@ -71,11 +71,11 @@ pub(super) enum Hint {
     Value(ParameterType),
     Operand(ParameterType, ArgumentScope),
     Scope(usize, ArgumentScope),
-    Insertion(String, Slot),
+    Insertion(String, Slot, NameScope),
     Forward {
         target: Key,
         name: String,
-        scope: ArgumentScope,
+        scope: NameScope,
         bindings: std::sync::Arc<parameters::Bindings>,
     },
 }
@@ -255,7 +255,10 @@ impl Collector {
             return;
         }
         if let Some(category) = block.script_category() {
-            self.hint(node, Hint::Insertion(category.into(), scope.this.clone()));
+            self.hint(
+                node,
+                Hint::Insertion(category.into(), scope.this.clone(), self.name_scope(scope)),
+            );
         } else {
             self.name_operand(rules, node, &block.bare, scope);
             self.hint(node, Hint::Value(types::forms(rules, &block.bare)));
@@ -302,7 +305,7 @@ impl Collector {
                 Hint::Forward {
                     target: target.clone(),
                     name,
-                    scope: scope.argument_scope(),
+                    scope: self.name_scope(scope),
                     bindings: bindings
                         .get_or_init(|| std::sync::Arc::new(parameters::Bindings::of(entry)))
                         .clone(),

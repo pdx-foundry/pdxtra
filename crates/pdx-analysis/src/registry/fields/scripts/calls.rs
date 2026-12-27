@@ -1,13 +1,14 @@
 //! Check only the calls that survived rule selection. Keep call sites out
 //! of exported signatures, including when the whole project is a library.
 mod names;
+mod quoted;
 mod substitute;
 use super::{
     Checker, Context, Key, Libraries, Report, ScopeSlot, ScopeType, Span, argument_nodes, plain,
     types,
 };
 use crate::{
-    Argument, CallableScript, Code, Diagnostic, Origin, ParameterType, Project, Required,
+    Argument, CallableScript, Code, Diagnostic, File, Origin, ParameterType, Project, Required,
     ScriptSignature, Severity,
     localization::Lookup,
     registry::{
@@ -48,6 +49,8 @@ struct Supplied {
     value: Origin,
     // A block has no scalar form.
     scalar: Option<Resolved>,
+    // A deferred scalar may still contain independently checkable script.
+    quoted: Option<Box<quoted::Text>>,
     guard: BTreeMap<String, bool>,
 }
 
@@ -84,7 +87,7 @@ impl Checker<'_> {
             origin: self.item.origin_at(span),
             scope: self.scope.clone(),
             arguments: Vec::new(),
-            guarded: self.script.is_some()
+            guarded: (self.script.is_some() || self.supplied_script)
                 && entry.syntax().ancestors().any(|n| n.kind() == Kind::Region),
             dynamic: matches!(entry.value(), Some(Value::Scalar(s)) if s.syntax().text().contains_char('$')),
         };
@@ -109,7 +112,7 @@ impl Checker<'_> {
                     return;
                 }
                 let key = self.item.origin_at(key.syntax().text_range().into());
-                let (value, scalar) = match entry.value() {
+                let (value, scalar, quoted) = match entry.value() {
                     Some(value) => {
                         let range: Span = value.syntax().text_range().into();
                         let mut at = self.item.origin_at(range.clone());
@@ -120,19 +123,23 @@ impl Checker<'_> {
                         }) {
                             at.source = location;
                         }
-                        let scalar = match value {
-                            Value::Scalar(v) => Some(self.scalar(v.syntax())),
-                            _ => None,
-                        };
-                        (at, scalar)
+                        match value {
+                            Value::Scalar(v) => (
+                                at,
+                                Some(self.scalar(v.syntax())),
+                                quoted::Text::from_scalar(self.item, v.syntax()),
+                            ),
+                            _ => (at, None, None),
+                        }
                     }
-                    None => (key.clone(), Some(Resolved::Deferred)),
+                    None => (key.clone(), Some(Resolved::Deferred), None),
                 };
                 call.arguments.push(Supplied {
                     name,
                     key,
                     value,
                     scalar,
+                    quoted,
                     guard,
                 });
             });
@@ -149,7 +156,10 @@ pub(in crate::registry::fields) struct Verification {
     pub names: names::Checks,
 }
 
-struct Inputs<'a> {
+pub(in crate::registry::fields) struct Inputs<'a> {
+    db: &'a dyn Database,
+    project: Project,
+    file: File,
     local: &'a Report,
     indexes: Vec<&'a Index>,
     libraries: &'a Libraries,
@@ -161,58 +171,75 @@ struct Inputs<'a> {
     targets: &'a targets::Types,
 }
 
-pub(in crate::registry::fields) fn verify(
-    db: &dyn Database,
-    project: Project,
-    calls: &[Call],
-    local: &Report,
-    enums: &Enums,
-    targets: &targets::Types,
-    mut sites: Option<NameSites>,
-) -> Verification {
-    let complete = project.checks_references(db);
-    let inputs = Inputs {
-        local,
-        indexes: std::iter::once(index(db, project, complete))
-            .chain(project.libraries(db).map(|f| &f.ids))
-            .collect(),
-        libraries: super::libraries(db, project),
-        rules: project.rules(db),
-        aliases: &crate::registry::rule_tables(db, project)
-            .borrow_dependent()
-            .aliases,
-        enums,
-        complete,
-        localization: complete.then(|| Lookup::new(db, project)),
-        targets,
-    };
-    let mut result = Verification::default();
-    let mut seen = std::collections::HashSet::new();
-    for call in calls {
-        let key = &call.target;
-        let Some(target) = inputs.signature(key) else {
-            continue;
-        };
-        if sites.is_none() {
-            call.check_signature(&inputs, &target, &mut result);
-        }
-        if !call.guarded
-            && let Some(templates) = target.name_templates
-        {
-            call.check_names(
-                &inputs,
-                &target,
-                templates,
-                &mut result,
-                &mut seen,
-                sites.as_mut(),
-            );
+impl<'a> Inputs<'a> {
+    pub(in crate::registry::fields) fn new(
+        db: &'a dyn Database,
+        project: Project,
+        file: File,
+        complete: bool,
+        local: &'a Report,
+        enums: &'a Enums,
+        targets: &'a targets::Types,
+    ) -> Self {
+        Self {
+            db,
+            project,
+            file,
+            local,
+            indexes: std::iter::once(index(db, project, complete))
+                .chain(project.libraries(db).map(|f| &f.ids))
+                .collect(),
+            libraries: super::libraries(db, project),
+            rules: project.rules(db),
+            aliases: &crate::registry::rule_tables(db, project)
+                .borrow_dependent()
+                .aliases,
+            enums,
+            complete,
+            localization: complete.then(|| Lookup::new(db, project)),
+            targets,
         }
     }
-    result
-}
 
-impl<'a> Inputs<'a> {
+    pub(in crate::registry::fields) fn verify(
+        &self,
+        calls: &[Call],
+        mut sites: Option<NameSites>,
+    ) -> Verification {
+        let mut check = |call: &Call, result: &mut Verification, seen: &mut _| {
+            let Some(target) = self.signature(&call.target) else {
+                return;
+            };
+            if sites.is_none() {
+                call.check_signature(self, &target, result);
+            }
+            if !call.guarded
+                && let Some(templates) = target.name_templates
+            {
+                call.check_names(self, &target, templates, result, seen, sites.as_mut());
+            }
+        };
+
+        let mut result = Verification::default();
+        let quoted = self.quoted_fields(calls);
+        result.names.include_quoted(quoted.names);
+        result.diagnostics = quoted.diagnostics;
+        for (call, insertion) in quoted.calls {
+            let start = result.diagnostics.len();
+            check(&call, &mut result, &mut Default::default());
+            if let Some(source) = insertion {
+                source.attach_to_scopes(&mut result.diagnostics[start..]);
+            }
+        }
+        quoted::merge_diagnostics(&mut result.diagnostics);
+
+        let mut seen = std::collections::HashSet::new();
+        for call in calls {
+            check(call, &mut result, &mut seen);
+        }
+        result
+    }
+
     fn signature(&self, key: &Key) -> Option<CallableScript<'a>> {
         let Key { kind, id } = key;
         self.local.callable(kind, id, self.libraries)
@@ -375,10 +402,8 @@ impl Call {
             out.push(unknown);
             return;
         };
-        if matches!(
-            parameter.ty,
-            ParameterType::Unknown | ParameterType::Trigger(_) | ParameterType::Effect(_)
-        ) {
+        // Script insertions use the block checker, including nested calls.
+        if parameter.ty == ParameterType::Unknown || parameter.ty.script().is_some() {
             return;
         }
         let accepts = |ty: &ParameterType, context: &Context| {

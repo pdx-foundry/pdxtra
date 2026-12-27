@@ -16,6 +16,13 @@ pub(super) struct Occurrence {
     pub origin: Origin,
 }
 
+// An optional region can supply a setter, but a read might never run.
+pub(super) fn keep_setters(names: &mut Vec<Occurrence>, start: usize) {
+    let mut optional = names.split_off(start);
+    optional.retain(|name| name.write);
+    names.append(&mut optional);
+}
+
 // A flag or variable that is never set reads as absent, which is legal.
 pub(super) fn can_stay_unset(set: &str) -> bool {
     set == "variable" || set.ends_with("_flag")

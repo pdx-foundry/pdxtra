@@ -135,6 +135,7 @@ pub(super) struct FileVariables {
     declarations: Declarations,
     uses: Vec<Expression>,
     map: Option<Arc<inline::SourceMap>>,
+    pub(super) enclosing: Option<Arc<FileVariables>>,
 }
 
 pub(super) fn is_global_file(path: &Path) -> bool {
@@ -313,6 +314,7 @@ pub(crate) fn globals(db: &dyn Database, project: Project) -> Globals {
 struct Resolver<'a> {
     declarations: &'a Declarations,
     globals: &'a BTreeMap<String, Resolved>,
+    caller: Option<(Box<Resolver<'a>>, usize)>,
     // An entry without a result is on the current path. A back edge is a cycle.
     cache: BTreeMap<Key<'a>, Option<Resolved>>,
 }
@@ -327,13 +329,27 @@ impl<'a> Resolver<'a> {
         Self {
             declarations,
             globals,
+            caller: None,
             cache: BTreeMap::new(),
         }
     }
 
-    fn binding(&self, name: &str, at: usize) -> Binding<'a> {
+    fn scopes(&self, at: usize) -> impl Iterator<Item = (&'a Declarations, usize)> {
+        std::iter::successors(Some((self, at)), |(scope, _)| {
+            scope
+                .caller
+                .as_ref()
+                .map(|(caller, pos)| (caller.as_ref(), *pos))
+        })
+        .map(|(scope, pos)| (scope.declarations, pos))
+    }
+
+    fn binding(&mut self, name: &str, at: usize) -> Binding<'a> {
         let Some(key) = visible(self.declarations, name, at) else {
-            return Binding::Value(self.globals.get(name).cloned());
+            return Binding::Value(match &mut self.caller {
+                Some((caller, pos)) => caller.lookup(name, *pos),
+                None => self.globals.get(name).cloned(),
+            });
         };
         let declaration = &self.declarations[key.0][key.1];
         if declaration
@@ -462,6 +478,18 @@ impl FileVariables {
         }
         let globals = globals(db, project);
         let mut resolver = Resolver::new(&self.declarations, &globals.values);
+        // Each quote inherits bindings visible at its own call site. Keep
+        // a separate cache so an initializer resolves in its declaring scope.
+        let mut scope = &mut resolver;
+        let mut current = self;
+        while let Some(at) = current.map.as_ref().and_then(|map| map.argument_start()) {
+            current = current
+                .enclosing
+                .as_deref()
+                .unwrap_or_else(|| &file_definitions(db, project, file).variables);
+            let caller = Resolver::new(&current.declarations, &globals.values);
+            scope = &mut scope.caller.insert((Box::new(caller), at)).0;
+        }
         for expression in &self.uses {
             let at = expression.start;
             let value = expression.evaluate(|name, range| {
@@ -476,10 +504,11 @@ impl FileVariables {
                         });
                     }
                     (Check::Diagnostics(report), None) => {
-                        let locals = self
-                            .declarations
-                            .keys()
-                            .filter(|id| visible(&self.declarations, id, at).is_some());
+                        let locals = resolver.scopes(at).flat_map(|(decls, pos)| {
+                            decls
+                                .keys()
+                                .filter(move |id| visible(decls, id, pos).is_some())
+                        });
                         let candidates = locals.chain(globals.values.keys());
                         let argument = self
                             .map
@@ -491,7 +520,9 @@ impl FileVariables {
                     }
                     (Check::Diagnostics(report), Some(_))
                         if globals.vanilla_only.contains(name)
-                            && visible(&self.declarations, name, at).is_none() =>
+                            && resolver
+                                .scopes(at)
+                                .all(|(decls, pos)| visible(decls, name, pos).is_none()) =>
                     {
                         report.vanilla_only += 1
                     }

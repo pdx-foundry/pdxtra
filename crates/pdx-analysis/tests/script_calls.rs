@@ -564,7 +564,7 @@ fn inferred_event_and_previous_chains_are_checked_per_slot() {
 }
 
 #[test]
-fn typed_arguments_check_alternatives_and_leave_supplied_script_opaque() {
+fn typed_arguments_check_alternatives_and_leave_block_arguments_opaque() {
     use ParameterType::*;
     let mut db = Database::default();
     let mut vanilla = Facts::default();
