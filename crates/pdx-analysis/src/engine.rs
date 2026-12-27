@@ -42,6 +42,8 @@ pub struct Facts {
     pub values: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Script signatures declared in this project, without bodies or default values.
     pub script_signatures: crate::ScriptSignatures,
+    /// Conditional and scope-sensitive checks for script arguments.
+    pub script_argument_checks: crate::ScriptArgumentChecks,
     /// Global scripted variables keyed by name without `@`.
     /// The form is absent when it depends on an unavailable value.
     pub scripted_variables: std::collections::BTreeMap<String, Option<crate::VariableForm>>,
@@ -57,6 +59,8 @@ pub fn facts(db: &dyn Database, project: Project) -> Facts {
         event_targets: crate::registry::fields::saved_targets(db, project).clone(),
         values: value_sets(db, project).clone(),
         script_signatures: script_signatures(db, project).clone(),
+        script_argument_checks: crate::registry::fields::script_argument_checks(db, project)
+            .clone(),
         scripted_variables: crate::registry::variables::globals(db, project)
             .exported
             .clone(),
@@ -196,9 +200,9 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 }
 
 pub use crate::registry::fields::{
-    ScopeOperand, ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
-    script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
-    vanilla_target_uses,
+    ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
+    scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
+    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
 };
 
 #[salsa::tracked(returns(ref))]

@@ -3,7 +3,10 @@ use pdx_analysis::{
     Code, Database, Diagnostic, ExpansionFrame, File, Location, Project, ReferenceFamily, Setter,
     definitions, diagnostics, mutation_sites,
 };
-use pdx_analysis::{ScopeOperand, ScopeSite, scope::ScopeType};
+use pdx_analysis::{
+    Required, ScopeOperand, ScopeSite, ScriptSignature, callable_scripts,
+    scope::{self, ScopeSlot, ScopeType},
+};
 use pdx_rules::{Expression, Rule, RuleOption};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -216,9 +219,67 @@ fn same_form(a: &Rule, b: &Rule) -> bool {
             .all(|(x, y)| x.key == y.key && x.options == y.options && same_form(x, y))
 }
 
-fn replacement(rules: &pdx_rules::Rules, site: &ScopeSite, seed: &mut u64) -> Option<String> {
+fn script_replacement(
+    rules: &pdx_rules::Rules,
+    scripts: &BTreeMap<&str, &ScriptSignature>,
+    site: &ScopeSite,
+    has_arguments: bool,
+    seed: &mut u64,
+) -> Option<String> {
+    let original = scripts.get(site.name.as_str())?;
+    let ScopeType::Types(actual) = &site.this else {
+        return None;
+    };
+    let rejects = |signature: &ScriptSignature| {
+        matches!(signature.scope(ScopeSlot::This), ScopeType::Types(allowed)
+            if !allowed.is_empty() && actual.iter().all(|ty| allowed.iter().all(|s| !rules.scopes.accepts(s, ty))))
+    };
+    // The same relative argument can denote a different scope in another
+    // body, even when the two parameter types are identical.
+    if rejects(original)
+        || (has_arguments && original.parameters.values().any(|p| p.ty.reads_scope()))
+    {
+        return None;
+    }
+    let aliases = rules.aliases.get(site.category.strip_prefix("scripted_")?);
+    let choices: Vec<_> = scripts
+        .iter()
+        .filter_map(|(&name, &candidate)| {
+            // The replacement must change only THIS. Another slot, a required
+            // argument or a built-in command could produce a different error.
+            if !rejects(candidate)
+                || candidate
+                    .scopes
+                    .iter()
+                    .any(|(&slot, ty)| slot != ScopeSlot::This && matches!(ty, ScopeType::Types(_)))
+                || (has_arguments && candidate.parameters != original.parameters)
+                || (!has_arguments
+                    && candidate
+                        .parameters
+                        .values()
+                        .any(|p| p.required != Required::Never))
+                || aliases.is_some_and(|a| a.contains_key(&name.to_ascii_lowercase()))
+                || scope::parse(&rules.scopes, name).is_some()
+            {
+                return None;
+            }
+            Some(name)
+        })
+        .collect();
+    (!choices.is_empty()).then(|| choices[draw(seed, choices.len())].to_owned())
+}
+
+fn replacement(
+    rules: &pdx_rules::Rules,
+    scripts: &BTreeMap<&str, &ScriptSignature>,
+    site: &ScopeSite,
+    seed: &mut u64,
+) -> Option<String> {
     let form = match &site.operand {
         ScopeOperand::Alias { form } => *form,
+        ScopeOperand::Script { has_arguments } => {
+            return script_replacement(rules, scripts, site, *has_arguments, seed);
+        }
         ScopeOperand::Value { expected, result } => {
             let ScopeType::Types(actual) = result else {
                 return None;
@@ -293,7 +354,7 @@ struct Coverage {
     total: usize,
 }
 
-fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>) {
+fn scopes(db: &Database, p: Project, seed: u64) -> (Vec<Site>, Vec<Coverage>) {
     let mut coverage = Vec::new();
     let sites = pdx_analysis::scope_sites(db, p);
     let mut uses = HashMap::new();
@@ -306,21 +367,38 @@ fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>
         .map(|f| (f.path(db), f.text(db).as_ref()))
         .collect();
     let mut sample = Vec::new();
-    for category in ["trigger", "effect", "value"] {
+    let mut ordinary = seed;
+    let mut scripted = seed;
+    for category in [
+        "trigger",
+        "effect",
+        "value",
+        "scripted_trigger",
+        "scripted_effect",
+    ] {
+        let mut scripts = BTreeMap::new();
+        let seed = if category.starts_with("scripted_") {
+            scripts = callable_scripts(db, p, category);
+            &mut scripted
+        } else {
+            &mut ordinary
+        };
         let mut group: Vec<_> = sites.iter().filter(|s| s.category == category).collect();
         let total = group.len();
         group.retain(|s| {
             let ty = match &s.operand {
-                ScopeOperand::Alias { .. } => &s.this,
+                ScopeOperand::Alias { .. } | ScopeOperand::Script { .. } => &s.this,
                 ScopeOperand::Value { result, .. } => result,
             };
             matches!(ty, ScopeType::Types(types) if !types.is_empty())
         });
-        coverage.push(Coverage {
-            category,
-            known: group.len(),
-            total,
-        });
+        if !category.starts_with("scripted_") || !scripts.is_empty() {
+            coverage.push(Coverage {
+                category,
+                known: group.len(),
+                total,
+            });
+        }
         group.sort_by_key(|s| {
             (
                 &s.origin.source.path,
@@ -329,7 +407,7 @@ fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>
             )
         });
         while !group.is_empty() {
-            let site = group.swap_remove(draw(&mut seed, group.len()));
+            let site = group.swap_remove(draw(seed, group.len()));
             let edit = &site.origin.source;
             if uses[edit] != 1
                 || !files
@@ -339,7 +417,7 @@ fn scopes(db: &Database, p: Project, mut seed: u64) -> (Vec<Site>, Vec<Coverage>
             {
                 continue;
             }
-            if let Some(name) = replacement(p.rules(db), site, &mut seed) {
+            if let Some(name) = replacement(p.rules(db), &scripts, site, seed) {
                 sample.push(Site {
                     mutation: Mutation::Scope(name),
                     kind: category.into(),
@@ -432,13 +510,30 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         );
     }
     count += sites.len();
-    let (values, keys) = sites.into_iter().partition(|s| s.kind == "value");
+    let (scripts, ordinary): (Vec<_>, Vec<_>) = sites
+        .into_iter()
+        .partition(|s| s.kind.starts_with("scripted_"));
+    let (values, keys) = ordinary.into_iter().partition(|s| s.kind == "value");
     passed &= check(db, p, input.id, "scope", Code::ScopeMismatch, keys);
     passed &= check(db, p, input.id, "scope-value", Code::ScopeMismatch, values);
     println!(
         "Scope mutations {} | {:.3}s",
         input.id,
         scope_start.elapsed().as_secs_f64()
+    );
+    let script_start = Instant::now();
+    passed &= check(
+        db,
+        p,
+        input.id,
+        "scripted-scope",
+        Code::ScopeMismatch,
+        scripts,
+    );
+    println!(
+        "Scripted scope mutations {} | {:.3}s",
+        input.id,
+        script_start.elapsed().as_secs_f64()
     );
     for (family, candidates) in families {
         let sites = select(candidates, seed);
@@ -1100,6 +1195,62 @@ mod tests {
                 assert_eq!(references(&db, p).len(), isolated, "{source}");
             }
         }
+    }
+
+    #[test]
+    fn scripted_scope_edits_require_incompatible_signatures_and_restore_the_call() {
+        let mut db = Database::default();
+        let body = r#"
+            valid: scripted_trigger = { is_ai = yes }
+            at_sea: scripted_trigger = { has_ship_flag = x }
+            needs_argument: scripted_trigger = { has_ship_flag = $FLAG$ }
+            mark: scripted_effect = { set_country_flag = x }
+            mark_ship: scripted_effect = { set_ship_flag = x }
+        "#;
+        let caller = r#"
+            country_event = { id = test.1 hide_window = yes is_triggered_only = yes
+                trigger = { valid = no }
+                immediate = { mark = yes }
+            }
+        "#;
+        let file = File::new(&db, "events/test.txt".into(), caller.into());
+        let definitions = File::new(&db, "src/mod.pdx".into(), body.into());
+        let p = project(&db, vec![file, definitions]);
+        let sample = |db: &Database| {
+            scopes(db, p, 81)
+                .0
+                .into_iter()
+                .filter(|s| s.kind.starts_with("scripted_"))
+                .collect::<Vec<_>>()
+        };
+        let sites = sample(&db);
+        assert_eq!(sites, sample(&db));
+        assert_eq!(sites.len(), 2);
+        assert_eq!(sites[0].mutation, Mutation::Scope("at_sea".into()));
+        assert_eq!(sites[1].mutation, Mutation::Scope("mark_ship".into()));
+        assert!(check(
+            &mut db,
+            p,
+            "test",
+            "scripted-scope",
+            Code::ScopeMismatch,
+            sites.clone()
+        ));
+        assert_eq!(file.text(&db).as_ref(), caller);
+
+        definitions
+            .set_text(&mut db)
+            .to(body.replace("ship_flag", "country_flag").into());
+        assert!(sample(&db).is_empty());
+        assert!(!check(
+            &mut db,
+            p,
+            "test",
+            "scripted-scope",
+            Code::ScopeMismatch,
+            sites
+        ));
+        assert_eq!(file.text(&db).as_ref(), caller);
     }
 
     #[test]

@@ -1,13 +1,15 @@
-use super::{Constraint, Key, ParameterBlock};
+use super::{Body, Constraint, Key, ParameterBlock};
 use crate::scope::{ScopeSlot, ScopeType, ScriptInput, SlotOrigin};
 use pdx_rules::ScopeTables;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Slots = BTreeMap<ScopeSlot, ScopeType>;
+pub(super) type Sources = BTreeMap<ScopeSlot, Vec<(ScopeType, crate::Location)>>;
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(super) struct Requirements {
     pub slots: Slots,
+    pub sources: Sources,
     pub parameters: BTreeMap<usize, ScopeType>,
 }
 
@@ -21,7 +23,11 @@ impl Requirements {
 }
 
 #[derive(Default)]
-struct Arm {
+struct Arm<'a> {
+    // Evidence follows the same paths as the requirements. A constraint
+    // from a discarded region or an unrestricted OR is not a reason to
+    // reject the caller, even if its command alone would reject the slot.
+    sources: Vec<(ScopeSlot, &'a ScopeType, usize)>,
     inputs: BTreeMap<ScriptInput, ScopeType>,
     // A PREV operand inside a parameter block reads that block's caller.
     prev: Option<ScopeType>,
@@ -30,13 +36,31 @@ struct Arm {
     filter: Option<ScriptInput>,
 }
 
-impl Arm {
+impl<'a> Arm<'a> {
+    fn record(&mut self, input: ScriptInput, ty: &'a ScopeType, index: usize) {
+        if let ScriptInput::Slot(slot) = input
+            && matches!(ty, ScopeType::Types(_))
+        {
+            self.sources.push((slot, ty, index));
+        }
+    }
+
     fn require(&mut self, input: ScriptInput, ty: ScopeType) {
         let current = self.inputs.entry(input).or_insert(ScopeType::Any);
         *current = intersect(current, &ty);
     }
 
     fn apply(&mut self, other: Self) {
+        self.sources
+            .extend(other.sources.into_iter().filter(|(slot, _, _)| {
+                matches!(
+                    other
+                        .inputs
+                        .get(&ScriptInput::Slot(*slot))
+                        .or(other.prev.as_ref()),
+                    Some(ScopeType::Types(_))
+                )
+            }));
         for (input, ty) in other.inputs {
             self.require(input, ty);
         }
@@ -122,7 +146,13 @@ impl Domain {
         common
     }
 
-    fn branches(&self, slot: ScriptInput, name: &str, mut yes: Arm, mut no: Arm) -> Arm {
+    fn branches<'a>(
+        &self,
+        slot: ScriptInput,
+        name: &str,
+        mut yes: Arm<'a>,
+        mut no: Arm<'a>,
+    ) -> Arm<'a> {
         let Some(selected) = self.accepted.get(name) else {
             // An unrecognized type gives no reason to separate the paths.
             yes.apply(no);
@@ -189,12 +219,16 @@ fn add_alternative(types: &mut Option<ScopeType>, ty: ScopeType) {
     });
 }
 
-fn alternatives(arms: impl IntoIterator<Item = Arm>, parameter: Option<&ParameterBlock>) -> Arm {
+fn alternatives<'a>(
+    arms: impl IntoIterator<Item = Arm<'a>>,
+    parameter: Option<&ParameterBlock>,
+) -> Arm<'a> {
     let mut total = 0;
     let mut inputs = BTreeMap::<ScriptInput, Alternatives>::new();
     let mut joined = Arm::default();
     let mut free_prev = false;
     for arm in arms {
+        joined.sources.extend(arm.sources);
         total += 1;
         if let Some(prev) = arm.prev {
             add_alternative(&mut joined.prev, prev);
@@ -236,22 +270,24 @@ fn alternatives(arms: impl IntoIterator<Item = Arm>, parameter: Option<&Paramete
 
 pub(super) fn solve<'a>(
     domain: &Domain,
-    constraints: &[Constraint],
+    body: &'a Body,
     lookup: impl Fn(&Key) -> Option<&'a Slots>,
 ) -> Requirements {
     let mut result = Requirements::default();
     let mut arms = vec![Arm::default()];
     let mut starts = Vec::new();
     let mut parameters: Vec<&ParameterBlock> = Vec::new();
-    for constraint in constraints {
+    for (index, constraint) in body.constraints.iter().enumerate() {
         let current = arms.last_mut().unwrap();
         match constraint {
             Constraint::PrevOperand(slot, ty)
                 if parameters.last().is_some_and(|p| p.outer == Some(*slot)) =>
             {
+                current.record(*slot, ty, index);
                 current.require_prev(domain.expand(ty));
             }
             Constraint::Require(slot, ty) | Constraint::PrevOperand(slot, ty) => {
+                current.record(*slot, ty, index);
                 current.require(*slot, domain.expand(ty));
             }
             // A speculative region can establish the type of a parameter
@@ -288,6 +324,8 @@ pub(super) fn solve<'a>(
                 if let Some(scopes) = lookup(key) {
                     for (&slot, ty) in scopes {
                         if let SlotOrigin::Open(input) = context.slot(slot).origin {
+                            // A forwarded requirement points to this body’s call.
+                            current.record(input, ty, index);
                             current.require(input, domain.expand(ty));
                         }
                     }
@@ -324,7 +362,14 @@ pub(super) fn solve<'a>(
             }
         }
     }
-    for (input, required) in arms.pop().unwrap().inputs {
+    let root = arms.pop().unwrap();
+    for (slot, ty, index) in root.sources {
+        let uses = result.sources.entry(slot).or_default();
+        if !uses.iter().any(|(previous, _)| previous == ty) {
+            uses.push((ty.clone(), body.sites[&index].clone()));
+        }
+    }
+    for (input, required) in root.inputs {
         if let ScriptInput::Slot(slot) = input {
             result.slots.insert(slot, required);
         }

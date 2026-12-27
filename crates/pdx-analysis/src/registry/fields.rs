@@ -1,10 +1,10 @@
 mod analysis;
 pub use analysis::{
-    ScopeOperand, ScopeSite, known_event_from_count, missing_localization_counts, scope_sites,
-    script_inference_coverage, script_signatures, value_sets, vanilla_scripted_variable_uses,
-    vanilla_target_uses,
+    ScopeOperand, ScopeSite, callable_scripts, known_event_from_count, missing_localization_counts,
+    scope_sites, script_inference_coverage, script_signatures, script_verification_coverage,
+    value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
 };
-pub(crate) use analysis::{diagnostics, mutation_sites, saved_targets};
+pub(crate) use analysis::{diagnostics, mutation_sites, saved_targets, script_argument_checks};
 mod events;
 mod names;
 mod references;
@@ -175,10 +175,12 @@ enum Details {
 struct Checker<'a> {
     scope: crate::scope::Context,
     script: Option<&'a mut scripts::Collector>,
+    script_calls: &'a mut Vec<scripts::Call>,
     calls: Option<&'a mut Vec<events::Call>>,
     caller: Option<&'a str>,
     variables: &'a super::variables::Values,
-    signatures: &'a [&'a crate::ScriptSignatures],
+    signatures: Option<&'a crate::ScriptSignatures>,
+    libraries: &'a scripts::Libraries,
     saves: &'a mut crate::SavedTargets,
     targets: Option<&'a targets::Types>,
     literal_values: std::collections::BTreeSet<usize>,
@@ -204,7 +206,7 @@ type Span = std::ops::Range<usize>;
 // counts for each open block, independent of the thread stack.
 enum Frame<'a> {
     Block(Block<'a>),
-    Alternatives(Alternatives<'a>),
+    Alternatives(Box<Alternatives<'a>>),
     Names(NameCollection<'a>),
 }
 
@@ -255,6 +257,7 @@ struct NameCollection<'a> {
     node: SyntaxNode,
     rules: std::vec::IntoIter<&'a Rule>,
     problem_start: usize,
+    script_call_start: usize,
     setters_from: Option<usize>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
@@ -268,6 +271,7 @@ struct Alternatives<'a> {
     problem_start: usize,
     name_start: usize,
     call_start: usize,
+    script_call_start: usize,
     script_start: usize,
     scope_start: usize,
     site_start: usize,
@@ -281,6 +285,7 @@ struct Alternative {
     problems: Vec<Problem>,
     names: Vec<names::Occurrence>,
     calls: Option<Vec<events::Call>>,
+    script_calls: Vec<scripts::Call>,
     script: Vec<scripts::Observation>,
     scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
@@ -449,7 +454,7 @@ impl<'r> Checker<'r> {
                 .check_form(&entry, forms[0], &forms, occurrence)
                 .map(Frame::Block);
         }
-        Some(Frame::Alternatives(Alternatives {
+        Some(Frame::Alternatives(Box::new(Alternatives {
             entry,
             forms,
             occurrence: occurrence.cloned(),
@@ -457,11 +462,12 @@ impl<'r> Checker<'r> {
             problem_start: self.out.len(),
             name_start: self.names.len(),
             call_start: self.calls.as_ref().map_or(0, |s| s.len()),
+            script_call_start: self.script_calls.len(),
             script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
             best: None,
-        }))
+        })))
     }
 
     fn check_form(
@@ -526,6 +532,7 @@ impl<'r> Checker<'r> {
                 let literal_values = self.literal_values.split_off(&(start + 1));
                 let save_scopes = self.save_scopes.split_off(&(start + 1));
                 let calls = self.calls.as_mut().map(|s| s.split_off(choices.call_start));
+                let script_calls = self.script_calls.split_off(choices.script_call_start);
                 let script = self
                     .script
                     .as_mut()
@@ -553,6 +560,7 @@ impl<'r> Checker<'r> {
                         save_scopes,
                         problems,
                         calls,
+                        script_calls,
                         script,
                         names,
                         scopes,
@@ -575,6 +583,7 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.names.extend(best.names);
+            self.script_calls.extend(best.script_calls);
             self.literal_values.extend(best.literal_values);
             self.save_scopes.extend(best.save_scopes);
             if let Some(script) = &mut self.script {
@@ -715,19 +724,21 @@ impl<'r> Checker<'r> {
         }
         let body = self.scoped_body(rule);
         if let Some(mut block) = self.entry_block(entry, body) {
-            if let Some(script) = &mut self.script
-                && let Some(Expression::Alias {
-                    category, spelling, ..
-                }) = &rule.key
+            if let Some(Expression::Alias {
+                category, spelling, ..
+            }) = &rule.key
             {
-                if category == "trigger" && spelling.eq_ignore_ascii_case("OR") {
+                if category == "trigger"
+                    && spelling.eq_ignore_ascii_case("OR")
+                    && let Some(script) = &mut self.script
+                {
                     block.union = true;
                     script.scope(scripts::Constraint::Or);
                 } else if matches!(category.as_str(), "trigger" | "effect")
                     && (spelling.eq_ignore_ascii_case("switch")
                         || spelling.eq_ignore_ascii_case("inverted_switch"))
                 {
-                    script.switch(&block.node, self.aliases.get("trigger"), &self.scope);
+                    self.check_switch(&block.node);
                 }
             }
             block.outer_scope = Some(outer);
@@ -783,7 +794,7 @@ impl<'r> Checker<'r> {
             self.scope
                 .evaluate_links(&self.rules.scopes, steps, self.targets, |input, link| {
                     if let Some(script) = &mut self.script {
-                        script.restrict(input, &link.input_scopes);
+                        script.restrict(input, &link.input_scopes, span.clone());
                     }
                 });
         for (name, link, found, _) in errors {
@@ -822,8 +833,7 @@ impl<'r> Checker<'r> {
                     script.unknown(&self.scope.this);
                     return None;
                 }
-                self.scope
-                    .push(script.parameter(key, &self.scope.this, or_arm));
+                self.scope.push(script.parameter(key, &self.scope, or_arm));
             }
         }
         if let Some(clause) = clause {
@@ -1022,6 +1032,7 @@ impl<'r> Checker<'r> {
             node: node.clone(),
             rules: rules.into_iter(),
             problem_start: self.out.len(),
+            script_call_start: self.script_calls.len(),
             setters_from: setters_only.then_some(self.names.len()),
             scopes: self.scopes.take(),
             sites: self.sites.take(),
@@ -1033,6 +1044,11 @@ impl<'r> Checker<'r> {
         let check_link = collection.link_scope.is_some() && collection.setters_from.is_none();
         if !check_link {
             self.out.truncate(collection.problem_start);
+            // A computed key can be tried against several speculative bodies.
+            // A region or a scope selector still has a known script category.
+            if collection.link_scope.is_none() && collection.node.kind() != Kind::Region {
+                self.script_calls.truncate(collection.script_call_start);
+            }
         }
         if let Some(start) = &mut collection.setters_from {
             let mut names = self.names.split_off(*start);
@@ -1156,7 +1172,7 @@ impl<'r> Checker<'r> {
                     block.children.next();
                     let name = plain::text(&child);
                     if self.script.is_some() {
-                        self.script_operator(block, &name, &operator, &value);
+                        self.script_operator(block, &child, &operator, &value);
                     }
                     for field in &mut block.fields {
                         if field
@@ -1301,6 +1317,9 @@ impl<'r> Checker<'r> {
                 };
                 if let Some(script) = &mut self.script {
                     script.call(kind, &name, &entry, &self.scope);
+                }
+                if self.known(kind, None, &name) {
+                    self.record_script_call(kind, &name, &entry, span);
                 }
                 if self.complete {
                     self.scripted_call(kind, category, &name, key.syntax());

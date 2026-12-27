@@ -73,13 +73,20 @@ counts missing vanilla keys for all three options by kind.
 ### Scripted triggers and effects
 
 The checker infers a script signature from each native body, including
-definitions with a registry marker in `src/mod.pdx`. For example,
-`give_technology = { tech = $TECH$ message = no }` requires a country in
-`THIS` and a technology ID in `TECH`. A default makes that use optional.
+definitions with a registry marker in `src/mod.pdx`. For example, this
+effect requires a country in `THIS` and a technology ID in `TECH`.
+
+```pdx
+probe_grant_tech = { give_technology = { tech = $TECH$ message = no } }
+```
+
+A default makes a parameter optional at that use.
 Inside `[[ENERGY] ... ]`, a use of `$AMOUNT$` requires `AMOUNT` when
-`ENERGY` is present. If `$ENERGY$` appears only inside that region, the
-caller can omit it. When two uses can occur together and require incompatible
-types, both get a `parameter-conflict` error even if the script has no callers.
+the caller supplies `ENERGY` with a value other than `no`. Omitting it or
+setting it to `no` selects `[[!ENERGY] ... ]`. If `$ENERGY$` appears only
+inside its positive region, the caller can omit it. When two uses can occur
+together and require incompatible types, both get a `parameter-conflict`
+error even if the script has no callers.
 
 The analysis follows calls to local and library definitions until their
 requirements stop changing. It tracks `THIS`, `ROOT`, `FROM` and `PREV`
@@ -92,7 +99,21 @@ The checker combines alternatives in `OR` and follows the selector of a
 `switch` or `inverted_switch`. When a branch limit contains only a literal
 `is_scope_type` test, the checker infers the two paths separately. For
 example, a megastructure branch with a starbase fallback permits either
-type in `THIS`. Call checking against these signatures is still pending.
+type in `THIS`.
+
+At each call the checker tests every known slot independently. A mismatch
+points to the call and the use that set the requirement. A library call
+names the source of the signature. Unknown slots leave the other checks
+active. For example, `probe_grant_tech = yes` and `probe_grant_tech = {}`
+both omit the required `TECH` argument in the example above. Calls with
+no required arguments accept `yes` and `no`.
+
+The checker reports missing, unknown, duplicate and mistyped arguments.
+It suggests a near spelling and links a duplicate to the first occurrence.
+It checks reference kinds when the project has complete reference data.
+A relative scope argument such as `prev` is evaluated where the body
+uses it, including through forwarded arguments. The checker defers IDs
+built from fragments and the contents of script-valued arguments.
 
 ## Select a rule revision
 
@@ -202,7 +223,10 @@ The two `Script inference` lines report counts and percentages for the
 inferred `THIS` of local trigger and effect declarations. A narrowed scope
 has a known set of permitted types. An unrestricted scope permits every
 type. An unknown scope means the requirements could not be determined.
-These figures measure inference independently of call-site coverage.
+The separate `Script verification` lines count local definitions reached by
+at least one call with a known `THIS`. Each definition counts once. The
+contradiction count includes calls to local and library definitions. A call
+that violates several scope requirements counts as one contradiction.
 
 ### Seeded reference and scope mutations
 
@@ -258,6 +282,13 @@ that accepts the current scope and returns a type outside the required
 scope or group. The edit must add exactly one `scope-mismatch` at the value.
 When `THIS` is unknown, only links that accept every input qualify.
 The runner skips unknown results, unrestricted targets and ambiguous forms.
+
+The `scripted-scope` family changes a scripted trigger and a scripted effect
+call in each input to a different definition of the same kind. The new
+signature must reject every known type of `THIS` without changing argument
+requirements or restricting another slot. The edit must add exactly one
+`scope-mismatch` at the call. The sample excludes relative scope arguments
+whose meaning could change in the new body.
 
 The first edit per family and input must also
 give the same diagnostics in a fresh engine. The report lists each result,

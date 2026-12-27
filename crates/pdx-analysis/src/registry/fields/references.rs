@@ -100,29 +100,46 @@ enum Expected {
     Localization,
 }
 
+pub(super) fn known(
+    indexes: &[&Index],
+    libraries: &super::scripts::Libraries,
+    kind: &str,
+    subtype: Option<&str>,
+    id: &str,
+) -> bool {
+    indexes.iter().any(|index| {
+        index
+            .get(kind)
+            .and_then(|ids| ids.get(id))
+            .is_some_and(|types| matches_subtype(types, subtype))
+    }) || (super::scripts::is_script(kind) && libraries.get(kind, id).is_some())
+}
+
+pub(super) fn checks_kind(rules: &pdx_rules::Rules, name: &str) -> bool {
+    if name == "modifier" {
+        return false;
+    }
+    rules.kinds.get(name).is_some_and(|kind| {
+        !kind.paths.iter().any(|path| {
+            matches!(
+                path.split('/').next(),
+                Some("interface" | "gfx" | "sound" | "music" | "fonts")
+            )
+        })
+    })
+}
+
 impl Checker<'_> {
     pub(super) fn reference_key(&self, expr: &Expression) -> bool {
         match expr {
             Expression::Value(_) | Expression::ValueSet(_) => true,
-            Expression::Kind { name, .. } => self.checks_kind(name),
+            Expression::Kind { name, .. } => {
+                !super::scripts::is_script(name) && checks_kind(self.rules, name)
+            }
             Expression::Enum(name) => self.enums.contains_key(name.as_str()),
             Expression::Template { reference, .. } => self.reference_key(reference),
             _ => false,
         }
-    }
-
-    fn checks_kind(&self, name: &str) -> bool {
-        if matches!(name, "modifier" | "scripted_trigger" | "scripted_effect") {
-            return false;
-        }
-        self.rules.kinds.get(name).is_some_and(|kind| {
-            !kind.paths.iter().any(|path| {
-                matches!(
-                    path.split('/').next(),
-                    Some("interface" | "gfx" | "sound" | "music" | "fonts")
-                )
-            })
-        })
     }
 
     pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
@@ -207,12 +224,7 @@ impl Checker<'_> {
     }
 
     pub(super) fn known(&self, name: &str, subtype: Option<&str>, id: &str) -> bool {
-        self.indexes.iter().any(|index| {
-            index
-                .get(name)
-                .and_then(|ids| ids.get(id))
-                .is_some_and(|types| matches_subtype(types, subtype))
-        })
+        known(self.indexes, self.libraries, name, subtype, id)
     }
 
     pub(super) fn bare_value(&mut self, rules: &[&Rule], node: &SyntaxNode) {

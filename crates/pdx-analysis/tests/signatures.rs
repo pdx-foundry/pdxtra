@@ -1,6 +1,6 @@
 use pdx_analysis::{
-    Code, Database, File, ParameterType, Project, Required, ScriptParameter, Setter, Severity,
-    diagnostics, facts,
+    Argument, Code, Database, File, ParameterType, Project, Required, ScriptParameter, Setter,
+    Severity, diagnostics, facts,
     scope::{ScopeSlot::*, ScopeType},
     script_signatures,
 };
@@ -103,7 +103,18 @@ fn requirements_follow_cycles_and_bind_to_the_call_context() {
     assert_eq!(effects["relink"].scope(Root), &ScopeType::single("country"));
     assert_eq!(effects["relink"].scope(This), &ScopeType::single("fleet"));
     assert_eq!(effects["loop_a"], effects["loop_b"]);
-    assert!(diagnostics(&db, p).is_empty());
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.code, Code::MissingArgument);
+        assert_eq!(
+            error.arguments,
+            [
+                Argument::Id("first".into()),
+                Argument::FieldName("TECH".into())
+            ]
+        );
+    }
 }
 
 #[test]
@@ -235,7 +246,7 @@ fn script_names_can_be_shared_and_numeric_fields_can_read_variables() {
 }
 
 #[test]
-fn calls_use_library_signatures_without_exporting_or_checking_them() {
+fn calls_check_library_signatures_without_exporting_their_definitions() {
     let db = Database::default();
     let game = facts(
         &db,
@@ -272,8 +283,18 @@ fn calls_use_library_signatures_without_exporting_or_checking_them() {
             ParameterType::Id("technology".into())
         );
     }
-    // The nested call is in a colony and supplies no TECH. Calls aren't checked here.
-    assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(errors[1].code, Code::MissingArgument);
+    for error in errors {
+        assert_eq!(error.location.range.start, source.rfind("give").unwrap());
+        assert!(error.related.is_empty());
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::Library("vanilla".into()))
+        );
+    }
 }
 
 #[test]
@@ -712,7 +733,7 @@ fn a_typed_scope_operand_restricts_its_slot_and_labels_scope_conflicts() {
     let db = Database::default();
     let source = r#"
         probe = { is_in_sensor_range = from }
-        bad = { root = { is_ship = $VALUE$ } has_sensor_link_from = $VALUE$ }
+        bad = { is_ship = $VALUE$ has_sensor_link_from = $VALUE$ }
     "#;
     let p = project(&db, &[(TRIGGERS, source)]);
     let probe = &script_signatures(&db, p)["scripted_trigger"]["probe"];
@@ -807,7 +828,8 @@ fn mutually_exclusive_regions_accept_different_parameter_types() {
             [[TECH] has_technology = $ID$ ]
             [[!TECH] has_active_building = $ID$ ]
         }
-        wrapper = { choose = { ID = $FORWARDED$ } }
+        wrapper = { choose = { TECH = $CHOICE$ ID = $FORWARDED$ } }
+        without_choice = { choose = { ID = $FORWARDED$ } }
     "#;
     let p = project(&db, &[(TRIGGERS, source)]);
     assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
@@ -822,6 +844,10 @@ fn mutually_exclusive_regions_accept_different_parameter_types() {
     );
     assert_eq!(triggers["choose"].parameters["ID"].ty, either);
     assert_eq!(triggers["wrapper"].parameters["FORWARDED"].ty, either);
+    assert_eq!(
+        triggers["without_choice"].parameters["FORWARDED"].ty,
+        ParameterType::Id("building".into())
+    );
 }
 
 #[test]

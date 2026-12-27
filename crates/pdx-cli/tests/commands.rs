@@ -450,3 +450,59 @@ fn conflicting_parameter_uses_point_to_each_other_without_a_call_or_library() {
         assert_eq!(d["related"][0]["range"], errors[1 - i]["range"]);
     }
 }
+
+#[test]
+fn script_call_errors_show_the_argument_and_related_use() {
+    let source = r#"
+        probe: scripted_trigger = { is_ai = $ENABLED$ }
+        country_event: event = {
+            id = probe.1 hide_window = yes is_triggered_only = yes
+            trigger = {
+                probe = yes
+                probe = { ENABLED = yes ENABELD = no }
+                probe = { ENABLED = invalid }
+                probe = { ENABLED = no ENABLED = yes }
+                capital_scope = { probe = { ENABLED = yes } }
+            }
+        }
+    "#;
+    let project = fixture(source);
+    let errors = run(project.path(), &["build"], 1);
+    assert!(!project.path().join("out").exists());
+    let messages: Vec<_> = errors
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| (e["code"].as_str().unwrap(), e["message"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            ("missing-argument", "Missing argument 'ENABLED' for probe."),
+            (
+                "unknown-argument",
+                "Unknown argument 'ENABELD' for probe. Did you mean 'ENABLED'?"
+            ),
+            (
+                "invalid-argument",
+                "Argument 'ENABLED' for probe requires bool."
+            ),
+            (
+                "duplicate-argument",
+                "Argument 'ENABLED' occurs more than once in probe."
+            ),
+            (
+                "scope-mismatch",
+                "probe requires country in THIS, found colony."
+            ),
+        ]
+    );
+    assert_eq!(
+        errors[3]["related"][0]["range"]["start"],
+        source.find("ENABLED = no").unwrap()
+    );
+    assert_eq!(
+        errors[4]["related"][0]["range"]["start"],
+        source.find("is_ai").unwrap()
+    );
+}

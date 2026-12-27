@@ -74,27 +74,13 @@ impl Checker<'_> {
     }
 
     fn scope_argument(&self, kind: &str, id: &str, name: &str, value: &SyntaxNode) -> bool {
-        let mut found = false;
-        for (i, (index, signatures)) in self.indexes.iter().zip(self.signatures).enumerate() {
-            if !index.get(kind).is_some_and(|ids| ids.contains_key(id)) {
-                continue;
-            }
-            let Some(parameter) = signatures
-                .get(kind)
-                .and_then(|s| s.get(id))
-                .and_then(|s| s.parameters.get(name))
-            else {
-                return false;
-            };
-            if !reads_scope(&parameter.ty, value) {
-                return false;
-            }
-            if i == 0 {
-                return true;
-            }
-            found = true;
-        }
-        found
+        let signature = self
+            .signatures
+            .and_then(|s| s.get(kind)?.get(id))
+            .or_else(|| self.libraries.get(kind, id).map(|entry| &entry.signature));
+        signature
+            .and_then(|s| s.parameters.get(name))
+            .is_some_and(|p| reads_scope(&p.ty, value))
     }
 
     fn read_node(&mut self, node: &SyntaxNode) {

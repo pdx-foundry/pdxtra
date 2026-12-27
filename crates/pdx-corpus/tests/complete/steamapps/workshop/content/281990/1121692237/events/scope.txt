@@ -2,6 +2,6 @@ country_event = {
     id = probe.2
     is_triggered_only = yes
     hide_window = yes
-    trigger = { is_ai = no is_same_species = root }
-    immediate = { hidden_effect = { } }
+    trigger = { is_ai = no is_same_species = root probe_country_check = yes }
+    immediate = { hidden_effect = { probe_country_action = yes } }
 }

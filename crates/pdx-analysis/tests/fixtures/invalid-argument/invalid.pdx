@@ -1,0 +1,8 @@
+country_event: event = {
+    id = probe.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        capital_scope = { probe_grant_tech = { TECH = building_capital } }
+    }
+}

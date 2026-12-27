@@ -193,6 +193,7 @@ fn containing<'a, T>(edits: &'a [Edit<T>], span: &Range<usize>) -> Option<(&'a T
 struct TemplateMap {
     path: std::path::PathBuf,
     edits: Box<[Edit<Option<ArgumentSource>>]>,
+    deferred: Box<[usize]>,
 }
 
 impl TemplateMap {
@@ -248,6 +249,13 @@ impl SourceMap {
         template.argument(range)
     }
 
+    // A variable or math argument embedded in a word keeps the placeholder
+    // spelling. The enclosing script does not declare that parameter.
+    pub(super) fn deferred_argument(&self, span: Range<usize>) -> bool {
+        let (template, range) = self.trace(span, |_, _| {});
+        template.deferred.binary_search(&range.start).is_ok()
+    }
+
     /// Map an expanded byte range to its source and outermost-first calls.
     pub(super) fn origin(&self, span: Range<usize>) -> Origin {
         let mut expansion = Vec::new();
@@ -271,9 +279,15 @@ pub(super) struct Expanded {
 struct Substituted {
     text: String,
     edits: Vec<Edit<Option<ArgumentSource>>>,
+    deferred: Vec<usize>,
 }
 
 impl Substituted {
+    fn defer(&mut self, at: usize) {
+        self.deferred
+            .push(self.text.len() + at - cursor(&self.edits));
+    }
+
     fn replace(
         &mut self,
         source: &str,
@@ -381,6 +395,7 @@ fn substitute(source: &str, args: &Arguments) -> Substituted {
             let inside_math =
                 math_depth > 0 || (quoted && ends_inside_math(&source[quote..cursor]));
             let Some((text, origin)) = value.value(inside_math, whole_word) else {
+                result.defer(cursor);
                 cursor += end + 2;
                 continue;
             };
@@ -541,6 +556,7 @@ impl Frame<'_> {
             template: TemplateMap {
                 path: path.into(),
                 edits: script.edits.into_boxed_slice(),
+                deferred: script.deferred.into_boxed_slice(),
             },
             start,
             calls: vec![],
@@ -628,6 +644,7 @@ impl<'a> Expander<'a> {
             template: TemplateMap {
                 path: path.into(),
                 edits: Box::default(),
+                deferred: Box::default(),
             },
             start: 0,
             calls: vec![],

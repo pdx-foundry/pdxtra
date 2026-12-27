@@ -107,6 +107,10 @@ impl Report {
 
 fn message(d: &Diagnostic) -> String {
     use Code::*;
+    let (arguments, source) = match d.arguments.as_slice() {
+        [args @ .., Argument::Library(name)] => (args, format!(" from {name}")),
+        args => (args, String::new()),
+    };
     match d.code {
         LocalizationConflict => {
             "Different translations for the same key, language and layer.".into()
@@ -148,6 +152,25 @@ fn message(d: &Diagnostic) -> String {
             ),
             _ => "Incompatible types for a script parameter.".into(),
         },
+        MissingArgument | UnknownArgument | DuplicateArgument | InvalidArgument => {
+            let [Argument::Id(id), Argument::FieldName(name), details @ ..] = arguments else {
+                return "Invalid script call.".into();
+            };
+            match (d.code, details) {
+                (MissingArgument, _) => format!("Missing argument '{name}' for {id}{source}."),
+                (DuplicateArgument, _) => {
+                    format!("Argument '{name}' occurs more than once in {id}{source}.")
+                }
+                (UnknownArgument, [Argument::SuggestedId(near)]) => {
+                    format!("Unknown argument '{name}' for {id}{source}. Did you mean '{near}'?")
+                }
+                (UnknownArgument, _) => format!("Unknown argument '{name}' for {id}{source}."),
+                (_, [Argument::ExpectedKind(ty), ..]) => {
+                    format!("Argument '{name}' for {id}{source} requires {ty}.")
+                }
+                _ => format!("Invalid argument '{name}' for {id}{source}."),
+            }
+        }
         InvalidOperator => "Expected '='.".into(),
         InvalidValue => {
             let forms = d
@@ -160,7 +183,13 @@ fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
-        ScopeMismatch => match &d.arguments[..] {
+        ScopeMismatch => match arguments {
+            [
+                Argument::FieldName(name),
+                Argument::ScopeSlot(slot),
+                Argument::ExpectedForm(expected),
+                Argument::ScopeType(found),
+            ] => format!("{name}{source} requires {expected} in {slot}, found {found}."),
             [
                 Argument::Id(id),
                 Argument::ExpectedKind(expected),

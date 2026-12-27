@@ -43,7 +43,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert_eq!(stdout.matches("Time parsing ").count(), 5);
     assert_eq!(stdout.matches("Files matched ").count(), 5);
     assert!(stdout.contains(
-        "Files matched 6 | unmatched 1\nDefinitions event 1\nDefinitions policy 1\nDefinitions technology 2\n"
+        "Files matched 8 | unmatched 1\nDefinitions event 1\nDefinitions policy 1\nDefinitions scripted_effect 2\nDefinitions scripted_trigger 2\nDefinitions technology 2\n"
     ));
     assert_eq!(stdout.matches("Subtype technology.start 1\n").count(), 1);
     assert_eq!(
@@ -56,7 +56,15 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         let line = format!(
             "Script inference {kind} THIS | narrowed 0/0 (0.0%) | unrestricted 0/0 (0.0%) | unknown 0/0 (0.0%)\n"
         );
-        assert_eq!(stdout.matches(&line).count(), 5);
+        assert_eq!(stdout.matches(&line).count(), 4);
+        assert!(stdout.contains(&format!(
+            "Script inference {kind} THIS | narrowed 2/2 (100.0%)"
+        )));
+        let verification = format!(
+            "Script verification {kind} | called from known THIS 0/0 (0.0%) | contradicting calls 0\n"
+        );
+        assert_eq!(stdout.matches(&verification).count(), 4);
+        assert!(stdout.contains(&format!("Script verification {kind} | called from known THIS 1/2 (50.0%) | contradicting calls 0\n")));
     }
     assert_eq!(
         stdout
@@ -74,6 +82,7 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
                 "Scripted variable ",
                 "Event target reads ",
                 "Script inference ",
+                "Script verification ",
                 "Inline ",
                 "Localization ",
                 "Missing localization ",
@@ -282,7 +291,24 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     assert_eq!(stdout.matches(" scope trigger is_ai -> ").count(), 5);
     assert_eq!(stdout.matches(" scope effect hidden_effect -> ").count(), 5);
     assert_eq!(stdout.matches(" scope-value value root -> ").count(), 5);
-    assert_eq!(stdout.matches(" | known THIS ").count(), 10);
+    assert_eq!(
+        stdout
+            .matches(
+                " scripted-scope scripted_trigger probe_country_check -> probe_ship_check | pass"
+            )
+            .count(),
+        5
+    );
+    assert_eq!(
+        stdout
+            .matches(
+                " scripted-scope scripted_effect probe_country_action -> probe_ship_action | pass"
+            )
+            .count(),
+        5
+    );
+    assert_eq!(stdout.matches("Scripted scope mutations ").count(), 5);
+    assert_eq!(stdout.matches(" | known THIS ").count(), 20);
     assert_eq!(stdout.matches(" | known result ").count(), 5);
     assert_eq!(stdout.matches("Scope mutations ").count(), 5);
     assert_eq!(stdout.matches(" | seed 42 | ").count(), 5);

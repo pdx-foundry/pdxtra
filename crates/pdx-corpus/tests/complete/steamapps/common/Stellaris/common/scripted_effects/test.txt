@@ -1,0 +1,2 @@
+probe_country_action = { set_country_flag = probe }
+probe_ship_action = { set_ship_flag = probe }
