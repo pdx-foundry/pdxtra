@@ -1,0 +1,1 @@
+probe_grant_tech = { give_technology = { tech = $TECH$ message = no } }

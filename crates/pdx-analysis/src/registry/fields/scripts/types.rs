@@ -31,9 +31,8 @@ pub(super) fn alternatives<'a>(
             E::Float(_) | E::ValueField(_) => Type::Float,
             E::Bool => Type::Bool,
             E::Scalar => Type::String,
-            E::Localisation | E::LocalisationSynced | E::LocalisationTemplate(_) => {
-                Type::LocalizationKey
-            }
+            E::Localisation | E::LocalisationSynced => Type::LocalizationKey,
+            E::LocalisationTemplate(pattern) => Type::LocalizationTemplate(pattern.clone()),
             E::LocalisationInline => Type::Text,
             E::Kind { name, subtype } => Type::Id(
                 subtype
@@ -115,7 +114,12 @@ pub(super) fn common(domain: &scopes::Domain, a: &Type, b: &Type) -> Option<Type
         (Name(x), Name(y)) => Some(Name(x.union(y).cloned().collect())),
         (Name(_), Id(id)) | (Id(id), Name(_)) => Some(Id(id.clone())),
         (Float, Int) | (Int, Float) => Some(Int),
-        (Text, LocalizationKey) | (LocalizationKey, Text) => Some(LocalizationKey),
+        (Text, key @ (LocalizationKey | LocalizationTemplate(_)))
+        | (key @ (LocalizationKey | LocalizationTemplate(_)), Text) => Some(key.clone()),
+        // Each use still checks its own rule pattern.
+        (LocalizationKey | LocalizationTemplate(_), LocalizationKey | LocalizationTemplate(_)) => {
+            Some(LocalizationKey)
+        }
         (Id(x), Id(y)) if x.split_once('.').is_some_and(|(base, _)| base == y) => Some(a.clone()),
         (Id(x), Id(y)) if y.split_once('.').is_some_and(|(base, _)| base == x) => Some(b.clone()),
         (Scope(x), Scope(y)) => match domain.intersect(x, y) {
@@ -140,7 +144,7 @@ pub(super) fn describe(ty: &Type) -> String {
         Type::Token => "token".into(),
         Type::String => "string".into(),
         Type::Text => "text".into(),
-        Type::LocalizationKey => "localization_key".into(),
+        Type::LocalizationKey | Type::LocalizationTemplate(_) => "localization_key".into(),
         Type::Int => "int".into(),
         Type::Float => "float".into(),
         Type::Bool => "bool".into(),

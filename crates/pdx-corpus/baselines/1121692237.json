@@ -2592,6 +2592,27 @@
     },
     {
       "path": "common/decisions/giga_decisions.txt",
+      "line": 655,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_remove_planet"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_decisions.txt",
       "line": 819,
       "code": "scope-mismatch",
       "arguments": [
@@ -2652,6 +2673,27 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/decisions/giga_decisions.txt",
+      "line": 1343,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_remove_planet"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/decisions/giga_elysium_ai_helpers.txt",
@@ -2909,6 +2951,132 @@
       "link": "https://linear.app/yeager-j/issue/PDX-120"
     },
     {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 443,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 616,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 666,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 726,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 767,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_ai_helpers.txt",
+      "line": 808,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
       "path": "common/decisions/giga_frameworld_defensive_stations.txt",
       "line": 28,
       "code": "unknown-reference",
@@ -3000,6 +3168,216 @@
     },
     {
       "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 72,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 200,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 292,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 364,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 425,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 486,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 546,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 607,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 668,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 737,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
       "line": 876,
       "code": "unknown-reference",
       "arguments": [
@@ -3042,6 +3420,48 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 1009,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 1201,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/decisions/giga_frameworld_expansion.txt",
@@ -3117,6 +3537,48 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_expansion.txt",
+      "line": 1422,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/decisions/giga_frameworld_upgrades.txt",
+      "line": 882,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "init_giga_maginot"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/decisions/giga_maginot_decisions.txt",
@@ -5292,6 +5754,27 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/inline_scripts/megastructures/frameworld/outpost_construction.txt",
+      "line": 66,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_frameworld_outpost_pops_and_message"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "archaeological site, army, carrier, colony, deposit, pop job, leader, megastructure, pop group, starbase"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/inline_scripts/megastructures/generic_parts/giga_mega_bulk_matter_calculations.txt",
@@ -9957,6 +10440,27 @@
     },
     {
       "path": "common/megastructures/zz_a_frameworld_substructures.txt",
+      "line": 544,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/megastructures/zz_a_frameworld_substructures.txt",
       "line": 548,
       "code": "scope-mismatch",
       "arguments": [
@@ -9968,6 +10472,48 @@
         },
         {
           "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/megastructures/zz_a_frameworld_substructures.txt",
+      "line": 680,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_frameworld_update_entity_with_fallback"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/megastructures/zz_a_frameworld_substructures.txt",
+      "line": 681,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit_check_ai"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
         }
       ],
       "class": "unresolved",
@@ -10125,6 +10671,27 @@
       ],
       "class": "other-mod",
       "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_planetary_drive_yard.txt",
+      "line": 545,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_drive_yard_calculate_max_ship_count"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "carrier, colony"
+        },
+        {
+          "scope-type": "system"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/zz_e_psychic_beacon.txt",
@@ -10612,6 +11179,51 @@
         },
         {
           "expected-kind": "localization_key"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_p_blokkat_star_fix.txt",
+      "line": 163,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_p_blokkat_star_fix.txt",
+      "line": 164,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_p_blokkat_star_fix.txt",
+      "line": 165,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
         }
       ],
       "class": "input-defect",
@@ -14536,6 +15148,141 @@
       "link": null
     },
     {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2002,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2005,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2008,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2030,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "ehof_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2033,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "ehof_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2036,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "ehof_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2058,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2061,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/ehof_mega.txt",
+      "line": 2064,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/scripted_effects/ehof_origin_name_effect.txt",
       "line": 10,
       "code": "unknown-reference",
@@ -16817,6 +17564,36 @@
     },
     {
       "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 189,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
+      "line": 190,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_fe_megas_scripted_effects.txt",
       "line": 397,
       "code": "unknown-reference",
       "arguments": [
@@ -17195,6 +17972,30 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
+      "line": 2465,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "relic_world_deposits"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/scripted_effects/giga_flavor_scripted_effects.txt",
@@ -41171,6 +41972,21 @@
     },
     {
       "path": "events/giga_001_mega_events.txt",
+      "line": 1182,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_001_mega_events.txt",
       "line": 1186,
       "code": "unknown-reference",
       "arguments": [
@@ -41531,6 +42347,102 @@
     },
     {
       "path": "events/giga_003_dialog.txt",
+      "line": 2004,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "ship"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
+      "line": 2008,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "ship"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
+      "line": 2037,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "ship"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
+      "line": 2041,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "ship"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_003_dialog.txt",
       "line": 4049,
       "code": "unknown-reference",
       "arguments": [
@@ -41579,6 +42491,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1098,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1101,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -41657,6 +42605,168 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 1855,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1858,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1861,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1864,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1867,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1870,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1873,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1888,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1906,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 1920,
       "code": "unknown-reference",
       "arguments": [
@@ -41669,6 +42779,150 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1929,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1932,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1935,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1938,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1941,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1944,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1947,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 1961,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_create_singular_fe_celestials"
+        },
+        {
+          "field-name": "LOCATION"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
@@ -42035,6 +43289,69 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 3729,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "add_district_if_possible_effect"
+        },
+        {
+          "field-name": "district"
+        },
+        {
+          "expected-kind": "district"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3782,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "add_district_if_possible_effect"
+        },
+        {
+          "field-name": "district"
+        },
+        {
+          "expected-kind": "district"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
+      "line": 3831,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "add_district_if_possible_effect"
+        },
+        {
+          "field-name": "district"
+        },
+        {
+          "expected-kind": "district"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 3925,
       "code": "unknown-reference",
       "arguments": [
@@ -42209,6 +43526,75 @@
     },
     {
       "path": "events/giga_010_pouchkinn.txt",
+      "line": 123,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_remove_planet"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_010_pouchkinn.txt",
+      "line": 300,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "carrier"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_010_pouchkinn.txt",
+      "line": 306,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "carrier"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_010_pouchkinn.txt",
       "line": 406,
       "code": "unknown-reference",
       "arguments": [
@@ -42322,6 +43708,36 @@
         },
         {
           "expected-kind": "localization_key"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 1176,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 1185,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
         }
       ],
       "class": "input-defect",
@@ -42538,6 +43954,27 @@
         },
         {
           "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 13956,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "rename_colony_katzen"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
         },
         {
           "scope-type": "carrier"
@@ -43019,6 +44456,48 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 1435,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_remove_planet"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_021_blokkat_player_can_see.txt",
+      "line": 1478,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_remove_planet"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "events/giga_021_blokkat_player_can_see.txt",
@@ -43793,6 +45272,21 @@
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
+      "line": 1663,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
       "line": 1684,
       "code": "unknown-reference",
       "arguments": [
@@ -43805,6 +45299,27 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/giga_034_eawaf_events.txt",
+      "line": 3189,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_eawaf_convert_thrall_army"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "army, country, leader, pop group, ship, species"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "events/giga_034_eawaf_events.txt",
@@ -44630,6 +46145,156 @@
     },
     {
       "path": "events/giga_105_ehof.txt",
+      "line": 1627,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1633,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1672,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1678,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1713,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1719,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_galactic_core_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1758,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1764,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1874,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 1880,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
       "line": 2288,
       "code": "unknown-reference",
       "arguments": [
@@ -44638,6 +46303,21 @@
         },
         {
           "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_105_ehof.txt",
+      "line": 4824,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "giga_generate_hyperlane"
+        },
+        {
+          "field-name": "TRIGGER"
         }
       ],
       "class": "input-defect",
@@ -44857,6 +46537,51 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
+      "path": "events/giga_205_origins_planetary_computer.txt",
+      "line": 16,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "giga_planetary_computer"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_205_origins_planetary_computer.txt",
+      "line": 97,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_galvanic_empire"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        },
+        {
+          "library": "vanilla"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "events/giga_207_origins_elysium.txt",
       "line": 23,
       "code": "scope-mismatch",
@@ -44899,6 +46624,45 @@
       "arguments": [
         {
           "field-name": "trigger_megastructure_icon"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_210_origins_frameworld.txt",
+      "line": 829,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "giga_frameworld_create_outpost"
+        },
+        {
+          "field-name": "planet"
+        },
+        {
+          "expected-kind": "scope<planet>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/giga_210_origins_frameworld.txt",
+      "line": 1959,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "frameworld_conduct_audit"
+        },
+        {
+          "scope-slot": "THIS"
         },
         {
           "expected-form": "planet"

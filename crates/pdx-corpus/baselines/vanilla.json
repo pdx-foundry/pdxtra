@@ -697,6 +697,174 @@
       "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 282,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 328,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 375,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 402,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 429,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 456,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 483,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/buildings/10_deposit_buildings.txt",
+      "line": 508,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_livestock"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "agreement, archaeological site, army, carrier, country, debris, deposit, first contact, fleet, system, leader, megastructure, pop faction, pop group, sector, situation, spy network, starbase"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
       "path": "common/buildings/13_fallen_empire_buildings.txt",
       "line": 551,
       "code": "unknown-reference",
@@ -6640,6 +6808,27 @@
       "link": null
     },
     {
+      "path": "common/missions/missions/03_enclave_contracts.txt",
+      "line": 52,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "contract_system_is_own_waystation"
+        },
+        {
+          "scope-slot": "FROMFROM"
+        },
+        {
+          "expected-form": "system"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
       "path": "common/name_lists/MACHINE3.txt",
       "line": 118,
       "code": "unknown-reference",
@@ -11739,6 +11928,27 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-117"
+    },
+    {
+      "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
+      "line": 2638,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "reckoning_consume_world"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "carrier"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "common/scripted_effects/shroud_shadows_scripted_effects.txt",
@@ -22301,42 +22511,6 @@
       "link": null
     },
     {
-      "path": "common/specimens/specimens.txt",
-      "line": 4142,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "has_country_flag"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "pop_group"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-134"
-    },
-    {
-      "path": "common/specimens/specimens.txt",
-      "line": 4147,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "has_country_flag"
-        },
-        {
-          "expected-form": "country"
-        },
-        {
-          "scope-type": "pop_group"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-134"
-    },
-    {
       "path": "common/starbase_buildings/00_starbase_buildings.txt",
       "line": 1597,
       "code": "unknown-reference",
@@ -23121,6 +23295,27 @@
     },
     {
       "path": "common/traits/19_forceofwill_leader_traits.txt",
+      "line": 567,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/traits/19_forceofwill_leader_traits.txt",
       "line": 583,
       "code": "scope-mismatch",
       "arguments": [
@@ -23129,6 +23324,27 @@
         },
         {
           "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/traits/19_forceofwill_leader_traits.txt",
+      "line": 584,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
         },
         {
           "scope-type": "colony"
@@ -23175,6 +23391,27 @@
     },
     {
       "path": "common/traits/19_forceofwill_leader_traits.txt",
+      "line": 624,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
+        },
+        {
+          "scope-type": "sector"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/traits/19_forceofwill_leader_traits.txt",
       "line": 640,
       "code": "scope-mismatch",
       "arguments": [
@@ -23183,6 +23420,27 @@
         },
         {
           "expected-form": "country"
+        },
+        {
+          "scope-type": "sector"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "common/traits/19_forceofwill_leader_traits.txt",
+      "line": 641,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_gestalt"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country, dlc recommendation, ideology, leader, pop faction, pop group"
         },
         {
           "scope-type": "sector"
@@ -25089,6 +25347,48 @@
     },
     {
       "path": "events/crisis_events_2.txt",
+      "line": 2677,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "create_unbidden_fleet"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "ambient object, archaeological site, astral rift, bypass, carrier, colony, debris, fleet, system, megastructure, situation, starbase"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
+      "line": 2682,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "create_unbidden_fleet"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "ambient object, archaeological site, astral rift, bypass, carrier, colony, debris, fleet, system, megastructure, situation, starbase"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/crisis_events_2.txt",
       "line": 4180,
       "code": "scope-mismatch",
       "arguments": [
@@ -26745,6 +27045,27 @@
     },
     {
       "path": "events/first_contact_events.txt",
+      "line": 8174,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "first_contact_grant_random_tech_option"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "first contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/first_contact_events.txt",
       "line": 8329,
       "code": "scope-mismatch",
       "arguments": [
@@ -26760,6 +27081,69 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/first_contact_events.txt",
+      "line": 8352,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "first_contact_grant_random_tech_option"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "first contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/first_contact_events.txt",
+      "line": 8362,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "first_contact_grant_random_tech_option"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "first contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "events/first_contact_events.txt",
+      "line": 8369,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "first_contact_grant_random_tech_option"
+        },
+        {
+          "scope-slot": "ROOT"
+        },
+        {
+          "expected-form": "first contact"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
       "path": "events/focus_events_1.txt",
@@ -26799,6 +27183,174 @@
     },
     {
       "path": "events/forceofwill_events.txt",
+      "line": 630,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 631,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 632,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 633,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 634,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 635,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 636,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 637,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "check_colony_ethic_shift_message"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/forceofwill_events.txt",
       "line": 1237,
       "code": "unknown-reference",
       "arguments": [
@@ -26826,6 +27378,42 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 6793,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "move_galactic_halls"
+        },
+        {
+          "field-name": "IS_FROM_RELOCATE"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/forceofwill_events.txt",
+      "line": 8246,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "interrupt_suppress_ideology"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "colony, ship"
+        },
+        {
+          "scope-type": "planet"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "events/forceofwill_events.txt",
@@ -27033,42 +27621,6 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
-    },
-    {
-      "path": "events/grand_archive_events.txt",
-      "line": 7256,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "can_be_reanimated"
-        },
-        {
-          "expected-form": "ship, design, ship_growth_stage"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-134"
-    },
-    {
-      "path": "events/grand_archive_events.txt",
-      "line": 7285,
-      "code": "scope-mismatch",
-      "arguments": [
-        {
-          "field-name": "can_be_reanimated"
-        },
-        {
-          "expected-form": "ship, design, ship_growth_stage"
-        },
-        {
-          "scope-type": "fleet"
-        }
-      ],
-      "class": "unresolved",
-      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "events/gray_goo_events.txt",
@@ -27801,6 +28353,90 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-107"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 1463,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "hyperthermia_deposit_effect"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/infernals_crisis_events.txt",
+      "line": 1470,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "hyperthermia_deposit_effect"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "planet"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/leader_events_2.txt",
+      "line": 925,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_cloning_authority"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/leader_events_2.txt",
+      "line": 926,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_cloning_biochemical_composure_tradition"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "leader"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/leviathans_events_1.txt",
@@ -29177,6 +29813,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
+      "path": "events/machine_age_situation_events_2.txt",
+      "line": 2967,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_army_on_planet"
+        },
+        {
+          "field-name": "PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/machine_age_situation_events_2.txt",
+      "line": 2975,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_army_on_planet"
+        },
+        {
+          "field-name": "PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "events/marauder_events.txt",
       "line": 177,
       "code": "unknown-reference",
@@ -29532,6 +30204,27 @@
     },
     {
       "path": "events/nemesis_operations_events_1.txt",
+      "line": 4824,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_espionage_asset_sabotage"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "espionage operation, spy network"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
       "line": 4825,
       "code": "scope-mismatch",
       "arguments": [
@@ -29540,6 +30233,27 @@
         },
         {
           "expected-form": "leader, espionage_operation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4829,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "destroy_espionage_asset_sabotage"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "espionage operation, spy network"
         },
         {
           "scope-type": "country"
@@ -29640,6 +30354,27 @@
     },
     {
       "path": "events/nemesis_operations_events_1.txt",
+      "line": 4870,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_espionage_asset_sabotage"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "espionage operation, spy network"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
       "line": 4872,
       "code": "scope-mismatch",
       "arguments": [
@@ -29648,6 +30383,48 @@
         },
         {
           "expected-form": "spy_network, espionage_operation, agreement, situation"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4880,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "has_espionage_asset_sabotage"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "espionage operation, spy network"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nemesis_operations_events_1.txt",
+      "line": 4881,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "destroy_espionage_asset_sabotage"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "espionage operation, spy network"
         },
         {
           "scope-type": "country"
@@ -29841,11 +30618,74 @@
     },
     {
       "path": "events/nomads_arkship_events.txt",
+      "line": 4859,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
       "line": 4867,
       "code": "scope-mismatch",
       "arguments": [
         {
           "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4868,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4878,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
         },
         {
           "expected-form": "country"
@@ -29877,11 +30717,74 @@
     },
     {
       "path": "events/nomads_arkship_events.txt",
+      "line": 4893,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
       "line": 4901,
       "code": "scope-mismatch",
       "arguments": [
         {
           "field-name": "is_nomadic"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4902,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "ship"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_arkship_events.txt",
+      "line": 4912,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_homicidal"
+        },
+        {
+          "scope-slot": "THIS"
         },
         {
           "expected-form": "country"
@@ -30131,6 +31034,69 @@
         },
         {
           "scope-type": "ambient_object, archaeological_site, astral_rift, bypass, carrier, colony, debris, fleet, megastructure, planet, ship, situation, starbase"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 4355,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "marauder_heir_contract_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "ambient object, archaeological site, astral rift, bypass, carrier, colony, debris, first contact, fleet, system, megastructure, starbase"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 4389,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "marauder_heir_contract_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "ambient object, archaeological site, astral rift, bypass, carrier, colony, debris, first contact, fleet, system, megastructure, starbase"
+        },
+        {
+          "scope-type": "situation"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 4414,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "marauder_heir_contract_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "ambient object, archaeological site, astral rift, bypass, carrier, colony, debris, first contact, fleet, system, megastructure, starbase"
+        },
+        {
+          "scope-type": "situation"
         }
       ],
       "class": "unresolved",
@@ -31143,6 +32109,186 @@
     },
     {
       "path": "events/nomads_events_1.txt",
+      "line": 14127,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_embarking_arkship"
+        },
+        {
+          "field-name": "EMBARKED_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14130,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "embark_planet_effect"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14134,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "give_embarking_empire_logistic_ship"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14216,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_embarking_arkship"
+        },
+        {
+          "field-name": "EMBARKED_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14219,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "embark_planet_effect"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14223,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "give_embarking_empire_logistic_ship"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14305,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_embarking_arkship"
+        },
+        {
+          "field-name": "EMBARKED_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14308,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "embark_planet_effect"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14312,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "give_embarking_empire_logistic_ship"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14405,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "create_embarking_arkship"
+        },
+        {
+          "field-name": "EMBARKED_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
       "line": 14408,
       "code": "scope-mismatch",
       "arguments": [
@@ -31154,6 +32300,42 @@
         },
         {
           "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14415,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "embark_planet_effect"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<carrier | colony>"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/nomads_events_1.txt",
+      "line": 14423,
+      "code": "invalid-argument",
+      "arguments": [
+        {
+          "id": "give_embarking_empire_logistic_ship"
+        },
+        {
+          "field-name": "EMBARKING_PLANET"
+        },
+        {
+          "expected-kind": "scope<ambient_object | archaeological_site | astral_rift | bypass | carrier | colony | debris | fleet | megastructure | planet | ship | situation | starbase | system>"
         }
       ],
       "class": "unresolved",
@@ -31205,6 +32387,141 @@
         },
         {
           "expected-kind": "country_flag"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 795,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 861,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 893,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1012,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1033,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1120,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1147,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1374,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/nomads_origin_events.txt",
+      "line": 1397,
+      "code": "missing-argument",
+      "arguments": [
+        {
+          "id": "pop_group_add_ethic_effect"
+        },
+        {
+          "field-name": "RANDOM"
         }
       ],
       "class": "input-defect",
@@ -33699,6 +35016,132 @@
     },
     {
       "path": "events/overlord_enclaves_events.txt",
+      "line": 11342,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11350,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11426,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11654,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11666,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
+      "line": 11750,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "shattered_frontier_colony_depart"
+        },
+        {
+          "scope-slot": "PREV"
+        },
+        {
+          "expected-form": "fleet"
+        },
+        {
+          "scope-type": "country"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
+    },
+    {
+      "path": "events/overlord_enclaves_events.txt",
       "line": 11886,
       "code": "scope-mismatch",
       "arguments": [
@@ -34971,6 +36414,27 @@
     },
     {
       "path": "events/shroud_events.txt",
+      "line": 16302,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "can_access_shroud"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/shroud_events.txt",
       "line": 16309,
       "code": "scope-mismatch",
       "arguments": [
@@ -34982,6 +36446,69 @@
         },
         {
           "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/shroud_forged_events.txt",
+      "line": 957,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "zroni_legacy_planet_check_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/shroud_forged_events.txt",
+      "line": 961,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "zroni_legacy_planet_check_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/shroud_forged_events.txt",
+      "line": 965,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "zroni_legacy_planet_check_effect"
+        },
+        {
+          "scope-slot": "FROM"
+        },
+        {
+          "expected-form": "country"
+        },
+        {
+          "scope-type": "colony"
         }
       ],
       "class": "unresolved",
@@ -35139,6 +36666,27 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/situation_events.txt",
+      "line": 5086,
+      "code": "scope-mismatch",
+      "arguments": [
+        {
+          "field-name": "is_arkship_ship"
+        },
+        {
+          "scope-slot": "THIS"
+        },
+        {
+          "expected-form": "design, fleet, ship, ship growth stage, starbase"
+        },
+        {
+          "scope-type": "carrier"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-134"
     },
     {
       "path": "events/situation_events.txt",

@@ -15,6 +15,29 @@ pub enum ScopeSlot {
     Prev(usize),
 }
 
+/// The source of a slot where a script substitutes a scope expression.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ScopeBinding {
+    /// Read the named input of the call.
+    Caller(ScopeSlot),
+    /// The body supplies this type independently of the call.
+    Fixed(ScopeType),
+}
+
+/// Scope changes between a call and a parameter use. A native argument such
+/// as PREV is evaluated where the script substitutes it. No source text,
+/// rule locations or parameter defaults are part of this information.
+///
+/// For example, after one push, bind `Prev(1)` to `Caller(This)`. A caller
+/// binding always reads the original context, before any pushes or overrides.
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ArgumentScope {
+    /// Number of new entries on the PREV stack.
+    pub pushes: usize,
+    /// Slot overrides after pushing. Other slots keep their incoming types.
+    pub slots: std::collections::BTreeMap<ScopeSlot, ScopeBinding>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub enum ScopeType {
     Types(BTreeSet<String>),
@@ -204,18 +227,20 @@ impl Slot {
         }
     }
 
-    pub fn rejected(&self, tables: &ScopeTables, expected: &[String]) -> Option<Self> {
+    pub fn rejected<'a>(
+        &self,
+        tables: &ScopeTables,
+        expected: impl IntoIterator<Item = &'a String> + Copy,
+    ) -> Option<Self> {
         let ScopeType::Types(types) = &self.ty else {
             return None;
         };
-        if expected.is_empty() {
-            return None;
-        }
+        expected.into_iter().next()?;
         // A rule group matches on overlap. Each inferred caller must be valid.
         let mut rejected = BTreeSet::new();
         for actual in types {
             if expected
-                .iter()
+                .into_iter()
                 .any(|required| tables.accepts(required, actual))
             {
                 if self.origin != SlotOrigin::Inferred {
@@ -262,6 +287,65 @@ impl Context {
         if let Some(pushes) = &mut self.script_pushes {
             *pushes += 1;
         }
+    }
+
+    pub fn argument_scope(&self) -> ArgumentScope {
+        let mut slots = std::collections::BTreeMap::new();
+        let mut record = |key, slot: &Slot| {
+            let binding = match slot.origin {
+                SlotOrigin::Open(ScriptInput::Slot(input)) => {
+                    if key == input && !matches!(key, ScopeSlot::Prev(_)) {
+                        return;
+                    }
+                    ScopeBinding::Caller(input)
+                }
+                _ => ScopeBinding::Fixed(slot.ty.clone()),
+            };
+            slots.insert(key, binding);
+        };
+        record(ScopeSlot::This, &self.this);
+        record(ScopeSlot::Root, &self.root);
+        for (i, slot) in self.from.iter().enumerate() {
+            record(ScopeSlot::From(i + 1), slot);
+        }
+        for (i, slot) in self.prev.iter().enumerate() {
+            record(ScopeSlot::Prev(i + 1), slot);
+        }
+        ArgumentScope {
+            pushes: self.script_pushes.unwrap_or_default(),
+            slots,
+        }
+    }
+
+    pub fn at_use(&self, changes: &ArgumentScope) -> Self {
+        let mut context = self.clone();
+        context
+            .prev
+            .splice(..0, std::iter::repeat_n(Slot::default(), changes.pushes));
+        if let Some(n) = &mut context.script_pushes {
+            *n += changes.pushes;
+        }
+        for (&slot, binding) in &changes.slots {
+            let value = match binding {
+                ScopeBinding::Caller(name) => self.slot(*name),
+                ScopeBinding::Fixed(ty) => Slot {
+                    ty: ty.clone(),
+                    ..Slot::default()
+                },
+            };
+            match slot {
+                ScopeSlot::This => context.this = value,
+                ScopeSlot::Root => context.root = value,
+                ScopeSlot::From(0) | ScopeSlot::Prev(0) => continue,
+                ScopeSlot::From(n) => replace(&mut context.from, n, value, |i| {
+                    Slot::inherited(ScopeSlot::From(i), context.script_pushes)
+                }),
+                ScopeSlot::Prev(n) => replace(&mut context.prev, n, value, |i| {
+                    Slot::inherited(ScopeSlot::Prev(i), context.script_pushes)
+                }),
+            }
+        }
+        context
     }
 
     pub fn apply(

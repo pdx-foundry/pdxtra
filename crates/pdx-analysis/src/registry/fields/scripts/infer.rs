@@ -1,99 +1,47 @@
-use super::{Body, Constraint, Hint, Key, parameters, scopes, types};
+mod checks;
+
+use super::{Body, Constraint, Hint, Key, Libraries, parameters, scopes, types};
 use crate::{
-    Argument, Code, Diagnostic, Facts, ParameterType, ScriptInferenceCoverage, ScriptParameter,
+    Argument, Code, Diagnostic, ParameterType, ScriptInferenceCoverage, ScriptParameter,
     ScriptSignature, ScriptSignatures, Severity,
     scope::{ScopeSlot, ScopeType, SlotOrigin},
 };
 use pdx_rules::ScopeTables;
-use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Report {
     pub signatures: ScriptSignatures,
+    pub argument_checks: crate::ScriptArgumentChecks,
+    pub(super) sources: BTreeMap<Key, scopes::Sources>,
     pub diagnostics: Vec<Diagnostic>,
     pub coverage: BTreeMap<String, ScriptInferenceCoverage>,
 }
 
+impl Report {
+    pub fn callable(&self, kind: &str, id: &str) -> Option<crate::CallableScript<'_>> {
+        Some(crate::CallableScript {
+            signature: self.signatures.get(kind)?.get(id)?,
+            argument_checks: self.argument_checks.get(kind).and_then(|s| s.get(id)),
+            sources: None,
+        })
+    }
+}
+
 enum Target<'a> {
     Local(usize),
-    Library(&'a ScriptSignature),
+    Library(&'a super::library::Provided),
     Unknown,
 }
 
-type Library<'a> = BTreeMap<&'a str, Option<Cow<'a, ScriptSignature>>>;
-
 struct Graph<'a> {
     local: BTreeMap<&'a Key, Option<usize>>,
-    libraries: BTreeMap<&'a str, Library<'a>>,
+    libraries: &'a Libraries,
     callers: Vec<Vec<usize>>,
 }
 
-// Dependency order does not predict the game's load order. Only shared
-// requirements can constrain a caller of a multiply defined library ID.
-fn shared(signature: &mut ScriptSignature, other: &ScriptSignature) {
-    for (&slot, ty) in &mut signature.scopes {
-        if ty != other.scope(slot) {
-            *ty = ScopeType::Unknown;
-        }
-    }
-    for (&slot, ty) in &other.scopes {
-        if *ty != ScopeType::Any {
-            signature.scopes.entry(slot).or_insert(ScopeType::Unknown);
-        }
-    }
-    signature.parameters.retain(|name, parameter| {
-        let Some(other) = other.parameters.get(name) else {
-            return false;
-        };
-        if parameter.ty != other.ty {
-            parameter.ty = ParameterType::Unknown;
-        }
-        if parameter.required != other.required {
-            parameter.required = crate::Required::Never;
-        }
-        true
-    });
-}
-
-fn library_signatures<'a>(
-    libraries: impl Iterator<Item = &'a Facts>,
-) -> BTreeMap<&'a str, Library<'a>> {
-    let mut exports: BTreeMap<_, Library> = BTreeMap::new();
-    for facts in libraries {
-        // An ID without a signature is ambiguous. A different library
-        // with the same ID cannot make its requirements certain.
-        for (kind, ids) in &facts.ids {
-            if !super::is_script(kind) {
-                continue;
-            }
-            let signatures = facts.script_signatures.get(kind);
-            let by_id = exports.entry(kind.as_str()).or_default();
-            for id in ids.keys() {
-                if signatures.is_none_or(|s| !s.contains_key(id)) {
-                    by_id.insert(id.as_str(), None);
-                }
-            }
-        }
-        for (kind, signatures) in &facts.script_signatures {
-            let by_id = exports.entry(kind.as_str()).or_default();
-            for (id, signature) in signatures {
-                by_id
-                    .entry(id.as_str())
-                    .and_modify(|prior| {
-                        if let Some(prior) = prior {
-                            shared(prior.to_mut(), signature);
-                        }
-                    })
-                    .or_insert(Some(Cow::Borrowed(signature)));
-            }
-        }
-    }
-    exports
-}
-
 impl<'a> Graph<'a> {
-    fn new(bodies: &[&'a Body], libraries: impl Iterator<Item = &'a Facts>) -> Self {
+    fn new(bodies: &[&'a Body], libraries: &'a Libraries) -> Self {
         let mut local = BTreeMap::new();
         for (i, body) in bodies.iter().enumerate() {
             // A duplicate ID cannot identify one body. Still infer and check
@@ -120,7 +68,7 @@ impl<'a> Graph<'a> {
         }
         Self {
             local,
-            libraries: library_signatures(libraries),
+            libraries,
             callers,
         }
     }
@@ -130,9 +78,7 @@ impl<'a> Graph<'a> {
             return index.map_or(Target::Unknown, Target::Local);
         }
         self.libraries
-            .get(key.kind.as_str())
-            .and_then(|ids| ids.get(key.id.as_str()))
-            .and_then(Option::as_deref)
+            .get(&key.kind, &key.id)
             .map_or(Target::Unknown, Target::Library)
     }
 
@@ -152,12 +98,10 @@ impl<'a> Graph<'a> {
             let mut queued = vec![true; pending.len()];
             while let Some(i) = pending.pop_front() {
                 queued[i] = false;
-                let mut next = scopes::solve(domain, &bodies[i].constraints, |key| {
-                    match self.target(key) {
-                        Target::Local(index) => Some(&results[index].slots),
-                        Target::Library(signature) => Some(&signature.scopes),
-                        Target::Unknown => None,
-                    }
+                let mut next = scopes::solve(domain, bodies[i], |key| match self.target(key) {
+                    Target::Local(index) => Some(&results[index].slots),
+                    Target::Library(entry) => Some(&entry.signature.scopes),
+                    Target::Unknown => None,
                 });
                 if matches!(pass, Pass::Inputs) {
                     for ty in next.slots.values_mut() {
@@ -199,35 +143,62 @@ impl<'a> Graph<'a> {
 
 // A parameter can forward to a different name, including in the same body.
 type Parameter<'a> = (usize, &'a str);
+type Forwarding<'a> = (Parameter<'a>, &'a parameters::Use, Parameter<'a>);
 
 #[derive(Clone)]
 struct Evidence<'a> {
     parameter: Parameter<'a>,
     site: &'a parameters::Use,
-    ty: ParameterType,
+    check: crate::ArgumentCheck,
 }
 
-impl Evidence<'_> {
+impl<'a> Evidence<'a> {
+    fn new(parameter: Parameter<'a>, site: &'a parameters::Use, ty: ParameterType) -> Self {
+        let mut when: BTreeMap<_, _> = site.guard.iter().cloned().collect();
+        if site.guarded_by_self {
+            when.insert(parameter.1.into(), true);
+        }
+        let scope = match &site.hint {
+            Hint::Scope(_, scope) | Hint::Operand(_, scope) | Hint::Forward { scope, .. }
+                if ty.reads_scope() =>
+            {
+                scope.clone()
+            }
+            _ => Default::default(),
+        };
+        Self {
+            parameter,
+            site,
+            check: crate::ArgumentCheck { when, scope, ty },
+        }
+    }
+
     fn implies(&self, other: &Self) -> bool {
-        other.site.guard.is_empty()
+        other.check.when.is_empty()
             || (self.parameter.0 == other.parameter.0
                 && other
-                    .site
-                    .guard
+                    .check
+                    .when
                     .iter()
-                    .all(|test| self.site.guard.contains(test)))
+                    .all(|(name, on)| self.check.when.get(name) == Some(on)))
     }
 
     fn overlaps(&self, other: &Self) -> bool {
+        // A single selector such as THIS can have two different types after
+        // a push. Each use is checked in its own context at the call.
+        if matches!(self.check.ty, ParameterType::Scope(_))
+            && matches!(other.check.ty, ParameterType::Scope(_))
+            && self.check.scope != other.check.scope
+        {
+            return false;
+        }
         // A test name is local to its script.
         self.parameter.0 != other.parameter.0
-            || self.site.guard.iter().all(|(name, present)| {
-                !other
-                    .site
-                    .guard
-                    .iter()
-                    .any(|(n, p)| name == n && p != present)
-            })
+            || self
+                .check
+                .when
+                .iter()
+                .all(|(name, on)| other.check.when.get(name).is_none_or(|value| value == on))
     }
 }
 
@@ -285,20 +256,22 @@ fn parameter_groups<'a>(inputs: &BTreeMap<Parameter<'a>, Inputs<'a>>) -> Vec<Vec
 }
 
 fn infer_type(domain: &scopes::Domain, sources: &[Evidence]) -> Option<ParameterType> {
-    let guarded = sources.iter().any(|s| !s.site.guard.is_empty());
-    if guarded {
+    let alternatives = sources
+        .iter()
+        .any(|s| !s.check.when.is_empty() || s.check.scope != sources[0].check.scope);
+    if alternatives {
         // Narrow each mutually exclusive branch independently. Two branches
         // can share a form (e.g. bool) without losing their other forms.
         let mut choices = Vec::new();
         for source in sources {
-            let mut branch = source.ty.clone();
+            let mut branch = source.check.ty.clone();
             let mut exclusive = false;
             for other in sources {
                 if !source.overlaps(other) {
                     exclusive = true;
                 } else if source.implies(other) {
-                    branch = types::common(domain, &branch, &other.ty)?;
-                } else if types::common(domain, &source.ty, &other.ty).is_none() {
+                    branch = types::common(domain, &branch, &other.check.ty)?;
+                } else if types::common(domain, &source.check.ty, &other.check.ty).is_none() {
                     return None;
                 }
             }
@@ -311,7 +284,7 @@ fn infer_type(domain: &scopes::Domain, sources: &[Evidence]) -> Option<Parameter
         }
     }
 
-    let types: BTreeSet<_> = sources.iter().map(|s| &s.ty).collect();
+    let types: BTreeSet<_> = sources.iter().map(|s| &s.check.ty).collect();
     types
         .into_iter()
         .try_fold(ParameterType::Unknown, |ty, other| {
@@ -331,8 +304,8 @@ fn parameter_inputs<'a>(
             let mut uses = Inputs::default();
             for site in &parameter.uses {
                 let ty = match &site.hint {
-                    Hint::Value(ty) => ty.clone(),
-                    Hint::Scope(at) => match scopes[i].parameters.get(at) {
+                    Hint::Value(ty) | Hint::Operand(ty, _) => ty.clone(),
+                    Hint::Scope(at, _) => match scopes[i].parameters.get(at) {
                         Some(ty @ ScopeType::Types(_)) => ParameterType::Scope(ty.clone()),
                         _ => ParameterType::Token,
                     },
@@ -347,13 +320,17 @@ fn parameter_inputs<'a>(
                             ParameterType::Effect(scope.clone())
                         }
                     }
-                    Hint::Forward(target, argument) => match graph.target(target) {
+                    Hint::Forward {
+                        target,
+                        name: argument,
+                        ..
+                    } => match graph.target(target) {
                         Target::Local(index) => {
                             uses.forwarded.push((site, (index, argument.as_str())));
                             continue;
                         }
-                        Target::Library(signature) => {
-                            let Some(p) = signature.parameters.get(argument) else {
+                        Target::Library(entry) => {
+                            let Some(p) = entry.signature.parameters.get(argument) else {
                                 continue;
                             };
                             p.ty.clone()
@@ -362,11 +339,7 @@ fn parameter_inputs<'a>(
                     },
                 };
                 if ty != ParameterType::Unknown {
-                    uses.direct.push(Evidence {
-                        parameter: key,
-                        site,
-                        ty,
-                    });
+                    uses.direct.push(Evidence::new(key, site, ty));
                 }
             }
             inputs.insert(key, uses);
@@ -381,9 +354,9 @@ fn parameter_inputs<'a>(
 fn guarded_cycle<'a>(
     domain: &scopes::Domain,
     sources: &[Evidence<'a>],
-    edges: &[(Parameter<'a>, &'a parameters::Use, Parameter<'a>)],
+    edges: &[Forwarding<'a>],
 ) -> Option<BTreeMap<Parameter<'a>, ParameterType>> {
-    let initial = types::one_of(sources.iter().map(|s| s.ty.clone()).collect())?;
+    let initial = types::one_of(sources.iter().map(|s| s.check.ty.clone()).collect())?;
     let mut members: BTreeMap<_, Vec<Evidence>> = BTreeMap::new();
     let mut readers = BTreeMap::new();
     for source in sources {
@@ -398,11 +371,7 @@ fn guarded_cycle<'a>(
             .entry(target)
             .or_insert_with(Vec::new)
             .push((parameter, uses.len()));
-        uses.push(Evidence {
-            parameter,
-            site,
-            ty: initial.clone(),
-        });
+        uses.push(Evidence::new(parameter, site, initial.clone()));
     }
     let mut types = BTreeMap::new();
     let mut pending: BTreeSet<_> = members.keys().copied().collect();
@@ -413,7 +382,7 @@ fn guarded_cycle<'a>(
         if *current != narrowed {
             *current = narrowed;
             for &(caller, index) in &readers[&key] {
-                members.get_mut(&caller).unwrap()[index].ty = current.clone();
+                members.get_mut(&caller).unwrap()[index].check.ty = current.clone();
                 pending.insert(caller);
             }
         }
@@ -426,15 +395,16 @@ fn parameter_types<'a>(
     graph: &Graph,
     bodies: &[&'a Body],
     scopes: &[scopes::Requirements],
-    diagnostics: &mut Vec<Diagnostic>,
+    report: &mut Report,
 ) -> BTreeMap<Parameter<'a>, ParameterType> {
     let mut inputs = parameter_inputs(graph, bodies, scopes);
     let mut resolved: BTreeMap<Parameter, ParameterType> = BTreeMap::new();
-    for group in parameter_groups(&inputs) {
+    let groups = parameter_groups(&inputs);
+    for group in &groups {
         let mut sources = Vec::new();
         let mut edges = Vec::new();
         let members: BTreeSet<_> = group.iter().copied().collect();
-        for &parameter in &group {
+        for &parameter in group {
             let input = inputs.remove(&parameter).unwrap();
             sources.extend(input.direct);
             for (site, target) in input.forwarded {
@@ -445,33 +415,39 @@ fn parameter_types<'a>(
                 } else if let Some(ty) = resolved.get(&target)
                     && *ty != ParameterType::Unknown
                 {
-                    sources.push(Evidence {
-                        parameter,
-                        site,
-                        ty: ty.clone(),
-                    });
+                    sources.push(Evidence::new(parameter, site, ty.clone()));
                 }
             }
         }
+        let sources = checks::specialize(&report.argument_checks, graph, sources);
         if edges.iter().any(|(_, site, _)| !site.guard.is_empty())
             && let Some(types) = guarded_cycle(domain, &sources, &edges)
         {
             resolved.extend(types);
-            continue;
-        }
-        let ty = infer_type(domain, &sources).unwrap_or_else(|| {
-            for source in &sources {
-                if let Some(other) = sources.iter().find(|other| {
-                    source.overlaps(other) && types::common(domain, &source.ty, &other.ty).is_none()
-                }) {
-                    diagnostics.push(conflict(source, other));
+        } else {
+            let ty = infer_type(domain, &sources).unwrap_or_else(|| {
+                for source in &sources {
+                    if let Some(other) = sources.iter().find(|other| {
+                        source.overlaps(other)
+                            && types::common(domain, &source.check.ty, &other.check.ty).is_none()
+                    }) {
+                        report.diagnostics.push(conflict(source, other));
+                    }
                 }
+                ParameterType::Unknown
+            });
+            for &key in group {
+                resolved.insert(key, ty.clone());
             }
-            ParameterType::Unknown
-        });
-        for key in group {
-            resolved.insert(key, ty.clone());
         }
+        checks::collect(
+            &mut report.argument_checks,
+            graph,
+            bodies,
+            &sources,
+            &edges,
+            &resolved,
+        );
     }
     resolved
 }
@@ -483,8 +459,8 @@ fn conflict(source: &Evidence, other: &Evidence) -> Diagnostic {
         location: source.site.origin.source.clone(),
         arguments: vec![
             Argument::Id(source.parameter.1.into()),
-            Argument::ExpectedKind(types::describe(&source.ty)),
-            Argument::ActualKind(types::describe(&other.ty)),
+            Argument::ExpectedKind(types::describe(&source.check.ty)),
+            Argument::ActualKind(types::describe(&other.check.ty)),
         ],
         scope_source: None,
         related: vec![other.site.origin.source.clone()],
@@ -496,7 +472,7 @@ fn conflict(source: &Evidence, other: &Evidence) -> Diagnostic {
 pub(in crate::registry::fields) fn infer<'a>(
     tables: &ScopeTables,
     bodies: Vec<&'a Body>,
-    libraries: impl Iterator<Item = &'a Facts>,
+    libraries: &'a Libraries,
 ) -> Report {
     let mut report = Report::default();
     if bodies.is_empty() {
@@ -505,10 +481,10 @@ pub(in crate::registry::fields) fn infer<'a>(
     let domain = scopes::Domain::new(tables);
     let graph = Graph::new(&bodies, libraries);
     let scopes = graph.scopes(&domain, &bodies);
-    let types = parameter_types(&domain, &graph, &bodies, &scopes, &mut report.diagnostics);
-    for (i, (body, scopes)) in bodies.into_iter().zip(scopes).enumerate() {
+    let types = parameter_types(&domain, &graph, &bodies, &scopes, &mut report);
+    for (i, (body, requirements)) in bodies.into_iter().zip(scopes).enumerate() {
         let mut signature = ScriptSignature {
-            scopes: scopes.slots,
+            scopes: requirements.slots,
             parameters: BTreeMap::new(),
         };
         for (name, parameter) in &body.parameters {
@@ -529,6 +505,7 @@ pub(in crate::registry::fields) fn infer<'a>(
             ScopeType::Unknown => coverage.unknown += 1,
         }
         if graph.local[key].is_some() {
+            report.sources.insert(key.clone(), requirements.sources);
             report
                 .signatures
                 .entry(key.kind.clone())

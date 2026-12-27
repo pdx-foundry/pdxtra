@@ -52,6 +52,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 struct FileFields {
     saves: crate::SavedTargets,
     calls: Vec<events::Call>,
+    script_calls: Vec<scripts::Call>,
     scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
@@ -88,12 +89,44 @@ fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
         .flat_map(|&file| file_scripts(db, project, file))
         .map(Arc::as_ref)
         .collect();
-    scripts::infer(&project.rules(db).scopes, bodies, project.libraries(db))
+    scripts::infer(
+        &project.rules(db).scopes,
+        bodies,
+        scripts::libraries(db, project),
+    )
 }
 
 /// Inferred signatures for unambiguous local scripted trigger and effect IDs.
 pub fn script_signatures(db: &dyn Database, project: Project) -> &crate::ScriptSignatures {
     &script_inference(db, project).signatures
+}
+
+pub(crate) fn script_argument_checks(
+    db: &dyn Database,
+    project: Project,
+) -> &crate::ScriptArgumentChecks {
+    &script_inference(db, project).argument_checks
+}
+
+/// Visible signatures and argument checks of one script kind. Local declarations
+/// shadow library IDs, even if duplicate definitions prevent resolution.
+pub fn callable_scripts<'db>(
+    db: &'db dyn Database,
+    project: Project,
+    kind: &str,
+) -> BTreeMap<&'db str, crate::CallableScript<'db>> {
+    let local = script_inference(db, project);
+    scripts::libraries(db, project)
+        .signatures(kind)
+        .chain(
+            local
+                .signatures
+                .get(kind)
+                .into_iter()
+                .flat_map(|signatures| signatures.keys())
+                .filter_map(|id| Some((id.as_str(), local.callable(kind, id)?))),
+        )
+        .collect()
 }
 
 /// Inference coverage by script kind, including duplicate declarations.
@@ -102,6 +135,60 @@ pub fn script_inference_coverage(
     project: Project,
 ) -> &BTreeMap<String, crate::ScriptInferenceCoverage> {
     &script_inference(db, project).coverage
+}
+
+// Checking calls during inference would make the signature of a body depend
+// on the diagnostics of its callers. Use the final event and target scopes.
+#[salsa::tracked(returns(ref))]
+fn verified_calls(db: &dyn Database, project: Project, file: File) -> scripts::Verification {
+    let complete = project.checks_references(db);
+    let calls = &checked_fields(db, project, file, complete).script_calls;
+    if calls.is_empty() {
+        return scripts::Verification::default();
+    }
+    scripts::verify(
+        db,
+        project,
+        calls,
+        script_inference(db, project),
+        enum_index(db, project, complete),
+        target_types(db, project),
+    )
+}
+
+/// Count local definitions reached from known current scopes and calls with
+/// at least one scope mismatch. Repeated calls count once per definition.
+pub fn script_verification_coverage(
+    db: &dyn Database,
+    project: Project,
+) -> BTreeMap<String, crate::ScriptVerificationCoverage> {
+    let mut coverage = BTreeMap::new();
+    for (kind, counts) in script_inference_coverage(db, project) {
+        coverage.insert(
+            kind.clone(),
+            crate::ScriptVerificationCoverage {
+                definitions: counts.narrowed + counts.unrestricted + counts.unknown,
+                ..Default::default()
+            },
+        );
+    }
+    let mut reached: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for &file in project.files(db) {
+        let checks = verified_calls(db, project, file);
+        for (kind, ids) in &checks.called {
+            reached
+                .entry(kind)
+                .or_default()
+                .extend(ids.iter().map(String::as_str));
+        }
+        for (kind, count) in &checks.contradictions {
+            coverage.entry(kind.clone()).or_default().contradictions += count;
+        }
+    }
+    for (kind, ids) in reached {
+        coverage.get_mut(kind).unwrap().called = ids.len();
+    }
+    coverage
 }
 
 #[salsa::tracked(returns(ref))]
@@ -261,11 +348,8 @@ fn check_bodies(
     let targets = inferred.and_then(|(_, targets)| targets);
     // Local signatures depend on the first field pass. Resolve arguments only
     // on the second pass, once the parameter types are available.
-    let signatures: Vec<_> = targets
-        .into_iter()
-        .map(|_| script_signatures(db, project))
-        .chain(project.libraries(db).map(|f| &f.script_signatures))
-        .collect();
+    let signatures = targets.map(|_| script_signatures(db, project));
+    let libraries = scripts::libraries(db, project);
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
     let check = match (complete, sites.as_deref_mut()) {
@@ -374,16 +458,20 @@ fn check_bodies(
             let mut diagnostics = Vec::new();
             let mut names = Vec::new();
             for item in items {
-                let mut script = collect_script.then(scripts::Collector::default);
+                // A second pass needs the same selector and region walk. Only the
+                // first pass contributes constraints to signature inference.
+                let mut script = scripts::is_script(kind).then(scripts::Collector::default);
                 let checker = Checker {
                     scope: Default::default(),
                     script: script.as_mut(),
+                    script_calls: &mut checked.script_calls,
                     caller,
                     calls: calls.as_deref_mut(),
                     item: &refine(item),
                     name_field: rules.kinds[kind].name_field.as_deref(),
                     variables: &variables,
-                    signatures: &signatures,
+                    signatures,
+                    libraries,
                     saves: &mut checked.saves,
                     targets,
                     literal_values: Default::default(),
@@ -401,7 +489,7 @@ fn check_bodies(
                     default,
                 };
                 checker.check_item(&rules.kinds[kind], id, from, bodies, &mut diagnostics);
-                if let Some(script) = script {
+                if collect_script && let Some(script) = script {
                     checked
                         .scripts
                         .push(Arc::new(script.finish(kind, id, item, bodies)));
@@ -584,6 +672,9 @@ pub(crate) fn diagnostics(
         }
     }
     out.extend_from_slice(&script_inference(db, project).diagnostics);
+    for &file in project.files(db) {
+        out.extend_from_slice(&verified_calls(db, project, file).diagnostics);
+    }
 }
 
 // Successful sites are collected on demand, not retained across edits.
@@ -628,12 +719,16 @@ pub enum ScopeOperand {
         expected: Vec<String>,
         result: crate::scope::ScopeType,
     },
+    /// A call key. Block arguments must remain valid after replacing the key.
+    Script {
+        has_arguments: bool,
+    },
 }
 
 /// A selected scope constraint and its physical source.
 #[derive(Debug)]
 pub struct ScopeSite {
-    /// Mutation category, trigger, effect or value.
+    /// Trigger, effect, scope value, scripted trigger or scripted effect.
     pub category: String,
     /// Original key or value spelling.
     pub name: String,

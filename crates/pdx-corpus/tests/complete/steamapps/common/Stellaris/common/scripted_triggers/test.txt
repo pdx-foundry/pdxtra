@@ -1,0 +1,2 @@
+probe_country_check = { is_ai = no }
+probe_ship_check = { has_ship_flag = probe }

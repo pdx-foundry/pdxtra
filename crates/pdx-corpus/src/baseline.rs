@@ -5,7 +5,8 @@ use std::{
 };
 
 use pdx_analysis::{
-    Argument, Database, File, Project, ScriptInferenceCoverage, definitions, diagnostics, parse,
+    Argument, Database, File, Project, ScriptInferenceCoverage, ScriptVerificationCoverage,
+    definitions, diagnostics, parse,
 };
 use serde::{Deserialize, Serialize};
 
@@ -47,6 +48,8 @@ enum Symbol {
     FieldName(String),
     ExpectedForm(String),
     ScopeType(String),
+    ScopeSlot(String),
+    Library(String),
     SuggestedKind(String),
 }
 
@@ -279,16 +282,35 @@ fn inference_line(kind: &str, counts: ScriptInferenceCoverage) -> String {
     )
 }
 
+fn verification_line(kind: &str, counts: ScriptVerificationCoverage) -> String {
+    let ScriptVerificationCoverage {
+        called,
+        definitions,
+        contradictions,
+    } = counts;
+    let percent = 100.0 * called as f64 / definitions.max(1) as f64;
+    format!(
+        "Script verification {kind} | called from known THIS {called}/{definitions} ({percent:.1}%) | contradicting calls {contradictions}"
+    )
+}
+
 fn analyze(scan: &mut Scan, project: Project) {
     println!(
         "Events with known FROM | {}",
         pdx_analysis::known_event_from_count(&scan.db, project)
     );
     let coverage = pdx_analysis::script_inference_coverage(&scan.db, project);
+    let verification = pdx_analysis::script_verification_coverage(&scan.db, project);
     for kind in ["scripted_trigger", "scripted_effect"] {
         println!(
             "{}",
             inference_line(kind, coverage.get(kind).copied().unwrap_or_default())
+        );
+    }
+    for kind in ["scripted_trigger", "scripted_effect"] {
+        println!(
+            "{}",
+            verification_line(kind, verification.get(kind).copied().unwrap_or_default())
         );
     }
     if scan.files.is_empty() {
@@ -318,6 +340,8 @@ fn analyze(scan: &mut Scan, project: Project) {
                 Argument::Id(id) => Symbol::Id(id),
                 Argument::FieldName(name) => Symbol::FieldName(name),
                 Argument::ScopeType(scope) => Symbol::ScopeType(scope),
+                Argument::ScopeSlot(slot) => Symbol::ScopeSlot(slot),
+                Argument::Library(source) => Symbol::Library(source),
                 Argument::SuggestedKind(kind) => Symbol::SuggestedKind(kind),
             })
             .collect();

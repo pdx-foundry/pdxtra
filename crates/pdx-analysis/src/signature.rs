@@ -4,6 +4,36 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.
 pub type ScriptSignatures = BTreeMap<String, BTreeMap<String, ScriptSignature>>;
 
+/// A typed substitution whose guard or scope changes how an argument is
+/// checked. No source locations, default values or script text are exported.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ArgumentCheck {
+    /// Required region tests by argument name. An empty map means always.
+    pub when: BTreeMap<String, bool>,
+    /// How to evaluate a relative selector at this use. Sort shallower
+    /// contexts first so failures prefer a use closer to the caller.
+    pub scope: crate::scope::ArgumentScope,
+    /// The expected type at this use of the argument.
+    pub ty: ParameterType,
+}
+
+/// Extra checks by parameter. Omitted parameters use their signature type
+/// in the call context. An empty set means no use is certain.
+pub type ParameterChecks = BTreeMap<String, BTreeSet<ArgumentCheck>>;
+
+/// Substitution checks by registry kind, then script ID.
+pub type ScriptArgumentChecks = BTreeMap<String, BTreeMap<String, ParameterChecks>>;
+
+/// The signature and per-use checks visible to a call in this project.
+#[derive(Clone, Copy, Debug)]
+pub struct CallableScript<'a> {
+    /// Scope requirements and the summarized type of each parameter.
+    pub signature: &'a ScriptSignature,
+    /// Additional checks for conditional uses and relative scopes.
+    pub argument_checks: Option<&'a ParameterChecks>,
+    pub(crate) sources: Option<&'a BTreeSet<String>>,
+}
+
 /// Counts of local script bodies by their inferred current scope.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ScriptInferenceCoverage {
@@ -13,6 +43,17 @@ pub struct ScriptInferenceCoverage {
     pub unrestricted: usize,
     /// The requirement on THIS could not be determined.
     pub unknown: usize,
+}
+
+/// Verification of scripted calls in the current project, for one script kind.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ScriptVerificationCoverage {
+    /// Local declarations, including duplicate IDs.
+    pub definitions: usize,
+    /// Local definitions called at least once with a known THIS.
+    pub called: usize,
+    /// Calls with one or more incompatible slots, including calls to libraries.
+    pub contradictions: usize,
 }
 
 /// The contract of a scripted trigger or effect, whether declared or inferred.
@@ -53,6 +94,8 @@ pub enum ParameterType {
     Text,
     /// An existing localization key.
     LocalizationKey,
+    /// A rule pattern whose `$` placeholders receive the argument before lookup.
+    LocalizationTemplate(String),
     /// A whole number.
     Int,
     /// An integral or fractional number.
@@ -73,6 +116,17 @@ pub enum ParameterType {
     OneOf(Vec<ParameterType>),
 }
 
+impl ParameterType {
+    /// Whether this type can interpret a relative scope selector.
+    pub fn reads_scope(&self) -> bool {
+        match self {
+            Self::Scope(_) => true,
+            Self::OneOf(options) => options.iter().any(Self::reads_scope),
+            _ => false,
+        }
+    }
+}
+
 /// The condition under which a script parameter is required.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Required {
@@ -80,9 +134,9 @@ pub enum Required {
     Always,
     /// The argument can always be omitted.
     Never,
-    /// The named argument is present.
+    /// The named argument is supplied and is not `no`.
     Present(String),
-    /// The named argument is absent.
+    /// The named argument is absent or set to `no`.
     Absent(String),
     /// Every condition must hold.
     All(Vec<Required>),

@@ -4,8 +4,9 @@ pub mod scope;
 mod signature;
 pub use registry::*;
 pub use signature::{
-    ParameterType, Required, ScriptInferenceCoverage, ScriptParameter, ScriptSignature,
-    ScriptSignatures,
+    ArgumentCheck, CallableScript, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
+    ScriptInferenceCoverage, ScriptParameter, ScriptSignature, ScriptSignatures,
+    ScriptVerificationCoverage,
 };
 mod localization;
 pub use localization::{Localization, localization};
@@ -52,6 +53,10 @@ diagnostic_codes! {
     DuplicateField => "duplicate-field",
     ForbiddenField => "forbidden-field",
     ParameterConflict => "parameter-conflict",
+    MissingArgument => "missing-argument",
+    UnknownArgument => "unknown-argument",
+    DuplicateArgument => "duplicate-argument",
+    InvalidArgument => "invalid-argument",
     ScopeMismatch => "scope-mismatch",
     UnknownField => "unknown-field",
     UnknownReference => "unknown-reference",
@@ -108,6 +113,10 @@ pub enum Argument {
     FieldName(String),
     ExpectedForm(String),
     ScopeType(String),
+    /// Input slot constrained by a script signature, such as ROOT or PREV.
+    ScopeSlot(String),
+    /// Source of a signature supplied without a local body.
+    Library(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

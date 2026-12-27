@@ -1,18 +1,22 @@
 //! Collect script inputs while checking the winning rule forms. The collected
 //! calls refer to definitions by name so a body edit need not recheck its callers.
 mod branches;
+mod calls;
 mod infer;
+mod library;
 mod parameters;
 mod scopes;
 mod types;
 
-use super::{Aliases, Block, Checker, EntryMatch, Item, plain, resolve};
+use super::{Block, Checker, EntryMatch, Item, Span, plain, resolve};
 use crate::{
     ParameterType,
-    scope::{Context, ScopeSlot, ScopeType, ScriptInput, Slot, SlotOrigin},
+    scope::{ArgumentScope, Context, ScopeSlot, ScopeType, ScriptInput, Slot, SlotOrigin},
 };
 pub(super) use branches::Branches;
+pub(super) use calls::{Call, Verification, verify};
 pub(super) use infer::{Report, infer};
+pub(super) use library::{Libraries, libraries};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode, Value};
 use std::collections::BTreeMap;
@@ -31,6 +35,8 @@ pub(super) struct Key {
 pub(super) struct Body {
     key: Key,
     constraints: Vec<Constraint>,
+    // The source of each constraint that can restrict an incoming slot.
+    sites: BTreeMap<usize, crate::Location>,
     parameters: BTreeMap<String, parameters::Parameter>,
 }
 
@@ -59,13 +65,19 @@ pub(super) enum Constraint {
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Hint {
     Value(ParameterType),
-    Scope(usize),
+    Operand(ParameterType, ArgumentScope),
+    Scope(usize, ArgumentScope),
     Insertion(String, Slot),
-    Forward(Key, String),
+    Forward {
+        target: Key,
+        name: String,
+        scope: ArgumentScope,
+        bindings: std::sync::Arc<parameters::Bindings>,
+    },
 }
 
 pub(super) enum Observation {
-    Scope(Constraint),
+    Scope(Constraint, Option<Span>),
     Parameter(usize, Hint),
 }
 
@@ -82,17 +94,7 @@ pub(super) fn scalar_arguments(
     if let Some(args) = entry.value().and_then(plain::block)
         && args.syntax().text().contains_char(marker)
     {
-        // Guards can wrap arguments. A nested argument value is not
-        // another argument list, even if it contains script.
-        let mut nodes = args.syntax().preorder();
-        while let Some(event) = nodes.next() {
-            let rowan::WalkEvent::Enter(node) = event else {
-                continue;
-            };
-            if matches!(node.kind(), Kind::Block | Kind::Region) {
-                continue;
-            }
-            nodes.skip_subtree();
+        argument_nodes(args.syntax(), |node| {
             if let Some(arg) = Entry::cast(node)
                 && let Some(key) = arg.key()
                 && let Some(Value::Scalar(value)) = arg.value()
@@ -100,16 +102,36 @@ pub(super) fn scalar_arguments(
             {
                 visit(plain::text(key.syntax()), value.syntax());
             }
+        });
+    }
+}
+
+// Guards can wrap arguments. A nested argument value is not a second
+// argument list, even if it contains script.
+fn argument_nodes(block: &SyntaxNode, mut visit: impl FnMut(SyntaxNode)) {
+    let mut nodes = block.preorder();
+    while let Some(event) = nodes.next() {
+        if let rowan::WalkEvent::Enter(node) = event
+            && node != *block
+            && node.kind() != Kind::Region
+        {
+            nodes.skip_subtree();
+            visit(node);
         }
     }
 }
 
 impl Collector {
     pub fn scope(&mut self, constraint: Constraint) {
-        self.observations.push(Observation::Scope(constraint));
+        self.observations.push(Observation::Scope(constraint, None));
     }
 
-    pub fn restrict(&mut self, input: &Slot, names: &[String]) {
+    fn scope_at(&mut self, constraint: Constraint, span: Span) {
+        self.observations
+            .push(Observation::Scope(constraint, Some(span)));
+    }
+
+    pub fn restrict(&mut self, input: &Slot, names: &[String], span: Span) {
         let SlotOrigin::Open(slot) = input.origin else {
             return;
         };
@@ -121,7 +143,7 @@ impl Collector {
         } else {
             ScopeType::Types(names.iter().cloned().collect())
         };
-        self.scope(Constraint::Require(slot, ty));
+        self.scope_at(Constraint::Require(slot, ty), span);
     }
 
     pub fn unknown(&mut self, input: &Slot) {
@@ -137,13 +159,13 @@ impl Collector {
         ));
     }
 
-    pub fn parameter(&mut self, key: &SyntaxNode, outer: &Slot, or_arm: bool) -> Slot {
+    pub fn parameter(&mut self, key: &SyntaxNode, outer: &Context, or_arm: bool) -> Slot {
         let at = key.text_range().start().into();
-        let input = match outer.origin {
+        let input = match outer.this.origin {
             SlotOrigin::Open(input) => Some(input),
             _ => None,
         };
-        self.hint(key, Hint::Scope(at));
+        self.hint(key, Hint::Scope(at, outer.argument_scope()));
         self.scope(Constraint::Parameter(ParameterBlock {
             at,
             outer: input,
@@ -163,7 +185,9 @@ impl Collector {
         forms: &[&Rule],
         scope: &Context,
     ) {
-        self.command(rule, &scope.this);
+        if let Some(key) = entry.key() {
+            self.command(rule, &scope.this, key.syntax());
+        }
         if let Some(Value::Scalar(value)) = entry.value() {
             self.operand(rules, value.syntax(), forms, scope);
         }
@@ -171,7 +195,10 @@ impl Collector {
 
     fn operand(&mut self, rules: &Rules, value: &SyntaxNode, forms: &[&Rule], scope: &Context) {
         if value.text().contains_char('$') {
-            self.hint(value, Hint::Value(types::forms(rules, forms)));
+            self.hint(
+                value,
+                Hint::Operand(types::forms(rules, forms), scope.argument_scope()),
+            );
             return;
         }
         if !forms.iter().all(|form| {
@@ -189,67 +216,25 @@ impl Collector {
         };
         // A scope operand reads links in this context without pushing a block.
         let (output, _) = scope.evaluate_links(&rules.scopes, &steps, None, |slot, link| {
-            self.restrict(slot, &link.input_scopes);
+            self.restrict(slot, &link.input_scopes, value.text_range().into());
         });
         if let SlotOrigin::Open(slot) = output.origin
             && let ParameterType::Scope(ty) = types::forms(rules, forms)
             && ty != ScopeType::Any
         {
             if matches!(steps.as_slice(), [crate::scope::Step::Prev(_)]) {
-                self.scope(Constraint::PrevOperand(slot, ty));
+                self.scope_at(Constraint::PrevOperand(slot, ty), value.text_range().into());
             } else {
-                self.scope(Constraint::Require(slot, ty));
+                self.scope_at(Constraint::Require(slot, ty), value.text_range().into());
             }
         }
     }
 
-    fn command(&mut self, rule: &Rule, input: &Slot) {
+    fn command(&mut self, rule: &Rule, input: &Slot, key: &SyntaxNode) {
         for option in &rule.options {
             if let RuleOption::Scopes(names) = option {
-                self.restrict(input, names);
+                self.restrict(input, names, key.text_range().into());
             }
-        }
-    }
-
-    // The selector runs on the enclosing scope before a case can be chosen.
-    // Its name is a field value, so the normal command walk won't see it.
-    pub fn switch(&mut self, node: &SyntaxNode, aliases: Option<&Aliases>, scope: &Context) {
-        let mut selectors = node.children().filter_map(Entry::cast).filter(|entry| {
-            entry
-                .key()
-                .is_some_and(|key| plain::text(key.syntax()).eq_ignore_ascii_case("trigger"))
-        });
-        let Some(selector) = selectors.next() else {
-            return self.unknown(&scope.this);
-        };
-        if selectors.next().is_some()
-            || selector
-                .operator()
-                .is_none_or(|op| op.syntax().text() != "=")
-        {
-            return self.unknown(&scope.this);
-        }
-        let Some(Value::Scalar(value)) = selector.value() else {
-            return self.unknown(&scope.this);
-        };
-        let id = plain::text(value.syntax());
-        if id.contains(['$', '@']) {
-            return self.unknown(&scope.this);
-        }
-        if let Some(forms) = aliases.and_then(|a| a.literal.get(&id.to_ascii_lowercase())) {
-            // The switch does not single out one of several rule forms.
-            self.scope(Constraint::Or);
-            for form in forms {
-                self.scope(Constraint::Arm);
-                self.command(form, &scope.this);
-            }
-            self.scope(Constraint::EndOr);
-        } else {
-            let key = Key {
-                kind: "scripted_trigger".into(),
-                id,
-            };
-            self.scope(Constraint::Call(key, Box::new(scope.clone())));
         }
     }
 
@@ -294,18 +279,38 @@ impl Collector {
             kind: kind.into(),
             id: id.into(),
         };
+        let bindings = std::cell::OnceCell::new();
         scalar_arguments(entry, '$', |name, value| {
-            self.hint(value, Hint::Forward(target.clone(), name));
+            self.hint(
+                value,
+                Hint::Forward {
+                    target: target.clone(),
+                    name,
+                    scope: scope.argument_scope(),
+                    bindings: bindings
+                        .get_or_init(|| std::sync::Arc::new(parameters::Bindings::of(entry)))
+                        .clone(),
+                },
+            );
         });
-        self.scope(Constraint::Call(target, Box::new(scope.clone())));
+        self.scope_at(
+            Constraint::Call(target, Box::new(scope.clone())),
+            entry.key().unwrap().syntax().text_range().into(),
+        );
     }
 
     pub fn finish(self, kind: &str, id: &str, item: &Item, rules: &[Rule]) -> Body {
         let mut constraints = Vec::new();
+        let mut sites = BTreeMap::new();
         let mut hints = BTreeMap::new();
         for observation in self.observations {
             match observation {
-                Observation::Scope(constraint) => constraints.push(constraint),
+                Observation::Scope(constraint, span) => {
+                    if let Some(span) = span {
+                        sites.insert(constraints.len(), item.origin_at(span).source);
+                    }
+                    constraints.push(constraint);
+                }
                 Observation::Parameter(offset, hint) => {
                     hints.insert(offset, hint);
                 }
@@ -330,6 +335,7 @@ impl Collector {
                 id: id.into(),
             },
             constraints,
+            sites,
             parameters: body.map_or_else(BTreeMap::new, |b| {
                 parameters::collect(item, b.syntax(), hints)
             }),
@@ -337,15 +343,79 @@ impl Collector {
     }
 }
 
+fn switch_selector(node: &SyntaxNode) -> Option<(Entry, String, Span)> {
+    let mut selectors = node.children().filter_map(Entry::cast).filter(|entry| {
+        entry
+            .key()
+            .is_some_and(|key| plain::text(key.syntax()).eq_ignore_ascii_case("trigger"))
+    });
+    let selector = selectors.next()?;
+    if selectors.next().is_some() || selector.operator()?.syntax().text() != "=" {
+        return None;
+    }
+    let Value::Scalar(value) = selector.value()? else {
+        return None;
+    };
+    let id = plain::text(value.syntax());
+    if id.contains(['$', '@']) {
+        return None;
+    }
+    Some((selector, id, value.syntax().text_range().into()))
+}
+
 impl<'r> Checker<'r> {
+    // The selector runs on the enclosing scope before a case can be chosen.
+    // Its name is a field value, so the normal command walk won't see it.
+    pub(super) fn check_switch(&mut self, node: &SyntaxNode) {
+        let Some((selector, id, span)) = switch_selector(node) else {
+            if let Some(script) = &mut self.script {
+                script.unknown(&self.scope.this);
+            }
+            return;
+        };
+        if let Some(forms) = self
+            .aliases
+            .get("trigger")
+            .and_then(|a| a.literal.get(&id.to_ascii_lowercase()))
+        {
+            // A switch does not select a particular overload of a built-in.
+            if let Some(script) = &mut self.script
+                && let Some(Value::Scalar(value)) = selector.value()
+            {
+                script.scope(Constraint::Or);
+                for form in forms {
+                    script.scope(Constraint::Arm);
+                    script.command(form, &self.scope.this, value.syntax());
+                }
+                script.scope(Constraint::EndOr);
+            }
+            return;
+        }
+        let kind = "scripted_trigger";
+        if let Some(script) = &mut self.script {
+            let key = Key {
+                kind: kind.into(),
+                id: id.clone(),
+            };
+            script.scope_at(
+                Constraint::Call(key, Box::new(self.scope.clone())),
+                span.clone(),
+            );
+        }
+        if self.known(kind, None, &id) {
+            self.record_script_call(kind, &id, &selector, span);
+        }
+    }
+
     pub(super) fn script_operator(
         &mut self,
         block: &Block<'r>,
-        name: &str,
+        key: &SyntaxNode,
         operator: &SyntaxNode,
         value: &SyntaxNode,
     ) {
-        let (matched, _) = self.match_entry(block, name, &name.to_ascii_lowercase());
+        let name = plain::text(key);
+        let (matched, _) = self.match_entry(block, &name, &name.to_ascii_lowercase());
         let forms = match matched {
             EntryMatch::Field { index, mut aliases } => {
                 aliases.extend_from_slice(&block.fields[index].alternatives);
@@ -357,7 +427,7 @@ impl<'r> Checker<'r> {
         let script = self.script.as_mut().unwrap();
         script.hint(operator, Hint::Value(ParameterType::Token));
         if let Some(rule) = forms.first() {
-            script.command(rule, &self.scope.this);
+            script.command(rule, &self.scope.this, key);
             if value.kind() == Kind::Scalar {
                 script.operand(self.rules, value, &forms, &self.scope);
             }

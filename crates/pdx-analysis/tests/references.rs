@@ -412,7 +412,10 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
         }
     "#;
     let p = project(&db, source);
-    assert!(diagnostics(&db, p).is_empty());
+    let local = diagnostics(&db, p);
+    assert_eq!(local.len(), 1, "{local:?}");
+    assert_eq!(local[0].code, Code::UnknownArgument);
+    assert_eq!(&source[local[0].location.range.clone()], "arbitrary");
     let vanilla = facts(&db, game);
     let dep = facts(&db, dependency);
     p.set_vanilla(&mut db).to(Some(vanilla.into()));
@@ -420,6 +423,13 @@ fn scripted_calls_use_the_block_category_and_all_loaded_libraries() {
         .to(vec![("dep".into(), dep.into())]);
     let mut errors = diagnostics(&db, p).clone();
     errors.sort_by_key(|error| error.location.range.start);
+    let arguments: Vec<_> = errors
+        .iter()
+        .filter(|error| error.code == Code::UnknownArgument)
+        .map(|error| &source[error.location.range.clone()])
+        .collect();
+    assert_eq!(arguments, ["arbitrary", "unchecked"]);
+    errors.retain(|error| error.code != Code::UnknownArgument);
     assert_eq!(errors.len(), 4, "{errors:?}");
     for (error, (id, kind, extra)) in errors.iter().zip([
         (

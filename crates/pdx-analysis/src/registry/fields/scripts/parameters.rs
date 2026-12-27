@@ -1,10 +1,10 @@
 //! Substitutions can occur outside matched fields. Read every body token and
 //! use the rule walk's type hints only for whole-token substitutions.
-use super::{Hint, Item};
+use super::{Hint, Item, plain};
 use crate::{Origin, ParameterType, Required};
 use pdxscript::script::{
     ItemKind, is_param_name, region_items,
-    syntax::{Kind, SyntaxNode},
+    syntax::{Entry, Kind, SyntaxNode, Value},
 };
 use std::collections::BTreeMap;
 
@@ -13,6 +13,7 @@ pub(super) struct Use {
     pub origin: Origin,
     pub hint: Hint,
     pub guard: Guard,
+    pub guarded_by_self: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -55,11 +56,8 @@ pub(super) fn collect(
         let at = token.text_range().start().into();
         match token.kind() {
             Kind::RegionOpen => {
-                let test = &text[2..text.len() - 1];
-                reader.enter(
-                    test.strip_prefix('!').unwrap_or(test),
-                    !test.starts_with('!'),
-                );
+                let (name, enabled) = region_test(text);
+                reader.enter(name, enabled);
             }
             Kind::RegionEnd => {
                 reader.guard.pop();
@@ -85,6 +83,123 @@ pub(super) fn collect(
             )
         })
         .collect()
+}
+
+fn region_test(text: &str) -> (&str, bool) {
+    let test = &text[2..text.len() - 1];
+    (
+        test.strip_prefix('!').unwrap_or(test),
+        !test.starts_with('!'),
+    )
+}
+
+// Use the tests themselves rather than the position of a region. Two
+// separate regions with the same condition are active together.
+pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+    let mut tests = BTreeMap::new();
+    for region in entry
+        .ancestors()
+        .skip(1)
+        .take_while(|n| n.kind() == Kind::Region)
+    {
+        let token = region.first_token()?;
+        if token.kind() != Kind::RegionOpen {
+            return None;
+        }
+        let (name, enabled) = region_test(token.text());
+        if tests
+            .insert(name.to_string(), enabled)
+            .is_some_and(|earlier| earlier != enabled)
+        {
+            return None;
+        }
+    }
+    Some(tests)
+}
+
+// Guards inside a callee refer to the callee's parameter names. Translate
+// them while following a forwarded argument, before exporting any facts.
+#[derive(Debug, PartialEq, Eq)]
+enum Binding {
+    Literal(bool),
+    Forwarded(String),
+    Unknown,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(in crate::registry::fields) struct Bindings {
+    values: BTreeMap<String, Binding>,
+    dynamic: bool,
+}
+
+impl Bindings {
+    pub fn of(entry: &Entry) -> Self {
+        let mut bindings = Self::default();
+        let Some(block) = entry.value().and_then(plain::block) else {
+            return bindings;
+        };
+        super::argument_nodes(block.syntax(), |node| {
+            let Some(entry) = Entry::cast(node) else {
+                bindings.dynamic = true;
+                return;
+            };
+            let Some(key) = entry.key() else { return };
+            let name = plain::text(key.syntax());
+            if name == "inline_script" || name.contains('$') {
+                bindings.dynamic = true;
+                return;
+            }
+            let value = if entry
+                .syntax()
+                .parent()
+                .is_some_and(|n| n.kind() == Kind::Region)
+            {
+                Binding::Unknown
+            } else if let Some(Value::Scalar(value)) = entry.value() {
+                let text = plain::text(value.syntax());
+                if let Some(param) = text.strip_prefix('$').and_then(|t| t.strip_suffix('$'))
+                    && is_param_name(param)
+                {
+                    Binding::Forwarded(param.to_string())
+                } else if super::super::values::deferred(&text) {
+                    Binding::Unknown
+                } else {
+                    Binding::Literal(!text.eq_ignore_ascii_case("no"))
+                }
+            } else {
+                Binding::Literal(true)
+            };
+            bindings
+                .values
+                .entry(name)
+                .and_modify(|v| *v = Binding::Unknown)
+                .or_insert(value);
+        });
+        bindings
+    }
+
+    pub fn translate(
+        &self,
+        inner: &BTreeMap<String, bool>,
+        mut outer: BTreeMap<String, bool>,
+    ) -> Option<BTreeMap<String, bool>> {
+        for (name, &expected) in inner {
+            match self.values.get(name) {
+                Some(Binding::Forwarded(input)) => {
+                    if outer
+                        .insert(input.clone(), expected)
+                        .is_some_and(|prior| prior != expected)
+                    {
+                        return None;
+                    }
+                }
+                Some(Binding::Literal(value)) if *value == expected => {}
+                None if !self.dynamic && !expected => {}
+                _ => return None,
+            }
+        }
+        Some(outer)
+    }
 }
 
 impl Reader<'_> {
@@ -129,7 +244,8 @@ impl Reader<'_> {
             .strip_prefix('"')
             .and_then(|s| s.strip_suffix('"'))
             .unwrap_or(raw);
-        let base = at + usize::from(text.len() != raw.len());
+        let quoted = text.len() != raw.len();
+        let base = at + usize::from(quoted);
         let mut rest = text;
         while let Some((_, tail)) = rest.split_once('$') {
             let Some((parameter, suffix)) = tail.split_once('$') else {
@@ -145,6 +261,16 @@ impl Reader<'_> {
             let start = text.len() - tail.len() - 1;
             let end = text.len() - suffix.len();
             rest = suffix;
+            let range = base + start..base + end;
+            let absolute = self.item.offset + range.start..self.item.offset + range.end;
+            if self
+                .item
+                .map
+                .as_ref()
+                .is_some_and(|m| m.deferred_argument(absolute.clone()))
+            {
+                continue;
+            }
             let sites = self.sites.entry(name.into()).or_default();
             let Some(mut guard) = reachable(&self.guard) else {
                 continue;
@@ -164,11 +290,15 @@ impl Reader<'_> {
             // A trailing '?' makes a scope link optional. It is not a
             // fragment of the name supplied for the whole selector.
             let optional_scope =
-                suffix == "?" && matches!(self.hints.get(&at), Some(Hint::Scope(_)));
+                suffix == "?" && matches!(self.hints.get(&at), Some(Hint::Scope(..)));
             let hint = if math {
                 Hint::Value(ParameterType::Float)
             } else if start != 0 || (end != text.len() && !optional_scope) {
-                Hint::Value(ParameterType::Token)
+                Hint::Value(if quoted {
+                    ParameterType::String
+                } else {
+                    ParameterType::Token
+                })
             } else {
                 self.hints.remove(&at).unwrap_or(Hint::Value(if key {
                     ParameterType::Token
@@ -176,18 +306,22 @@ impl Reader<'_> {
                     ParameterType::Unknown
                 }))
             };
-            let range = base + start..base + end;
-            let mut origin = self.item.origin_at(range.clone());
-            if let Some(argument) = self.item.map.as_ref().and_then(|map| {
-                map.argument(self.item.offset + range.start..self.item.offset + range.end)
-            }) {
+            let mut origin = self.item.origin_at(range);
+            if let Some(argument) = self
+                .item
+                .map
+                .as_ref()
+                .and_then(|map| map.argument(absolute))
+            {
                 origin.source = argument;
             }
+            let guarded_by_self = guard.iter().any(|(n, _)| n == name);
             guard.retain(|(n, _)| n != name);
             sites.uses.push(Use {
                 origin,
                 hint,
                 guard,
+                guarded_by_self,
             });
         }
     }

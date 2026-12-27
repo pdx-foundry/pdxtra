@@ -1,0 +1,493 @@
+//! Check only the calls that survived rule selection. Keep call sites out
+//! of exported signatures, including when the whole project is a library.
+use super::{
+    Checker, Context, Key, Libraries, Report, ScopeSlot, ScopeType, Span, argument_nodes, plain,
+    types,
+};
+use crate::{
+    Argument, CallableScript, Code, Diagnostic, Origin, ParameterType, Project, Required,
+    ScriptSignature, Severity,
+    localization::Lookup,
+    registry::{
+        fields::{
+            Index,
+            analysis::Enums,
+            index,
+            references::{checks_kind, known},
+            targets,
+            values::deferred,
+        },
+        inline,
+        variables::{Resolved, VariableForm},
+    },
+    scope,
+};
+use pdx_rules::Rules;
+use pdxscript::script::syntax::{Entry, Kind, Value};
+use salsa::Database;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Debug, PartialEq, Eq)]
+pub(in crate::registry::fields) struct Call {
+    target: Key,
+    origin: Origin,
+    scope: Context,
+    arguments: Vec<Supplied>,
+    dynamic: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Supplied {
+    name: String,
+    key: Origin,
+    value: Origin,
+    // A block has no scalar form.
+    scalar: Option<Resolved>,
+    guard: BTreeMap<String, bool>,
+}
+
+impl Checker<'_> {
+    pub(in crate::registry::fields) fn record_script_call(
+        &mut self,
+        kind: &str,
+        id: &str,
+        entry: &Entry,
+        span: Span,
+    ) {
+        if let Some(sites) = &mut self.scopes {
+            let has_arguments = entry
+                .value()
+                .and_then(plain::block)
+                .is_some_and(|args| args.syntax().children().next().is_some());
+            sites.push(crate::ScopeSite {
+                category: kind.into(),
+                name: id.into(),
+                operand: crate::ScopeOperand::Script { has_arguments },
+                this: self.scope.this.ty.clone(),
+                origin: self.item.origin_at(span),
+            });
+            return;
+        }
+        if self.sites.is_some() {
+            return;
+        }
+        let mut call = Call {
+            target: Key {
+                kind: kind.into(),
+                id: id.into(),
+            },
+            origin: self.item.origin_at(span),
+            scope: self.scope.clone(),
+            arguments: Vec::new(),
+            dynamic: matches!(entry.value(), Some(Value::Scalar(s)) if s.syntax().text().contains_char('$')),
+        };
+        if let Some(args) = entry.value().and_then(plain::block) {
+            argument_nodes(args.syntax(), |node| {
+                if node.kind() == Kind::RawRegion
+                    || (node.kind() == Kind::Scalar && node.text().contains_char('$'))
+                {
+                    call.dynamic = true;
+                    return;
+                }
+                let Some(entry) = Entry::cast(node) else {
+                    return;
+                };
+                let Some(guard) = super::parameters::argument_guard(entry.syntax()) else {
+                    return;
+                };
+                let Some(key) = entry.key() else { return };
+                let name = plain::text(key.syntax());
+                if name == "inline_script" || deferred(&name) {
+                    call.dynamic = true;
+                    return;
+                }
+                let key = self.item.origin_at(key.syntax().text_range().into());
+                let (value, scalar) = match entry.value() {
+                    Some(value) => {
+                        let at = self.item.origin_at(value.syntax().text_range().into());
+                        let scalar = match value {
+                            Value::Scalar(v) => Some(self.scalar(v.syntax())),
+                            _ => None,
+                        };
+                        (at, scalar)
+                    }
+                    None => (key.clone(), Some(Resolved::Deferred)),
+                };
+                call.arguments.push(Supplied {
+                    name,
+                    key,
+                    value,
+                    scalar,
+                    guard,
+                });
+            });
+        }
+        self.script_calls.push(call);
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(in crate::registry::fields) struct Verification {
+    pub diagnostics: Vec<Diagnostic>,
+    pub called: BTreeMap<String, BTreeSet<String>>,
+    pub contradictions: BTreeMap<String, usize>,
+}
+
+struct Inputs<'a> {
+    local: &'a Report,
+    indexes: Vec<&'a Index>,
+    libraries: &'a Libraries,
+    rules: &'a Rules,
+    enums: &'a Enums,
+    complete: bool,
+    localization: Option<Lookup<'a>>,
+    targets: &'a targets::Types,
+}
+
+pub(in crate::registry::fields) fn verify(
+    db: &dyn Database,
+    project: Project,
+    calls: &[Call],
+    local: &Report,
+    enums: &Enums,
+    targets: &targets::Types,
+) -> Verification {
+    let complete = project.checks_references(db);
+    let inputs = Inputs {
+        local,
+        indexes: std::iter::once(index(db, project, complete))
+            .chain(project.libraries(db).map(|f| &f.ids))
+            .collect(),
+        libraries: super::libraries(db, project),
+        rules: project.rules(db),
+        enums,
+        complete,
+        localization: complete.then(|| Lookup::new(db, project)),
+        targets,
+    };
+    let mut result = Verification::default();
+    for call in calls {
+        let key = &call.target;
+        let Some(target) = inputs.signature(key) else {
+            continue;
+        };
+        if target.sources.is_none()
+            && matches!(&call.scope.this.ty, ScopeType::Types(t) if !t.is_empty())
+        {
+            result
+                .called
+                .entry(key.kind.clone())
+                .or_default()
+                .insert(key.id.clone());
+        }
+        let mut findings = call.check_scopes(&inputs, target.signature);
+        if !findings.is_empty() {
+            *result.contradictions.entry(key.kind.clone()).or_default() += 1;
+        }
+        call.check_arguments(&inputs, &target, &mut findings);
+        if let Some(sources) = target.sources {
+            for error in &mut findings {
+                error.arguments.push(Argument::Library(
+                    sources.iter().cloned().collect::<Vec<_>>().join(", "),
+                ));
+            }
+        }
+        result.diagnostics.extend(findings);
+    }
+    result
+}
+
+impl<'a> Inputs<'a> {
+    fn signature(&self, key: &Key) -> Option<CallableScript<'a>> {
+        let Key { kind, id } = key;
+        self.local
+            .callable(kind, id)
+            .or_else(|| self.libraries.get(kind, id).map(|entry| entry.callable()))
+    }
+}
+
+impl Call {
+    fn check_scopes(&self, inputs: &Inputs, signature: &ScriptSignature) -> Vec<Diagnostic> {
+        let mut out = Vec::new();
+        let tables = &inputs.rules.scopes;
+        for (&slot, required) in &signature.scopes {
+            let ScopeType::Types(types) = required else {
+                continue;
+            };
+            let actual = self.scope.slot(slot);
+            let Some(found) = actual.rejected(tables, types) else {
+                continue;
+            };
+            let ScopeType::Types(rejected) = &found.ty else {
+                continue;
+            };
+            let display = |names: &BTreeSet<String>| {
+                names
+                    .iter()
+                    .map(|s| tables.display_name(s))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            let name = match slot {
+                ScopeSlot::This => "THIS".into(),
+                ScopeSlot::Root => "ROOT".into(),
+                ScopeSlot::From(n) => "FROM".repeat(n),
+                ScopeSlot::Prev(n) => "PREV".repeat(n),
+            };
+            let mut error = diagnostic(
+                &self.origin,
+                Code::ScopeMismatch,
+                vec![
+                    Argument::FieldName(self.target.id.clone()),
+                    Argument::ScopeSlot(name),
+                    Argument::ExpectedForm(display(types)),
+                    Argument::ScopeType(display(rejected)),
+                ],
+            );
+            error.scope_source = found.source;
+            if let Some(uses) = inputs.local.sources.get(&self.target).and_then(|s| s.get(&slot))
+                && let Some((_, location)) = uses.iter().find(|(ty, _)| {
+                    matches!(ty, ScopeType::Types(allowed) if rejected.iter().any(|actual| !allowed.iter().any(|ty| tables.accepts(ty, actual))))
+                }).or_else(|| uses.first())
+            {
+                error.related.push(location.clone());
+            }
+            out.push(error);
+        }
+        out
+    }
+
+    fn argument_error(&self, at: &Origin, code: Code, name: &str) -> Diagnostic {
+        diagnostic(
+            at,
+            code,
+            vec![
+                Argument::Id(self.target.id.clone()),
+                Argument::FieldName(name.into()),
+            ],
+        )
+    }
+
+    fn check_arguments(&self, inputs: &Inputs, target: &CallableScript, out: &mut Vec<Diagnostic>) {
+        use std::collections::btree_map::Entry;
+        let mut supplied = BTreeMap::new();
+        let mut first = BTreeMap::<_, &crate::Location>::new();
+        for arg in &self.arguments {
+            let name = arg.name.as_str();
+            // Identical guards activate together, even in separate regions.
+            match first.entry((name, &arg.guard)) {
+                Entry::Occupied(earlier) => {
+                    let mut duplicate =
+                        self.argument_error(&arg.key, Code::DuplicateArgument, name);
+                    duplicate.related.push((*earlier.get()).clone());
+                    out.push(duplicate);
+                }
+                Entry::Vacant(slot) => {
+                    slot.insert(&arg.key.source);
+                    if !arg.guard.is_empty() {
+                        supplied.entry(name).or_insert(None);
+                    } else {
+                        supplied.insert(name, arg.enables_region());
+                    }
+                }
+            }
+        }
+        let enabled = |name: &String| {
+            supplied
+                .get(name.as_str())
+                .copied()
+                .unwrap_or_else(|| (!self.dynamic).then_some(false))
+        };
+        for arg in &self.arguments {
+            self.check_argument(inputs, target, arg, &enabled, out);
+        }
+        if self.dynamic {
+            return;
+        }
+        for (name, parameter) in &target.signature.parameters {
+            if !supplied.contains_key(name.as_str()) && required(&parameter.required, &enabled) {
+                out.push(self.argument_error(&self.origin, Code::MissingArgument, name));
+            }
+        }
+    }
+
+    fn check_argument(
+        &self,
+        inputs: &Inputs,
+        target: &CallableScript,
+        arg: &Supplied,
+        enabled: &impl Fn(&String) -> Option<bool>,
+        out: &mut Vec<Diagnostic>,
+    ) {
+        let parameters = &target.signature.parameters;
+        let Some(parameter) = parameters.get(&arg.name) else {
+            let mut unknown = self.argument_error(&arg.key, Code::UnknownArgument, &arg.name);
+            if let Some((_, near)) = parameters
+                .keys()
+                .filter(|name| name.len().abs_diff(arg.name.len()) <= 2)
+                .map(|name| (strsim::levenshtein(&arg.name, name), name))
+                .filter(|(distance, _)| *distance <= 2)
+                .min()
+            {
+                unknown.arguments.push(Argument::SuggestedId(near.clone()));
+            }
+            out.push(unknown);
+            return;
+        };
+        if matches!(
+            parameter.ty,
+            ParameterType::Unknown | ParameterType::Trigger(_) | ParameterType::Effect(_)
+        ) {
+            return;
+        }
+        let accepts = |ty: &ParameterType, context: &Context| {
+            inputs.accepts(ty, arg.scalar.as_ref(), context)
+        };
+        let invalid_type = match target
+            .argument_checks
+            .and_then(|checks| checks.get(&arg.name))
+        {
+            None => (!accepts(&parameter.ty, &self.scope)).then_some(&parameter.ty),
+            Some(checks) => checks.iter().find_map(|check| {
+                if !check
+                    .when
+                    .iter()
+                    .all(|(name, &on)| enabled(name) == Some(on))
+                {
+                    return None;
+                }
+                let valid = if check.ty.reads_scope() {
+                    accepts(&check.ty, &self.scope.at_use(&check.scope))
+                } else {
+                    accepts(&check.ty, &self.scope)
+                };
+                (!valid).then_some(&check.ty)
+            }),
+        };
+        if let Some(expected) = invalid_type {
+            let mut invalid = self.argument_error(&arg.value, Code::InvalidArgument, &arg.name);
+            invalid
+                .arguments
+                .push(Argument::ExpectedKind(types::describe(expected)));
+            out.push(invalid);
+        }
+    }
+}
+
+impl Supplied {
+    // Stellaris 4.6.2, common/scripted_effects/99_advanced_documentation.txt.
+    // An explicit no supplies the argument but selects the negative region.
+    fn enables_region(&self) -> Option<bool> {
+        match &self.scalar {
+            Some(Resolved::Literal(text)) => Some(!text.eq_ignore_ascii_case("no")),
+            Some(Resolved::Deferred | Resolved::Invalid | Resolved::Form(VariableForm::Other)) => {
+                None
+            }
+            _ => Some(true),
+        }
+    }
+}
+
+fn required(condition: &Required, present: &impl Fn(&String) -> Option<bool>) -> bool {
+    match condition {
+        Required::Always => true,
+        Required::Never => false,
+        Required::Present(name) => present(name) == Some(true),
+        Required::Absent(name) => present(name) == Some(false),
+        Required::All(tests) => tests.iter().all(|test| required(test, present)),
+        Required::Any(tests) => tests.iter().any(|test| required(test, present)),
+    }
+}
+
+fn diagnostic(origin: &Origin, code: Code, arguments: Vec<Argument>) -> Diagnostic {
+    let mut error = Diagnostic {
+        code,
+        severity: Severity::Error,
+        location: origin.source.clone(),
+        arguments,
+        scope_source: None,
+        related: vec![],
+    };
+    inline::locate(&mut error, origin.clone());
+    error
+}
+
+impl Inputs<'_> {
+    fn accepts(&self, ty: &ParameterType, scalar: Option<&Resolved>, context: &Context) -> bool {
+        use ParameterType::*;
+        match ty {
+            Unknown | Trigger(_) | Effect(_) | Scope(ScopeType::Unknown) => return true,
+            OneOf(options) => return options.iter().any(|t| self.accepts(t, scalar, context)),
+            _ => {}
+        }
+        let text = match scalar {
+            None | Some(Resolved::Invalid) => return false,
+            Some(Resolved::Deferred) => return true,
+            Some(Resolved::Form(form)) => {
+                return match ty {
+                    Int => *form == VariableForm::Int,
+                    Float => *form != VariableForm::Other,
+                    Bool | Scope(_) => *form == VariableForm::Other,
+                    _ => true,
+                };
+            }
+            Some(Resolved::Number) => return !matches!(ty, Bool | Scope(_)),
+            Some(Resolved::Literal(text)) => text.as_str(),
+        };
+        match ty {
+            Bool => text.eq_ignore_ascii_case("yes") || text.eq_ignore_ascii_case("no"),
+            Int => text.parse::<i64>().is_ok(),
+            Float => text.parse::<f64>().is_ok_and(f64::is_finite),
+            Token => !text.is_empty() && !text.contains(char::is_whitespace),
+            String | Text => true,
+            // A name may be declared by the parameter use itself.
+            Name(_) => !text.is_empty(),
+            Id(kind) => self.accepts_id(kind, text),
+            LocalizationKey | LocalizationTemplate(_) => {
+                self.localization.as_ref().is_none_or(|lookup| {
+                    let missing = match ty {
+                        LocalizationTemplate(pattern) => {
+                            lookup.missing(&pattern.replace('$', text))
+                        }
+                        _ => lookup.missing(text),
+                    };
+                    missing != Some(Code::UnknownReference)
+                })
+            }
+            Scope(expected) => {
+                let tables = &self.rules.scopes;
+                let Some(steps) = scope::parse(tables, text) else {
+                    return false;
+                };
+                let (result, errors) =
+                    context.evaluate_links(tables, &steps, Some(self.targets), |_, _| {});
+                errors.is_empty()
+                    && match expected {
+                        ScopeType::Types(types) => result.rejected(tables, types).is_none(),
+                        _ => true,
+                    }
+            }
+            Unknown | Trigger(_) | Effect(_) | OneOf(_) => unreachable!(),
+        }
+    }
+
+    fn accepts_id(&self, kind: &str, id: &str) -> bool {
+        if let Some(values) = self.rules.enums.get(kind) {
+            return values.iter().any(|v| v.eq_ignore_ascii_case(id));
+        }
+        if self.rules.complex_enums.contains_key(kind) {
+            return self
+                .enums
+                .get(kind)
+                .is_none_or(|values| values.contains_key(&id.to_ascii_lowercase()));
+        }
+        let (base, subtype) = kind
+            .split_once('.')
+            .map_or((kind, None), |(name, sub)| (name, Some(sub)));
+        if !self.complete || !checks_kind(self.rules, base) {
+            // Use the same asset exclusions as ordinary field references.
+            return true;
+        }
+        known(&self.indexes, self.libraries, base, subtype, id)
+    }
+}
