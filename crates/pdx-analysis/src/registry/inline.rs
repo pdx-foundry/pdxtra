@@ -275,16 +275,12 @@ pub(super) enum SourceMap {
 }
 
 impl SourceMap {
-    // The containing file's variables are visible at the outermost quote.
+    // Byte position in the immediately enclosing script or expanded file.
     pub(super) fn argument_start(&self) -> Option<usize> {
-        let mut start = None;
-        let mut current = self;
-        while let Self::Quoted { source, parent } = current {
-            start = Some(source.location.range.start);
-            let Some(parent) = parent else { break };
-            current = parent;
+        match self {
+            Self::Quoted { source, .. } => Some(source.location.range.start),
+            Self::Inline(_) => None,
         }
-        start
     }
 
     pub(super) fn quoted(

@@ -1074,9 +1074,7 @@ impl<'r> Checker<'r> {
             }
         }
         if let Some(start) = &mut collection.setters_from {
-            let mut names = self.names.split_off(*start);
-            names.retain(|name| name.write);
-            self.names.append(&mut names);
+            names::keep_setters(self.names, *start);
             *start = self.names.len();
         }
         if let Some(rule) = collection.rules.next() {

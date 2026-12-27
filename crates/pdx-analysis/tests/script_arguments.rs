@@ -586,6 +586,87 @@ fn quoted_values_use_caller_variables_and_report_missing_names() {
 }
 
 #[test]
+fn nested_quotes_resolve_variables_in_the_nearest_visible_scope() {
+    let db = Database::default();
+    let caller = format!(
+        "@ok = 7\n@number = 3\n{}",
+        country(
+            r#"immediate = {
+                run = { ACTION = "
+                    @ok = yes
+                    @from_file = @number
+                    if = { limit = { is_ai = yes } @local = 4
+                        run = { ACTION = \"if = { limit = {
+                            is_ai = @ok is_ai = @local is_ai = @from_file
+                        } }\" }
+                    }
+                    run = { ACTION = \"if = { limit = { is_ai = @local } }\" }
+                " }
+                run = { ACTION = "if = { limit = { is_ai = @ok } }" }
+            }"#,
+        )
+    );
+    let p = project(&db, &[(EFFECTS, "run = { $ACTION$ }"), (EVENTS, &caller)]);
+    let mut errors = diagnostics(&db, p).clone();
+    errors.sort_by_key(|error| error.location.range.start);
+    assert_eq!(
+        locations(&errors, &caller),
+        [
+            (Code::InvalidValue, "@local"),
+            (Code::InvalidValue, "@from_file"),
+            (Code::UnknownReference, "local"),
+            (Code::InvalidValue, "@ok"),
+        ]
+    );
+    assert_eq!(errors[3].location.range.start, caller.rfind("@ok").unwrap());
+}
+
+#[test]
+fn nested_quotes_inherit_variables_through_intermediate_calls() {
+    let db = Database::default();
+    let caller = country(
+        r#"immediate = {
+        run = { ACTION = "@ok = yes run = { ACTION = \"run = {
+            ACTION = \\\"if = { limit = { is_ai = @ok } }\\\"
+        }\" }" }
+    }"#,
+    );
+    let p = project(&db, &[(EFFECTS, "run = { $ACTION$ }"), (EVENTS, &caller)]);
+    assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
+}
+
+#[test]
+fn guarded_quoted_calls_keep_setters_and_defer_dependent_name_reads() {
+    let db = Database::default();
+    let body = r#"
+        run = { $ACTION$ }
+        read_flag = { if = { limit = { has_country_flag = $FLAG$ } } }
+        wrapper = {
+            [[ON] run = { ACTION = "
+                set_country_flag = possible
+                if = { limit = { has_country_flag = absent } }
+                read_flag = { FLAG = from_call }
+                run = { ACTION = \"if = { limit = { has_country_flag = nested } }\" }
+            " } ]
+        }
+    "#;
+    let caller = country(
+        r#"
+        trigger = { has_country_flag = possible }
+        immediate = {
+            wrapper = { ON = no }
+            run = { ACTION = "if = { limit = { has_country_flag = unguarded } }" }
+        }
+    "#,
+    );
+    let p = project(&db, &[(EFFECTS, body), (EVENTS, &caller)]);
+    assert_eq!(
+        locations(diagnostics(&db, p), &caller),
+        [(Code::UnknownReference, "unguarded")]
+    );
+}
+
+#[test]
 fn forwarding_a_signature_only_parameter_keeps_the_library_scope() {
     let mut db = Database::default();
     let mut library = Facts::default();

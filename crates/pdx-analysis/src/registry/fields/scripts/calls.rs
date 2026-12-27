@@ -87,7 +87,7 @@ impl Checker<'_> {
             origin: self.item.origin_at(span),
             scope: self.scope.clone(),
             arguments: Vec::new(),
-            guarded: self.script.is_some()
+            guarded: (self.script.is_some() || self.supplied_script)
                 && entry.syntax().ancestors().any(|n| n.kind() == Kind::Region),
             dynamic: matches!(entry.value(), Some(Value::Scalar(s)) if s.syntax().text().contains_char('$')),
         };

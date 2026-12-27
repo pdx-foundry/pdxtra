@@ -22,6 +22,13 @@ pub(super) struct Text {
     token: rowan::GreenToken,
     start: usize,
     parent: Option<Arc<inline::SourceMap>>,
+    enclosing: Option<Arc<variables::FileVariables>>,
+}
+
+struct Parsed {
+    item: Item,
+    values: variables::Values,
+    bindings: Option<Arc<variables::FileVariables>>,
 }
 
 #[derive(Default)]
@@ -36,6 +43,7 @@ struct Insertion {
     category: &'static str,
     scope: Context,
     source: Option<Source>,
+    guarded: bool,
 }
 
 // A field or nested call can fail in several insertion contexts. Keep one
@@ -79,6 +87,7 @@ impl Text {
                 start: item.offset + usize::from(token.text_range().start()),
                 token: token.green().to_owned(),
                 parent: item.map.clone(),
+                enclosing: None,
             })
         })
     }
@@ -98,7 +107,7 @@ impl Text {
         inputs: &Inputs,
         origin: &Origin,
         errors: &mut Vec<Diagnostic>,
-    ) -> Option<(Item, variables::Values)> {
+    ) -> Option<Parsed> {
         let (text, map) = inline::SourceMap::quoted(
             self.token.text(),
             &origin.source.path,
@@ -122,7 +131,11 @@ impl Text {
             return None;
         }
         if !text.contains('@') {
-            return Some((item, variables::Values::new()));
+            return Some(Parsed {
+                item,
+                values: variables::Values::new(),
+                bindings: None,
+            });
         }
         let mut report = variables::Report::default();
         let check = if inputs.complete {
@@ -130,14 +143,15 @@ impl Text {
         } else {
             variables::Check::FormsOnly
         };
-        let values = variables::collect(tree.root(), item.map.as_ref()).resolve(
-            inputs.db,
-            inputs.project,
-            inputs.file,
-            check,
-        );
+        let mut bindings = variables::collect(tree.root(), item.map.as_ref());
+        bindings.enclosing = self.enclosing.clone();
+        let values = bindings.resolve(inputs.db, inputs.project, inputs.file, check);
         errors.extend(report.diagnostics);
-        Some((item, values))
+        Some(Parsed {
+            item,
+            values,
+            bindings: Some(Arc::new(bindings)),
+        })
     }
 }
 
@@ -193,12 +207,11 @@ impl Call {
             if uses.is_empty() {
                 continue;
             }
-            let Some((item, values)) = raw.parse(inputs, &arg.value, &mut fields.diagnostics)
-            else {
+            let Some(parsed) = raw.parse(inputs, &arg.value, &mut fields.diagnostics) else {
                 continue;
             };
             for site in uses {
-                site.check(inputs, &item, &values, fields);
+                site.check(inputs, &parsed, fields);
             }
         }
     }
@@ -253,6 +266,7 @@ impl Call {
                     category,
                     scope,
                     source,
+                    guarded: self.guarded || !arg.guard.is_empty(),
                 })
             })
             .collect()
@@ -260,13 +274,7 @@ impl Call {
 }
 
 impl Insertion {
-    fn check(
-        self,
-        inputs: &Inputs,
-        item: &Item,
-        variables: &variables::Values,
-        fields: &mut Fields,
-    ) {
+    fn check(self, inputs: &Inputs, parsed: &Parsed, fields: &mut Fields) {
         let (clause, kind) = if self.category == "trigger" {
             ("trigger_clause", "scripted_trigger")
         } else {
@@ -280,6 +288,8 @@ impl Insertion {
         else {
             return;
         };
+        let item = &parsed.item;
+        let names_start = fields.names.len();
         let mut calls = Vec::new();
         let mut checker = Checker {
             scope: self.scope,
@@ -290,7 +300,7 @@ impl Insertion {
             calls: None,
             item,
             name_field: None,
-            variables,
+            variables: &parsed.values,
             signatures: Some(&inputs.local.signatures),
             libraries: inputs.libraries,
             saves: &mut fields.saves,
@@ -317,8 +327,17 @@ impl Insertion {
         if let Some(source) = &self.source {
             source.attach_to_scopes(&mut fields.diagnostics[start..]);
         }
-        fields
-            .calls
-            .extend(calls.into_iter().map(|call| (call, self.source.clone())));
+        if self.guarded {
+            names::keep_setters(&mut fields.names, names_start);
+        }
+        for mut call in calls {
+            call.guarded |= self.guarded;
+            for arg in &mut call.arguments {
+                if let Some(text) = &mut arg.quoted {
+                    text.enclosing = parsed.bindings.clone();
+                }
+            }
+            fields.calls.push((call, self.source.clone()));
+        }
     }
 }
