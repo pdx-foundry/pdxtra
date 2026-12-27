@@ -1,6 +1,9 @@
 use crate::{Expression, Operator, Rule, RuleOption, RuleValue, reader, resolve};
 use pdxscript::cwt;
-use std::collections::BTreeMap;
+use std::{
+    collections::BTreeMap,
+    hash::{DefaultHasher, Hash, Hasher},
+};
 
 pub type Diagnostics = Vec<(String, cwt::Diagnostic)>;
 
@@ -46,6 +49,9 @@ pub struct RegistryKind {
 
 #[derive(Debug, Default)]
 pub struct Rules {
+    /// Fingerprint of the ordered source paths and text for local cache invalidation.
+    /// A checkout can contain edits that its commit ID does not identify.
+    pub source_fingerprint: u64,
     pub scopes: crate::ScopeTables,
     pub kinds: BTreeMap<String, RegistryKind>,
     pub bodies: BTreeMap<String, Vec<Rule>>,
@@ -107,7 +113,12 @@ impl Rules {
         if !diagnostics.is_empty() {
             return Err(diagnostics);
         }
-        let mut rules = Self::default();
+        let mut fingerprint = DefaultHasher::new();
+        files.hash(&mut fingerprint);
+        let mut rules = Self {
+            source_fingerprint: fingerprint.finish(),
+            ..Self::default()
+        };
         for node in nodes {
             match &node.key {
                 Some(Expression::Alias {

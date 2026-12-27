@@ -1,8 +1,11 @@
 //! Scope syntax, link typing and block contexts.
 use pdx_rules::{Link, RuleOption, RuleSource, ScopeTables};
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 /// An input to a script signature. Chain depths start at one.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ScopeSlot {
     /// The current scope at the call.
@@ -16,6 +19,7 @@ pub enum ScopeSlot {
 }
 
 /// The source of a slot where a script substitutes a scope expression.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ScopeBinding {
     /// Read the named input of the call.
@@ -32,6 +36,7 @@ pub enum ScopeBinding {
 ///
 /// For example, after one push, bind `Prev(1)` to `Caller(This)`. A caller
 /// binding always reads the original context, before any pushes or overrides.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ArgumentScope {
     /// Number of new entries on the PREV stack.
@@ -40,6 +45,7 @@ pub struct ArgumentScope {
     pub slots: std::collections::BTreeMap<ScopeSlot, ScopeBinding>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub enum ScopeType {
     Types(BTreeSet<String>),
@@ -159,21 +165,26 @@ pub(crate) struct Context {
     script_pushes: Option<usize>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Slot {
     pub ty: ScopeType,
+    // Body::export clears rule locations from the slots in exported event fires.
+    #[cfg_attr(feature = "vanilla-cache", serde(skip))]
     pub source: Option<RuleSource>,
     pub origin: SlotOrigin,
 }
 
 /// Scope variables in an open script body. A parameter use is local to
 /// the definition and never becomes a caller slot in the exported signature.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum ScriptInput {
     Slot(ScopeSlot),
     Parameter(usize),
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum SlotOrigin {
     #[default]

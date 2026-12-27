@@ -28,7 +28,7 @@ cargo run --bin pdx -- build --project ./my-mod
 
 Omit `--project` to search the current directory and its parents for the
 nearest `pdx.toml` or `descriptor.mod`. Both commands read the local Stellaris
-installation on every full run. Set `STELLARIS_PATH` to the game directory
+version and checksum on every full run. Set `STELLARIS_PATH` to the game directory
 containing `launcher-settings.json`. When unset, PDXtra looks under
 `steamapps/common/Stellaris` in the platform's default Steam library.
 If it cannot find the game, it reports the searched path and exits with code 2.
@@ -44,6 +44,20 @@ to mod files. The report includes the game version, checksum and analysis time.
 A major or minor difference from `supported_version` in `descriptor.mod`
 gives a warning. Patch differences are accepted.
 
+The first full run saves vanilla facts and inline script text in
+`~/.pdx/vanilla/`. **This cache is private to your machine. Do not commit
+or share it.** You can delete it safely. The next full run rebuilds it.
+
+Both commands reuse the cache for the same installation, game version,
+checksum, rule revision and tool version. They check local rule contents and
+game file paths, sizes and timestamps without opening the game scripts.
+PDXtra analyzes the installation again if these change or the cache is
+damaged. Checks continue if the cache cannot be saved.
+
+Use `pdx check --no-cache` or `pdx build --no-cache` to skip both reading
+and writing the cache for one run. If an edit preserves all file metadata,
+delete the cache to refresh it.
+
 Use `pdx check --reduced` or `pdx build --reduced` to skip reading the game.
 A warning identifies the skipped checks. Reduced runs read plain files in
 directories named by the selected rules, `.txt` files in
@@ -53,7 +67,7 @@ Both modes read `src/mod.pdx` if present. Plain file discovery skips `src/`,
 If neither an entry nor a plain game file exists, the command reports
 `missing-entry` and exits with code 1.
 
-`pdx check` reports diagnostics for all inputs without writing files.
+`pdx check` reports diagnostics for all inputs without writing mod files.
 `pdx build` writes only generated files to the project's `out/` directory.
 It does not copy plain files. Use `--out <dir>` to select another location relative to the
 current directory or give an absolute path. The destination must be absent
@@ -62,7 +76,8 @@ or empty, including on repeat builds.
 Both commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
 end. The `complete` field reports whether analysis finished. Full reports
-include `game.version`, `game.checksum` and `game.analysis_seconds`. Reduced
+include `game.version`, `game.checksum` and `game.analysis_seconds`. The time
+covers loading or deriving the vanilla inputs for this run. Reduced
 reports set `game` to `null` and `reduced` to `true`. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.

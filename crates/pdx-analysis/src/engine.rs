@@ -1,3 +1,5 @@
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Arc};
 
 use pdx_rules::Rules;
@@ -13,6 +15,7 @@ pub struct File {
     pub text: Arc<str>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SavedTarget {
     /// True for save_global_event_target_as.
@@ -30,6 +33,7 @@ pub type SavedTargets = std::collections::BTreeMap<String, Vec<SavedTarget>>;
 /// facts.ids.entry("technology".into()).or_default()
 ///     .insert("tech_a".into(), "{ cost = 100 }".to_string());
 /// ```
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Facts {
     pub localization: Arc<crate::Localization>,

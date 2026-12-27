@@ -19,7 +19,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Analyze the project without writing files.
+    /// Analyze the project without writing mod files.
     Check(Options),
     /// Write generated files to an absent or empty directory.
     Build {
@@ -42,6 +42,9 @@ struct Options {
     /// Skip reference checks and calls into vanilla without reading Stellaris.
     #[arg(long)]
     reduced: bool,
+    /// Read Stellaris directly without reading or writing the vanilla cache.
+    #[arg(long)]
+    no_cache: bool,
 }
 
 fn main() -> ExitCode {
@@ -95,7 +98,7 @@ fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
             return 2;
         }
     };
-    let vanilla = match prepare_check(&root, &selection, options.reduced, report) {
+    let vanilla = match prepare_check(&root, &selection, options, report) {
         Ok(vanilla) => vanilla,
         Err(status) => return status,
     };
@@ -136,10 +139,10 @@ fn run(command: &Command, options: &Options, report: &mut Report) -> u8 {
 fn prepare_check(
     root: &Path,
     selection: &pdx_project::Selection,
-    reduced: bool,
+    options: &Options,
     report: &mut Report,
 ) -> Result<Option<pdx_project::Vanilla>, u8> {
-    let installation = if reduced {
+    let installation = if options.reduced {
         report.reduced();
         None
     } else {
@@ -155,7 +158,12 @@ fn prepare_check(
         return Ok(None);
     };
     let start = std::time::Instant::now();
-    let vanilla = game.analyze(selection.rules.clone()).map_err(|error| {
+    let vanilla = if options.no_cache {
+        game.analyze(selection.rules.clone())
+    } else {
+        game.load_vanilla(selection, env!("CARGO_PKG_VERSION"))
+    }
+    .map_err(|error| {
         report.error(
             "analysis-failed",
             format!("Cannot analyze Stellaris: {error}"),

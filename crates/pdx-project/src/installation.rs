@@ -1,3 +1,5 @@
+mod cache;
+
 use std::{env, fs, io, path::PathBuf, sync::Arc};
 
 use pdx_analysis::{Database, Facts, InlineScripts, Project, facts, inline_scripts};
@@ -18,6 +20,7 @@ pub struct Installation {
 }
 
 /// Inputs retained after dropping the game's analysis database.
+#[derive(Clone)]
 pub struct Vanilla {
     pub(crate) facts: Arc<Facts>,
     pub(crate) scripts: InlineScripts,
@@ -51,10 +54,30 @@ impl Installation {
         })
     }
 
-    /// Extract declarations and inline bodies without checking or emitting game files.
+    /// Reuse the user's cached vanilla inputs, or derive them from this installation.
+    /// Pass the version of the calling tool and retain the result for the project session.
+    /// Cache failures are ignored. Errors reading the installation are returned.
+    pub fn load_vanilla(
+        &self,
+        selection: &crate::Selection,
+        tool_version: &str,
+    ) -> io::Result<Vanilla> {
+        let Some(home) = env::home_dir().filter(|home| home.is_absolute()) else {
+            return self.analyze(selection.rules.clone());
+        };
+        cache::load(&home, self, selection, tool_version, |paths| {
+            self.analyze_files(selection.rules.clone(), paths)
+        })
+    }
+
+    /// Extract declarations and inline bodies without reading or writing the cache.
     pub fn analyze(&self, rules: Arc<Rules>) -> io::Result<Vanilla> {
-        let db = Database::default();
         let paths = crate::script_paths(&self.root, &rules, None)?;
+        self.analyze_files(rules, paths)
+    }
+
+    fn analyze_files(&self, rules: Arc<Rules>, paths: Vec<PathBuf>) -> io::Result<Vanilla> {
+        let db = Database::default();
         // As in the corpus, unreadable encodings contribute no declarations.
         let mut files = Vec::with_capacity(paths.len());
         for path in paths {

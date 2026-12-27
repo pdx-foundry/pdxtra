@@ -9,6 +9,8 @@ use crate::{
 };
 use pdxscript::script::syntax::{Entry, Kind, Root, Scalar, Value};
 use salsa::Database;
+#[cfg(feature = "vanilla-cache")]
+use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     ops::Range,
@@ -19,6 +21,7 @@ use std::{
 const KIND: &str = "scripted_variable";
 
 /// The information a library may supply about a scripted variable.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VariableForm {
     /// An integer literal.
