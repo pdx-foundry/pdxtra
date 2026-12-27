@@ -1,4 +1,4 @@
-use crate::scope::{ScopeSlot, ScopeType};
+use crate::scope::{ArgumentScope, ScopeSlot, ScopeType};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.
@@ -24,6 +24,91 @@ pub type ParameterChecks = BTreeMap<String, BTreeSet<ArgumentCheck>>;
 /// Substitution checks by registry kind, then script ID.
 pub type ScriptArgumentChecks = BTreeMap<String, BTreeMap<String, ParameterChecks>>;
 
+/// Names constructed by a scripted trigger or effect, by registry kind and ID.
+pub type ScriptNameTemplates = BTreeMap<String, BTreeMap<String, BTreeSet<NameTemplate>>>;
+
+/// A single name use. Library facts contain no body, call sites or source paths.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NameTemplate {
+    /// Registry, enum, value set or script kind expected by this use.
+    pub kind: String,
+    /// How to check the result of substitution.
+    pub role: NameRole,
+    /// The fragments that make up the name and the conditions on its use.
+    pub pattern: NamePattern,
+}
+
+/// A name token, optionally guarded by native parameter tests.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NamePattern {
+    /// Name fragments in substitution order.
+    pub parts: Vec<NamePart>,
+    /// A false test matches an omitted argument or an explicit `no`. A test
+    /// with an unknown result defers this name until an outer call resolves it.
+    pub when: BTreeMap<String, bool>,
+    /// A use reached through a computed call only applies when the command
+    /// fragments select this script. No argument block needs to be retained.
+    pub commands: BTreeMap<Vec<NamePart>, String>,
+}
+
+/// One fragment in a name. A library retains only literals and parameter names.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum NamePart {
+    Literal(String),
+    Parameter {
+        name: String,
+        /// Present only during analysis of the source project.
+        fallback: Option<String>,
+    },
+    /// An omitted argument supplied by a local callee's fallback.
+    Default(String),
+}
+
+/// The scope at a name use, relative to one scripted call. If a slot
+/// comes from a parameter, evaluate the selector where the block opens.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct NameScope {
+    pub context: ArgumentScope,
+    /// Selectors in block order. Each selector can read earlier results.
+    pub selectors: Vec<(Vec<NamePart>, ArgumentScope)>,
+}
+
+/// What a name denotes after applying the arguments of a call.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum NameRole {
+    /// A name passed to a second script. Keep only the arguments used by
+    /// name templates so a mod can supply its own definition of that script.
+    Forward {
+        scope: NameScope,
+        arguments: BTreeMap<String, NamePattern>,
+    },
+    /// Declare the name in the given set and any additional sets.
+    Set(Vec<String>),
+    /// Save a local or global event target in the context of its use.
+    Save(Vec<NameScope>),
+    /// Look up a name accepted by one of the field's alternatives.
+    Read(Vec<NameAlternative>),
+    /// Look up a definition, complex enum member or localization key.
+    Reference(Vec<NameAlternative>),
+    /// Check a command in the context of its use. A computed setter such
+    /// as `set_$TYPE$_flag` can also select the kind of its name operand.
+    Command {
+        scope: Vec<NameScope>,
+        operand: Option<NamePattern>,
+    },
+    /// The scope after `@` in a dynamic flag, independent of the family name.
+    FlagScope(Vec<NameScope>),
+}
+
+/// Other ways a rule can accept the same name, such as a star flag or a precursor.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum NameAlternative {
+    Set(String),
+    Id(String),
+    Literal(String),
+    Scope,
+}
+
 /// The signature and per-use checks visible to a call in this project.
 #[derive(Clone, Copy, Debug)]
 pub struct CallableScript<'a> {
@@ -31,6 +116,8 @@ pub struct CallableScript<'a> {
     pub signature: &'a ScriptSignature,
     /// Additional checks for conditional uses and relative scopes.
     pub argument_checks: Option<&'a ParameterChecks>,
+    /// Checks that require a concrete argument spelling.
+    pub name_templates: Option<&'a BTreeSet<NameTemplate>>,
     pub(crate) sources: Option<&'a BTreeSet<String>>,
 }
 

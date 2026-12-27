@@ -112,8 +112,25 @@ The checker reports missing, unknown, duplicate and mistyped arguments.
 It suggests a near spelling and links a duplicate to the first occurrence.
 It checks reference kinds when the project has complete reference data.
 A relative scope argument such as `prev` is evaluated where the body
-uses it, including through forwarded arguments. The checker defers IDs
-built from fragments and the contents of script-valued arguments.
+uses it, including through forwarded arguments.
+
+A call can supply all or part of a name. For example, this call makes
+`affluence_emporium_can_build` known to country flag readers in other files.
+
+```pdx
+probe_mark = { set_country_flag = $BUILDING$_can_build }
+probe_mark = { BUILDING = affluence_emporium }
+```
+
+The checker follows forwarded names until it reaches a cycle. It checks
+each complete name against its required kind and each constructed command
+in the scope where the body uses it. An unknown name such as `tech_9z`
+in `has_technology = tech_$TIER$` points to the argument `TIER = 9z` and
+identifies the body use or the library that supplied the pattern. For
+dynamic flags, the part before `@` identifies the flag family. The checker
+defers names with unknown arguments and the contents of script-valued
+arguments. It also defers a forwarded name if substitution would exceed
+4,096 fragments. This bounds repeated substitutions such as `$N$$N$`.
 
 ## Select a rule revision
 
@@ -166,9 +183,9 @@ For each input, the report shows the time to read `.yml` files under
 ordinary and replacement files. Only sections with a language marker in
 the filename count.
 
-The runner extracts IDs, subtypes, script signatures, complex enum members,
-script-set names, localization keys and languages, global scripted variable
-forms and inline script paths once from vanilla and supplies them to all
+The runner extracts IDs, subtypes, script signatures, name patterns,
+complex enum members, script-set names, localization keys and languages,
+global scripted variable forms and inline script paths once from vanilla and supplies them to all
 four mods. Acquisition of Technology and Ancient Cache
 of Technologies: Override also receive the facts of Ancient Cache of
 Technologies. The dependency contributes no baseline rows. The report includes the time to extract vanilla facts.
@@ -227,6 +244,9 @@ The separate `Script verification` lines count local definitions reached by
 at least one call with a known `THIS`. Each definition counts once. The
 contradiction count includes calls to local and library definitions. A call
 that violates several scope requirements counts as one contradiction.
+For each mod, `Calls using vanilla name templates` counts direct calls that
+apply at least one name pattern from vanilla. A call counts once even if
+it constructs several names.
 
 ### Seeded reference and scope mutations
 
@@ -250,8 +270,10 @@ reader per value set and edits the name before any `@` scope suffix.
 Setters in the project, vanilla or dependencies supply names. Reads and
 clears do not. The `event-target` family edits only the name in a resolved
 `event_target:name` read. Local and global saves share a namespace. Checks
-use the saved scope only when all saves agree on one known type. Script
-parameters are deferred.
+use the saved scope only when all saves agree on one known type.
+The `scripted-name` family changes a scalar argument that builds a resolved
+name, such as the tier in `tech_$TIER$`. It samples by the kind of the
+completed name and skips arguments shared with a setter.
 The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
 The `localization` family edits a resolved key in a script value. It leaves
@@ -286,8 +308,8 @@ The runner skips unknown results, unrestricted targets and ambiguous forms.
 The `scripted-scope` family changes a scripted trigger and a scripted effect
 call in each input to a different definition of the same kind. The new
 signature must reject every known type of `THIS` without changing argument
-requirements or restricting another slot. The edit must add exactly one
-`scope-mismatch` at the call. The sample excludes relative scope arguments
+requirements, changing name patterns or restricting another slot. The edit
+must add exactly one `scope-mismatch` at the call. The sample excludes relative scope arguments
 whose meaning could change in the new body.
 
 The first edit per family and input must also

@@ -462,6 +462,10 @@ pub fn check(
     analyze(scan, project);
     if project.vanilla(&scan.db).is_some() {
         println!(
+            "Calls using vanilla name templates | {}",
+            pdx_analysis::vanilla_template_calls(&scan.db, project)
+        );
+        println!(
             "Event target reads resolved only by vanilla | {}",
             pdx_analysis::vanilla_target_uses(&scan.db, project)
         );

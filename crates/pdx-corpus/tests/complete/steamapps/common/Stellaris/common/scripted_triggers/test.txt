@@ -1,2 +1,3 @@
 probe_country_check = { is_ai = no }
+probe_tier = { has_technology = tech_$TIER$ }
 probe_ship_check = { has_ship_flag = probe }

@@ -1,5 +1,7 @@
 //! Check only the calls that survived rule selection. Keep call sites out
 //! of exported signatures, including when the whole project is a library.
+mod names;
+mod substitute;
 use super::{
     Checker, Context, Key, Libraries, Report, ScopeSlot, ScopeType, Span, argument_nodes, plain,
     types,
@@ -22,6 +24,7 @@ use crate::{
     },
     scope,
 };
+pub(in crate::registry::fields) use names::NameSites;
 use pdx_rules::Rules;
 use pdxscript::script::syntax::{Entry, Kind, Value};
 use salsa::Database;
@@ -34,6 +37,8 @@ pub(in crate::registry::fields) struct Call {
     scope: Context,
     arguments: Vec<Supplied>,
     dynamic: bool,
+    // The enclosing script's call decides whether to instantiate these names.
+    guarded: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -79,6 +84,8 @@ impl Checker<'_> {
             origin: self.item.origin_at(span),
             scope: self.scope.clone(),
             arguments: Vec::new(),
+            guarded: self.script.is_some()
+                && entry.syntax().ancestors().any(|n| n.kind() == Kind::Region),
             dynamic: matches!(entry.value(), Some(Value::Scalar(s)) if s.syntax().text().contains_char('$')),
         };
         if let Some(args) = entry.value().and_then(plain::block) {
@@ -104,7 +111,15 @@ impl Checker<'_> {
                 let key = self.item.origin_at(key.syntax().text_range().into());
                 let (value, scalar) = match entry.value() {
                     Some(value) => {
-                        let at = self.item.origin_at(value.syntax().text_range().into());
+                        let range: Span = value.syntax().text_range().into();
+                        let mut at = self.item.origin_at(range.clone());
+                        if let Some(location) = self.item.map.as_ref().and_then(|map| {
+                            map.argument(
+                                self.item.offset + range.start..self.item.offset + range.end,
+                            )
+                        }) {
+                            at.source = location;
+                        }
                         let scalar = match value {
                             Value::Scalar(v) => Some(self.scalar(v.syntax())),
                             _ => None,
@@ -131,6 +146,7 @@ pub(in crate::registry::fields) struct Verification {
     pub diagnostics: Vec<Diagnostic>,
     pub called: BTreeMap<String, BTreeSet<String>>,
     pub contradictions: BTreeMap<String, usize>,
+    pub names: names::Checks,
 }
 
 struct Inputs<'a> {
@@ -138,6 +154,7 @@ struct Inputs<'a> {
     indexes: Vec<&'a Index>,
     libraries: &'a Libraries,
     rules: &'a Rules,
+    aliases: &'a BTreeMap<&'a str, super::super::Aliases<'a>>,
     enums: &'a Enums,
     complete: bool,
     localization: Option<Lookup<'a>>,
@@ -151,6 +168,7 @@ pub(in crate::registry::fields) fn verify(
     local: &Report,
     enums: &Enums,
     targets: &targets::Types,
+    mut sites: Option<NameSites>,
 ) -> Verification {
     let complete = project.checks_references(db);
     let inputs = Inputs {
@@ -160,31 +178,66 @@ pub(in crate::registry::fields) fn verify(
             .collect(),
         libraries: super::libraries(db, project),
         rules: project.rules(db),
+        aliases: &crate::registry::rule_tables(db, project)
+            .borrow_dependent()
+            .aliases,
         enums,
         complete,
         localization: complete.then(|| Lookup::new(db, project)),
         targets,
     };
     let mut result = Verification::default();
+    let mut seen = std::collections::HashSet::new();
     for call in calls {
         let key = &call.target;
         let Some(target) = inputs.signature(key) else {
             continue;
         };
+        if sites.is_none() {
+            call.check_signature(&inputs, &target, &mut result);
+        }
+        if !call.guarded
+            && let Some(templates) = target.name_templates
+        {
+            call.check_names(
+                &inputs,
+                &target,
+                templates,
+                &mut result,
+                &mut seen,
+                sites.as_mut(),
+            );
+        }
+    }
+    result
+}
+
+impl<'a> Inputs<'a> {
+    fn signature(&self, key: &Key) -> Option<CallableScript<'a>> {
+        let Key { kind, id } = key;
+        self.local.callable(kind, id, self.libraries)
+    }
+}
+
+impl Call {
+    fn check_signature(&self, inputs: &Inputs, target: &CallableScript, result: &mut Verification) {
         if target.sources.is_none()
-            && matches!(&call.scope.this.ty, ScopeType::Types(t) if !t.is_empty())
+            && matches!(&self.scope.this.ty, ScopeType::Types(t) if !t.is_empty())
         {
             result
                 .called
-                .entry(key.kind.clone())
+                .entry(self.target.kind.clone())
                 .or_default()
-                .insert(key.id.clone());
+                .insert(self.target.id.clone());
         }
-        let mut findings = call.check_scopes(&inputs, target.signature);
+        let mut findings = self.check_scopes(inputs, target.signature);
         if !findings.is_empty() {
-            *result.contradictions.entry(key.kind.clone()).or_default() += 1;
+            *result
+                .contradictions
+                .entry(self.target.kind.clone())
+                .or_default() += 1;
         }
-        call.check_arguments(&inputs, &target, &mut findings);
+        self.check_arguments(inputs, target, &mut findings);
         if let Some(sources) = target.sources {
             for error in &mut findings {
                 error.arguments.push(Argument::Library(
@@ -194,19 +247,7 @@ pub(in crate::registry::fields) fn verify(
         }
         result.diagnostics.extend(findings);
     }
-    result
-}
 
-impl<'a> Inputs<'a> {
-    fn signature(&self, key: &Key) -> Option<CallableScript<'a>> {
-        let Key { kind, id } = key;
-        self.local
-            .callable(kind, id)
-            .or_else(|| self.libraries.get(kind, id).map(|entry| entry.callable()))
-    }
-}
-
-impl Call {
     fn check_scopes(&self, inputs: &Inputs, signature: &ScriptSignature) -> Vec<Diagnostic> {
         let mut out = Vec::new();
         let tables = &inputs.rules.scopes;

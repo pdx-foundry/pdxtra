@@ -1,12 +1,12 @@
 //! Substitutions can occur outside matched fields. Read every body token and
 //! use the rule walk's type hints only for whole-token substitutions.
 use super::{Hint, Item, plain};
-use crate::{Origin, ParameterType, Required};
+use crate::{NamePart, NamePattern, Origin, ParameterType, Required};
 use pdxscript::script::{
     ItemKind, is_param_name, region_items,
     syntax::{Entry, Kind, SyntaxNode, Value},
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Use {
@@ -96,12 +96,21 @@ fn region_test(text: &str) -> (&str, bool) {
 // Use the tests themselves rather than the position of a region. Two
 // separate regions with the same condition are active together.
 pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+    tests(
+        entry
+            .ancestors()
+            .skip(1)
+            .take_while(|n| n.kind() == Kind::Region),
+    )
+}
+
+pub(super) fn body_guard(node: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+    tests(node.ancestors().filter(|n| n.kind() == Kind::Region))
+}
+
+fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, bool>> {
     let mut tests = BTreeMap::new();
-    for region in entry
-        .ancestors()
-        .skip(1)
-        .take_while(|n| n.kind() == Kind::Region)
-    {
+    for region in regions {
         let token = region.first_token()?;
         if token.kind() != Kind::RegionOpen {
             return None;
@@ -129,11 +138,72 @@ enum Binding {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Bindings {
     values: BTreeMap<String, Binding>,
+    pub(super) patterns: BTreeMap<String, NamePattern>,
+    pub(super) regions: BTreeSet<BTreeMap<String, bool>>,
     dynamic: bool,
 }
 
 impl Bindings {
+    pub(super) fn from_names(patterns: &BTreeMap<String, NamePattern>) -> Self {
+        let values = patterns
+            .iter()
+            .map(|(name, pattern)| {
+                let binding = if pattern.when.is_empty() {
+                    match &pattern.parts[..] {
+                        [NamePart::Literal(value)] => {
+                            Binding::Literal(!value.eq_ignore_ascii_case("no"))
+                        }
+                        [
+                            NamePart::Parameter {
+                                name,
+                                fallback: None,
+                            },
+                        ] => Binding::Forwarded(name.clone()),
+                        _ => Binding::Unknown,
+                    }
+                } else {
+                    Binding::Unknown
+                };
+                (name.clone(), binding)
+            })
+            .collect();
+        Self {
+            values,
+            patterns: patterns.clone(),
+            ..Self::default()
+        }
+    }
+
+    // A region test needs the truth of its input, never an unrelated
+    // literal or a block that happened to supply that input.
+    pub(super) fn tests(&self) -> impl Iterator<Item = (&String, NamePattern)> {
+        self.values.iter().filter_map(|(name, binding)| {
+            let part = match binding {
+                Binding::Forwarded(name) => NamePart::Parameter {
+                    name: name.clone(),
+                    fallback: None,
+                },
+                Binding::Literal(enabled) => {
+                    NamePart::Literal(if *enabled { "yes" } else { "no" }.into())
+                }
+                Binding::Unknown => return None,
+            };
+            Some((
+                name,
+                NamePattern {
+                    parts: vec![part],
+                    when: BTreeMap::new(),
+                    commands: BTreeMap::new(),
+                },
+            ))
+        })
+    }
+
     pub fn of(entry: &Entry) -> Self {
+        Self::in_region(entry, &BTreeMap::new())
+    }
+
+    pub(super) fn in_region(entry: &Entry, tests: &BTreeMap<String, bool>) -> Self {
         let mut bindings = Self::default();
         let Some(block) = entry.value().and_then(plain::block) else {
             return bindings;
@@ -143,21 +213,34 @@ impl Bindings {
                 bindings.dynamic = true;
                 return;
             };
+            let Some(mut guard) = argument_guard(entry.syntax()) else {
+                return;
+            };
+            if guard
+                .iter()
+                .any(|(k, v)| tests.get(k).is_some_and(|t| t != v))
+            {
+                return;
+            }
+            guard.retain(|key, _| !tests.contains_key(key));
+            if !guard.is_empty() {
+                bindings.regions.insert(guard.clone());
+            }
             let Some(key) = entry.key() else { return };
             let name = plain::text(key.syntax());
             if name == "inline_script" || name.contains('$') {
                 bindings.dynamic = true;
                 return;
             }
-            let value = if entry
-                .syntax()
-                .parent()
-                .is_some_and(|n| n.kind() == Kind::Region)
-            {
-                Binding::Unknown
-            } else if let Some(Value::Scalar(value)) = entry.value() {
+            let value = if let Some(Value::Scalar(value)) = entry.value() {
                 let text = plain::text(value.syntax());
-                if let Some(param) = text.strip_prefix('$').and_then(|t| t.strip_suffix('$'))
+                if let Some(mut pattern) = NamePattern::parse(&text) {
+                    pattern.when = guard.clone();
+                    bindings.patterns.insert(name.clone(), pattern);
+                }
+                if !guard.is_empty() {
+                    Binding::Unknown
+                } else if let Some(param) = text.strip_prefix('$').and_then(|t| t.strip_suffix('$'))
                     && is_param_name(param)
                 {
                     Binding::Forwarded(param.to_string())
@@ -166,16 +249,31 @@ impl Bindings {
                 } else {
                     Binding::Literal(!text.eq_ignore_ascii_case("no"))
                 }
-            } else {
+            } else if guard.is_empty() {
                 Binding::Literal(true)
+            } else {
+                Binding::Unknown
             };
             bindings
                 .values
-                .entry(name)
-                .and_modify(|v| *v = Binding::Unknown)
+                .entry(name.clone())
+                .and_modify(|v| {
+                    *v = Binding::Unknown;
+                    bindings.patterns.remove(&name);
+                })
                 .or_insert(value);
         });
         bindings
+    }
+
+    pub(super) fn parts(&self, name: &str, fallback: &Option<String>) -> Option<Vec<NamePart>> {
+        if let Some(pattern) = self.patterns.get(name) {
+            return Some(pattern.parts.clone());
+        }
+        if self.dynamic || self.values.contains_key(name) {
+            return None;
+        }
+        Some(vec![NamePart::Default(fallback.clone()?)])
     }
 
     pub fn translate(
