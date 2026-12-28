@@ -61,6 +61,7 @@ pub(crate) fn parse(
     let diagnostic = |range: std::ops::Range<usize>, message: String| ConfigDiagnostic {
         code: "invalid-dependency",
         warning: false,
+        missing_rule_revision: None,
         path: path.into(),
         line: 1 + text[..range.start].bytes().filter(|&b| b == b'\n').count(),
         range,

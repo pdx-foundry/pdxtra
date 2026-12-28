@@ -1,17 +1,18 @@
+#[path = "../../pdx-install/tests/support/mod.rs"]
+mod support;
 use flate2::{Compression, write::GzEncoder};
 use serde_json::Value;
 use std::{
     fs,
-    io::{BufRead, BufReader, Read, Write},
+    io::{Read, Write},
     net::TcpListener,
     path::Path,
     process::Command,
     thread,
     time::{Duration, Instant},
 };
+use support::*;
 use tempfile::TempDir;
-
-const PIN: &str = "9296c55fd21ec9535fdddc3b02cb47a5be4406fc";
 
 fn project() -> TempDir {
     let dir = tempfile::tempdir().unwrap();
@@ -54,22 +55,6 @@ fn install_real_revision() {
     assert!(revision.join("script-docs/v4.6.0/effects.log").is_file());
 }
 
-const VALID: &str = "types = { type[custom] = { path = game/common/custom } }";
-const RULE: &str = "config/nested/test.cwt";
-const DOC: &str = "script-docs/v4.6.0/effects.log";
-
-fn archive(revision: &str, files: &[(&str, &str)]) -> Vec<u8> {
-    let mut tar = tar::Builder::new(GzEncoder::new(Vec::new(), Compression::fast()));
-    for (name, text) in files {
-        let mut header = tar::Header::new_gnu();
-        header.set_size(text.len() as u64);
-        header.set_cksum();
-        let path = format!("cwtools-stellaris-config-{revision}/{name}");
-        tar.append_data(&mut header, path, text.as_bytes()).unwrap();
-    }
-    tar.into_inner().unwrap().finish().unwrap()
-}
-
 fn local(root: &Path, server: &TcpListener) -> Command {
     let mut cmd = pdx(root);
     let address = server.local_addr().unwrap();
@@ -85,35 +70,6 @@ fn serve(root: &Path, args: &[&str], body: Vec<u8>, status: i32) -> Value {
     let result = run(cmd.args(args), status);
     response.join().unwrap();
     result
-}
-
-fn respond_once(server: TcpListener, body: Vec<u8>) -> thread::JoinHandle<()> {
-    thread::spawn(move || {
-        let (mut stream, _) = server.accept().unwrap();
-        let request = BufReader::new(&stream)
-            .lines()
-            .map(Result::unwrap)
-            .take_while(|s| !s.is_empty())
-            .collect::<Vec<_>>();
-        write!(
-            stream,
-            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n",
-            body.len()
-        )
-        .unwrap();
-        stream.write_all(&body).unwrap();
-        assert_eq!(request[0], format!("GET /rules/{PIN} HTTP/1.1"));
-        for header in &request[1..] {
-            let (name, _) = header.split_once(':').unwrap();
-            assert!(
-                matches!(
-                    name.to_ascii_lowercase().as_str(),
-                    "host" | "user-agent" | "accept" | "accept-encoding"
-                ),
-                "{header}"
-            );
-        }
-    })
 }
 
 #[test]

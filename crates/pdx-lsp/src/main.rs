@@ -133,6 +133,8 @@ fn serve(connection: &Connection) -> Result<()> {
             "capabilities": {
                 "textDocumentSync": {"openClose":true,"change":2},
                 "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
+                "codeActionProvider": {"codeActionKinds":["quickfix"]},
+                "executeCommandProvider": {"commands":[server::DOWNLOAD]},
                 "experimental": {"pdxtraProtocolVersion": 1}
             }
         }),

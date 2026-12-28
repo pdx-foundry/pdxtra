@@ -193,6 +193,7 @@ fn missing_and_rejected_pins_stop_before_output() {
         assert_eq!(errors.as_array().unwrap().len(), 1);
         let d = &errors[0];
         assert_eq!(d["path"], "pdx.toml");
+        assert_eq!(d["code"], "invalid-rules");
         assert_eq!(d["range"], json!({"start":19,"end":61}));
         assert_eq!(d["line"], 2);
         let message = d["message"].as_str().unwrap();

@@ -45,6 +45,7 @@ impl Report {
             range,
             line,
             message,
+            ..
         } = error;
         let severity = if warning { "warning" } else { "error" };
         let path = path

@@ -275,6 +275,9 @@ pub fn manifest_diagnostics(
         for d in config {
             items.push(Diagnostic {
                 range: doc.range(&d.range),
+                data: d
+                    .missing_rule_revision
+                    .map(|revision| json!({"missingRuleRevision":revision})),
                 code: Some(d.code.to_owned().into()),
                 severity: Some(if d.warning {
                     Level::Warning
