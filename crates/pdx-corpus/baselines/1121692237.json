@@ -50485,6 +50485,216 @@
       "link": null
     },
     {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 619,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_city_planet_surface_ships_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 622,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_city_planet_surface_ships_x2_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 652,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_ring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 653,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_ring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 654,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_pylon_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 655,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_pylon_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 656,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_microring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 657,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_microring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 658,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_medring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/giga_flusion_entities.asset",
+      "line": 659,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_medring_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/zz_voidbirch_entity.asset",
+      "line": 6,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_city_planet_surface_ships_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/zz_voidbirch_entity.asset",
+      "line": 9,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_acot_enigmopolis_dummy_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/zz_voidbirch_entity.asset",
+      "line": 19,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_dark_fractured_storm_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/planets/zz_voidbirch_entity.asset",
+      "line": 23,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_alpha_planet_shield_effect_entity"
+        },
+        {
+          "expected-kind": "model_entity"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
       "path": "localisation/braz_por/ORPHANED_l_braz_por.yml",
       "line": 1,
       "code": "missing-localization-bom",

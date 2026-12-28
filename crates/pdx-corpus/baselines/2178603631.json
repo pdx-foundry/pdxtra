@@ -4905,6 +4905,510 @@
       "link": null
     },
     {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 689,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_habitat_main_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 721,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_habitat_main_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 745,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_smol_habitat_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 777,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_habitat_main_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 801,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_smol_habitat_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/habitats/ascended_empires/ascended_habitat.gfx",
+      "line": 825,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "oe_smol_habitat_texture_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 69,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_spiritualist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 86,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_spiritualist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 103,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_spiritualist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 173,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_materialist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 190,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_materialist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 207,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_materialist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 329,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_xenophobe_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 346,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_xenophobe_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 363,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_xenophobe_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 381,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 398,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 415,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 433,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 450,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 467,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_militarist_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 485,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_pacifist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 502,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_pacifist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 519,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_pacifist_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 537,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_authoritarian_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 554,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_authoritarian_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 571,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_authoritarian_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 589,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_egalitarian_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 606,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_egalitarian_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 623,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_egalitarian_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 641,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 658,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 675,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 693,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 710,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 727,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_hive_mind_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 797,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_machine_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 814,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_machine_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 831,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "fallen_machine_02_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 849,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "original_empire_01_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 866,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "original_empire_01_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/starbases/zz_aot_starbase_meshes.gfx",
+      "line": 883,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "original_empire_01_stations_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "localisation/braz_por/aot_00_events_l_braz_por.yml",
       "line": 33,
       "code": "conflicting-localization",
