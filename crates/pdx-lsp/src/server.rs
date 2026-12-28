@@ -43,6 +43,7 @@ pub struct Server<'a> {
     download_token: i32,
     progress: Progress,
     completion: Option<Completion>,
+    game_version: Option<String>,
 }
 
 impl<'a> Server<'a> {
@@ -71,6 +72,7 @@ impl<'a> Server<'a> {
             download_token: 0,
             progress: Progress::new(progress),
             completion: None,
+            game_version: None,
         }
     }
 
@@ -220,6 +222,7 @@ impl<'a> Server<'a> {
         if self.reload {
             self.reload = false;
             self.completion = None;
+            self.game_version = None;
             self.model = None;
             self.pending.clear();
             self.during_load.clear();
@@ -266,7 +269,8 @@ impl<'a> Server<'a> {
                 );
             }
             Loaded::Reduced(reason) => return self.status(true, &reason),
-            Loaded::Dependencies => {
+            Loaded::Dependencies(version) => {
+                self.game_version = Some(version);
                 return self
                     .progress
                     .report(self.connection, "Loading dependencies");
@@ -365,7 +369,7 @@ impl<'a> Server<'a> {
         notify(
             self.connection,
             "pdxtra/status",
-            json!({"reduced":reduced,"reason":reason}),
+            json!({"reduced":reduced,"reason":reason,"gameVersion":self.game_version}),
         )
     }
 

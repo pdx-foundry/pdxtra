@@ -19,6 +19,33 @@ cargo run --bin pdx -- --help
 
 GitHub Actions runs the checks on Windows. Run them locally on macOS.
 
+## Run the VS Code extension from the repository
+
+Use Node.js 24, stable Rust and VS Code 1.91 or later. Initialize the submodule as above.
+From the repository root, run the following commands.
+
+```sh
+cargo build --locked -p pdx-lsp
+npm ci --prefix editors
+npm run build --prefix editors
+code --extensionDevelopmentPath="$PWD/editors" /path/to/my-mod
+```
+
+In the development window, set **PDXtra › Server Path** (`pdxtra.serverPath`)
+in User Settings to the absolute path of `target/debug/pdx-lsp` (`pdx-lsp.exe`
+on Windows). Run **PDXtra: Restart Language Server**. An explicit path takes
+precedence over the executable in `editors/bin/`. The extension never replaces
+the selected file. Syntax highlighting works even when the server is missing
+or incompatible.
+
+Open the project root. The extension checks the first local workspace folder
+with a root `pdx.toml` or a `.pdx` file anywhere inside it. Add an empty
+`pdx.toml` to opt in a plain mod with only `descriptor.mod`. Any `.pdx` file
+can trigger startup. As with `pdx check`, the augmented source entry for
+project diagnostics is `src/mod.pdx`. The status bar
+shows the server version, progress, and the game version or the reason for
+reduced checks. See [editor tests](editors/README.md) for test instructions.
+
 ## Run the language server
 
 Start `pdx-lsp` over standard input and output. After `initialized`, it checks
@@ -29,10 +56,15 @@ changes on disk. Restart the server after a Stellaris update to refresh game dat
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
 
 The initialization result reports `capabilities.experimental.pdxtraProtocolVersion`
-as `1`. While Stellaris and dependencies load, the server sends `pdxtra/status`
-with `{"reduced":true,"reason":"..."}` and publishes local diagnostics. Clients
-that support work done progress also receive `$/progress`. After the full check
-the server sends `reduced: false`. If Stellaris is missing, checks stay local.
+as `1` and the server release in `serverInfo.version`. Clients that identify
+the project root themselves can check `capabilities.experimental.workspaceIsProjectRoot`.
+Set `initializationOptions.workspaceIsProjectRoot` to `true` to skip the search
+for a manifest or descriptor in ancestor folders.
+While Stellaris and dependencies load, the server sends `pdxtra/status` with
+`{"reduced":true,"reason":"...","gameVersion":null}` and publishes local
+diagnostics. Once the game loads, `gameVersion` contains its numeric version
+as a string. Clients that support work done progress also receive `$/progress`.
+After the full check the server sends `reduced: false`. If Stellaris is missing, checks stay local.
 
 Edits cancel the current check. The server waits 10 ms after the last change
 before starting another check. Test clients can send `pdxtra/waitForDiagnostics`

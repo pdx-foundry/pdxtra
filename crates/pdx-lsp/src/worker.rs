@@ -21,7 +21,7 @@ pub struct Model {
 
 pub enum Loaded {
     Local(Database, Project),
-    Dependencies,
+    Dependencies(String),
     Warning(String),
     Reduced(String),
     Finished(Database, Option<Project>, Vec<ConfigDiagnostic>),
@@ -84,7 +84,7 @@ impl Load {
             load(&db, &mut |event| {
                 let event = match event {
                     LoadEvent::Config(d) => return config.push(d),
-                    LoadEvent::Game(..) => Loaded::Dependencies,
+                    LoadEvent::Game(game, _) => Loaded::Dependencies(game.version.clone()),
                     LoadEvent::Warning(_, message) => Loaded::Warning(message),
                     LoadEvent::Reduced(reason) => Loaded::Reduced(reason),
                 };

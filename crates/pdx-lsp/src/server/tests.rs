@@ -110,7 +110,7 @@ fn edit_and_cancel_wait_while_providers_are_loading() {
     assert_eq!(reduced["version"], 2);
     assert_eq!(reduced["diagnostics"], json!([]));
 
-    server.loaded(Loaded::Dependencies).unwrap();
+    server.loaded(Loaded::Dependencies("4.6.2".into())).unwrap();
     assert_eq!(progress(), "report");
     let db = Database::default();
     let project = pdx_analysis::Project::builder(
@@ -135,7 +135,9 @@ fn edit_and_cancel_wait_while_providers_are_loading() {
             .iter()
             .any(|d| d["message"].as_str().unwrap().contains("tech_absent"))
     );
-    assert_eq!(notification(&client, "pdxtra/status")["reduced"], false);
+    let status = notification(&client, "pdxtra/status");
+    assert_eq!(status["reduced"], false);
+    assert_eq!(status["gameVersion"], "4.6.2");
     assert_eq!(progress(), "end");
 }
 

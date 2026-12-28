@@ -4,10 +4,42 @@
   "version": "0.0.0",
   "private": true,
   "publisher": "pdx-foundry",
-  "engines": { "vscode": "^1.90.0" },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
+    "commands": [
+      {
+        "command": "pdxtra.restartServer",
+        "title": "Restart Language Server",
+        "category": "PDXtra"
+      }
+    ],
+    "configuration": {
+      "title": "PDXtra",
+      "properties": {
+        "pdxtra.serverPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Absolute path to pdx-lsp. Leave empty to use the bundled server. Run PDXtra: Restart Language Server after changing it."
+        }
+      }
+    },
     "languages": [
-      { "id": "pdxtra", "aliases": ["PDXtra"], "extensions": [".pdx"] }
+      {
+        "id": "pdxtra",
+        "aliases": [
+          "PDXtra"
+        ],
+        "extensions": [
+          ".pdx"
+        ]
+      }
     ],
     "grammars": [
       {
@@ -18,10 +50,19 @@
     ]
   },
   "scripts": {
-    "test": "node --test"
+    "build": "tsc",
+    "test": "node --test test/grammar.test.mjs && node test/run.mjs"
   },
   "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.91.0",
+    "@vscode/test-electron": "2.5.2",
+    "typescript": "5.9.3",
+    "vscode-jsonrpc": "10.0.2",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
   }
 }
