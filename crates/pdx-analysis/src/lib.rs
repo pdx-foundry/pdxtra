@@ -52,6 +52,7 @@ diagnostic_codes! {
     MissingModule => "missing-module",
     DuplicateModule => "duplicate-module",
     CircularModule => "circular-module",
+    OutputConflict => "output-conflict",
     ConflictingOutputName => "conflicting-output-name",
     DuplicateOutputName => "duplicate-output-name",
     NestedOutputName => "nested-output-name",

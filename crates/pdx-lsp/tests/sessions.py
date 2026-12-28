@@ -311,6 +311,19 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(patterns, [(self.root / path).as_posix()
                                         for path in ("pdx.toml", "src/mod.pdx")])
 
+    def test_output_and_excluded_files_stay_out_of_live_reports(self):
+        (self.root / "pdx.toml").write_text('[project]\nexclude = ["events/release"]')
+        paths = [self.root / "out/events/legacy.txt", self.root / "events/release/legacy.txt"]
+        for path in paths:
+            path.parent.mkdir(parents=True)
+            path.write_text("country_event = {")
+        self.start_live()
+        for path in paths:
+            self.assertNotIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
+            doc = dict(uri=path.as_uri(), languageId="plaintext", version=1, text="x =")
+            self.step("textDocument/didOpen", {"textDocument": doc})
+            self.assertNotIn(path.as_uri(), self.reports)
+
     def test_directory_only_watch_registers_new_localization_for_edits(self):
         self.start_live()
         path = self.root / "localisation/test_l_english.yml"

@@ -3,7 +3,7 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::{fs, sync::Arc};
 
-use pdx_analysis::{Database, File, FileInventory, Project, is_asset_path};
+use pdx_analysis::{Database, File, FileInventory, Project, is_asset_path, output_path_key};
 use pdx_rules::Rules;
 
 mod dependencies;
@@ -59,14 +59,7 @@ pub fn load_root_with_output(
     output: Option<&Path>,
     providers: Option<Providers>,
 ) -> io::Result<Project> {
-    load_sources(
-        db,
-        root,
-        rules,
-        output,
-        providers,
-        rules::entry_path(root)?.as_deref(),
-    )
+    load_sources(db, root, rules, output, providers, &rules::layout(root)?)
 }
 
 fn load_sources(
@@ -75,10 +68,10 @@ fn load_sources(
     rules: Arc<Rules>,
     output: Option<&Path>,
     providers: Option<Providers>,
-    configured: Option<&Path>,
+    layout: &rules::Layout,
 ) -> io::Result<Project> {
     let root = std::path::absolute(root)?;
-    let entry = configured.unwrap_or(Path::new("src/mod.pdx"));
+    let entry = layout.entry.as_deref().unwrap_or(Path::new("src/mod.pdx"));
     let output = match output.map(fs::canonicalize).transpose() {
         Ok(path) => path,
         Err(error) if error.kind() == ErrorKind::NotFound => None,
@@ -88,11 +81,13 @@ fn load_sources(
         rules: &rules,
         full: providers.is_some(),
         source: entry.parent(),
+        exclude: &layout.exclude,
     }
     .paths(&root, output.as_deref())?;
     let files = read_files(db, &root, entry, paths.scripts)?;
     let mut builder = Project::builder(root.join(entry), files, rules)
-        .require_entry(configured.is_some())
+        .require_entry(layout.entry.is_some())
+        .exclude(layout.exclude.clone())
         .inventory(paths.inventory);
     if let Some(Providers {
         vanilla,
@@ -116,6 +111,7 @@ struct Inputs<'a> {
     rules: &'a Rules,
     full: bool,
     source: Option<&'a Path>,
+    exclude: &'a [PathBuf],
 }
 
 /// One directory walk supplies both file existence and the subset to parse.
@@ -137,6 +133,7 @@ pub fn project_paths(
         rules,
         full: true,
         source: None,
+        exclude: &[],
     }
     .paths(root, output)
 }
@@ -161,6 +158,31 @@ impl Inputs<'_> {
     fn augmented(self, path: &Path) -> bool {
         self.source.is_some_and(|dir| path.starts_with(dir))
             && path.extension().is_some_and(|ext| ext == "pdx")
+    }
+
+    fn visits(self, dir: &Path) -> bool {
+        let contains_sources = self
+            .source
+            .is_some_and(|source| source.starts_with(dir) || dir.starts_with(source));
+        !excluded_dir(dir) && (contains_sources || self.plain(dir))
+    }
+
+    fn plain(self, path: &Path) -> bool {
+        // With a root-level entry, the project root also holds the plain mod.
+        let Some(source) = self.source else {
+            return !path.starts_with("src");
+        };
+        let path = output_path_key(path);
+        (source.as_os_str().is_empty() || !path.starts_with(output_path_key(source)))
+            && path != Path::new("pdx.toml")
+            && !matches!(
+                path.file_name().and_then(|s| s.to_str()),
+                Some(".git" | ".gitignore" | ".gitattributes" | ".gitmodules" | ".hgignore")
+            )
+            && !self
+                .exclude
+                .iter()
+                .any(|excluded| path.starts_with(excluded))
     }
 
     fn reads(self, path: &Path) -> bool {
@@ -230,7 +252,7 @@ fn read_files(
 }
 
 fn excluded_dir(dir: &Path) -> bool {
-    dir == Path::new("out")
+    dir.as_os_str().eq_ignore_ascii_case("out")
         || dir
             .file_name()
             .is_some_and(|name| name.to_string_lossy().starts_with('.'))
@@ -261,10 +283,7 @@ fn collect_files(
                 .is_some_and(|source| source.starts_with(&path))
             && entry.path().is_dir();
         if ty.is_dir() || source_link {
-            if excluded_dir(&path)
-                || (path == Path::new("src") && inputs.source.is_none())
-                || output.is_some_and(|out| entry.path() == out)
-            {
+            if !inputs.visits(&path) || output.is_some_and(|out| entry.path() == out) {
                 continue;
             }
             collect_files(root, &path, inputs, output, paths)?;
@@ -272,11 +291,12 @@ fn collect_files(
             && (ty.is_file() || (ty.is_symlink() && entry.path().is_file()))
         {
             paths.scripts.push(path);
-        } else if ty.is_file() {
-            if path.starts_with("src") {
-                continue;
+        } else if ty.is_file() && inputs.plain(&path) {
+            if inputs.source.is_some() {
+                paths.inventory.insert_native(&path);
+            } else {
+                paths.inventory.insert(&path);
             }
-            paths.inventory.insert(&path);
             if inputs.reads(&path) {
                 paths.scripts.push(path);
             }
@@ -306,11 +326,15 @@ pub fn update_file(
     let inputs = Inputs {
         rules: project.rules(db),
         full: project.vanilla(db).is_some(),
-        source: project.entry(db).parent(),
+        source: project
+            .entry(db)
+            .strip_prefix(root)
+            .ok()
+            .and_then(Path::parent),
+        exclude: project.exclude(db),
     };
-    let augmented = inputs.augmented(&absolute);
-    if (!augmented && relative.starts_with("src")) || relative.ancestors().skip(1).any(excluded_dir)
-    {
+    let augmented = inputs.augmented(relative);
+    if (!augmented && !inputs.plain(relative)) || relative.ancestors().skip(1).any(excluded_dir) {
         return Ok(());
     }
     let present = if overlay.is_some() {
@@ -325,14 +349,14 @@ pub fn update_file(
     let reads = augmented || inputs.reads(relative);
     if !augmented && let Ok(present) = present {
         let inventory = project.inventory(db);
-        let exists = inventory.paths().any(|p| Path::new(p) == relative);
+        let exists = inventory.file_paths().any(|p| p == relative);
         if exists != present {
             let mut updated = FileInventory::default();
-            for path in inventory.paths().map(Path::new).filter(|p| *p != relative) {
-                updated.insert(path);
+            for path in inventory.file_paths().filter(|p| *p != relative) {
+                updated.insert_native(path);
             }
             if present {
-                updated.insert(relative);
+                updated.insert_native(relative);
             }
             project.set_inventory(db).to(updated);
         }

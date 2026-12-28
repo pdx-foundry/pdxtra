@@ -8,7 +8,7 @@ use std::{
 };
 
 pub struct Selection {
-    pub(crate) entry: Option<PathBuf>,
+    pub(crate) layout: Layout,
     pub(crate) dependencies: Vec<crate::dependencies::Dependency>,
     pub rules: Arc<Rules>,
     pub(crate) revision: String,
@@ -91,6 +91,25 @@ fn optional_file(path: &Path) -> io::Result<String> {
     }
 }
 
+fn relative_path(value: &str) -> Option<PathBuf> {
+    use std::path::Component;
+    let mut path = PathBuf::new();
+    for part in Path::new(value).components() {
+        match part {
+            Component::Normal(name) => path.push(name),
+            Component::CurDir => continue,
+            _ => return None,
+        }
+    }
+    (!path.as_os_str().is_empty()).then_some(path)
+}
+
+#[derive(Default)]
+pub(crate) struct Layout {
+    pub entry: Option<PathBuf>,
+    pub exclude: Vec<PathBuf>,
+}
+
 struct Manifest {
     path: PathBuf,
     source: String,
@@ -115,15 +134,12 @@ impl Manifest {
         Ok(Self { path, source })
     }
 
-    fn entry(
-        &self,
-        doc: &toml_edit::Document<&str>,
-    ) -> Result<Option<PathBuf>, Vec<ConfigDiagnostic>> {
+    fn layout(&self, doc: &toml_edit::Document<&str>) -> Result<Layout, Vec<ConfigDiagnostic>> {
         let Some(project) = doc.get("project") else {
-            return Ok(None);
+            return Ok(Layout::default());
         };
-        let invalid = |item: &toml_edit::Item| {
-            let range = item.span().unwrap_or_default();
+        let invalid = |span: Option<Range<usize>>, message: &str| {
+            let range = span.unwrap_or_default();
             vec![ConfigDiagnostic {
                 code: "invalid-project",
                 warning: false,
@@ -131,32 +147,47 @@ impl Manifest {
                 path: self.path.clone(),
                 line: 1 + self.source[..range.start].matches('\n').count(),
                 range,
-                message: "Expected [project] entry to be a project-relative .pdx path outside hidden directories and out/.".into(),
+                message: message.into(),
             }]
         };
-        let table = project.as_table_like().ok_or_else(|| invalid(project))?;
+        let table = project
+            .as_table_like()
+            .ok_or_else(|| invalid(project.span(), "Expected a [project] table."))?;
+        let mut layout = Layout::default();
+        if let Some(item) = table.get("exclude") {
+            let message = "Expected [project] exclude to be an array of project-relative file or directory paths.";
+            let values = item
+                .as_array()
+                .ok_or_else(|| invalid(item.span(), message))?;
+            for value in values {
+                let path = value
+                    .as_str()
+                    .filter(|s| !s.contains(['\\', ':', '*', '?', '\0']))
+                    .and_then(relative_path)
+                    .ok_or_else(|| invalid(value.span(), message))?;
+                layout.exclude.push(pdx_analysis::output_path_key(&path));
+            }
+        }
         let Some(item) = table.get("entry") else {
-            return Ok(None);
+            return Ok(layout);
         };
-        let path = item.as_str().map(Path::new).ok_or_else(|| invalid(item))?;
+        let invalid_entry = || {
+            invalid(
+                item.span(),
+                "Expected [project] entry to be a project-relative .pdx path outside hidden directories and out/.",
+            )
+        };
+        let path = item
+            .as_str()
+            .and_then(relative_path)
+            .ok_or_else(invalid_entry)?;
         if path.extension().is_none_or(|ext| ext != "pdx")
-            || path.components().any(|c| {
-                !matches!(
-                    c,
-                    std::path::Component::Normal(_) | std::path::Component::CurDir
-                )
-            })
+            || path.ancestors().skip(1).any(crate::excluded_dir)
         {
-            return Err(invalid(item));
+            return Err(invalid_entry());
         }
-        let path: PathBuf = path
-            .components()
-            .filter(|c| *c != std::path::Component::CurDir)
-            .collect();
-        if path.ancestors().skip(1).any(crate::excluded_dir) {
-            return Err(invalid(item));
-        }
-        Ok(Some(path))
+        layout.entry = Some(path);
+        Ok(layout)
     }
 
     fn resolve_rules(
@@ -202,7 +233,7 @@ impl Manifest {
     }
 }
 
-pub(crate) fn entry_path(root: &Path) -> io::Result<Option<PathBuf>> {
+pub(crate) fn layout(root: &Path) -> io::Result<Layout> {
     let source = optional_file(&root.join("pdx.toml"))?;
     let manifest = Manifest {
         path: root.join("pdx.toml"),
@@ -211,7 +242,7 @@ pub(crate) fn entry_path(root: &Path) -> io::Result<Option<PathBuf>> {
     let doc = toml_edit::Document::parse(manifest.source.as_str())
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
     manifest
-        .entry(&doc)
+        .layout(&doc)
         .map_err(|errors| io::Error::new(io::ErrorKind::InvalidData, errors[0].message.clone()))
 }
 
@@ -247,7 +278,7 @@ pub(crate) fn select_with_text(
     };
     let dependencies = crate::dependencies::parse(&doc, &manifest.source, &manifest.path)?;
     Ok(Selection {
-        entry: manifest.entry(&doc)?,
+        layout: manifest.layout(&doc)?,
         dependencies,
         rules,
         revision,

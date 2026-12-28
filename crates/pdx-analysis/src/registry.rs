@@ -112,7 +112,7 @@ pub struct Definitions {
     pub index: BTreeMap<String, BTreeMap<String, Vec<Arc<Item>>>>,
     pub enum_members: enums::Members,
     pub(crate) enum_declarations: BTreeMap<String, HashSet<Location>>,
-    pub output: OutputPlan,
+    pub output: GeneratedFiles,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -219,15 +219,80 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     }
 }
 
+fn output_key(name: &str) -> String {
+    if name.is_ascii() {
+        return name.to_ascii_lowercase();
+    }
+    let mapper = icu_casemap::CaseMapper::new();
+    let folded: String = name.chars().map(|ch| mapper.simple_fold(ch)).collect();
+    icu_normalizer::ComposingNormalizer::new_nfc()
+        .normalize(&folded)
+        .into_owned()
+}
+
+/// Compare project-relative paths without case or Unicode composition differences.
+/// Keep the original spelling for filesystem operations and diagnostics.
+pub fn output_path_key(path: &Path) -> PathBuf {
+    path.iter()
+        .map(|part| match part.to_str() {
+            Some(name) => std::ffi::OsString::from(output_key(name)),
+            None => part.to_owned(),
+        })
+        .collect()
+}
+
+#[salsa::tracked(returns(ref))]
+fn copy_destinations(db: &dyn Database, project: Project) -> BTreeMap<PathBuf, PathBuf> {
+    project
+        .inventory(db)
+        .file_paths()
+        .map(|path| (output_path_key(path), path.to_owned()))
+        .collect()
+}
+
+// A file cannot also be a directory required by the other output.
+fn conflicting_copy<'a>(
+    copies: &'a BTreeMap<PathBuf, PathBuf>,
+    path: &Path,
+) -> Option<&'a PathBuf> {
+    let key = output_path_key(path);
+    if let Some(source) = key.ancestors().find_map(|parent| copies.get(parent)) {
+        return Some(source);
+    }
+    // Descendants are adjacent in component order.
+    let (next, source) = copies.range(key.clone()..).next()?;
+    next.starts_with(&key).then_some(source)
+}
+
 // Report tree diagnostics for all files before the expansion limits, as in
 // the project index. Most edits only need this much of the combined result.
 pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let mut expansion_errors = Vec::new();
+    let mut checked_paths = BTreeSet::new();
     for &file in project.files(db) {
         let part = file_definitions(db, project, file);
         diagnostics.extend_from_slice(&part.definitions.diagnostics);
         expansion_errors.extend_from_slice(&part.expansion_errors);
+        for (path, items) in &part.definitions.output {
+            if !checked_paths.insert(path) {
+                continue;
+            }
+            let Some(source) = conflicting_copy(copy_destinations(db, project), path) else {
+                continue;
+            };
+            diagnostics.push(Diagnostic {
+                code: Code::OutputConflict,
+                severity: Severity::Error,
+                location: items[0].origin.source.clone(),
+                arguments: vec![],
+                scope_source: None,
+                related: vec![Location {
+                    path: source.into(),
+                    range: 0..0,
+                }],
+            });
+        }
     }
     diagnostics.extend(expansion_errors);
     diagnostics.extend_from_slice(&modules::tree(db, project).diagnostics);
@@ -544,7 +609,7 @@ fn augmented(
 // Expansion determines the destination and the checks. Emit each original
 // declaration or top-level call once per destination, without copying its body.
 fn preserve_inline_calls(
-    output: &mut OutputPlan,
+    output: &mut GeneratedFiles,
     path: &Path,
     root: pdxscript::script::syntax::Root,
     map: &inline::SourceMap,
@@ -579,4 +644,5 @@ fn preserve_inline_calls(
     }
 }
 
-pub type OutputPlan = BTreeMap<PathBuf, Vec<Arc<Item>>>;
+/// Declarations grouped by their generated script path.
+pub type GeneratedFiles = BTreeMap<PathBuf, Vec<Arc<Item>>>;

@@ -30,7 +30,7 @@ enum Command {
     },
     /// Analyze the project without writing mod files.
     Check(Options),
-    /// Write generated files to an absent or empty directory.
+    /// Write generated and plain mod files to an absent or empty directory.
     Build {
         #[command(flatten)]
         options: Options,
@@ -153,7 +153,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     };
     if let Command::Build { out, .. } = command {
         let destination = out.clone().unwrap_or_else(|| root.join("out"));
-        if let Err(error) = output::write(&destination, pdx_emit::render(checked)) {
+        if let Err(error) = output::write(&root, &destination, pdx_emit::render(checked)) {
             report.error(
                 "output-failed",
                 format!("{}: {error}", destination.display()),

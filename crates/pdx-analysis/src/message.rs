@@ -168,6 +168,11 @@ pub fn message(d: &Diagnostic) -> String {
         },
         DuplicateModule => "This module was already declared.".into(),
         CircularModule => "A module cannot declare itself or an ancestor.".into(),
+        OutputConflict => format!(
+            "The file generated from '{}' conflicts with the project file '{}'.",
+            d.location.path.display(),
+            d.related[0].path.display()
+        ),
         ConflictingOutputName => "Another module already uses this output name.".into(),
         DuplicateOutputName => "This file already sets 'output_name'.".into(),
         NestedOutputName => "Set 'output_name' directly in the entry or a top-level module.".into(),

@@ -19,3 +19,4 @@ self_cell = "1"
 rowan = "0.16"
 strsim = "0.11"
 serde = { version = "1", features = ["derive", "rc"] }
+icu_casemap = { version = "2", default-features = false, features = ["compiled_data"] }

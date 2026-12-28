@@ -119,6 +119,10 @@ pub struct Project {
     pub inventory: crate::FileInventory,
     #[default]
     #[returns(ref)]
+    /// Project-relative paths ignored when updating plain files.
+    pub exclude: Vec<PathBuf>,
+    #[default]
+    #[returns(ref)]
     /// Supplying vanilla enables reference checks for a mod.
     pub vanilla: Option<Arc<Facts>>,
     #[default]
@@ -282,7 +286,9 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let files = project.files(db);
     let entry = project.entry(db);
     let mut results = crate::registry::definition_diagnostics(db, project);
-    if (*project.require_entry(db) || files.iter().all(|file| is_augmented(file.path(db))))
+    if (*project.require_entry(db)
+        || (project.inventory(db).file_paths().len() == 0
+            && files.iter().all(|file| is_augmented(file.path(db)))))
         && !files.iter().any(|file| file.path(db) == entry)
     {
         results.insert(
@@ -339,12 +345,20 @@ pub(crate) fn localization_diagnostics(db: &dyn Database, file: File) -> Vec<Dia
 
 /// A plan borrowed from the same database revision as its diagnostics.
 pub struct CheckedMod<'db> {
-    output: &'db crate::OutputPlan,
+    output: OutputPlan<'db>,
+}
+
+/// Disjoint project-relative destinations for generated scripts and byte copies.
+pub struct OutputPlan<'db> {
+    /// Declarations to render as plain script.
+    pub generated: &'db crate::GeneratedFiles,
+    /// Project files to copy at the same relative paths.
+    pub copies: &'db crate::FileInventory,
 }
 
 impl CheckedMod<'_> {
-    pub fn output(&self) -> &crate::OutputPlan {
-        self.output
+    pub fn output(&self) -> &OutputPlan<'_> {
+        &self.output
     }
 }
 
@@ -357,6 +371,9 @@ pub fn checked_mod(db: &dyn Database, project: Project) -> Option<CheckedMod<'_>
         return None;
     }
     Some(CheckedMod {
-        output: &crate::definitions(db, project).output,
+        output: OutputPlan {
+            generated: &crate::definitions(db, project).output,
+            copies: project.inventory(db),
+        },
     })
 }

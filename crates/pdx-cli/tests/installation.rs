@@ -463,7 +463,13 @@ fn forwarded_arguments_point_at_the_mod_and_build_excludes_game_files() {
     );
     let report = run(root, &["build"], 0);
     assert_eq!(report["diagnostics"], serde_json::json!([]));
-    assert_eq!(fs::read_dir(root.join("mod/out")).unwrap().count(), 0);
+    let out = root.join("mod/out");
+    assert!(out.join("descriptor.mod").is_file());
+    assert_eq!(
+        fs::read(out.join(EVENT)).unwrap(),
+        fs::read(root.join("mod").join(EVENT)).unwrap()
+    );
+    assert!(!out.join("common").exists());
 }
 
 #[test]

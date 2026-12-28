@@ -199,7 +199,7 @@ fn report_assets(
         .sum();
     report.line(format!(
         "File inventory | {} files",
-        inventory.paths().len()
+        inventory.file_paths().len()
     ));
     for (name, kind) in &pdx_rules::bundled().kinds {
         if pdx_analysis::is_asset_kind(kind) {
