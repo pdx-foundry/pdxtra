@@ -67,9 +67,8 @@ impl Solver<'_> {
         // A detached script has no known calling context.
         if let Some(site) = site
             && !root.script()
-            && let Some(first) = from.first()
         {
-            self.result.bind_script_from(site, first);
+            self.result.bind_script_from(site, &from);
         }
         let snapshot = state.for_event();
         for id in ids {

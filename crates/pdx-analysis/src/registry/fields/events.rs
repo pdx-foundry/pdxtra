@@ -69,14 +69,20 @@ impl Checker<'_> {
         let Some(slots) = self.contracts.for_call(id) else {
             return;
         };
+        let script_site = self
+            .targets
+            .filter(|_| self.script.is_some() || self.supplied_script)
+            .map(|targets| (targets, self.item.origin_at(node.text_range().into())));
         for (&index, required) in slots {
+            let resolved = script_site
+                .as_ref()
+                .and_then(|(targets, site)| targets.script_from(site, index));
+            // A detached script can still supply a fixed override. Its natural
+            // FROM depends on the caller, even inside a known scope change.
             let slot = if index == 0 && scripted_root {
-                // Only the solver knows whether a script was called from an event.
-                self.targets.and_then(|targets| {
-                    targets.script_from(&self.item.origin_at(node.text_range().into()))
-                })
+                resolved
             } else {
-                from.get(index)
+                resolved.or_else(|| from.get(index))
             };
             let Some(actual) = slot.and_then(|s| s.rejected(&self.rules.scopes, [&required.scope]))
             else {
@@ -271,11 +277,8 @@ impl Checker<'_> {
         let mut site = None;
         if let Resolved::Literal(target) = self.scalar(&node) {
             if self.targets.is_none()
-                && fire.event_root
-                && self
-                    .contracts
-                    .for_call(&target)
-                    .is_some_and(|slots| slots.contains_key(&0))
+                && (self.script.is_some() || self.supplied_script)
+                && self.contracts.for_call(&target).is_some()
             {
                 site = Some(self.item.origin_at(node.text_range().into()));
             }
@@ -361,9 +364,7 @@ impl Checker<'_> {
         } else {
             &self.scope.this
         };
-        let mut use_root = self.script.is_some() || self.supplied_script;
-        let mut from = vec![first.clone()];
-        from.extend(self.scope.from.iter().take(DEPTH - 1).cloned());
+        let mut overrides = Vec::new();
         let mut target = None;
         let mut delay = None;
         for field in block.entries() {
@@ -375,15 +376,8 @@ impl Checker<'_> {
                     }
                 }
                 "scopes" => {
-                    if let Some(overrides) = field.value().and_then(plain::block) {
-                        for entry in overrides.entries() {
-                            if entry.key().is_some_and(|k| {
-                                plain::text(k.syntax()).eq_ignore_ascii_case("from")
-                            }) {
-                                use_root = false;
-                            }
-                            self.override_from(&entry, &mut from);
-                        }
+                    if let Some(scopes) = field.value().and_then(plain::block) {
+                        overrides.extend(scopes.entries());
                     }
                 }
                 // A random addition may be zero. Only a single positive,
@@ -400,7 +394,30 @@ impl Checker<'_> {
             }
         }
         let node = target?;
-        let mut fire = Fire::new(Key::Event(self.target_id(&node)), &from);
+        let id = self.target_id(&node);
+        let mut use_root = self.script.is_some() || self.supplied_script;
+        let mut from = vec![first.clone()];
+        from.extend(self.scope.from.iter().take(DEPTH - 1).cloned());
+        // Open scripts inherit FROM slots lazily. Keep each required input
+        // symbolic until the solver has the caller's scope stack.
+        if use_root && let Some(slots) = self.contracts.for_call(&id) {
+            for &index in slots.keys() {
+                if index >= from.len() {
+                    from.resize_with(index, Slot::default);
+                    from.push(self.scope.slot(scope::ScopeSlot::From(index)));
+                }
+            }
+        }
+        for entry in overrides {
+            if entry
+                .key()
+                .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("from"))
+            {
+                use_root = false;
+            }
+            self.override_from(&entry, &mut from);
+        }
+        let mut fire = Fire::new(Key::Event(id), &from);
         fire.event_root = use_root;
         fire.delayed = delay == Some(true);
         Some((node, fire))
