@@ -311,6 +311,22 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(patterns, [(self.root / path).as_posix()
                                         for path in ("pdx.toml", "src/mod.pdx")])
 
+    def test_directory_only_watch_registers_new_localization_for_edits(self):
+        self.start_live()
+        path = self.root / "localisation/test_l_english.yml"
+        path.parent.mkdir()
+        saved = '\ufeffl_english:\n key:0 "Text"'
+        path.write_bytes(saved.encode())
+        self.step("workspace/didChangeWatchedFiles", {
+            "changes": [{"uri": path.parent.as_uri(), "type": 1}],
+        })
+        self.assertIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
+        overlay = saved[1:-1]
+        doc = dict(uri=path.as_uri(), languageId="yaml", version=1, text=overlay)
+        self.step("textDocument/didOpen", {"textDocument": doc}, (path, saved[:-1]))
+        self.assertEqual([d["code"] for d in self.reports[path.as_uri()]],
+                         ["malformed-localization-entry"])
+
     def test_localization_encoding_change_preserves_unsaved_text(self):
         path = self.root / "localisation/test_l_english.yml"
         path.parent.mkdir()

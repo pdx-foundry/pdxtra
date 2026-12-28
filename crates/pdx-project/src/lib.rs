@@ -236,6 +236,11 @@ fn excluded_dir(dir: &Path) -> bool {
             .is_some_and(|name| name.to_string_lossy().starts_with('.'))
 }
 
+/// A directory notification can stand for all the files added inside it.
+pub fn is_input_directory(root: &Path, relative: &Path) -> bool {
+    !relative.ancestors().any(excluded_dir) && root.join(relative).is_dir()
+}
+
 fn collect_files(
     root: &Path,
     dir: &Path,

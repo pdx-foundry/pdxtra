@@ -226,7 +226,13 @@ impl<'a> Server<'a> {
             check.cancel.cancel();
         }
         for path in paths {
-            if path == Path::new("pdx.toml") || path == Path::new("descriptor.mod") {
+            // A watcher may report only the directory when a whole subtree appears.
+            // Rediscover its files so the editor can send their unsaved changes.
+            if path == Path::new("pdx.toml")
+                || path == Path::new("descriptor.mod")
+                || (!self.session.open.contains_key(&path)
+                    && pdx_project::is_input_directory(&self.session.workspace.root, &path))
+            {
                 self.reload = true;
             }
             if self.loading.is_some() {
