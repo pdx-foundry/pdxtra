@@ -39,12 +39,12 @@ jobs:
       - name: Run Clippy
         if: matrix.task == 'lint'
         run: cargo +stable clippy --workspace --all-targets --locked -- -D warnings
+      - name: Build test binaries, CLI and language server together
+        if: matrix.task == 'test'
+        run: cargo +stable build --workspace --locked --profile test --bins --tests
       - name: Run tests
         if: matrix.task == 'test'
         run: cargo +stable test --workspace --locked
-      - name: Build CLI and language server with workspace features
-        if: matrix.task == 'test'
-        run: cargo +stable build --locked --workspace --bin pdx --bin pdx-lsp
       - name: Compare saved-project language server sessions with pdx check
         if: matrix.task == 'test'
         run: python crates/pdx-lsp/tests/sessions.py
