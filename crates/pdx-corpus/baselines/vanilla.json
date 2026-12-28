@@ -5364,6 +5364,21 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/relics/relics.txt",
+      "line": 636,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "relic_activation_the_rulerchip"
+        },
+        {
+          "expected-kind": "sound_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/resolutions/00_resolutions.txt",
       "line": 14326,
       "code": "unknown-reference",
@@ -25747,12 +25762,363 @@
       "link": "https://linear.app/yeager-j/issue/PDX-157"
     },
     {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 31,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turrets_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 32,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turrets_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 33,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turrets_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 40,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 41,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 42,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 49,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 50,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
+      "line": 51,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_01_turret_XL_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 27,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turrets_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 28,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turrets_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 29,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turrets_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 35,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 36,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 37,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 43,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 44,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_normal.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/juggernauts/biogenesis_02/biogenesis_02_juggernaut.gfx",
+      "line": 45,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "biogenesis_02_turret_XL_specular.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/megastructures/dyson_gun/dyson_gun_01.asset",
+      "line": 218,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": ""
+        },
+        {
+          "expected-kind": "sound_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/dyson_swarm/dyson_swarm.gfx",
+      "line": 9,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "yson_swarm_diffuse.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 20,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 27,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 51,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 58,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 81,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ships/superstructures/neural_calculator/neural_calculator.gfx",
+      "line": 88,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "neural_calculator_panning_hologram_diffuse"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "gfx/models/ui/nomads_frontend.gfx",
       "line": 1,
       "code": "unclosed-at-eof",
       "arguments": [],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/models/ui/nomads_frontend.gfx",
+      "line": 15,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "nomads_frontend_export_padding.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ui/nomads_frontend.gfx",
+      "line": 21,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "nomads_frontend_export_padding.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "gfx/models/ui/nomads_frontend.gfx",
+      "line": 27,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "nomads_frontend_export_padding.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",

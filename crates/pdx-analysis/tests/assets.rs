@@ -1,7 +1,7 @@
 use pdx_analysis::{AssetReference::*, Database, File, Project, diagnostics, facts};
 
 #[test]
-fn extracts_typed_references_and_checks_only_sprite_targets() {
+fn extracts_and_checks_typed_references_in_unused_assets() {
     let db = Database::default();
     let files = [
         (
@@ -47,12 +47,14 @@ fn extracts_typed_references_and_checks_only_sprite_targets() {
         .complete(true)
         .new(&db);
     let errors = diagnostics(&db, project);
-    assert_eq!(errors.len(), 3, "{errors:?}");
-    assert!(
-        errors
-            .iter()
-            .all(|e| e.location.path == std::path::Path::new("interface/pictures.gfx"))
-    );
+    assert_eq!(errors.len(), 10, "{errors:?}");
+    for (code, count) in [
+        (pdx_analysis::Code::UnknownReference, 3),
+        (pdx_analysis::Code::MissingTexture, 5),
+        (pdx_analysis::Code::MissingFile, 2),
+    ] {
+        assert_eq!(errors.iter().filter(|e| e.code == code).count(), count);
+    }
     let local = facts(&db, project);
     assert!(local.ids["sprite"]["child"].contains("normal"));
     assert_eq!(

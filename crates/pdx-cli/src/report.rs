@@ -171,7 +171,7 @@ fn message(d: &Diagnostic) -> String {
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }
-        MissingTexture | CircularSprite | ConflictingSprite => {
+        MissingTexture | MissingFile | CircularSprite | ConflictingSprite | ConflictingAsset => {
             let chain = arguments
                 .iter()
                 .filter_map(|arg| match arg {
@@ -181,7 +181,11 @@ fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>()
                 .join(" -> ");
             match d.code {
-                MissingTexture => format!("Missing sprite texture{source}: {chain}."),
+                MissingTexture => format!("Missing texture{source}: {chain}."),
+                MissingFile => format!("Missing file{source}: {chain}."),
+                ConflictingAsset => {
+                    format!("Asset validity depends on load order. Failing path{source}: {chain}.")
+                }
                 CircularSprite => format!("Circular sprite inheritance{source}: {chain}."),
                 _ => {
                     format!("Sprite validity depends on load order. Failing path{source}: {chain}.")

@@ -60,7 +60,13 @@ pub(super) fn definition_entries(kind: &RegistryKind, mut entries: Vec<Entry>) -
         for level in levels.iter().filter_map(Rule::literal_value) {
             let mut nested = Vec::new();
             for entry in entries {
-                if (level == "any" || entry.key().is_some_and(|k| text(k.syntax()) == level))
+                if (level == "any"
+                    || entry.key().is_some_and(|k| {
+                        let key = text(k.syntax());
+                        // Mesh containers use both objectTypes and ObjectTypes.
+                        key == level
+                            || (kind.name == "model_mesh" && key.eq_ignore_ascii_case(level))
+                    }))
                     && let Some(block) = entry.value().and_then(block)
                 {
                     nested.extend(block.entries());

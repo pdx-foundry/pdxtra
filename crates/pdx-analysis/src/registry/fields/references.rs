@@ -138,7 +138,7 @@ pub(super) fn checks_kind(rules: &pdx_rules::Rules, name: &str) -> bool {
     rules
         .kinds
         .get(name)
-        .is_some_and(|kind| name == "sprite" || !crate::is_asset_kind(kind))
+        .is_some_and(|kind| super::asset_checks::is_kind(name) || !crate::is_asset_kind(kind))
 }
 
 impl Checker<'_> {
@@ -227,8 +227,8 @@ impl Checker<'_> {
     }
 
     // Arbitrary strings cannot test absence in the mutation run. A known
-    // sprite still needs its texture checked when no specific form fits.
-    pub(super) fn optional_sprite(&mut self, forms: &[&Rule], node: &SyntaxNode) {
+    // asset still needs its files checked when no specific form fits.
+    pub(super) fn optional_asset(&mut self, forms: &[&Rule], node: &SyntaxNode) {
         let expressions = || {
             forms
                 .iter()
@@ -245,20 +245,22 @@ impl Checker<'_> {
         }) {
             return;
         }
-        let Some(subtype) = expressions().find_map(|e| match e {
-            Expression::Kind { name, subtype } if name == "sprite" => Some(subtype.as_deref()),
+        let Some((kind, subtype)) = expressions().find_map(|e| match e {
+            Expression::Kind { name, subtype } if super::asset_checks::is_kind(name) => {
+                Some((name, subtype.as_deref()))
+            }
             _ => None,
         }) else {
             return;
         };
         let text = node.to_string();
         let id = text.trim_matches('"');
-        if !self.known("sprite", subtype, id)
+        if !self.known(kind, subtype, id)
             || expressions().any(|e| match e {
                 Expression::Localisation => {
                     self.localization.is_some_and(|l| l.missing(id).is_none())
                 }
-                Expression::Kind { name, subtype } if name != "sprite" => {
+                Expression::Kind { name, subtype } if name != kind => {
                     self.known(name, subtype.as_deref(), id)
                 }
                 Expression::Literal(literal) => literal.eq_ignore_ascii_case(id),
@@ -269,7 +271,7 @@ impl Checker<'_> {
         }
         let start = usize::from(node.text_range().start()) + usize::from(text.starts_with('"'));
         self.record(
-            expected_kind("sprite", subtype),
+            expected_kind(kind, subtype),
             id,
             start,
             ReferenceFamily::Definition,
@@ -278,7 +280,7 @@ impl Checker<'_> {
 
     fn report_missing(&mut self, severity: Severity, error: Missing) {
         let severity = if matches!(&error.expected, Expected::Localization)
-            || matches!(&error.expected, Expected::Definition {name, ..} if name == "sprite")
+            || matches!(&error.expected, Expected::Definition {name, ..} if super::asset_checks::is_kind(name))
         {
             Severity::Error
         } else {
@@ -584,7 +586,7 @@ impl Checker<'_> {
         category: Option<&str>,
     ) -> Option<Missing> {
         if self.known(name, subtype, id) {
-            if self.mutations || name == "sprite" {
+            if self.mutations || super::asset_checks::is_kind(name) {
                 self.record(
                     expected_kind(name, subtype),
                     id,
@@ -657,6 +659,10 @@ pub(super) fn definition_arguments(
         Argument::Id(id.into()),
         Argument::ExpectedKind(expected_kind(name, subtype)),
     ];
+    // An empty asset name cannot refer to an anonymous declaration.
+    if id.is_empty() && super::asset_checks::is_kind(name) {
+        return arguments;
+    }
     if let Some(other) = indexes
         .iter()
         .flat_map(|index| index.iter())

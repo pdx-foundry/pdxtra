@@ -17,7 +17,10 @@ fn project_files(
         } else if path != root.join("pdx.toml") {
             let relative = path.strip_prefix(root).unwrap();
             inventory.insert(relative);
-            if relative.extension().is_some_and(|ext| ext == "dds") {
+            if relative
+                .extension()
+                .is_some_and(|ext| ext == "dds" || ext == "wav" || ext == "mesh")
+            {
                 continue;
             }
             files.push(File::new(
@@ -85,13 +88,15 @@ fn run_fixture(
         .dependencies(dependencies)
         .vanilla(vanilla)
         .complete(
-            directory.ends_with("conflicting-localization") || base.join("interface").is_dir(),
+            directory.ends_with("conflicting-localization")
+                || base.join("interface").is_dir()
+                || base.join("sound").is_dir(),
         )
         .new(&db);
     let expected_path = match project.files(&db).as_slice() {
         [file]
             if pdx_localization::is_localization(file.path(&db))
-                || file.path(&db).starts_with("interface") =>
+                || pdx_analysis::is_asset_path(file.path(&db)) =>
         {
             file.path(&db).clone()
         }

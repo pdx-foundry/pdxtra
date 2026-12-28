@@ -319,6 +319,8 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     );
     assert!(stdout.contains("complex-enum policy_flag | pass"));
     assert!(stdout.contains("sprite-name sprite | pass"));
+    assert!(stdout.contains("sound-effect-name sound_effect | pass"));
+    assert!(stdout.contains("entity-name model_entity | pass"));
     assert!(stdout.contains("localization localization_key | pass"));
     assert_eq!(
         stdout.matches(" scripted-name technology | pass").count(),

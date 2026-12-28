@@ -907,3 +907,55 @@ fn broken_library_sprite_stops_build_at_the_use_until_the_mod_supplies_the_textu
         serde_json::json!([])
     );
 }
+
+#[test]
+fn cached_vanilla_sound_and_mesh_links_block_build_until_the_mod_supplies_both_files() {
+    let dir = fixture();
+    let root = dir.path();
+    write(&root.join("mod"), EVENT, "");
+    write(
+        root,
+        "mod/gfx/portraits/portraits/probe.txt",
+        "portraits = { probe = { entity = ship greeting_sound = alert } }",
+    );
+    write(
+        root,
+        "game/sound/alerts/clip.asset",
+        "soundeffect = { name = alert sounds = { sound = clip } } sound = { name = clip file = event/clip.wav }",
+    );
+    write(
+        root,
+        "game/gfx/models/ship.asset",
+        "entity = { name = ship pdxmesh = hull }",
+    );
+    write(
+        root,
+        "game/gfx/models/ship.gfx",
+        "objectTypes = { pdxmesh = { name = hull file = gfx/models/hull.mesh } }",
+    );
+
+    let report = run(root, &["check"], 1);
+    let errors = report["diagnostics"].as_array().unwrap();
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for chain in [
+        "alert -> clip -> sound/alerts/event/clip.wav",
+        "ship -> hull -> gfx/models/hull.mesh",
+    ] {
+        assert!(errors.iter().any(|error| {
+            let message = error["message"].as_str().unwrap();
+            error["code"] == "missing-file"
+                && message.contains("vanilla")
+                && message.contains(chain)
+        }));
+    }
+    assert_eq!(
+        run(root, &["build"], 1)["diagnostics"],
+        report["diagnostics"]
+    );
+    write(root, "mod/sound/alerts/event/clip.wav", "");
+    write(root, "mod/gfx/models/hull.mesh", "");
+    assert_eq!(
+        run(root, &["build"], 0)["diagnostics"],
+        serde_json::json!([])
+    );
+}

@@ -36,7 +36,7 @@ struct Parsed {
 pub(super) struct Fields {
     pub(super) calls: Vec<(Call, Option<Source>)>,
     pub(super) names: Vec<names::Occurrence>,
-    pub(super) sprites: Vec<crate::ResolvedReference>,
+    pub(super) asset_uses: Vec<crate::ResolvedReference>,
     pub(super) diagnostics: Vec<Diagnostic>,
     saves: SavedTargets,
     flow: Option<Vec<(Origin, String, targets::Body)>>,
@@ -345,7 +345,7 @@ impl Insertion {
             aliases: inputs.aliases,
             out: Vec::new(),
             mutations: false,
-            sites: Some(&mut fields.sprites),
+            sites: Some(&mut fields.asset_uses),
             scopes: None,
             rules: inputs.rules,
             indexes: &inputs.indexes,

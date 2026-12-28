@@ -64,6 +64,8 @@ diagnostic_codes! {
     EventTargetOverwrite => "event-target-overwrite",
     UnknownField => "unknown-field",
     MissingTexture => "missing-texture",
+    MissingFile => "missing-file",
+    ConflictingAsset => "conflicting-asset",
     CircularSprite => "circular-sprite",
     ConflictingSprite => "conflicting-sprite",
     UnknownReference => "unknown-reference",
