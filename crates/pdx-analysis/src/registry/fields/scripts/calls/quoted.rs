@@ -1,6 +1,6 @@
-//! Check caller-supplied script only after resolving the callee's signature.
-//! The text belongs to the caller. The rule category and scope come from the body.
-use super::{Call, Checker, Context, Inputs, ScopeType, Supplied, inline};
+//! Check quoted arguments and defaults after resolving the callee's signature.
+//! Keep diagnostics on the quoted text and evaluate it at each insertion site.
+use super::{Call, Checker, Context, Inputs, ScopeType, inline};
 use crate::registry::fields::targets;
 use crate::{
     CallableScript, Diagnostic, Item, Origin, SavedTargets, Severity,
@@ -19,7 +19,7 @@ use std::{
 };
 
 #[derive(Debug, PartialEq, Eq)]
-pub(super) struct Text {
+pub(in crate::registry::fields::scripts) struct Text {
     token: rowan::GreenToken,
     start: usize,
     parent: Option<Arc<inline::SourceMap>>,
@@ -88,7 +88,10 @@ pub(super) fn merge_diagnostics(errors: &mut Vec<Diagnostic>) {
 }
 
 impl Text {
-    pub(super) fn from_scalar(item: &Item, node: &SyntaxNode) -> Option<Box<Self>> {
+    pub(in crate::registry::fields::scripts) fn from_scalar(
+        item: &Item,
+        node: &SyntaxNode,
+    ) -> Option<Box<Self>> {
         let token = node.first_token()?;
         (token.kind() == Kind::Quoted).then(|| {
             Box::new(Self {
@@ -203,7 +206,7 @@ impl Inputs<'_> {
         fields
     }
 
-    fn walk_quoted(&self, calls: &[Call], fields: &mut Fields) {
+    pub(super) fn walk_quoted(&self, calls: &[Call], fields: &mut Fields) {
         for call in calls {
             call.check_quoted(self, fields);
         }
@@ -234,49 +237,70 @@ impl Call {
         };
         for arg in &self.arguments {
             let Some(raw) = &arg.quoted else { continue };
-            let uses = self.insertions(inputs, &target, arg);
-            if uses.is_empty() {
-                continue;
-            }
-            let Some(parsed) = raw.parse(inputs, &arg.value, &mut fields.diagnostics) else {
-                continue;
-            };
-            for site in uses {
-                site.check(inputs, &parsed, fields, &self.origin, &arg.name);
-                if fields.flow.is_some() {
-                    break;
-                }
-            }
+            let uses = self.insertions(
+                inputs,
+                &target,
+                &arg.name,
+                !arg.guard.is_empty(),
+                |name, expected| {
+                    if name == arg.name && raw.has_assignment() {
+                        expected.supplied == Some(true)
+                    } else {
+                        self.matches_test(name, expected)
+                    }
+                },
+            );
+            raw.check(inputs, fields, &arg.value, (&self.origin, &arg.name), uses);
         }
+    }
+
+    pub(super) fn check_quoted_default(
+        &self,
+        inputs: &Inputs,
+        fields: &mut Fields,
+        target: &CallableScript,
+        parameter: &str,
+        raw: &Text,
+    ) {
+        // Other arguments are unknown at declaration time. Check all sites
+        // reachable when this parameter is absent, including guarded ones.
+        let uses = self.insertions(inputs, target, parameter, false, |name, expected| {
+            name != parameter || expected.omitted
+        });
+        raw.check(
+            inputs,
+            fields,
+            &self.origin,
+            (&self.origin, parameter),
+            uses,
+        );
     }
 
     fn insertions(
         &self,
         inputs: &Inputs,
         target: &CallableScript,
-        arg: &Supplied,
+        parameter: &str,
+        guarded: bool,
+        active: impl Fn(&str, crate::RegionTest) -> bool,
     ) -> Vec<Insertion> {
-        let Some(checks) = target.argument_checks.and_then(|all| all.get(&arg.name)) else {
+        let Some(checks) = target.argument_checks.and_then(|all| all.get(parameter)) else {
             return Vec::new();
         };
         let sources = inputs
             .local
             .insertions
             .get(&self.target)
-            .and_then(|p| p.get(&arg.name));
+            .and_then(|p| p.get(parameter));
         checks
             .iter()
             .filter_map(|check| {
                 let (category, ty) = check.ty.script()?;
-                let active = check.when.iter().all(|(name, &expected)| {
-                    if name == &arg.name && arg.quoted.as_deref().is_some_and(Text::has_assignment)
-                    {
-                        expected
-                    } else {
-                        self.enabled(name) == Some(expected)
-                    }
-                });
-                if !active {
+                if !check
+                    .when
+                    .iter()
+                    .all(|(name, &expected)| active(name, expected))
+                {
                     return None;
                 }
                 let mut scope = self.insertion_context(check, inputs);
@@ -300,10 +324,34 @@ impl Call {
                     category,
                     scope,
                     source,
-                    guarded: self.guarded || !arg.guard.is_empty(),
+                    guarded: self.guarded || guarded,
                 })
             })
             .collect()
+    }
+}
+
+impl Text {
+    fn check(
+        &self,
+        inputs: &Inputs,
+        fields: &mut Fields,
+        value: &Origin,
+        (call, parameter): (&Origin, &str),
+        uses: Vec<Insertion>,
+    ) {
+        if uses.is_empty() {
+            return;
+        }
+        let Some(parsed) = self.parse(inputs, value, &mut fields.diagnostics) else {
+            return;
+        };
+        for insertion in uses {
+            insertion.check(inputs, &parsed, fields, call, parameter);
+            if fields.flow.is_some() {
+                break;
+            }
+        }
     }
 }
 

@@ -155,11 +155,9 @@ impl Frame {
             .iter()
             .filter_map(|(key, value)| {
                 if !value.when.iter().all(|(p, &want)| {
-                    self.input
-                        .args
-                        .get(p)
-                        .is_some_and(|s| !s.eq_ignore_ascii_case("no"))
-                        == want
+                    self.input.args.get(p).map_or(want.omitted, |s| {
+                        want.supplied == Some(!s.eq_ignore_ascii_case("no"))
+                    })
                 }) {
                     return None;
                 }

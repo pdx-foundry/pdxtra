@@ -1,9 +1,9 @@
 //! Substitutions can occur outside matched fields. Read every body token and
 //! use the rule walk's type hints only for whole-token substitutions.
 use super::{Hint, Item, declaration::Declaration, plain};
-use crate::{Code, NamePart, NamePattern, Origin, ParameterType, Required};
+use crate::{Code, NamePart, NamePattern, Origin, ParameterType, RegionTest, Required};
 use pdxscript::script::{
-    ItemKind, is_param_name, region_items,
+    ItemKind, region_items,
     syntax::{Entry, Kind, SyntaxNode, Value},
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -116,7 +116,7 @@ fn region_test(text: &str) -> (&str, bool) {
 
 // Use the tests themselves rather than the position of a region. Two
 // separate regions with the same condition are active together.
-pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, RegionTest>> {
     tests(
         entry
             .ancestors()
@@ -125,18 +125,19 @@ pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool
     )
 }
 
-pub(super) fn body_guard(node: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+pub(super) fn body_guard(node: &SyntaxNode) -> Option<BTreeMap<String, RegionTest>> {
     tests(node.ancestors().filter(|n| n.kind() == Kind::Region))
 }
 
-fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, bool>> {
+fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, RegionTest>> {
     let mut tests = BTreeMap::new();
     for region in regions {
         let token = region.first_token()?;
         if token.kind() != Kind::RegionOpen {
             return None;
         }
-        let (name, enabled) = region_test(token.text());
+        let (name, positive) = region_test(token.text());
+        let enabled = RegionTest::direct(positive);
         if tests
             .insert(name.to_string(), enabled)
             .is_some_and(|earlier| earlier != enabled)
@@ -152,15 +153,34 @@ fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, b
 #[derive(Debug, PartialEq, Eq)]
 enum Binding {
     Literal(bool),
-    Forwarded(String),
+    Forwarded {
+        input: String,
+        fallback: Option<bool>,
+    },
     Unknown,
+}
+
+impl Binding {
+    fn from_pattern(pattern: &NamePattern) -> Self {
+        if !pattern.when.is_empty() {
+            return Self::Unknown;
+        }
+        match &pattern.parts[..] {
+            [NamePart::Literal(value)] => Self::Literal(!value.eq_ignore_ascii_case("no")),
+            [NamePart::Parameter { name, fallback }] => Self::Forwarded {
+                input: name.clone(),
+                fallback: fallback.as_ref().map(|v| !v.eq_ignore_ascii_case("no")),
+            },
+            _ => Self::Unknown,
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Bindings {
     values: BTreeMap<String, Binding>,
     pub(super) patterns: BTreeMap<String, NamePattern>,
-    pub(super) regions: BTreeSet<BTreeMap<String, bool>>,
+    pub(super) regions: BTreeSet<BTreeMap<String, RegionTest>>,
     dynamic: bool,
 }
 
@@ -168,25 +188,7 @@ impl Bindings {
     pub(super) fn from_names(patterns: &BTreeMap<String, NamePattern>) -> Self {
         let values = patterns
             .iter()
-            .map(|(name, pattern)| {
-                let binding = if pattern.when.is_empty() {
-                    match &pattern.parts[..] {
-                        [NamePart::Literal(value)] => {
-                            Binding::Literal(!value.eq_ignore_ascii_case("no"))
-                        }
-                        [
-                            NamePart::Parameter {
-                                name,
-                                fallback: None,
-                            },
-                        ] => Binding::Forwarded(name.clone()),
-                        _ => Binding::Unknown,
-                    }
-                } else {
-                    Binding::Unknown
-                };
-                (name.clone(), binding)
-            })
+            .map(|(name, pattern)| (name.clone(), Binding::from_pattern(pattern)))
             .collect();
         Self {
             values,
@@ -200,7 +202,7 @@ impl Bindings {
     pub(super) fn tests(&self) -> impl Iterator<Item = (&String, NamePattern)> {
         self.values.iter().filter_map(|(name, binding)| {
             let part = match binding {
-                Binding::Forwarded(name) => NamePart::Parameter {
+                Binding::Forwarded { input: name, .. } => NamePart::Parameter {
                     name: name.clone(),
                     fallback: None,
                 },
@@ -226,7 +228,7 @@ impl Bindings {
 
     pub(super) fn in_region(
         entry: &Entry,
-        tests: &BTreeMap<String, bool>,
+        tests: &BTreeMap<String, RegionTest>,
         declaration: Option<&Declaration>,
     ) -> Self {
         let mut bindings = Self::default();
@@ -264,15 +266,10 @@ impl Bindings {
                         declaration.apply_defaults(&mut pattern);
                     }
                     pattern.when = guard.clone();
+                    let binding = Binding::from_pattern(&pattern);
                     bindings.patterns.insert(name.clone(), pattern);
-                }
-                if !guard.is_empty() {
-                    Binding::Unknown
-                } else if let Some(param) = text.strip_prefix('$').and_then(|t| t.strip_suffix('$'))
-                    && is_param_name(param)
-                {
-                    Binding::Forwarded(param.to_string())
-                } else if super::super::values::deferred(&text) {
+                    binding
+                } else if !guard.is_empty() || super::super::values::deferred(&text) {
                     Binding::Unknown
                 } else {
                     Binding::Literal(!text.eq_ignore_ascii_case("no"))
@@ -306,21 +303,28 @@ impl Bindings {
 
     pub fn translate(
         &self,
-        inner: &BTreeMap<String, bool>,
-        mut outer: BTreeMap<String, bool>,
-    ) -> Option<BTreeMap<String, bool>> {
+        inner: &BTreeMap<String, RegionTest>,
+        mut outer: BTreeMap<String, RegionTest>,
+    ) -> Option<BTreeMap<String, RegionTest>> {
         for (name, &expected) in inner {
             match self.values.get(name) {
-                Some(Binding::Forwarded(input)) => {
-                    if outer
-                        .insert(input.clone(), expected)
-                        .is_some_and(|prior| prior != expected)
-                    {
-                        return None;
+                Some(Binding::Forwarded { input, fallback }) => {
+                    // A fallback supplies a value to the inner call only on
+                    // omission. An explicit no always passes through unchanged.
+                    let mut test = expected;
+                    if let Some(value) = fallback {
+                        test.omitted = expected.supplied == Some(*value);
+                        if !test.omitted && test.supplied.is_none() {
+                            return None;
+                        }
                     }
+                    if let Some(prior) = outer.get(input) {
+                        test = test.intersect(*prior)?;
+                    }
+                    outer.insert(input.clone(), test);
                 }
-                Some(Binding::Literal(value)) if *value == expected => {}
-                None if !self.dynamic && !expected => {}
+                Some(Binding::Literal(value)) if expected.supplied == Some(*value) => {}
+                None if !self.dynamic && expected.omitted => {}
                 _ => return None,
             }
         }

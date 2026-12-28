@@ -28,6 +28,7 @@ pub(super) struct Parameter {
 pub(super) struct DefaultValue {
     pub origin: Origin,
     pub spelling: String,
+    pub quoted: Option<Box<super::calls::Text>>,
     pub scalar: Option<Resolved>,
 }
 
@@ -59,6 +60,7 @@ impl Checker<'_> {
             let default = parameter.default_value().map(|value| DefaultValue {
                 origin: self.item.origin_at(value.syntax().text_range().into()),
                 spelling: super::plain::text(value.syntax()),
+                quoted: super::calls::Text::from_scalar(self.item, value.syntax()),
                 scalar: match value {
                     Value::Scalar(s) => Some(self.scalar(s.syntax())),
                     _ => None,
@@ -289,6 +291,7 @@ impl Declaration {
             parameter.native_defaults.push(DefaultValue {
                 origin: item.origin_at(end - value.len()..end),
                 spelling: value.into(),
+                quoted: None,
                 scalar: Some(Resolved::Literal(value.into())),
             });
         }

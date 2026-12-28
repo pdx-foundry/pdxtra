@@ -137,16 +137,21 @@ impl Call {
         }
     }
 
-    pub(super) fn enabled(&self, key: &str) -> Option<bool> {
-        match self.supplied(key)? {
-            Some(arg) => arg.enables_region(),
-            None => Some(false),
+    pub(super) fn matches_test(&self, key: &str, test: crate::RegionTest) -> bool {
+        match self.supplied(key) {
+            Some(Some(arg)) => arg
+                .enables_region()
+                .is_some_and(|v| test.supplied == Some(v)),
+            Some(None) => test.omitted,
+            None => false,
         }
     }
 
-    pub(super) fn active(&self, when: &std::collections::BTreeMap<String, bool>) -> bool {
-        when.iter()
-            .all(|(key, &expected)| self.enabled(key) == Some(expected))
+    pub(super) fn active(
+        &self,
+        when: &std::collections::BTreeMap<String, crate::RegionTest>,
+    ) -> bool {
+        when.iter().all(|(key, &test)| self.matches_test(key, test))
     }
 
     pub(super) fn substitute(&self, pattern: &NamePattern) -> Option<Name<'_>> {

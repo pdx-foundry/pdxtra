@@ -179,9 +179,13 @@ struct Evidence<'a> {
 
 impl<'a> Evidence<'a> {
     fn new(parameter: Parameter<'a>, site: &'a parameters::Use, ty: ParameterType) -> Self {
-        let mut when: BTreeMap<_, _> = site.guard.iter().cloned().collect();
+        let mut when: BTreeMap<_, _> = site
+            .guard
+            .iter()
+            .map(|(name, on)| (name.clone(), crate::RegionTest::direct(*on)))
+            .collect();
         if site.guarded_by_self {
-            when.insert(parameter.1.into(), true);
+            when.insert(parameter.1.into(), crate::RegionTest::direct(true));
         }
         let (scope, steps) = match &site.hint {
             Hint::Scope(_, scope) | Hint::Operand(_, scope) if ty.reads_scope() => {
@@ -212,11 +216,12 @@ impl<'a> Evidence<'a> {
     fn implies(&self, other: &Self) -> bool {
         other.check.when.is_empty()
             || (self.parameter.0 == other.parameter.0
-                && other
-                    .check
-                    .when
-                    .iter()
-                    .all(|(name, on)| self.check.when.get(name) == Some(on)))
+                && other.check.when.iter().all(|(name, on)| {
+                    self.check
+                        .when
+                        .get(name)
+                        .is_some_and(|test| test.intersect(*on) == Some(*test))
+                }))
     }
 
     fn overlaps(&self, other: &Self) -> bool {
@@ -230,11 +235,13 @@ impl<'a> Evidence<'a> {
         }
         // A test name is local to its script.
         self.parameter.0 != other.parameter.0
-            || self
-                .check
-                .when
-                .iter()
-                .all(|(name, on)| other.check.when.get(name).is_none_or(|value| value == on))
+            || self.check.when.iter().all(|(name, on)| {
+                other
+                    .check
+                    .when
+                    .get(name)
+                    .is_none_or(|value| value.intersect(*on).is_some())
+            })
     }
 }
 

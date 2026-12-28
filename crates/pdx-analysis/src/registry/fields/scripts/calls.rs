@@ -28,6 +28,7 @@ use crate::{
 pub(in crate::registry::fields) use names::NameSites;
 use pdx_rules::Rules;
 use pdxscript::script::syntax::{Entry, Kind, Value};
+pub(super) use quoted::Text;
 use salsa::Database;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -51,7 +52,7 @@ struct Supplied {
     scalar: Option<Resolved>,
     // A deferred scalar may still contain independently checkable script.
     quoted: Option<Box<quoted::Text>>,
-    guard: BTreeMap<String, bool>,
+    guard: BTreeMap<String, crate::RegionTest>,
 }
 
 impl Checker<'_> {
@@ -211,9 +212,10 @@ impl<'a> Inputs<'a> {
         }
     }
 
-    pub(in crate::registry::fields) fn verify(
+    pub(in crate::registry::fields) fn verify<'b>(
         &self,
         calls: &[Call],
+        defaults: impl Iterator<Item = &'b super::Body>,
         mut sites: Option<NameSites>,
     ) -> Verification {
         let mut check = |call: &Call, result: &mut Verification, seen: &mut _| {
@@ -245,7 +247,11 @@ impl<'a> Inputs<'a> {
         };
 
         let mut result = Verification::default();
-        let quoted = self.quoted_fields(calls);
+        let mut quoted = quoted::Fields::default();
+        for body in defaults {
+            self.check_defaults(body, &mut quoted);
+        }
+        self.walk_quoted(calls, &mut quoted);
         result.names.include_quoted(quoted.names);
         result.diagnostics = quoted.diagnostics;
         result.names.asset_uses = quoted.asset_uses;
@@ -398,7 +404,7 @@ impl Call {
                 .unwrap_or_else(|| (!self.dynamic).then_some(false))
         };
         for arg in &self.arguments {
-            self.check_argument(inputs, target, arg, &enabled, out, asset_uses);
+            self.check_argument(inputs, target, arg, out, asset_uses);
         }
         if self.dynamic {
             return;
@@ -415,7 +421,6 @@ impl Call {
         inputs: &Inputs,
         target: &CallableScript,
         arg: &Supplied,
-        enabled: &impl Fn(&String) -> Option<bool>,
         out: &mut Vec<Diagnostic>,
         asset_uses: &mut Vec<crate::ResolvedReference>,
     ) {
@@ -472,11 +477,7 @@ impl Call {
         {
             None => type_error(&parameter.ty, &self.scope),
             Some(checks) => checks.iter().find_map(|check| {
-                if !check
-                    .when
-                    .iter()
-                    .all(|(name, &on)| enabled(name) == Some(on))
-                {
+                if !self.active(&check.when) {
                     return None;
                 }
                 if check.ty.reads_scope() {
@@ -531,11 +532,7 @@ fn diagnostic(origin: &Origin, code: Code, arguments: Vec<Argument>) -> Diagnost
 }
 
 impl Inputs<'_> {
-    pub(in crate::registry::fields) fn check_defaults(
-        &self,
-        body: &super::Body,
-        out: &mut Vec<Diagnostic>,
-    ) {
+    fn check_defaults(&self, body: &super::Body, fields: &mut quoted::Fields) {
         let Some(declaration) = &body.declaration else {
             return;
         };
@@ -552,6 +549,22 @@ impl Inputs<'_> {
             };
             let ty = &contract.ty;
             for default in parameter.default.iter().chain(&parameter.native_defaults) {
+                if let Some(raw) = &default.quoted
+                    && ty.script().is_some()
+                {
+                    // An omitted argument has no call site. Resolve the same
+                    // relative selectors against the definition's input slots.
+                    let omitted = Call {
+                        target: body.key.clone(),
+                        origin: default.origin.clone(),
+                        scope: context.clone(),
+                        arguments: Vec::new(),
+                        dynamic: false,
+                        guarded: false,
+                    };
+                    omitted.check_quoted_default(self, fields, &target, name, raw);
+                    continue;
+                }
                 let accepts = |scope: &Context| {
                     self.accepts(ty, default.scalar.as_ref(), scope, (&default.origin, name))
                 };
@@ -565,7 +578,7 @@ impl Inputs<'_> {
                     accepts(&context)
                 };
                 if default.scalar.is_none() || !valid {
-                    out.push(diagnostic(
+                    fields.diagnostics.push(diagnostic(
                         &default.origin,
                         Code::InvalidValue,
                         vec![Argument::ExpectedForm(types::describe(ty))],

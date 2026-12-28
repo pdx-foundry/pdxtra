@@ -241,9 +241,12 @@ fn check_calls(
     sites: Option<scripts::NameSites>,
 ) -> scripts::Verification {
     let calls = &checked_fields(db, project, file, complete).script_calls;
-    let scripts = file_scripts(db, project, file);
-    let defaults = scripts.iter().any(|body| body.has_defaults());
-    if calls.is_empty() && !defaults {
+    let mut defaults = file_scripts(db, project, file)
+        .iter()
+        .map(AsRef::as_ref)
+        .filter(|body| body.has_defaults())
+        .peekable();
+    if calls.is_empty() && defaults.peek().is_none() {
         return scripts::Verification::default();
     }
     let inputs = scripts::CallInputs::new(
@@ -255,13 +258,7 @@ fn check_calls(
         enum_index(db, project, complete),
         file_targets(db, project, file),
     );
-    let mut result = inputs.verify(calls, sites);
-    if defaults {
-        for body in scripts {
-            inputs.check_defaults(body, &mut result.diagnostics);
-        }
-    }
-    result
+    inputs.verify(calls, defaults, sites)
 }
 
 /// Count local definitions reached from known current scopes and calls with

@@ -996,3 +996,112 @@ fn branching_selectors_keep_each_binding_without_expanding_every_path() {
         &library.script_argument_checks["scripted_effect"][&format!("run_{depth}")]["ACTION"];
     assert_eq!(checks.len(), 2);
 }
+
+#[test]
+fn quoted_defaults_are_checked_at_each_insertion_without_a_call() {
+    let db = Database::default();
+    let source = r#"
+        scripted_effect run<country>(ACTION: effect<country> = "set_planet_flag = bad") { $ACTION$ }
+        scripted_effect visit<country>(ACTION = "set_country_flag = bad", CONDITION: trigger<colony> = "is_ai = yes") {
+            $ACTION$
+            capital_scope = { if = { limit = { $CONDITION$ } $ACTION$ } }
+        }
+        scripted_effect good<country>(ACTION: effect<colony> = "set_planet_flag = ok") {
+            capital_scope = { $ACTION$ }
+        }
+    "#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    let mut sites = errors
+        .iter()
+        .map(|d| {
+            assert_eq!(d.code, Code::ScopeMismatch, "{errors:?}");
+            &source[d.location.range.clone()]
+        })
+        .collect::<Vec<_>>();
+    sites.sort();
+    assert_eq!(sites, ["is_ai", "set_country_flag", "set_planet_flag"]);
+}
+
+#[test]
+fn forwarded_presence_uses_the_default_only_for_omitted_arguments() {
+    let db = Database::default();
+    let source = r#"
+        inner: scripted_effect = { [[ON] $ACTION$ ] [[!ON] $OTHER$ ] }
+        scripted_effect wrapper<country>(ON: bool = yes, ACTION, OTHER) {
+            inner = { ON = $ON$ ACTION = $ACTION$ OTHER = $OTHER$ }
+        }
+        scripted_effect off<country>(ON: bool = no, ACTION, OTHER) {
+            inner = { ON = $ON$ ACTION = $ACTION$ OTHER = $OTHER$ }
+        }
+    "#;
+    for (wrapper, on, active) in [
+        ("wrapper", "", true),
+        ("wrapper", "ON = no", false),
+        ("wrapper", "ON = yes", true),
+        ("off", "", false),
+        ("off", "ON = yes", true),
+    ] {
+        let caller = country(&format!(
+            r#"immediate = {{
+            {wrapper} = {{ {on} ACTION = "set_planet_flag = bad" OTHER = "set_fleet_flag = bad" }}
+        }}"#
+        ));
+        let p = project(&db, &[("src/mod.pdx", source), (EVENTS, &caller)]);
+        let expected = if active {
+            "set_planet_flag"
+        } else {
+            "set_fleet_flag"
+        };
+        assert_eq!(
+            locations(diagnostics(&db, p), &caller),
+            [(Code::ScopeMismatch, expected)],
+            "{wrapper} {on}"
+        );
+    }
+}
+
+#[test]
+fn quoted_defaults_check_nested_calls_once_at_the_declaration() {
+    let db = Database::default();
+    let source = r#"
+        scripted_effect planet_only<planet>() { set_planet_flag = ok }
+        scripted_effect run<country>(ACTION: effect<country> = "planet_only = yes") { $ACTION$ }
+        scripted_effect caller<country>() { run = {} run = {} }
+    "#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    let [error] = errors.as_slice() else {
+        panic!("{errors:?}")
+    };
+    assert_eq!(error.code, Code::ScopeMismatch);
+    assert_eq!(
+        error.location.range.start,
+        source.rfind("planet_only").unwrap()
+    );
+}
+
+#[test]
+fn a_forwarded_guard_keeps_its_omission_rule_in_library_checks() {
+    let mut db = Database::default();
+    let source = r#"
+        inner: scripted_effect = { [[ON] $ACTION$ ] }
+        scripted_effect wrapper<country>(ON: bool = yes, ACTION) {
+            inner = { ON = $ON$ ACTION = $ACTION$ }
+        }
+    "#;
+    let library = project(&db, &[("src/mod.pdx", source)]);
+    let exported = facts(&db, library);
+    let caller = country(
+        r#"immediate = {
+        wrapper = { ACTION = "set_planet_flag = bad" }
+        wrapper = { ON = no ACTION = "set_fleet_flag = skipped" }
+    }"#,
+    );
+    let p = project(&db, &[(EVENTS, &caller)]);
+    p.set_vanilla(&mut db).to(Some(exported.into()));
+    assert_eq!(
+        locations(diagnostics(&db, p), &caller),
+        [(Code::ScopeMismatch, "set_planet_flag")]
+    );
+}

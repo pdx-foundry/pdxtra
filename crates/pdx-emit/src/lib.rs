@@ -204,7 +204,7 @@ fn write_function(text: &mut String, function: &ScriptFunction) {
             let end = span.end - 1;
             text.push_str(&raw[start..end]);
             text.push('|');
-            text.push_str(value.trim_matches('"'));
+            text.push_str(pdx_analysis::scalar_contents(value));
             start = end;
         }
         text.push_str(&raw[start..]);

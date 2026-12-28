@@ -370,3 +370,22 @@ fn written_effect_strips_scope_casts_and_quotes_string_defaults_once() {
         &[("scripted_effect", "record")],
     );
 }
+
+#[test]
+fn an_escaped_final_quote_belongs_to_the_default() {
+    golden(
+        r#"scripted_effect record<country>(LABEL: string = "say \"hi\"") {
+    log = "$LABEL$"
+    log = $LABEL$
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            r#"record = {
+    log = "$LABEL|say \"hi\"$"
+    log = "$LABEL|say \"hi\"$"
+}
+"#,
+        )],
+        &[("scripted_effect", "record")],
+    );
+}
