@@ -82,14 +82,15 @@ impl Installation {
 
     /// Extract declarations and inline bodies without reading or writing the cache.
     pub fn analyze(&self, rules: Arc<Rules>) -> io::Result<Vanilla> {
-        let paths = crate::script_paths(&self.root, &rules, None)?;
+        let paths = crate::project_paths(&self.root, &rules, None)?;
         self.analyze_files(rules, paths)
     }
 
-    fn analyze_files(&self, rules: Arc<Rules>, paths: Vec<PathBuf>) -> io::Result<Vanilla> {
+    fn analyze_files(&self, rules: Arc<Rules>, paths: crate::ProjectPaths) -> io::Result<Vanilla> {
         let db = Database::default();
-        let files = external_files(&db, &self.root, paths)?;
+        let files = external_files(&db, &self.root, paths.scripts)?;
         let project = Project::builder("src/mod.pdx".into(), files, rules)
+            .inventory(paths.inventory)
             .complete(true)
             .new(&db);
         Ok(Vanilla {

@@ -20,6 +20,16 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
     assert!(output.stderr.is_empty());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("peak memory"));
+    assert_eq!(stdout.matches("File inventory | ").count(), 6);
+    assert_eq!(stdout.matches("Asset definitions sprite ").count(), 6);
+    assert_eq!(stdout.matches("Asset relationships ").count(), 6);
+    let dependency = stdout
+        .split("Ancient Cache of Technologies (read-only dependency)")
+        .nth(1)
+        .unwrap();
+    assert!(dependency.contains("File inventory | 4 files"));
+    assert!(dependency.contains("Asset definitions sprite 2\n"));
+    assert!(dependency.contains("Asset relationships 2\n"));
     assert!(stdout.contains("Complex enum policy_flag | 1\n"));
     assert_eq!(stdout.matches("Time extracting vanilla facts").count(), 1);
     assert!(!dir.join("1419304439.json").exists());
@@ -101,6 +111,9 @@ fn writes_and_compares_classified_diagnostics_for_checked_inputs() {
         .lines()
         .filter(|line| {
             ![
+                "File inventory ",
+                "Asset definitions ",
+                "Asset relationships ",
                 "Complex enum ",
                 "Scripted variable ",
                 "Event target reads ",

@@ -8,6 +8,8 @@ use std::{
 use pdx_rules::{Operator, RegistryKind, Rules};
 use pdxscript::script::syntax::{Entry, SyntaxNode};
 use salsa::Database;
+mod assets;
+pub use assets::*;
 pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
@@ -401,6 +403,12 @@ fn augmented_kind<'a>(
     Some(kind)
 }
 
+fn output_path(kind: &RegistryKind, entry: &Path) -> Option<PathBuf> {
+    let directory = kind.paths.first()?;
+    let filename = entry.file_name()?;
+    Some(Path::new(directory).join(filename).with_extension("txt"))
+}
+
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
@@ -408,8 +416,6 @@ fn augmented(
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
 ) {
-    let mut filename = path.file_stem().unwrap().to_owned();
-    filename.push(".txt");
     let mut locals = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
@@ -444,12 +450,8 @@ fn augmented(
         {
             result.insert(kind, id, item.clone());
         }
-        if let Some(directory) = kind.paths.first() {
-            result
-                .output
-                .entry(PathBuf::from(directory).join(&filename))
-                .or_default()
-                .push(item);
+        if let Some(destination) = output_path(kind, path) {
+            result.output.entry(destination).or_default().push(item);
         }
     }
     // Each generated file needs its own copy of the source file's local declarations.

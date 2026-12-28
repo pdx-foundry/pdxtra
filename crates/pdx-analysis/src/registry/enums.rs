@@ -24,10 +24,7 @@ pub(super) fn patterns(rules: &Rules) -> Vec<Pattern<'_>> {
                 match field.literal_key() {
                     Some("path") => {
                         let path = field.literal_value()?.trim_start_matches("game/");
-                        if matches!(
-                            path.split('/').next(),
-                            Some("interface" | "gfx" | "sound" | "music" | "fonts")
-                        ) {
+                        if crate::is_asset_path(std::path::Path::new(path)) {
                             return None;
                         }
                         files.paths.push(path.into());

@@ -1,0 +1,4 @@
+spriteTypes = {
+    spriteType = { name = base texturefile = "gfx/base.dds" }
+    spriteType = { name = child parent = base }
+}

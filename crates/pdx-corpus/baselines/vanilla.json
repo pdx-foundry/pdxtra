@@ -25658,6 +25658,142 @@
       "link": null
     },
     {
+      "path": "gfx/models/effects/nomads.gfx",
+      "line": 1,
+      "code": "unclosed-at-eof",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/models/ui/nomads_frontend.gfx",
+      "line": 1,
+      "code": "unclosed-at-eof",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 312,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 439,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 566,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 693,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 820,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 947,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1074,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1201,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1328,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1455,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1709,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
+      "line": 1836,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "interface/agreement_negotiation_view.gui",
+      "line": 479,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "interface/dlc_icons.gfx",
+      "line": 522,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
+      "path": "interface/galaxy_view.gui",
+      "line": 1676,
+      "code": "operator-less-entry",
+      "arguments": [],
+      "class": "tool-defect",
+      "link": "https://linear.app/yeager-j/issue/PDX-157"
+    },
+    {
       "path": "localisation/languages.yml",
       "line": 1,
       "code": "localization-language-mismatch",

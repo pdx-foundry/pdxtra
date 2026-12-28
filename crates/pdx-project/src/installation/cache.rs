@@ -1,6 +1,6 @@
 //! Disposable, machine-local storage. Only the selected game's inputs belong here.
 use super::{Installation, Vanilla};
-use crate::{Selection, script_paths};
+use crate::{Selection, project_paths};
 use std::{
     fs,
     hash::{DefaultHasher, Hash, Hasher},
@@ -18,16 +18,16 @@ use windows::hash_inputs;
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 const CHECKSUM_BYTES: usize = size_of::<u64>();
 // Bump when changing extraction or encoding without changing the tool version.
-const CACHE_REVISION: u32 = 1;
+const CACHE_REVISION: u32 = 2;
 
 pub(super) fn load(
     home: &Path,
     game: &Installation,
     selection: &Selection,
     tool_version: &str,
-    analyze: impl FnOnce(Vec<PathBuf>) -> io::Result<Vanilla>,
+    analyze: impl FnOnce(crate::ProjectPaths) -> io::Result<Vanilla>,
 ) -> io::Result<Vanilla> {
-    let paths = script_paths(&game.root, &selection.rules, None)?;
+    let paths = project_paths(&game.root, &selection.rules, None)?;
     let cache = Entry::locate(home, game, selection, tool_version, &paths);
     if let Some(vanilla) = cache.as_ref().and_then(Entry::read) {
         return Ok(vanilla);
@@ -69,7 +69,7 @@ impl Entry {
         game: &Installation,
         selection: &Selection,
         tool_version: &str,
-        paths: &[PathBuf],
+        paths: &crate::ProjectPaths,
     ) -> Option<Self> {
         let mut hash = DefaultHasher::new();
         let root = game.root.canonicalize().ok()?;
@@ -87,7 +87,8 @@ impl Entry {
         // set and replace the same release's file after a local edit.
         CACHE_REVISION.hash(&mut hash);
         selection.rules.source_fingerprint.hash(&mut hash);
-        hash_inputs(&root, paths, &mut hash)?;
+        paths.inventory.hash(&mut hash);
+        hash_inputs(&root, &paths.scripts, &mut hash)?;
         Some(Self {
             path,
             input_fingerprint: hash.finish(),
@@ -142,6 +143,49 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cached_inventory_tracks_texture_addition_and_removal() {
+        let home = tempfile::tempdir().unwrap();
+        let game = Installation {
+            root: home.path().join("game"),
+            label: "Test v4.6.2 (0123)".into(),
+            version: "4.6.2".into(),
+            checksum: "0123".into(),
+        };
+        fs::create_dir_all(game.root.join("interface")).unwrap();
+        fs::create_dir_all(game.root.join("gfx")).unwrap();
+        fs::write(
+            game.root.join("interface/probe.gfx"),
+            "spriteTypes = { spriteType = { name = test texturefile = gfx/test.dds } }",
+        )
+        .unwrap();
+        let selection = crate::select_rules(home.path()).ok().unwrap();
+        let read = || {
+            load(home.path(), &game, &selection, "1", |paths| {
+                game.analyze_files(selection.rules.clone(), paths)
+            })
+            .unwrap()
+        };
+        let texture = "gfx/test.dds";
+        assert!(!read().facts.inventory.contains(texture));
+        fs::write(game.root.join(texture), [0xff]).unwrap();
+        let with_texture = read();
+        assert!(with_texture.facts.inventory.contains(texture));
+        assert_eq!(
+            with_texture.facts.assets["sprite"]["test"][0]
+                .relationships
+                .len(),
+            1
+        );
+        let cached = load(home.path(), &game, &selection, "1", |_| {
+            panic!("cache miss")
+        })
+        .unwrap();
+        assert_eq!(cached.facts, with_texture.facts);
+        fs::remove_file(game.root.join(texture)).unwrap();
+        assert!(!read().facts.inventory.contains(texture));
+    }
+
+    #[test]
     fn each_release_input_has_its_own_entry_and_rejects_a_misplaced_file() {
         let home = tempfile::tempdir().unwrap();
         let mut game = Installation {
@@ -158,7 +202,7 @@ mod tests {
         )
         .unwrap();
         let selection = crate::select_rules(home.path()).ok().unwrap();
-        let paths = script_paths(&game.root, &selection.rules, None).unwrap();
+        let paths = project_paths(&game.root, &selection.rules, None).unwrap();
         let entry = |game: &Installation, selection: &Selection, tool| {
             Entry::locate(home.path(), game, selection, tool, &paths).unwrap()
         };

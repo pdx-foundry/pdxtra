@@ -119,14 +119,10 @@ pub(super) fn checks_kind(rules: &pdx_rules::Rules, name: &str) -> bool {
     if name == "modifier" {
         return false;
     }
-    rules.kinds.get(name).is_some_and(|kind| {
-        !kind.paths.iter().any(|path| {
-            matches!(
-                path.split('/').next(),
-                Some("interface" | "gfx" | "sound" | "music" | "fonts")
-            )
-        })
-    })
+    rules
+        .kinds
+        .get(name)
+        .is_some_and(|kind| !crate::is_asset_kind(kind))
 }
 
 impl Checker<'_> {
@@ -510,6 +506,7 @@ impl Checker<'_> {
                 subtype,
                 category,
             } => definition_arguments(
+                self.rules,
                 self.indexes,
                 category.as_deref().and_then(|c| self.aliases.get(c)),
                 id,
@@ -540,6 +537,7 @@ pub(super) fn enum_arguments(
 }
 
 pub(super) fn definition_arguments(
+    rules: &pdx_rules::Rules,
     indexes: &[&Index],
     aliases: Option<&super::Aliases>,
     id: &str,
@@ -554,6 +552,8 @@ pub(super) fn definition_arguments(
         .iter()
         .flat_map(|index| index.iter())
         .filter(|(other, ids)| other.as_str() != name && ids.contains_key(id))
+        // Unchecked asset names can coincide with ordinary game IDs.
+        .filter(|(other, _)| !rules.kinds.get(*other).is_some_and(crate::is_asset_kind))
         .map(|(kind, _)| kind)
         .min_by_key(|kind| {
             (

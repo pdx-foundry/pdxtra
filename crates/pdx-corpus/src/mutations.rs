@@ -671,6 +671,7 @@ fn check(
                 .map(|f| File::new(&fresh, f.path(db).clone(), f.text(db).clone()))
                 .collect();
             let rebuilt = Project::builder(p.entry(db).clone(), files, p.rules(db).clone())
+                .inventory(p.inventory(db).clone())
                 .complete(*p.complete(db))
                 .vanilla(p.vanilla(db).clone())
                 .dependencies(p.dependencies(db).clone())

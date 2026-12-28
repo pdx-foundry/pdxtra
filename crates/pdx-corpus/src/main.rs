@@ -99,7 +99,7 @@ fn run() -> Result<bool, String> {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     }
     let mut vanilla = None;
-    let mut ancient_cache = None;
+    let mut ancient_cache: Option<std::sync::Arc<pdx_analysis::Facts>> = None;
     let dependency = inputs
         .iter()
         .find(|input| input.id == "1419304439")
@@ -108,6 +108,9 @@ fn run() -> Result<bool, String> {
     for input in &inputs {
         println!("{}", input.identity);
         if input.id == dependency.id {
+            if let Some(facts) = &ancient_cache {
+                report_assets(&facts.inventory, &facts.assets);
+            }
             continue;
         }
         let mut providers = vec![];
@@ -122,6 +125,7 @@ fn run() -> Result<bool, String> {
                     .map_err(|e| format!("{}: {e}", dependency.id))?;
                 let project =
                     Project::builder("src/mod.pdx".into(), scan.files, pdx_rules::bundled())
+                        .inventory(scan.inventory)
                         .vanilla(vanilla.clone())
                         .new(&scan.db);
                 ancient_cache = Some(pdx_analysis::facts(&scan.db, project).into());
@@ -138,10 +142,15 @@ fn run() -> Result<bool, String> {
             scan.files.clone(),
             pdx_rules::bundled(),
         )
+        .inventory(std::mem::take(&mut scan.inventory))
         .complete(input.id == "vanilla")
         .vanilla(vanilla.clone())
         .dependencies(dependencies)
         .new(&scan.db);
+        report_assets(
+            project.inventory(&scan.db),
+            pdx_analysis::asset_definitions(&scan.db, project),
+        );
         if baselines {
             passed &= baseline::check(input, &dir, providers, write, &mut scan, project)
                 .map_err(|e| format!("{}: {e}", input.id))?;
@@ -169,6 +178,27 @@ fn run() -> Result<bool, String> {
         }
     }
     Ok(passed)
+}
+
+fn report_assets(inventory: &pdx_analysis::FileInventory, assets: &pdx_analysis::Assets) {
+    let relationships: usize = assets
+        .values()
+        .flat_map(|ids| ids.values().flatten())
+        .map(|asset| asset.relationships.len())
+        .sum();
+    println!("File inventory | {} files", inventory.paths().len());
+    for (name, kind) in &pdx_rules::bundled().kinds {
+        if pdx_analysis::is_asset_kind(kind) {
+            let count: usize = assets
+                .get(name)
+                .into_iter()
+                .flat_map(|ids| ids.values())
+                .map(Vec::len)
+                .sum();
+            println!("Asset definitions {name} {count}");
+        }
+    }
+    println!("Asset relationships {relationships}");
 }
 
 fn identify(installation: pdx_project::Installation) -> Result<Vec<Input>, String> {
