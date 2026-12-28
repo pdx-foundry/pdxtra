@@ -153,10 +153,9 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(reports, [(self.root / f).as_uri() for f in files])
         expected = []
         for d in report["diagnostics"]:
-            path = Path(d.get("path", ""))
-            # Plain files await the compiler results view. Their related
-            # locations on source diagnostics are already part of the protocol.
-            if path.suffix != ".pdx" and path != Path("pdx.toml"):
+            # The CLI reports project status alongside file diagnostics.
+            if "path" not in d:
+                self.assertIn(d["code"], ("reduced-checks", "rules-version"))
                 continue
             expected.append({
                 **location(d),
@@ -182,20 +181,23 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
         )
         self.addCleanup(self.stop_live, self.live)
         self.registered = False
+        self.selectors = {}
         self.reports = {}
         self.fresh_reports = {}
         self.init = [
             {"method": "initialize", "id": 1, "params": {
                 "rootUri": (workspace or self.root).as_uri(),
+                "initializationOptions": {"plainGameFiles": plain},
                 "capabilities": {
                     "general": {"positionEncodings": [encoding]},
+                    "textDocument": {"synchronization": {"dynamicRegistration": True}},
                     "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True}},
                 },
             }},
@@ -235,6 +237,29 @@ class SavedProject(unittest.TestCase):
             }
         return self.fresh_reports[files]
 
+    def handle_registration(self, event):
+        if event.get("method") == "client/registerCapability":
+            for registration in event["params"]["registrations"]:
+                options = registration["registerOptions"]
+                method = registration["method"]
+                if method == "workspace/didChangeWatchedFiles":
+                    self.registered = True
+                    self.glob = options["watchers"][0]["globPattern"]
+                    continue
+                selector, = options["documentSelector"]
+                self.assertEqual(set(selector), {"scheme", "pattern"})
+                self.assertEqual(selector["scheme"], "file")
+                if method == "textDocument/didChange":
+                    self.assertEqual(options["syncKind"], 2)
+                self.assertNotIn(registration["id"], self.selectors)
+                self.selectors[registration["id"]] = (method, selector["pattern"])
+            self.send({"id": event["id"], "result": None})
+        if event.get("method") == "client/unregisterCapability":
+            for registration in event["params"]["unregisterations"]:
+                method, _ = self.selectors.pop(registration["id"])
+                self.assertEqual(method, registration["method"])
+            self.send({"id": event["id"], "result": None})
+
     def step(self, method=None, params=None, overlay=None):
         if method:
             self.send({"method": method, "params": params})
@@ -245,12 +270,7 @@ class SavedProject(unittest.TestCase):
             if event.get("id") == 99:
                 self.assertIn("result", event)
                 break
-            if event.get("method") == "client/registerCapability":
-                self.registered = True
-                registration = event["params"]["registrations"][0]
-                self.glob = registration["registerOptions"]["watchers"][0]["globPattern"]
-                self.assertEqual(registration["method"], "workspace/didChangeWatchedFiles")
-                self.send({"id": event["id"], "result": None})
+            self.handle_registration(event)
             if event.get("method") == "textDocument/publishDiagnostics":
                 report = event["params"]
                 changed[report["uri"]] = report
@@ -270,6 +290,44 @@ class SavedProject(unittest.TestCase):
         for uri in self.reports.keys() | expected.keys():
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
+
+    def test_document_registration(self):
+        self.start_live()
+        expected = {"textDocument/didOpen", "textDocument/didChange", "textDocument/didClose"}
+        def methods(path):
+            return {method for method, pattern in self.selectors.values()
+                    if pattern == path.as_posix()}
+
+        self.assertEqual(methods(self.root / "events/broken.txt"), expected)
+        self.assertEqual(methods(self.entry), expected)
+        self.assertEqual(methods(self.root / "pdx.toml"), expected)
+        new = self.root / "events/added.txt"
+        new.write_text("country_event = {")
+        watch = {"changes": [{"uri": new.as_uri(), "type": 1}]}
+        changed = self.step("workspace/didChangeWatchedFiles", watch)
+        self.assertEqual(methods(new), expected)
+        self.assertEqual(set(changed), {new.as_uri()})
+        new.unlink()
+        watch["changes"][0]["type"] = 3
+        changed = self.step("workspace/didChangeWatchedFiles", watch)
+        self.assertFalse(methods(new))
+        self.assertEqual(changed[new.as_uri()]["diagnostics"], [])
+
+    def test_plain_files_disabled(self):
+        script = self.root / "common/inline_scripts/fields.txt"
+        script.parent.mkdir(parents=True)
+        script.write_text("is_ai = maybe")
+        (self.root / "src/mod.pdx").write_text("wrapper: scripted_trigger = { inline_script = fields }")
+        self.start_live(plain=False)
+        self.assertFalse(self.selectors)
+        self.assertEqual(set(self.reports), {self.entry.as_uri(), (self.root / "pdx.toml").as_uri()})
+        self.assertTrue(self.reports[self.entry.as_uri()])
+        # Even a client sending a plain overlay must not change the .pdx report.
+        doc = dict(uri=script.as_uri(), languageId="plaintext", version=1, text="is_ai = yes")
+        self.assertFalse(self.step("textDocument/didOpen", {"textDocument": doc}))
+        doc = dict(uri=self.entry.as_uri(), languageId="pdx", version=1, text="")
+        changed = self.step("textDocument/didOpen", {"textDocument": doc}, (self.entry, ""))
+        self.assertEqual(changed[self.entry.as_uri()]["diagnostics"], [])
 
     def test_burst(self):
         self.start_live()
@@ -422,6 +480,7 @@ class SavedProject(unittest.TestCase):
         self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
         errors = []
         while (event := receive(self.live)).get("id") != 99:
+            self.handle_registration(event)
             if event.get("method") == "window/showMessage":
                 errors.append(event["params"]["message"])
             elif event.get("method") == "textDocument/publishDiagnostics":
@@ -499,7 +558,7 @@ class SavedProject(unittest.TestCase):
     def test_missing_installation(self):
         for encoding, column in [("utf-16", 11), ("utf-8", 12)]:
             with self.subTest(encoding=encoding):
-                items = self.check_session(encoding, ["pdx.toml", "src/mod.pdx"])[
+                items = self.check_session(encoding, ["pdx.toml", "src/mod.pdx", "events/broken.txt"])[
                     "src/mod.pdx"
                 ]
                 self.assertEqual(
@@ -516,7 +575,7 @@ class SavedProject(unittest.TestCase):
             "crates/pdx-analysis/tests/fixtures/event-target-overwrite/invalid.pdx"
         )
         (self.root / "src/mod.pdx").write_bytes(fixture.read_bytes())
-        items = self.check_session("utf-16", ["pdx.toml", "src/mod.pdx"])["src/mod.pdx"]
+        items = self.check_session("utf-16", ["pdx.toml", "src/mod.pdx", "events/broken.txt"])["src/mod.pdx"]
         self.assertTrue(items[0]["relatedInformation"])
 
     def test_inline_script(self):
@@ -526,7 +585,9 @@ class SavedProject(unittest.TestCase):
         (self.root / "src/mod.pdx").write_bytes(
             b"wrapper: scripted_trigger = { inline_script = fields }"
         )
-        items = self.check_session("utf-16", ["pdx.toml", "src/mod.pdx"])["src/mod.pdx"]
+        items = self.check_session("utf-16", [
+            "pdx.toml", "src/mod.pdx", "events/broken.txt", "common/inline_scripts/fields.txt"
+        ])["src/mod.pdx"]
         self.assertEqual(
             items[0]["relatedInformation"][0]["location"]["uri"], script.as_uri()
         )
@@ -563,7 +624,10 @@ revision = "{pin}"
 [dependencies]
 partner = {{ path = "{partner.as_posix()}" }}
 """)
-        write(self.root / "common/technology/local.txt", "local_tech = {}")
+        write(self.root / "common/technology/local.txt", "local_tech = { enabled = maybe }")
+        write(self.root / "interface/broken.gfx", "spriteTypes = {")
+        write(self.root / "localisation/bad_l_english.yml", "invalid")
+        write(self.root / "out/events/generated.txt", "country_event = {")
         script = self.root / "common/inline_scripts/fields.txt"
         write(script, "enabled = maybe")
         write(self.root / "localisation/test_l_english.yml",
@@ -585,7 +649,17 @@ probe: technology = {
                 write(self.game / "common/technology/game.txt", "game_tech = {}")
             for encoding in ("utf-16", "utf-8"):
                 with self.subTest(full=full, encoding=encoding):
-                    reports = self.check_session(encoding, ["pdx.toml", "src/mod.pdx"])
+                    files = [
+                        "pdx.toml", "src/mod.pdx", "common/technology/local.txt",
+                        "common/inline_scripts/fields.txt", "interface/broken.gfx",
+                        "localisation/test_l_english.yml", "localisation/bad_l_english.yml",
+                    ]
+                    if full:
+                        files.append("events/broken.txt")
+                    reports = self.check_session(encoding, files)
+                    for path in ("common/technology/local.txt", "interface/broken.gfx",
+                                 "localisation/bad_l_english.yml"):
+                        self.assertTrue(reports[path], path)
                     source = reports["src/mod.pdx"]
                     codes = ["unknown-kind", "invalid-value"]
                     if full:
@@ -616,7 +690,7 @@ probe: technology = {
             b'{"version":"Test v4.6.2 (0abc)"}'
         )
         self.assertTrue(
-            self.check_session("utf-16", ["pdx.toml", "src/mod.pdx"])["src/mod.pdx"]
+            self.check_session("utf-16", ["pdx.toml", "src/mod.pdx", "events/broken.txt"])["src/mod.pdx"]
         )
 
 

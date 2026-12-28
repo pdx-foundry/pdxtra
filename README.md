@@ -39,9 +39,9 @@ the selected file. Syntax highlighting works even when the server is missing
 or incompatible.
 
 Open the project root. The extension checks the first local workspace folder
-with a root `pdx.toml` or a `.pdx` file anywhere inside it. Add an empty
-`pdx.toml` to opt in a plain mod with only `descriptor.mod`. Any `.pdx` file
-can trigger startup. As with `pdx check`, the augmented source entry for
+with a root `pdx.toml`, a root `descriptor.mod` or a `.pdx` file anywhere
+inside it. To leave plain game files to another extension, turn off
+`pdxtra.plainGameFiles` in Settings. As with `pdx check`, the augmented source entry for
 project diagnostics is `src/mod.pdx`. The status bar
 shows the server version, progress, and the game version or the reason for
 reduced checks. See [editor tests](editors/README.md) for test instructions.
@@ -50,8 +50,18 @@ reduced checks. See [editor tests](editors/README.md) for test instructions.
 
 Start `pdx-lsp` over standard input and output. After `initialized`, it checks
 the project in the first workspace folder (or `rootUri`). It publishes diagnostics
-for project `.pdx` files and `pdx.toml`. Open documents take precedence over disk
-until closed. Clients that support dynamic file watches also report project file
+with `textDocument/publishDiagnostics` for project scripts, localization files,
+asset scripts, `.pdx` files and `pdx.toml`. It excludes vanilla, dependencies and
+generated files under `out/`. Open documents take precedence over disk until closed.
+
+Clients that advertise `textDocument.synchronization.dynamicRegistration`
+receive file patterns for `didOpen`, incremental `didChange` and `didClose`.
+The patterns follow the project loader and work with any language id.
+Other clients can use static incremental sync. Set
+`initializationOptions.plainGameFiles` to `false` to limit document sync and
+diagnostics to `.pdx` and `pdx.toml`. Saved plain files still supply project data.
+
+Clients that support dynamic file watches also report project file
 changes on disk. Restart the server after a Stellaris update to refresh game data.
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
 
