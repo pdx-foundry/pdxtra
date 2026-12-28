@@ -1,4 +1,6 @@
 mod publish;
+mod server;
+mod worker;
 
 use gen_lsp_types::Uri;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Response};
@@ -42,6 +44,7 @@ fn workspace(params: &Value) -> Result<PathBuf> {
     }
 }
 
+#[derive(Clone)]
 struct Workspace {
     root: PathBuf,
     client_root: PathBuf,
@@ -142,7 +145,7 @@ fn serve(connection: &Connection) -> Result<()> {
             json!({"type":1,"message":error.to_string()}),
         )
     };
-    let mut session = match workspace(&params).and_then(Workspace::discover) {
+    match workspace(&params).and_then(Workspace::discover) {
         Ok(workspace) => {
             let watch = &params["capabilities"]["workspace"]["didChangeWatchedFiles"];
             if watch["dynamicRegistration"] == true {
@@ -165,20 +168,11 @@ fn serve(connection: &Connection) -> Result<()> {
                 );
                 connection.sender.send(request.into())?;
             }
-            let mut session = publish::Session::new(workspace);
-            if let Err(error) = session
-                .reload(connection, encoding)
-                .and_then(|_| session.publish(connection, encoding))
-            {
-                show_error(error)?;
-            }
-            Some(session)
+            let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
+            return server::Server::new(connection, workspace, encoding, progress).run();
         }
-        Err(error) => {
-            show_error(error)?;
-            None
-        }
-    };
+        Err(error) => show_error(error)?,
+    }
 
     for message in &connection.receiver {
         match message {
@@ -191,15 +185,6 @@ fn serve(connection: &Connection) -> Result<()> {
                 connection.sender.send(response.into())?;
             }
             Message::Notification(n) if n.method == "exit" => break,
-            Message::Notification(n) => {
-                if let Some(session) = &mut session {
-                    match session.apply(connection, encoding, n) {
-                        Ok(true) => session.publish(connection, encoding)?,
-                        Ok(false) => {}
-                        Err(error) => show_error(error)?,
-                    }
-                }
-            }
             _ => {}
         }
     }

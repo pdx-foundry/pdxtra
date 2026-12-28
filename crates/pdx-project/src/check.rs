@@ -52,6 +52,26 @@ pub struct CheckLoader {
     pub descriptor: Option<std::sync::Arc<str>>,
 }
 
+/// Resolved configuration for a check. Both passes use the same rules and installation.
+pub struct PreparedCheck {
+    selection: crate::Selection,
+    installation: Option<Installation>,
+    mode: CheckMode,
+}
+
+impl PreparedCheck {
+    /// Whether the local snapshot can be supplemented with provider facts.
+    pub fn has_installation(&self) -> bool {
+        self.installation.is_some()
+    }
+
+    /// Build the editor's local snapshot without waiting for providers.
+    pub fn local(&self, db: &Database, root: &Path) -> Result<Project, LoadError> {
+        crate::load_root(db, root, self.selection.rules.clone())
+            .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
+    }
+}
+
 impl CheckLoader {
     pub fn load(
         &mut self,
@@ -62,6 +82,17 @@ impl CheckLoader {
         no_cache: bool,
         mut report: impl FnMut(LoadEvent<'_>),
     ) -> Result<Project, LoadError> {
+        let prepared = self.prepare(root, mode, &mut report)?;
+        self.load_prepared(db, root, output, prepared, no_cache, report)
+    }
+
+    /// Resolve rules and installation without analyzing the game or dependencies.
+    pub fn prepare(
+        &self,
+        root: &Path,
+        mode: CheckMode,
+        mut report: impl FnMut(LoadEvent<'_>),
+    ) -> Result<PreparedCheck, LoadError> {
         let selection =
             crate::rules::select_with_text(root, self.manifest.as_deref()).map_err(|errors| {
                 for error in errors {
@@ -90,6 +121,28 @@ impl CheckLoader {
         {
             report(LoadEvent::Warning(code, message));
         }
+        Ok(PreparedCheck {
+            selection,
+            installation,
+            mode,
+        })
+    }
+
+    /// Complete a prepared check with game and dependency facts when available.
+    pub fn load_prepared(
+        &mut self,
+        db: &Database,
+        root: &Path,
+        output: Option<&Path>,
+        prepared: PreparedCheck,
+        no_cache: bool,
+        mut report: impl FnMut(LoadEvent<'_>),
+    ) -> Result<Project, LoadError> {
+        let PreparedCheck {
+            selection,
+            installation,
+            mode,
+        } = prepared;
         let providers = if let Some(game) = installation {
             let start = Instant::now();
             let vanilla = if no_cache {

@@ -214,7 +214,7 @@ mod rules;
 pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
 
 mod check;
-pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, load_check};
+pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check};
 
 /// Apply one local file change using the same path rules as initial discovery.
 /// The entry has an absolute path. Plain files have project-relative paths.

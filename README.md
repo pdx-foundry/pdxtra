@@ -29,11 +29,22 @@ changes on disk. Restart the server after a Stellaris update to refresh game dat
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
 
 The initialization result reports `capabilities.experimental.pdxtraProtocolVersion`
-as `1`. If Stellaris is missing, the server sends `pdxtra/status` with
-`{"reduced":true,"reason":"..."}` and continues with local checks.
+as `1`. While Stellaris and dependencies load, the server sends `pdxtra/status`
+with `{"reduced":true,"reason":"..."}` and publishes local diagnostics. Clients
+that support work done progress also receive `$/progress`. After the full check
+the server sends `reduced: false`. If Stellaris is missing, checks stay local.
+
+Edits cancel the current check. The server waits 10 ms after the last change
+before starting another check. Test clients can send `pdxtra/waitForDiagnostics`
+to wait for loading and pending checks to finish. The request returns `null`.
+Cancel it with `$/cancelRequest` to stop waiting without stopping shared checks.
 
 After building the workspace, run the scripted sessions with
-`python3 crates/pdx-lsp/tests/sessions.py`.
+`python3 crates/pdx-lsp/tests/sessions.py`. To measure edit latency, build
+`cargo build --release -p pdx-lsp` and run
+`python3 crates/pdx-lsp/tests/latency.py /path/to/1121692237`.
+The tool opens a 50-file fixture, the supplied mod and a project that depends
+on it. It edits an unsaved entry and times each version until publication.
 
 ## Check and build a project
 

@@ -5,7 +5,7 @@ use gen_lsp_types::{
 };
 use lsp_server::Connection;
 use pdx_analysis::{Database, Severity, diagnostics, message};
-use pdx_project::{CheckLoader, CheckMode, LoadError, LoadEvent};
+use salsa::Database as _;
 use serde_json::json;
 use std::{
     collections::BTreeMap,
@@ -117,12 +117,8 @@ fn related_locations(
 }
 
 pub struct Session {
-    workspace: Workspace,
-    db: Database,
-    project: Option<pdx_analysis::Project>,
-    loader: CheckLoader,
-    open: BTreeMap<PathBuf, (i32, Arc<str>)>,
-    config: Reports,
+    pub workspace: Workspace,
+    pub open: BTreeMap<PathBuf, (i32, Arc<str>)>,
     sent: BTreeMap<PathBuf, PublishDiagnosticsParams>,
 }
 
@@ -130,67 +126,12 @@ impl Session {
     pub fn new(workspace: Workspace) -> Self {
         Self {
             workspace,
-            db: Database::default(),
-            project: None,
-            loader: CheckLoader::default(),
             open: BTreeMap::new(),
-            config: Reports::new(),
             sent: BTreeMap::new(),
         }
     }
 
-    pub fn reload(&mut self, connection: &Connection, encoding: Encoding) -> Result<()> {
-        self.db = Database::default();
-        self.project = None;
-        self.config.clear();
-        self.loader.manifest = self.text(Path::new("pdx.toml"));
-        self.loader.descriptor = self.text(Path::new("descriptor.mod"));
-        let root = &self.workspace.root;
-        let mut config = Vec::new();
-        let mut notifications = Vec::new();
-        let result =
-            self.loader.load(
-                &self.db,
-                root,
-                None,
-                CheckMode::Editor,
-                false,
-                |event| match event {
-                    LoadEvent::Config(d) => config.push(d),
-                    LoadEvent::Reduced(reason) => notifications
-                        .push(("pdxtra/status", json!({"reduced":true,"reason":reason}))),
-                    LoadEvent::Warning(_, message) => notifications
-                        .push(("window/logMessage", json!({"type":2,"message":message}))),
-                    LoadEvent::Game(..) => {}
-                },
-            );
-        for (method, params) in notifications {
-            notify(connection, method, params)?;
-        }
-
-        manifest_diagnostics(
-            connection,
-            root,
-            config,
-            self.loader.manifest.clone(),
-            encoding,
-            &mut self.config,
-        )?;
-        match result {
-            Ok(project) => {
-                for (path, (_, text)) in &self.open {
-                    pdx_project::update_file(&mut self.db, project, path, Some(text.clone()))?;
-                }
-                self.project = Some(project);
-            }
-            Err(LoadError::Configuration) => {}
-            Err(LoadError::Installation(error)) => return Err(error.into()),
-            Err(LoadError::Analysis(message)) => return Err(message.into()),
-        }
-        Ok(())
-    }
-
-    fn text(&self, path: &Path) -> Option<Arc<str>> {
+    pub fn text(&self, path: &Path) -> Option<Arc<str>> {
         self.open.get(path).map(|(_, text)| text.clone())
     }
 
@@ -211,17 +152,16 @@ impl Session {
 
     pub fn apply(
         &mut self,
-        connection: &Connection,
         encoding: Encoding,
         n: lsp_server::Notification,
-    ) -> Result<bool> {
+    ) -> Result<Vec<PathBuf>> {
         use gen_lsp_types::*;
         let paths = match n.method.as_str() {
             "textDocument/didOpen" => {
                 let doc =
                     serde_json::from_value::<DidOpenTextDocumentParams>(n.params)?.text_document;
                 let Some(path) = self.relative(doc.uri) else {
-                    return Ok(false);
+                    return Ok(vec![]);
                 };
                 self.open
                     .insert(path.clone(), (doc.version, doc.text.into()));
@@ -231,13 +171,13 @@ impl Session {
                 let params: DidChangeTextDocumentParams = serde_json::from_value(n.params)?;
                 let doc = params.text_document;
                 let Some(path) = self.relative(doc.text_document_identifier.uri) else {
-                    return Ok(false);
+                    return Ok(vec![]);
                 };
                 let Some((version, text)) = self.open.get_mut(&path) else {
-                    return Ok(false);
+                    return Ok(vec![]);
                 };
                 if doc.version <= *version {
-                    return Ok(false);
+                    return Ok(vec![]);
                 }
                 let mut updated = text.clone();
                 for change in params.content_changes {
@@ -266,10 +206,10 @@ impl Session {
                 let doc =
                     serde_json::from_value::<DidCloseTextDocumentParams>(n.params)?.text_document;
                 let Some(path) = self.relative(doc.uri) else {
-                    return Ok(false);
+                    return Ok(vec![]);
                 };
                 if self.open.remove(&path).is_none() {
-                    return Ok(false);
+                    return Ok(vec![]);
                 }
                 vec![path]
             }
@@ -282,30 +222,12 @@ impl Session {
                     .filter(|path| !self.open.contains_key(path))
                     .collect()
             }
-            _ => return Ok(false),
+            _ => return Ok(vec![]),
         };
-        if paths.is_empty() {
-            return Ok(false);
-        }
-        if paths
-            .iter()
-            .any(|p| p == Path::new("pdx.toml") || p == Path::new("descriptor.mod"))
-        {
-            self.reload(connection, encoding)?;
-        } else if let Some(project) = self.project {
-            for path in paths {
-                let text = self.text(&path);
-                pdx_project::update_file(&mut self.db, project, &path, text)?;
-            }
-        }
-        Ok(true)
+        Ok(paths)
     }
 
-    pub fn publish(&mut self, connection: &Connection, encoding: Encoding) -> Result<()> {
-        let mut reports = self.config.clone();
-        if let Some(project) = self.project {
-            source_diagnostics(&self.db, project, &self.workspace, encoding, &mut reports)?;
-        }
+    pub fn publish(&mut self, connection: &Connection, reports: Reports) -> Result<()> {
         let mut next = BTreeMap::new();
         for (path, items) in reports {
             let version = self
@@ -335,33 +257,22 @@ impl Session {
     }
 }
 
-type Reports = BTreeMap<PathBuf, Vec<Diagnostic>>;
+pub type Reports = BTreeMap<PathBuf, Vec<Diagnostic>>;
 
-fn manifest_diagnostics(
-    connection: &Connection,
-    root: &Path,
+pub fn manifest_diagnostics(
+    manifest: PathBuf,
     config: Vec<pdx_project::ConfigDiagnostic>,
     overlay: Option<Arc<str>>,
     encoding: Encoding,
     reports: &mut Reports,
-) -> Result<()> {
-    let manifest = root.join("pdx.toml");
-
-    if overlay.is_some() || manifest.exists() || config.iter().any(|d| d.path == manifest) {
+) {
+    if overlay.is_some() || manifest.exists() || !config.is_empty() {
         let doc = Document::new(
             overlay.unwrap_or_else(|| fs::read_to_string(&manifest).unwrap_or_default().into()),
             encoding,
         );
-        let items = reports.entry(manifest.clone()).or_default();
+        let items = reports.entry(manifest).or_default();
         for d in config {
-            if d.path != manifest {
-                notify(
-                    connection,
-                    "window/showMessage",
-                    json!({"type":1,"message":d.message}),
-                )?;
-                continue;
-            }
             items.push(Diagnostic {
                 range: doc.range(&d.range),
                 code: Some(d.code.to_owned().into()),
@@ -375,11 +286,9 @@ fn manifest_diagnostics(
             });
         }
     }
-
-    Ok(())
 }
 
-fn source_diagnostics(
+pub fn source_diagnostics(
     db: &Database,
     project: pdx_analysis::Project,
     workspace: &Workspace,
@@ -406,6 +315,7 @@ fn source_diagnostics(
         );
     }
     for d in diagnostics {
+        db.unwind_if_revision_cancelled();
         let path = &d.location.path;
         if !path.starts_with(root) || !path.extension().is_some_and(|ext| ext == "pdx") {
             continue;

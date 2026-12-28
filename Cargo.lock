@@ -825,11 +825,13 @@ dependencies = [
 name = "pdx-lsp"
 version = "0.1.0"
 dependencies = [
+ "crossbeam-channel",
  "gen-lsp-types",
  "lsp-server",
  "pdx-analysis",
  "pdx-project",
  "pdx-rules",
+ "salsa",
  "serde_json",
 ]
 
