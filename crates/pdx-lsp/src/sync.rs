@@ -15,14 +15,16 @@ impl DocumentSync {
         &mut self,
         connection: &Connection,
         workspace: &Workspace,
-        model: &Model,
+        model: Option<&Model>,
     ) -> Result<()> {
         // Always allow the client to repair a missing entry or invalid manifest.
         let mut paths = BTreeSet::from([
             workspace.root.join("pdx.toml"),
             workspace.root.join("src/mod.pdx"),
         ]);
-        if let Some(project) = model.project {
+        if let Some(model) = model
+            && let Some(project) = model.project
+        {
             for file in project.files(&model.db) {
                 paths.insert(workspace.root.join(file.path(&model.db)));
             }

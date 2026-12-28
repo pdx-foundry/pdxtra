@@ -81,6 +81,9 @@ impl<'a> Server<'a> {
     }
 
     pub fn run(mut self) -> Result<()> {
+        if let Some(sync) = &mut self.sync {
+            sync.update(self.connection, &self.session.workspace, None)?;
+        }
         loop {
             let checked = self.check.as_ref().map_or_else(never, |c| c.result.clone());
             // Finish a local pass before promoting even a fast cache hit.
@@ -270,7 +273,7 @@ impl<'a> Server<'a> {
                 membership_changed |= project.files(&model.db).len() != count;
             }
             if membership_changed && let Some(sync) = &mut self.sync {
-                sync.update(self.connection, &self.session.workspace, model)?;
+                sync.update(self.connection, &self.session.workspace, Some(model))?;
             }
         }
         self.pending.clear();
@@ -343,7 +346,7 @@ impl<'a> Server<'a> {
             config: reports,
         };
         if let Some(sync) = &mut self.sync {
-            sync.update(self.connection, &self.session.workspace, &model)?;
+            sync.update(self.connection, &self.session.workspace, Some(&model))?;
         }
         self.model = Some(model);
         self.pending.extend(self.session.open.keys().cloned());

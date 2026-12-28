@@ -31,6 +31,10 @@ try {
   }
   await symlink(binaries, join(extension, "bin"));
 
+  const workspace = join(root, "nested.code-workspace");
+  await writeFile(workspace, JSON.stringify({
+    folders: [{ path: project }, { path: join(project, "events") }],
+  }));
   for (const choice of ["keep", "disable"]) {
     await runTests({
       version: "1.109.5",
@@ -41,7 +45,7 @@ try {
         PDX_TEST_NODE: dirname(process.execPath),
       },
       extensionTestsPath: resolve("test/extension.cjs"),
-      launchArgs: [project, "--disable-extensions", "--user-data-dir", join(root, choice)],
+      launchArgs: [choice === "keep" ? workspace : project, "--disable-extensions", "--user-data-dir", join(root, choice)],
     });
     await rm(join(project, ".vscode"), { recursive: true, force: true });
   }

@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { isAbsolute } from "node:path";
+import { isAbsolute, relative, sep } from "node:path";
 import * as vscode from "vscode";
-import { InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
+import { CancellationToken, InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
 
 const protocolVersion = 1;
 const restartCommand = "pdxtra.restartServer";
@@ -108,7 +108,8 @@ async function start(
 
     if (document.uri.path.endsWith("/pdx.toml")) return false;
 
-    return vscode.workspace.getWorkspaceFolder(document.uri) === folder;
+    const file = relative(folder.uri.fsPath, document.uri.fsPath);
+    return !isAbsolute(file) && file !== ".." && !file.startsWith(`..${sep}`);
   }
 
   const child = spawn(path, [], { cwd: folder.uri.fsPath });
@@ -120,6 +121,7 @@ async function start(
   }
 
   let failure: string | undefined;
+  let cwtools: vscode.Disposable | undefined;
   const client = new PdxLanguageClient("pdxtra", "PDXtra", async () => child, {
     outputChannel,
     initializationFailedHandler: () => false,
@@ -150,6 +152,13 @@ async function start(
       },
     },
     middleware: {
+      async handleRegisterCapability(params, next) {
+        await next(params, CancellationToken.None);
+        // Older servers only register file watches and check augmented sources.
+        if (plainGameFiles && params.registrations.some(r => r.method === "textDocument/didOpen")) {
+          cwtools ??= watchCWTools(context);
+        }
+      },
       async didOpen(document, next) {
         if (shouldSync(document)) await next(document);
       },
@@ -194,7 +203,6 @@ async function start(
     return;
   }
 
-  const cwtools = plainGameFiles ? watchCWTools(context) : undefined;
   client.onDidChangeState(({ newState }) => {
     if (newState === State.Stopped) {
       cwtools?.dispose();

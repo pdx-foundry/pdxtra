@@ -291,6 +291,43 @@ class SavedProject(unittest.TestCase):
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
 
+    def test_sync_before_failed_load(self):
+        self.game.write_text("not a directory")
+        events = session(self.env, [
+            {"method": "initialize", "id": 1, "params": {
+                "rootUri": self.root.as_uri(),
+                "capabilities": {"textDocument": {"synchronization": {"dynamicRegistration": True}}},
+            }},
+            {"method": "initialized", "params": {}},
+            {"method": "shutdown", "id": 2},
+            {"method": "exit"},
+        ])
+        self.assertTrue(any(e.get("method") == "window/showMessage" for e in events))
+        patterns = [r["registerOptions"]["documentSelector"][0]["pattern"]
+                    for e in events if e.get("method") == "client/registerCapability"
+                    for r in e["params"]["registrations"] if r["method"] == "textDocument/didOpen"]
+        self.assertCountEqual(patterns, [(self.root / path).as_posix()
+                                        for path in ("pdx.toml", "src/mod.pdx")])
+
+    def test_localization_encoding_change_preserves_unsaved_text(self):
+        path = self.root / "localisation/test_l_english.yml"
+        path.parent.mkdir()
+        saved = 'l_english:\n key:0 "Text"'
+        path.write_text(saved)
+        self.start_live()
+        uri = path.as_uri()
+        overlay = saved[:-1]
+        doc = dict(uri=uri, languageId="yaml", version=1, text=overlay)
+        self.step("textDocument/didOpen", {"textDocument": doc}, (path, overlay))
+        for bom in ("\ufeff", ""):
+            path.write_text(bom + saved)
+            changed = self.step("workspace/didChangeWatchedFiles", {
+                "changes": [{"uri": uri, "type": 2}],
+            }, (path, bom + overlay))
+            codes = [d["code"] for d in changed[uri]["diagnostics"]]
+            self.assertIn("malformed-localization-entry", codes)
+            self.assertEqual("missing-localization-bom" in codes, not bom)
+
     def test_document_registration(self):
         self.start_live()
         expected = {"textDocument/didOpen", "textDocument/didChange", "textDocument/didClose"}

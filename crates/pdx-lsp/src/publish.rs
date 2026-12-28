@@ -246,12 +246,26 @@ impl Session {
             }
             "workspace/didChangeWatchedFiles" => {
                 let params: DidChangeWatchedFilesParams = serde_json::from_value(n.params)?;
-                params
-                    .changes
-                    .into_iter()
-                    .filter_map(|e| self.relative(e.uri))
-                    .filter(|path| !self.open.contains_key(path))
-                    .collect()
+                let mut changed = Vec::new();
+                for event in params.changes {
+                    let Some(path) = self.relative(event.uri) else {
+                        continue;
+                    };
+                    // Save with Encoding changes the BOM without editing visible text.
+                    if let Some((_, text)) = self.open.get(&path) {
+                        let hidden = hidden_bom(&self.workspace.root.join(&path), text);
+                        if hidden == self.hidden_boms.contains(&path) {
+                            continue;
+                        }
+                        if hidden {
+                            self.hidden_boms.insert(path.clone());
+                        } else {
+                            self.hidden_boms.remove(&path);
+                        }
+                    }
+                    changed.push(path);
+                }
+                changed
             }
             _ => return Ok(vec![]),
         };
