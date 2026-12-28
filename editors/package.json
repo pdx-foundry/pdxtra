@@ -22,6 +22,12 @@
     "configuration": {
       "title": "PDXtra",
       "properties": {
+        "pdxtra.plainGameFiles": {
+          "type": "boolean",
+          "scope": "window",
+          "default": true,
+          "description": "Show PDXtra diagnostics and check unsaved edits in plain game files."
+        },
         "pdxtra.serverPath": {
           "type": "string",
           "scope": "machine",

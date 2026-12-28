@@ -5,13 +5,20 @@ use salsa::Database as _;
 
 fn server(connection: &Connection) -> Server<'_> {
     let root = std::env::current_dir().unwrap();
-    let workspace = Workspace {
+    let workspace = crate::Workspace {
         root: root.clone(),
         client_root: root.clone(),
         start: root.clone(),
         subtree: PathBuf::new(),
     };
-    let mut server = Server::new(connection, workspace, Encoding::Utf16, false, false);
+    let mut server = Server::new(
+        connection,
+        Session::new(workspace, true),
+        Encoding::Utf16,
+        false,
+        false,
+        false,
+    );
     server.due = None;
     server.reload = false;
     let db = Database::default();
@@ -231,5 +238,30 @@ fn failed_provider_load_leaves_local_checks_available() {
     assert_eq!(
         notification(&client, "textDocument/publishDiagnostics")["version"],
         1
+    );
+}
+
+#[test]
+fn rejected_document_sync_warns_about_unsaved_edits() {
+    let (connection, client) = Connection::memory();
+    let mut server = server(&connection);
+    server.sync = Some(DocumentSync::default());
+    let model = server.model.take().unwrap();
+    server
+        .loaded(Loaded::Finished(model.db, model.project, vec![]))
+        .unwrap();
+    let Message::Request(request) = client.receiver.try_recv().unwrap() else {
+        panic!()
+    };
+    assert_eq!(request.method, "client/registerCapability");
+    server
+        .handle(Response::new_err(request.id, -32601, "Unsupported".into()).into())
+        .unwrap();
+    let warning = notification(&client, "window/showMessage");
+    assert!(
+        warning["message"]
+            .as_str()
+            .unwrap()
+            .contains("Unsaved changes")
     );
 }

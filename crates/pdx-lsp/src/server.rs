@@ -1,6 +1,7 @@
 use crate::{
-    Encoding, Result, Workspace, notify,
+    Encoding, Result, notify,
     publish::{Reports, Session, manifest_diagnostics},
+    sync::DocumentSync,
     worker::{self, Check, Load, Loaded, Model},
 };
 use crossbeam_channel::{Receiver, Sender, at, never, select_biased, unbounded};
@@ -28,6 +29,7 @@ pub struct Server<'a> {
     connection: &'a Connection,
     encoding: Encoding,
     session: Session,
+    sync: Option<DocumentSync>,
     loader: Sender<Load>,
     loading: Option<Receiver<Loaded>>,
     model: Option<Model>,
@@ -49,16 +51,18 @@ pub struct Server<'a> {
 impl<'a> Server<'a> {
     pub fn new(
         connection: &'a Connection,
-        workspace: Workspace,
+        session: Session,
         encoding: Encoding,
         progress: bool,
         action_literals: bool,
+        dynamic: bool,
     ) -> Self {
         Self {
             connection,
             encoding,
-            loader: worker::loader(workspace.root.clone()),
-            session: Session::new(workspace),
+            loader: worker::loader(session.workspace.root.clone()),
+            session,
+            sync: dynamic.then(DocumentSync::default),
             loading: None,
             model: None,
             check: None,
@@ -77,6 +81,9 @@ impl<'a> Server<'a> {
     }
 
     pub fn run(mut self) -> Result<()> {
+        if let Some(sync) = &mut self.sync {
+            sync.update(self.connection, &self.session.workspace, None)?;
+        }
         loop {
             let checked = self.check.as_ref().map_or_else(never, |c| c.result.clone());
             // Finish a local pass before promoting even a fast cache hit.
@@ -165,6 +172,19 @@ impl<'a> Server<'a> {
                     Response::new_err(r.id, ErrorCode::MethodNotFound as i32, r.method).into(),
                 )?;
             }
+            Message::Response(r)
+                if self
+                    .sync
+                    .as_mut()
+                    .is_some_and(|sync| sync.pending.remove(&r.id)) =>
+            {
+                if let Err(error) = r.response_result {
+                    self.error(format!(
+                        "The editor rejected document sync. Unsaved changes may be missing. Restart the language server to retry. {}",
+                        error.message
+                    ))?;
+                }
+            }
             Message::Response(r) => self.progress.response(self.connection, r)?,
             Message::Notification(n) if n.method == "exit" => {
                 return Err("Session ended without shutdown".into());
@@ -242,12 +262,18 @@ impl<'a> Server<'a> {
         };
         let mut errors = Vec::new();
         if let Some(project) = model.project {
+            let mut membership_changed = false;
             // A later watch or open event will retry an unreadable file.
             for path in &self.pending {
                 let text = self.session.text(path);
+                let count = project.files(&model.db).len();
                 if let Err(error) = pdx_project::update_file(&mut model.db, project, path, text) {
                     errors.push(format!("{}: {error}", path.display()));
                 }
+                membership_changed |= project.files(&model.db).len() != count;
+            }
+            if membership_changed && let Some(sync) = &mut self.sync {
+                sync.update(self.connection, &self.session.workspace, Some(model))?;
             }
         }
         self.pending.clear();
@@ -314,11 +340,15 @@ impl<'a> Server<'a> {
                 return self.error(message);
             }
         };
-        self.model = Some(Model {
+        let model = Model {
             db,
             project,
             config: reports,
-        });
+        };
+        if let Some(sync) = &mut self.sync {
+            sync.update(self.connection, &self.session.workspace, Some(&model))?;
+        }
+        self.model = Some(model);
         self.pending.extend(self.session.open.keys().cloned());
         self.pending.extend(self.during_load.iter().cloned());
         if self.loading.is_none() {

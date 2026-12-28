@@ -1,5 +1,6 @@
 mod publish;
 mod server;
+mod sync;
 mod worker;
 
 use gen_lsp_types::Uri;
@@ -99,7 +100,7 @@ impl Workspace {
     }
 }
 
-fn watch_glob(root: &Path) -> String {
+fn literal_glob(root: &Path) -> String {
     let mut pattern = String::new();
     for ch in root.to_string_lossy().chars() {
         match ch {
@@ -108,6 +109,11 @@ fn watch_glob(root: &Path) -> String {
             _ => pattern.push(ch),
         }
     }
+    pattern
+}
+
+fn watch_glob(root: &Path) -> String {
+    let mut pattern = literal_glob(root);
     if !pattern.ends_with('/') {
         pattern.push('/');
     }
@@ -140,19 +146,22 @@ fn serve(connection: &Connection) -> Result<()> {
     } else {
         json!(true)
     };
-    connection.initialize_finish(
-        id,
-        json!({
-            "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
-            "capabilities": {
-                "textDocumentSync": {"openClose":true,"change":2},
-                "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
-                "codeActionProvider": action_provider,
-                "executeCommandProvider": {"commands":[server::DOWNLOAD]},
-                "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
-            }
-        }),
-    )?;
+    let plain_files = params["initializationOptions"]["plainGameFiles"] != false;
+    let dynamic = plain_files
+        && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
+    let mut result = json!({
+        "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
+        "capabilities": {
+            "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
+            "codeActionProvider": action_provider,
+            "executeCommandProvider": {"commands":[server::DOWNLOAD]},
+            "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
+        }
+    });
+    if !dynamic {
+        result["capabilities"]["textDocumentSync"] = json!({"openClose":true,"change":2});
+    }
+    connection.initialize_finish(id, result)?;
 
     let show_error = |error: Box<dyn Error>| {
         notify(
@@ -186,8 +195,16 @@ fn serve(connection: &Connection) -> Result<()> {
                 connection.sender.send(request.into())?;
             }
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
-            return server::Server::new(connection, workspace, encoding, progress, action_literals)
-                .run();
+            let session = publish::Session::new(workspace, plain_files);
+            return server::Server::new(
+                connection,
+                session,
+                encoding,
+                progress,
+                action_literals,
+                dynamic,
+            )
+            .run();
         }
         Err(error) => show_error(error)?,
     }

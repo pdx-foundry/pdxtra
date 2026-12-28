@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { mkdir, rm, writeFile } = require("node:fs/promises");
+const { mkdir, readFile, rm, writeFile } = require("node:fs/promises");
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
@@ -18,6 +18,7 @@ exports.run = async function () {
   // VS Code can import a different STELLARIS_PATH from the login shell.
   const game = join(root, "..", "game");
   process.env.STELLARIS_PATH = game;
+  process.env.PATH = process.env.PDX_TEST_NODE + ":" + process.env.PATH;
   const entry = vscode.Uri.file(join(root, "src/mod.pdx"));
   const manifest = vscode.Uri.file(join(root, "pdx.toml"));
   const extension = vscode.extensions.getExtension("pdx-foundry.pdxtra");
@@ -31,7 +32,71 @@ exports.run = async function () {
     () => JSON.stringify([bar.text, bar.tooltip, diagnostics(entry)]),
   );
 
-  assert.ok(!bar.text, "descriptor.mod alone must not start analysis");
+  assert.ok(bar.text, "descriptor.mod must start analysis");
+  const legacy = vscode.Uri.file(join(root, "events/legacy.txt"));
+  const plain = await vscode.workspace.openTextDocument(legacy);
+  await vscode.window.showTextDocument(plain);
+  assert.equal(plain.languageId, "plaintext");
+
+  await mkdir(join(game, "common/technology"), { recursive: true });
+  await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');
+  await writeFile(join(game, "common/technology/test.txt"), "tech_space_science_1 = {}");
+  await restart();
+  await status(/Stellaris 4\.6\.2/);
+  const typo = () => diagnostics(legacy).find(d => d.code === "unknown-reference");
+  await until(typo, () => JSON.stringify(diagnostics(legacy)));
+  assert.equal(plain.getText(typo().range), "tech_space_sciense_1");
+  const fix = new vscode.WorkspaceEdit();
+  fix.replace(legacy, typo().range, "tech_space_science_1");
+  assert.ok(await vscode.workspace.applyEdit(fix));
+  await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
+  assert.ok(plain.isDirty);
+  assert.match(await readFile(legacy.fsPath, "utf8"), /tech_space_sciense_1/);
+  await vscode.commands.executeCommand("workbench.action.files.revert");
+  await until(typo, () => "Reverting the edit did not restore the diagnostic");
+
+  const translation = vscode.Uri.file(join(root, "localisation/test_l_english.yml"));
+  await mkdir(join(root, "localisation"), { recursive: true });
+  await writeFile(translation.fsPath, '\ufeffl_english:\n key:0 "Text"\n');
+  const localization = await vscode.workspace.openTextDocument(translation);
+  const breakEntry = new vscode.WorkspaceEdit();
+  breakEntry.delete(translation, new vscode.Range(1, 12, 1, 13));
+  assert.ok(await vscode.workspace.applyEdit(breakEntry));
+  assert.ok(localization.isDirty);
+  await until(() => diagnostics(translation).some(d => d.code === "malformed-localization-entry"),
+    () => "Missing localization error");
+  assert.deepEqual(diagnostics(translation).map(d => d.code), ["malformed-localization-entry"]);
+
+  const keep = process.env.PDX_TEST_CHOICE === "keep";
+  const prompts = [];
+  const original = vscode.window.showInformationMessage;
+  vscode.window.showInformationMessage = async (message, ...choices) => {
+    prompts.push([message, ...choices]);
+    return choices[keep ? 0 : 1];
+  };
+  const cwtools = vscode.extensions.getExtension("tboby.cwtools-vscode");
+  await cwtools.activate();
+  const setting = () => vscode.workspace.getConfiguration("pdxtra").inspect("plainGameFiles").workspaceValue;
+  await until(() => setting() === keep, () => JSON.stringify(prompts));
+  if (!keep) {
+    await until(() => !diagnostics(legacy).length && !diagnostics(translation).length,
+      () => "Turning off plain game files did not clear their diagnostics");
+  }
+  await status(/Stellaris 4\.6\.2/);
+  if (keep) await until(typo, () => "Keep Both lost plain diagnostics");
+  assert.equal(plain.languageId, "plaintext");
+  assert.ok(cwtools.isActive);
+  assert.match(prompts[0][0], /CWTools/);
+  assert.deepEqual(prompts[0].slice(1), ["Keep Both", "Turn Off PDXtra for Plain Game Files"]);
+  await restart();
+  await status(/Stellaris 4\.6\.2/);
+  assert.equal(prompts.length, 1);
+  assert.equal(setting(), keep);
+  vscode.window.showInformationMessage = original;
+
+  await rm(game, { recursive: true });
+  if (keep) return;
+  await rm(join(root, "events"), { recursive: true });
   await writeFile(manifest.fsPath, "");
   await restart();
   await status(/Reduced: No Stellaris installation/);
@@ -40,12 +105,21 @@ exports.run = async function () {
   await rm(join(root, "descriptor.mod"));
   await mkdir(join(root, "src"));
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\n");
-  const document = await vscode.workspace.openTextDocument(entry);
+  let document = await vscode.workspace.openTextDocument(entry);
   await vscode.window.showTextDocument(document);
   assert.equal(document.languageId, "pdxtra");
   await restart();
   await checkError();
   await status(/PDXtra \d+\.\d+\.\d+.*Reduced: No Stellaris installation/);
+
+  const asText = await vscode.languages.setTextDocumentLanguage(document, "plaintext");
+  const clear = new vscode.WorkspaceEdit();
+  clear.delete(entry, asText.lineAt(0).range);
+  assert.ok(await vscode.workspace.applyEdit(clear));
+  await until(() => !diagnostics(entry).length, () => "Plain Text mode blocked .pdx sync");
+  await vscode.commands.executeCommand("workbench.action.files.revert");
+  document = await vscode.languages.setTextDocumentLanguage(asText, "pdxtra");
+  await checkError();
 
   await mkdir(game);
   await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');

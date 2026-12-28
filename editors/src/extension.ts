@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { isAbsolute } from "node:path";
+import { isAbsolute, relative, sep } from "node:path";
 import * as vscode from "vscode";
-import { InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
+import { CancellationToken, InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
 
 const protocolVersion = 1;
 const restartCommand = "pdxtra.restartServer";
@@ -51,11 +51,11 @@ async function projectFolder() {
       return (await vscode.workspace.findFiles(pattern, null, 1)).length > 0;
     };
 
-    if (await hasFile("pdx.toml")) return { folder, needsRootSupport: false };
-    if (await hasFile("**/*.pdx")) {
-      const hasDescriptor = await hasFile("descriptor.mod");
-      return { folder, needsRootSupport: !hasDescriptor };
+    if (await hasFile("pdx.toml") || await hasFile("descriptor.mod")) {
+      return { folder, needsRootSupport: false };
     }
+
+    if (await hasFile("**/*.pdx")) return { folder, needsRootSupport: true };
   }
 }
 
@@ -81,7 +81,9 @@ async function start(
   bar.tooltip = undefined;
   bar.show();
 
-  const configured = vscode.workspace.getConfiguration("pdxtra").get<string>("serverPath");
+  const settings = vscode.workspace.getConfiguration("pdxtra");
+  const configured = settings.get<string>("serverPath");
+  const plainGameFiles = settings.get<boolean>("plainGameFiles", true);
   const executable = process.platform === "win32" ? "pdx-lsp.exe" : "pdx-lsp";
   const path = configured || context.asAbsolutePath(`bin/${executable}`);
 
@@ -104,7 +106,10 @@ async function start(
   function shouldSync(document: vscode.TextDocument): boolean {
     if (document.uri.toString() === manifest) return true;
 
-    return document.uri.path.endsWith(".pdx") && vscode.workspace.getWorkspaceFolder(document.uri) === folder;
+    if (document.uri.path.endsWith("/pdx.toml")) return false;
+
+    const file = relative(folder.uri.fsPath, document.uri.fsPath);
+    return !isAbsolute(file) && file !== ".." && !file.startsWith(`..${sep}`);
   }
 
   const child = spawn(path, [], { cwd: folder.uri.fsPath });
@@ -116,13 +121,14 @@ async function start(
   }
 
   let failure: string | undefined;
+  let cwtools: vscode.Disposable | undefined;
   const client = new PdxLanguageClient("pdxtra", "PDXtra", async () => child, {
     outputChannel,
     initializationFailedHandler: () => false,
     workspaceFolder: folder,
-    initializationOptions: { workspaceIsProjectRoot: true },
+    initializationOptions: { workspaceIsProjectRoot: true, plainGameFiles },
     documentSelector: [
-      { scheme: "file", language: "pdxtra", pattern: "**/*.pdx" },
+      { scheme: "file", pattern: "**/*.pdx" },
       { scheme: "file", pattern: "**/pdx.toml" },
     ],
     connectionOptions: {
@@ -146,6 +152,13 @@ async function start(
       },
     },
     middleware: {
+      async handleRegisterCapability(params, next) {
+        await next(params, CancellationToken.None);
+        // Older servers only register file watches and check augmented sources.
+        if (plainGameFiles && params.registrations.some(r => r.method === "textDocument/didOpen")) {
+          cwtools ??= watchCWTools(context);
+        }
+      },
       async didOpen(document, next) {
         if (shouldSync(document)) await next(document);
       },
@@ -191,10 +204,14 @@ async function start(
   }
 
   client.onDidChangeState(({ newState }) => {
-    if (newState === State.Stopped) bar.text = "$(warning) PDXtra stopped";
+    if (newState === State.Stopped) {
+      cwtools?.dispose();
+      bar.text = "$(warning) PDXtra stopped";
+    }
   });
   render();
   return async () => {
+    cwtools?.dispose();
     try {
       await client.dispose();
     } catch (error) {
@@ -202,6 +219,44 @@ async function start(
       child.kill("SIGKILL");
     }
   };
+}
+
+function watchCWTools(context: vscode.ExtensionContext) {
+  let timer: NodeJS.Timeout | undefined;
+  let asked = context.workspaceState.get("askedAboutCWTools", false);
+
+  async function check() {
+    clearTimeout(timer);
+    const settings = vscode.workspace.getConfiguration("pdxtra");
+    if (asked || settings.inspect("plainGameFiles")?.workspaceValue !== undefined ||
+        !settings.get("plainGameFiles")) return;
+
+    const cwtools = vscode.extensions.getExtension("tboby.cwtools-vscode");
+    if (!cwtools) return;
+
+    // VS Code reports installation changes, but has no extension activation event.
+    if (!cwtools.isActive) {
+      timer = setTimeout(check, 1000);
+      return;
+    }
+
+    asked = true;
+    await context.workspaceState.update("askedAboutCWTools", true);
+    const keep = "Keep Both";
+    const disable = "Turn Off PDXtra for Plain Game Files";
+    const choice = await vscode.window.showInformationMessage(
+      "CWTools and PDXtra both check plain game files. You may see two sets of messages.",
+      keep, disable,
+    );
+
+    if (choice) {
+      await settings.update("plainGameFiles", choice === keep, vscode.ConfigurationTarget.Workspace);
+    }
+  }
+
+  const listener = vscode.extensions.onDidChange(check);
+  void check();
+  return vscode.Disposable.from(listener, { dispose: () => clearTimeout(timer) });
 }
 
 let running: Promise<(() => Promise<void>) | undefined> = Promise.resolve(undefined);
@@ -227,6 +282,9 @@ export async function activate(context: vscode.ExtensionContext) {
   }
 
   context.subscriptions.push(output, bar, vscode.commands.registerCommand(restartCommand, restart));
+  context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
+    if (event.affectsConfiguration("pdxtra.plainGameFiles")) void restart();
+  }));
   await restart();
   return bar;
 }

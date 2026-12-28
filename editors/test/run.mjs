@@ -1,16 +1,28 @@
 import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
 
 const root = await mkdtemp(join(tmpdir(), "pdxtra-test-"));
-const project = join(root, "test mod");
-const profile = join(root, "profile");
+const project = join(root, "[4.6] test mod");
+const cwtools = join(root, "cwtools");
 const extension = join(root, "extension");
 const binaries = resolve(process.env.CARGO_TARGET_DIR ?? "../target", "debug");
 
 try {
-  await mkdir(project);
+  await mkdir(join(project, "events"), { recursive: true });
+  await writeFile(join(project, "events/legacy.txt"), `country_event = {
+    id = legacy.1
+    immediate = { give_technology = { tech = tech_space_sciense_1 } }
+}
+`);
+  await mkdir(cwtools);
+  await writeFile(join(cwtools, "package.json"), JSON.stringify({
+    publisher: "tboby", name: "cwtools-vscode", version: "1.0.0",
+    engines: { vscode: "^1.91.0" }, main: "./extension.js", activationEvents: [],
+  }));
+  await writeFile(join(cwtools, "extension.js"), "exports.activate = () => {};");
+
   await writeFile(join(project, "descriptor.mod"), 'name = "Plain mod"');
   // Exercise bundled discovery without changing the developer's editors/bin.
   await mkdir(extension);
@@ -19,12 +31,24 @@ try {
   }
   await symlink(binaries, join(extension, "bin"));
 
-  await runTests({
-    version: "1.109.5",
-    extensionDevelopmentPath: extension,
-    extensionTestsPath: resolve("test/extension.cjs"),
-    launchArgs: [project, "--disable-extensions", "--user-data-dir", profile],
-  });
+  const workspace = join(root, "nested.code-workspace");
+  await writeFile(workspace, JSON.stringify({
+    folders: [{ path: project }, { path: join(project, "events") }],
+  }));
+  for (const choice of ["keep", "disable"]) {
+    await runTests({
+      version: "1.109.5",
+      extensionDevelopmentPath: [extension, cwtools],
+      extensionTestsEnv: {
+        STELLARIS_PATH: join(root, "game"),
+        PDX_TEST_CHOICE: choice,
+        PDX_TEST_NODE: dirname(process.execPath),
+      },
+      extensionTestsPath: resolve("test/extension.cjs"),
+      launchArgs: [choice === "keep" ? workspace : project, "--disable-extensions", "--user-data-dir", join(root, choice)],
+    });
+    await rm(join(project, ".vscode"), { recursive: true, force: true });
+  }
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 3 });
 }

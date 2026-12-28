@@ -8,8 +8,9 @@ use pdx_analysis::{Database, Severity, diagnostics, message};
 use salsa::Database as _;
 use serde_json::json;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
+    io::Read,
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -57,7 +58,7 @@ impl Document {
     }
 
     fn position(&self, offset: usize) -> Position {
-        let offset = self.text.floor_char_boundary(offset);
+        let offset = self.text.floor_char_boundary(offset.max(self.lines[0]));
         let line = self.lines.partition_point(|&start| start <= offset) - 1;
         let prefix = self.text[self.lines[line]..offset].trim_end_matches('\r');
         let column = match self.encoding {
@@ -116,23 +117,43 @@ fn related_locations(
     Ok((!related.is_empty()).then_some(related))
 }
 
+// VS Code omits the UTF-8 byte-order mark from the editor buffer. Localization
+// checks need the original encoding, while edits use the visible text.
+fn hidden_bom(path: &Path, text: &str) -> bool {
+    let mut prefix = [0; 3];
+    path.extension().is_some_and(|ext| ext == "yml")
+        && !text.starts_with('\u{feff}')
+        && fs::File::open(path)
+            .and_then(|mut f| f.read_exact(&mut prefix))
+            .is_ok()
+        && prefix == *b"\xef\xbb\xbf"
+}
+
 pub struct Session {
     pub workspace: Workspace,
+    pub plain_files: bool,
+    pub hidden_boms: BTreeSet<PathBuf>,
     pub open: BTreeMap<PathBuf, (i32, Arc<str>)>,
     sent: BTreeMap<PathBuf, PublishDiagnosticsParams>,
 }
 
 impl Session {
-    pub fn new(workspace: Workspace) -> Self {
+    pub fn new(workspace: Workspace, plain_files: bool) -> Self {
         Self {
             workspace,
+            plain_files,
+            hidden_boms: BTreeSet::new(),
             open: BTreeMap::new(),
             sent: BTreeMap::new(),
         }
     }
 
     pub fn text(&self, path: &Path) -> Option<Arc<str>> {
-        self.open.get(path).map(|(_, text)| text.clone())
+        let (_, text) = self.open.get(path)?;
+        if self.hidden_boms.contains(path) {
+            return Some(format!("\u{feff}{text}").into());
+        }
+        Some(text.clone())
     }
 
     fn relative(&self, uri: Uri) -> Option<PathBuf> {
@@ -163,6 +184,15 @@ impl Session {
                 let Some(path) = self.relative(doc.uri) else {
                     return Ok(vec![]);
                 };
+                if !self.plain_files
+                    && path != Path::new("pdx.toml")
+                    && path.extension().is_none_or(|ext| ext != "pdx")
+                {
+                    return Ok(vec![]);
+                }
+                if hidden_bom(&self.workspace.root.join(&path), &doc.text) {
+                    self.hidden_boms.insert(path.clone());
+                }
                 self.open
                     .insert(path.clone(), (doc.version, doc.text.into()));
                 vec![path]
@@ -208,6 +238,7 @@ impl Session {
                 let Some(path) = self.relative(doc.uri) else {
                     return Ok(vec![]);
                 };
+                self.hidden_boms.remove(&path);
                 if self.open.remove(&path).is_none() {
                     return Ok(vec![]);
                 }
@@ -215,12 +246,26 @@ impl Session {
             }
             "workspace/didChangeWatchedFiles" => {
                 let params: DidChangeWatchedFilesParams = serde_json::from_value(n.params)?;
-                params
-                    .changes
-                    .into_iter()
-                    .filter_map(|e| self.relative(e.uri))
-                    .filter(|path| !self.open.contains_key(path))
-                    .collect()
+                let mut changed = Vec::new();
+                for event in params.changes {
+                    let Some(path) = self.relative(event.uri) else {
+                        continue;
+                    };
+                    // Save with Encoding changes the BOM without editing visible text.
+                    if let Some((_, text)) = self.open.get(&path) {
+                        let hidden = hidden_bom(&self.workspace.root.join(&path), text);
+                        if hidden == self.hidden_boms.contains(&path) {
+                            continue;
+                        }
+                        if hidden {
+                            self.hidden_boms.insert(path.clone());
+                        } else {
+                            self.hidden_boms.remove(&path);
+                        }
+                    }
+                    changed.push(path);
+                }
+                changed
             }
             _ => return Ok(vec![]),
         };
@@ -295,39 +340,48 @@ pub fn source_diagnostics(
     db: &Database,
     project: pdx_analysis::Project,
     workspace: &Workspace,
+    plain_files: bool,
+    hidden_boms: &BTreeSet<PathBuf>,
     encoding: Encoding,
     reports: &mut Reports,
 ) -> Result<()> {
     let root = &workspace.root;
     let mut documents = BTreeMap::new();
     let diagnostics = diagnostics(db, project);
-    let related: std::collections::BTreeSet<_> = diagnostics
+    let referenced: BTreeSet<_> = diagnostics
         .iter()
-        .flat_map(|d| d.related.iter().map(|loc| &loc.path))
+        .flat_map(|d| {
+            std::iter::once(&d.location.path).chain(d.related.iter().map(|loc| &loc.path))
+        })
         .collect();
     for file in project.files(db) {
         let path = file.path(db);
-        if path.extension().is_some_and(|ext| ext == "pdx") {
-            reports.entry(path.clone()).or_default();
-        } else if !related.contains(path) {
-            continue;
+        if plain_files || path == project.entry(db) {
+            reports.entry(root.join(path)).or_default();
         }
-        documents.insert(
-            root.join(path),
-            Document::new(file.text(db).clone(), encoding),
-        );
+        if referenced.contains(path) {
+            let mut document = Document::new(file.text(db).clone(), encoding);
+            if hidden_boms.contains(path) {
+                document.lines[0] = '\u{feff}'.len_utf8();
+            }
+            documents.insert(root.join(path), document);
+        }
     }
     for d in diagnostics {
         db.unwind_if_revision_cancelled();
-        let path = &d.location.path;
-        if !path.starts_with(root) || !path.extension().is_some_and(|ext| ext == "pdx") {
-            continue;
+        let path = root.join(&d.location.path);
+        // MissingEntry points at the absent source. All other targets must be local inputs.
+        if path == *project.entry(db) {
+            reports.entry(path.clone()).or_default();
         }
+        let Some(items) = reports.get_mut(&path) else {
+            continue;
+        };
         let document = documents
-            .entry(path.clone())
+            .entry(path)
             .or_insert_with(|| Document::new("".into(), encoding));
         let range = document.range(&d.location.range);
-        reports.entry(path.clone()).or_default().push(Diagnostic {
+        items.push(Diagnostic {
             range,
             code: Some(d.code.as_str().to_owned().into()),
             severity: Some(match d.severity {
