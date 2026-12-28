@@ -251,3 +251,139 @@ fn selectors_match_alternative_values_and_nested_fields() {
     );
     assert!(deposits["z"][0].subtypes.is_empty());
 }
+
+#[test]
+fn modules_and_plain_events_share_game_ids() {
+    let db = Database::default();
+    let sources = [
+        ("src/mod.pdx", "module = resonance"),
+        (
+            "src/resonance.pdx",
+            "module = events\nmodule = technologies",
+        ),
+        (
+            "src/resonance/technologies.pdx",
+            "tech_resonance: technology = { area = physics tier = 2 category = { particles } }",
+        ),
+        (
+            "src/resonance/events.pdx",
+            "country_event = { id = probe.1 hide_window = yes is_triggered_only = yes immediate = { country_event = { id = legacy.1 } } }",
+        ),
+        (
+            "events/legacy.txt",
+            "country_event = { id = legacy.1 hide_window = yes is_triggered_only = yes trigger = { has_technology = tech_resonance } }",
+        ),
+    ];
+    let files = sources
+        .iter()
+        .map(|(path, text)| File::new(&db, path.into(), (*text).into()))
+        .collect();
+    let p = Project::builder("src/mod.pdx".into(), files, pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let index = &definitions(&db, p).index;
+    assert_eq!(
+        index["technology"]["tech_resonance"][0].origin.source.path,
+        Path::new(sources[2].0)
+    );
+    let references = pdx_analysis::resolved_references(&db, p);
+    for (from, id) in [(sources[3].0, "legacy.1"), (sources[4].0, "tech_resonance")] {
+        assert!(
+            references
+                .iter()
+                .any(|site| site.origin.source.path == Path::new(from) && site.id == id),
+            "{references:?}"
+        );
+    }
+}
+
+#[test]
+fn module_errors_point_to_the_declaration_and_its_first_use() {
+    let db = Database::default();
+    let p = project(&db, "module = echo\nmodule = echo");
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2);
+    assert_eq!(errors[0].code, Code::MissingModule);
+    assert!(
+        pdx_analysis::message(&errors[0])
+            .contains(&Path::new("src").join("echo.pdx").display().to_string())
+    );
+    assert_eq!(errors[1].code, Code::DuplicateModule);
+    assert_eq!(errors[1].related, [errors[0].location.clone()]);
+    assert_eq!(errors[1].location.range, 23..27);
+    assert!(pdx_analysis::checked_mod(&db, p).is_none());
+}
+
+#[test]
+fn nested_declarations_cannot_repeat_an_ancestor_or_escape_the_directory() {
+    let db = Database::default();
+    let files = [
+        ("src/mod.pdx", "module = echo"),
+        ("src/echo.pdx", "module = events"),
+        (
+            "src/echo/events.pdx",
+            "module = echo\nmodule = \"../draft\"",
+        ),
+    ]
+    .map(|(path, text)| File::new(&db, path.into(), text.into()));
+    let p = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        files.into(),
+        pdx_rules::bundled(),
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].code, Code::CircularModule);
+    assert_eq!(errors[1].code, Code::InvalidValue);
+    assert!(
+        errors
+            .iter()
+            .all(|d| d.location.path == Path::new("src/echo/events.pdx"))
+    );
+}
+
+#[test]
+fn duplicate_ids_keep_declaration_order_across_module_boundaries() {
+    let db = Database::default();
+    let files = [
+        ("src/b.pdx", "x: technology = { tier = 3 }"),
+        ("src/a.pdx", "x: technology = { tier = 2 }\nmodule = nested"),
+        ("src/a/nested.pdx", "x: technology = { tier = 1 }"),
+        (
+            "src/mod.pdx",
+            "x: technology = {}\nmodule = b\nmodule = a\nx: technology = {}",
+        ),
+    ]
+    .map(|(path, text)| File::new(&db, path.into(), text.into()));
+    let p = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        files.into(),
+        pdx_rules::bundled(),
+    );
+    let result = definitions(&db, p);
+    let items = &result.index["technology"]["x"];
+    assert_eq!(items, &result.items);
+    assert_eq!(
+        items,
+        &result.output[Path::new("common/technology/mod.txt")]
+    );
+    let paths = items
+        .iter()
+        .map(|item| item.origin.source.path.as_path())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        paths,
+        [
+            "src/mod.pdx",
+            "src/b.pdx",
+            "src/a.pdx",
+            "src/a/nested.pdx",
+            "src/mod.pdx"
+        ]
+        .map(Path::new)
+    );
+    assert_eq!(items[0].origin.source.range.start, 0);
+    assert!(items[4].origin.source.range.start > 0);
+}

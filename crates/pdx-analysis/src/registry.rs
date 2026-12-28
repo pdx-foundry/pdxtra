@@ -14,6 +14,7 @@ pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
+mod modules;
 mod plain;
 mod subtypes;
 pub(crate) mod variables;
@@ -123,12 +124,27 @@ struct FileDefinitions {
     expansion_errors: Vec<Diagnostic>,
 }
 
+/// An undeclared source gets syntax diagnostics only in the editor.
+pub fn outside_build(db: &dyn Database, project: Project, file: File) -> bool {
+    crate::engine::is_augmented(file.path(db)) && !*module_included(db, project, file)
+}
+
+// Moving a declaration can change output order without changing which files need checking.
+#[salsa::tracked(returns(ref))]
+fn module_included(db: &dyn Database, project: Project, file: File) -> bool {
+    modules::tree(db, project).includes(file.path(db))
+}
+
 // Expanding a file reads the text of each script it calls, including nested
 // calls. Salsa can then invalidate those callers when the script changes.
 #[salsa::tracked(returns(ref))]
 fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefinitions {
     let path = file.path(db);
     if pdx_localization::is_localization(path) || inline::script_name(path).is_some() {
+        return FileDefinitions::default();
+    }
+
+    if outside_build(db, project, file) {
         return FileDefinitions::default();
     }
 
@@ -176,8 +192,15 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
             pattern.collect(path, tree.root(), map.as_deref(), &mut result);
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
-    } else if path == project.entry(db) {
-        augmented(&mut result, rules, path, tree.root(), map.as_ref());
+    } else {
+        augmented(
+            &mut result,
+            rules,
+            path,
+            project.entry(db),
+            tree.root(),
+            map.as_ref(),
+        );
         if let Some(map) = &map {
             preserve_inline_calls(&mut result.output, path, original.root(), map);
         }
@@ -206,6 +229,7 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
         expansion_errors.extend_from_slice(&part.expansion_errors);
     }
     diagnostics.extend(expansion_errors);
+    diagnostics.extend_from_slice(&modules::tree(db, project).diagnostics);
     diagnostics
 }
 
@@ -240,6 +264,7 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
         result.merge_file_index(&part.definitions);
         sites.extend(&part.sites);
     }
+    modules::tree(db, project).order_items(db, project, &mut result);
     // Nested calls can reach the same physical site from different files.
     result.inline.distinct_sites = sites.len();
     result.inline.definitions = result
@@ -416,12 +441,16 @@ fn augmented(
     result: &mut Definitions,
     rules: &Rules,
     path: &Path,
+    entry_path: &Path,
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
 ) {
     let mut locals = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
+        if entry.as_ref().is_some_and(modules::is_declaration) {
+            continue;
+        }
         if entry.as_ref().and_then(variables::declaration).is_some() {
             locals.push(result.item(map, path, &node, Default::default()));
             continue;
@@ -453,7 +482,7 @@ fn augmented(
         {
             result.insert(kind, id, item.clone());
         }
-        if let Some(destination) = output_path(kind, path) {
+        if let Some(destination) = output_path(kind, entry_path) {
             result.output.entry(destination).or_default().push(item);
         }
     }

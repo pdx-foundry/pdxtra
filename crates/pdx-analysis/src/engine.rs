@@ -14,6 +14,9 @@ pub struct File {
     #[returns(ref)]
     pub path: PathBuf,
     pub text: Arc<str>,
+    #[default]
+    /// A discovered source that could not be read. Only a declaration makes this fatal.
+    pub unreadable: bool,
 }
 
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
@@ -102,6 +105,9 @@ pub fn inline_scripts(db: &dyn Database, project: Project) -> InlineScripts {
 pub struct Project {
     #[returns(ref)]
     pub entry: PathBuf,
+    #[default]
+    /// An explicit manifest entry is required even when plain inputs exist.
+    pub require_entry: bool,
     #[returns(ref)]
     pub files: Vec<File>,
     #[returns(ref)]
@@ -275,22 +281,25 @@ pub use crate::registry::fields::{
 pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
     let files = project.files(db);
     let entry = project.entry(db);
-    if (files.is_empty() || files.iter().any(|file| is_augmented(file.path(db))))
+    let mut results = crate::registry::definition_diagnostics(db, project);
+    if (*project.require_entry(db) || files.iter().all(|file| is_augmented(file.path(db))))
         && !files.iter().any(|file| file.path(db) == entry)
     {
-        return vec![Diagnostic {
-            code: Code::MissingEntry,
-            severity: Severity::Error,
-            location: Location {
-                path: entry.clone(),
-                range: 0..0,
+        results.insert(
+            0,
+            Diagnostic {
+                code: Code::MissingEntry,
+                severity: Severity::Error,
+                location: Location {
+                    path: entry.clone(),
+                    range: 0..0,
+                },
+                arguments: Vec::new(),
+                scope_source: None,
+                related: Vec::new(),
             },
-            arguments: Vec::new(),
-            scope_source: None,
-            related: Vec::new(),
-        }];
+        );
     }
-    let mut results = crate::registry::definition_diagnostics(db, project);
     crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
     if project.is_full(db) {
         results.extend_from_slice(&crate::localization::report(db, project).conflicts);

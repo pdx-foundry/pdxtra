@@ -8,6 +8,7 @@ use std::{
 };
 
 pub struct Selection {
+    pub(crate) entry: Option<PathBuf>,
     pub(crate) dependencies: Vec<crate::dependencies::Dependency>,
     pub rules: Arc<Rules>,
     pub(crate) revision: String,
@@ -114,6 +115,50 @@ impl Manifest {
         Ok(Self { path, source })
     }
 
+    fn entry(
+        &self,
+        doc: &toml_edit::Document<&str>,
+    ) -> Result<Option<PathBuf>, Vec<ConfigDiagnostic>> {
+        let Some(project) = doc.get("project") else {
+            return Ok(None);
+        };
+        let invalid = |item: &toml_edit::Item| {
+            let range = item.span().unwrap_or_default();
+            vec![ConfigDiagnostic {
+                code: "invalid-project",
+                warning: false,
+                missing_rule_revision: None,
+                path: self.path.clone(),
+                line: 1 + self.source[..range.start].matches('\n').count(),
+                range,
+                message: "Expected [project] entry to be a project-relative .pdx path outside hidden directories and out/.".into(),
+            }]
+        };
+        let table = project.as_table_like().ok_or_else(|| invalid(project))?;
+        let Some(item) = table.get("entry") else {
+            return Ok(None);
+        };
+        let path = item.as_str().map(Path::new).ok_or_else(|| invalid(item))?;
+        if path.extension().is_none_or(|ext| ext != "pdx")
+            || path.components().any(|c| {
+                !matches!(
+                    c,
+                    std::path::Component::Normal(_) | std::path::Component::CurDir
+                )
+            })
+        {
+            return Err(invalid(item));
+        }
+        let path: PathBuf = path
+            .components()
+            .filter(|c| *c != std::path::Component::CurDir)
+            .collect();
+        if path.ancestors().skip(1).any(crate::excluded_dir) {
+            return Err(invalid(item));
+        }
+        Ok(Some(path))
+    }
+
     fn resolve_rules(
         &self,
     ) -> Result<(toml_edit::Document<&str>, Option<RulePin>), Vec<ConfigDiagnostic>> {
@@ -157,6 +202,19 @@ impl Manifest {
     }
 }
 
+pub(crate) fn entry_path(root: &Path) -> io::Result<Option<PathBuf>> {
+    let source = optional_file(&root.join("pdx.toml"))?;
+    let manifest = Manifest {
+        path: root.join("pdx.toml"),
+        source,
+    };
+    let doc = toml_edit::Document::parse(manifest.source.as_str())
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+    manifest
+        .entry(&doc)
+        .map_err(|errors| io::Error::new(io::ErrorKind::InvalidData, errors[0].message.clone()))
+}
+
 /// Resolve the project pin without loading rules, dependencies or game files.
 /// Supply editor text to override the manifest on disk.
 pub fn rule_pin(root: &Path, text: Option<&str>) -> Result<Option<RulePin>, Vec<ConfigDiagnostic>> {
@@ -189,6 +247,7 @@ pub(crate) fn select_with_text(
     };
     let dependencies = crate::dependencies::parse(&doc, &manifest.source, &manifest.path)?;
     Ok(Selection {
+        entry: manifest.entry(&doc)?,
         dependencies,
         rules,
         revision,

@@ -226,7 +226,13 @@ impl<'a> Server<'a> {
             check.cancel.cancel();
         }
         for path in paths {
-            if path == Path::new("pdx.toml") || path == Path::new("descriptor.mod") {
+            // A watcher may report only the directory when a whole subtree appears.
+            // Rediscover its files so the editor can send their unsaved changes.
+            if path == Path::new("pdx.toml")
+                || path == Path::new("descriptor.mod")
+                || (!self.session.open.contains_key(&path)
+                    && pdx_project::is_input_directory(&self.session.workspace.root, &path))
+            {
                 self.reload = true;
             }
             if self.loading.is_some() {
@@ -267,7 +273,13 @@ impl<'a> Server<'a> {
             for path in &self.pending {
                 let text = self.session.text(path);
                 let count = project.files(&model.db).len();
-                if let Err(error) = pdx_project::update_file(&mut model.db, project, path, text) {
+                if let Err(error) = pdx_project::update_file(
+                    &mut model.db,
+                    project,
+                    &self.session.workspace.root,
+                    path,
+                    text,
+                ) {
                     errors.push(format!("{}: {error}", path.display()));
                 }
                 membership_changed |= project.files(&model.db).len() != count;

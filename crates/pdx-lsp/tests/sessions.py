@@ -311,6 +311,22 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(patterns, [(self.root / path).as_posix()
                                         for path in ("pdx.toml", "src/mod.pdx")])
 
+    def test_directory_only_watch_registers_new_localization_for_edits(self):
+        self.start_live()
+        path = self.root / "localisation/test_l_english.yml"
+        path.parent.mkdir()
+        saved = '\ufeffl_english:\n key:0 "Text"'
+        path.write_bytes(saved.encode())
+        self.step("workspace/didChangeWatchedFiles", {
+            "changes": [{"uri": path.parent.as_uri(), "type": 1}],
+        })
+        self.assertIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
+        overlay = saved[1:-1]
+        doc = dict(uri=path.as_uri(), languageId="yaml", version=1, text=overlay)
+        self.step("textDocument/didOpen", {"textDocument": doc}, (path, saved[:-1]))
+        self.assertEqual([d["code"] for d in self.reports[path.as_uri()]],
+                         ["malformed-localization-entry"])
+
     def test_localization_encoding_change_preserves_unsaved_text(self):
         path = self.root / "localisation/test_l_english.yml"
         path.parent.mkdir()
@@ -351,6 +367,46 @@ class SavedProject(unittest.TestCase):
         changed = self.step("workspace/didChangeWatchedFiles", watch)
         self.assertFalse(methods(new))
         self.assertEqual(changed[new.as_uri()]["diagnostics"], [])
+
+    def test_unsaved_entry_path_changes_module_discovery(self):
+        self.start_live()
+        manifest = self.root / "pdx.toml"
+        entry = self.root / "features/story/start.pdx"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("module = events")
+        text = '[project]\nentry = "features/story/start.pdx"'
+        doc = dict(uri=manifest.as_uri(), languageId="toml", version=1, text=text)
+        self.step("textDocument/didOpen", {"textDocument": doc}, (manifest, text))
+        self.assertEqual(self.reports[self.entry.as_uri()], [])
+        self.assertEqual(self.reports[entry.as_uri()][0]["code"], "missing-module")
+
+        child = entry.with_name("events.pdx")
+        child.write_text("")
+        watch = {"changes": [{"uri": child.as_uri(), "type": 1}]}
+        self.step("workspace/didChangeWatchedFiles", watch, (manifest, text))
+        self.assertEqual(self.reports[entry.as_uri()], [])
+
+    def test_new_module_and_unsaved_declaration(self):
+        self.start_live()
+        module = self.root / "src/echo.pdx"
+        module.write_text("cost =")
+        watch = {"changes": [{"uri": module.as_uri(), "type": 1}]}
+        self.step("workspace/didChangeWatchedFiles", watch)
+        draft = self.reports[module.as_uri()]
+        self.assertCountEqual([d["code"] for d in draft], ["outside-build", "missing-value"])
+        module.write_text("country_event = { id = echo.1 is_triggered_only = yes hide_window = yes }")
+        watch["changes"][0]["type"] = 2
+        self.step("workspace/didChangeWatchedFiles", watch)
+        warning, = self.reports[module.as_uri()]
+        self.assertEqual(warning["severity"], 2)
+        self.assertEqual(warning["range"]["start"], {"line": 0, "character": 0})
+
+        text = "module = echo"
+        doc = dict(uri=self.entry.as_uri(), languageId="pdx", version=1, text=text)
+        changed = self.step("textDocument/didOpen", {"textDocument": doc}, (self.entry, text))
+        self.assertEqual(changed[module.as_uri()]["diagnostics"], [])
+        self.step("textDocument/didClose", {"textDocument": {"uri": self.entry.as_uri()}})
+        self.assertEqual(self.reports[module.as_uri()], [warning])
 
     def test_plain_files_disabled(self):
         script = self.root / "common/inline_scripts/fields.txt"

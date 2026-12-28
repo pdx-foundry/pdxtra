@@ -354,9 +354,17 @@ pub fn source_diagnostics(
             std::iter::once(&d.location.path).chain(d.related.iter().map(|loc| &loc.path))
         })
         .collect();
-    for file in project.files(db) {
+    let mut syntax = Vec::new();
+    for &file in project.files(db) {
         let path = file.path(db);
-        if plain_files || path == project.entry(db) {
+        let augmented = path.extension().is_some_and(|ext| ext == "pdx");
+        if pdx_analysis::outside_build(db, project, file) {
+            syntax.extend(pdx_analysis::tree_diagnostics(
+                path,
+                pdx_analysis::parse(db, file),
+            ));
+        }
+        if plain_files || augmented {
             reports.entry(root.join(path)).or_default();
         }
         if referenced.contains(path) {
@@ -367,7 +375,7 @@ pub fn source_diagnostics(
             documents.insert(root.join(path), document);
         }
     }
-    for d in diagnostics {
+    for d in diagnostics.iter().chain(&syntax) {
         db.unwind_if_revision_cancelled();
         let path = root.join(&d.location.path);
         // MissingEntry points at the absent source. All other targets must be local inputs.

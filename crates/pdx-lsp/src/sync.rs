@@ -18,16 +18,16 @@ impl DocumentSync {
         model: Option<&Model>,
     ) -> Result<()> {
         // Always allow the client to repair a missing entry or invalid manifest.
-        let mut paths = BTreeSet::from([
-            workspace.root.join("pdx.toml"),
-            workspace.root.join("src/mod.pdx"),
-        ]);
+        let mut paths = BTreeSet::from([workspace.root.join("pdx.toml")]);
         if let Some(model) = model
             && let Some(project) = model.project
         {
+            paths.insert(project.entry(&model.db).clone());
             for file in project.files(&model.db) {
                 paths.insert(workspace.root.join(file.path(&model.db)));
             }
+        } else {
+            paths.insert(workspace.root.join("src/mod.pdx"));
         }
         if paths == self.paths {
             return Ok(());

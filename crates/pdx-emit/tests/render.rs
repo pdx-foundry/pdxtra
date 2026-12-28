@@ -115,3 +115,95 @@ fn native_variables_stay_in_each_generated_file() {
         assert_eq!(text.matches("@n").count(), 2);
     }
 }
+
+#[test]
+fn a_child_cannot_change_its_parents_local_cost() {
+    let db = Database::default();
+    let tech = |id| {
+        format!(
+            "{id}: technology = {{ area = physics tier = 1 category = {{ computing }} cost = @cost weight = 10 }}"
+        )
+    };
+    let parent = format!(
+        "@cost = 100\n{}\nmodule = echo\n{}",
+        tech("before"),
+        tech("after")
+    );
+    let child = format!("@cost = 200\n{}", tech("child"));
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), parent.into()),
+        File::new(&db, "src/echo.pdx".into(), child.into()),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = render(checked_mod(&db, p).unwrap());
+    let output = str::from_utf8(&rendered.files[Path::new("common/technology/mod.txt")]).unwrap();
+    let declarations = output
+        .lines()
+        .filter(|line| line.starts_with('@') || line.ends_with(" = {") && !line.starts_with(' '))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        declarations,
+        [
+            "@cost = 100",
+            "before = {",
+            "@cost = 200",
+            "child = {",
+            "@cost = 100",
+            "after = {"
+        ]
+    );
+}
+
+fn module_costs(parent: &str, child: &str) -> String {
+    let db = Database::default();
+    let tech = |id| {
+        format!(
+            "{id}: technology = {{ area = physics tier = 1 category = {{ computing }} cost = @cost weight = 10 }}"
+        )
+    };
+    let files = vec![
+        File::new(
+            &db,
+            "common/scripted_variables/global.txt".into(),
+            "@cost = 100".into(),
+        ),
+        File::new(
+            &db,
+            "common/inline_scripts/local.txt".into(),
+            "@cost = 200".into(),
+        ),
+        File::new(
+            &db,
+            "src/mod.pdx".into(),
+            format!("{parent}\nmodule = echo\n{}", tech("after")).into(),
+        ),
+        File::new(
+            &db,
+            "src/echo.pdx".into(),
+            format!("{child}\n{}", tech("child")).into(),
+        ),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = render(checked_mod(&db, p).unwrap());
+    String::from_utf8(rendered.files[Path::new("common/technology/mod.txt")].clone()).unwrap()
+}
+
+#[test]
+fn a_child_cannot_shadow_the_global_cost_in_its_parent() {
+    let text = module_costs("", "@cost = 200");
+    assert!(text.contains("@cost = 100\nafter = {"), "{text}");
+}
+
+#[test]
+fn an_inline_assignment_shadows_the_parent_only_until_the_child_ends() {
+    let text = module_costs("@cost = 150", "inline_script = local");
+    assert_eq!(text.matches("inline_script = local").count(), 1);
+    assert!(text.contains("@cost = 150\nafter = {"), "{text}");
+}
+
+#[test]
+fn restoring_a_parent_assignment_does_not_repeat_its_inline_call() {
+    let text = module_costs("inline_script = local", "@cost = 300");
+    assert_eq!(text.matches("inline_script = local").count(), 1);
+    assert!(text.contains("@cost = 200\nafter = {"), "{text}");
+}

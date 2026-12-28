@@ -134,9 +134,20 @@ fn diagnostic_pairs() {
 
         let mut actual = Vec::new();
         for diagnostic in diagnostics {
-            assert_eq!(diagnostic.location.path, invalid);
+            let path = if diagnostic.location.path == invalid {
+                String::new()
+            } else {
+                format!(
+                    "{} ",
+                    diagnostic
+                        .location
+                        .path
+                        .to_string_lossy()
+                        .replace('\\', "/")
+                )
+            };
             actual.push(format!(
-                "{} {:?}",
+                "{path}{} {:?}",
                 diagnostic.code.as_str(),
                 diagnostic.location.range
             ));
