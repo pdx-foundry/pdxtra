@@ -7,7 +7,7 @@ as `source.pdxtra`. The VS Code manifest registers the language id `pdxtra` for
 `.pdx` only. Syntax highlighting needs no language server.
 
 After building `pdx-lsp`, run the tests with Node.js 24 from this directory.
-The integration test downloads VS Code and opens a temporary mod in an
+The integration test runs on macOS and Linux. It downloads VS Code and opens a temporary mod in an
 isolated profile. On a headless Linux machine use `xvfb-run -a npm test`.
 
 ```sh

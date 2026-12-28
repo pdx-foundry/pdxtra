@@ -21,7 +21,8 @@ exports.run = async function () {
   const entry = vscode.Uri.file(join(root, "src/mod.pdx"));
   const manifest = vscode.Uri.file(join(root, "pdx.toml"));
   const extension = vscode.extensions.getExtension("pdx-foundry.pdxtra");
-  const bar = await extension.activate();
+  await until(() => extension.isActive, () => "Extension did not activate at startup");
+  const bar = extension.exports;
   const restart = () => vscode.commands.executeCommand("pdxtra.restartServer");
   const status = pattern => until(() => pattern.test(bar.text), () => `Expected ${pattern}, got ${bar.text}: ${bar.tooltip}`);
   const diagnostics = uri => vscode.languages.getDiagnostics(uri);
@@ -72,9 +73,28 @@ exports.run = async function () {
   }
 
   await selectServer(join(root, "missing"));
-  await selectServer(join(__dirname, "incompatible.cjs"));
+  const fixture = join(__dirname, "server.cjs");
+  process.env.PDX_TEST_SERVER = "wrong";
+  await selectServer(fixture);
   assert.match(bar.tooltip, /0\.0\.7.*protocol 99.*requires protocol 1/);
+  assert.ok(!existsSync(join(root, "initialized")));
+
+  process.env.PDX_TEST_SERVER = "silent";
+  await selectServer(fixture);
+  assert.match(bar.tooltip, /Timed out/);
+
+  // A protocol 1 server without root support still works with a manifest.
+  process.env.PDX_TEST_SERVER = "old";
+  await restart();
+  await status(/sync~spin.*Loading Stellaris/);
+  await rm(join(root, "initialized"));
+  await rm(manifest.fsPath);
+  await selectServer(fixture);
+  assert.match(bar.tooltip, /workspace root support/);
+  assert.ok(!existsSync(join(root, "initialized")));
   assert.ok(existsSync(join(root, "shutdown")));
+  await writeFile(manifest.fsPath, "");
+  delete process.env.PDX_TEST_SERVER;
 
   await vscode.workspace.getConfiguration("pdxtra").update("serverPath", undefined, vscode.ConfigurationTarget.Global);
   await restart();

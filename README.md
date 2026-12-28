@@ -21,7 +21,7 @@ GitHub Actions runs the checks on Windows. Run them locally on macOS.
 
 ## Run the VS Code extension from the repository
 
-Use Node.js 24, stable Rust and VS Code. Initialize the submodule as above.
+Use Node.js 24, stable Rust and VS Code 1.91 or later. Initialize the submodule as above.
 From the repository root, run the following commands.
 
 ```sh
@@ -40,7 +40,9 @@ or incompatible.
 
 Open the project root. The extension checks the first local workspace folder
 with a root `pdx.toml` or a `.pdx` file anywhere inside it. Add an empty
-`pdx.toml` to opt in a plain mod with only `descriptor.mod`. The status bar
+`pdx.toml` to opt in a plain mod with only `descriptor.mod`. Any `.pdx` file
+can trigger startup. As with `pdx check`, the augmented source entry for
+project diagnostics is `src/mod.pdx`. The status bar
 shows the server version, progress, and the game version or the reason for
 reduced checks. See [editor tests](editors/README.md) for test instructions.
 
@@ -55,8 +57,9 @@ The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
 
 The initialization result reports `capabilities.experimental.pdxtraProtocolVersion`
 as `1` and the server release in `serverInfo.version`. Clients that identify
-the project root themselves can set `initializationOptions.workspaceIsProjectRoot`
-to `true` to skip the search for a manifest or descriptor in ancestor folders.
+the project root themselves can check `capabilities.experimental.workspaceIsProjectRoot`.
+Set `initializationOptions.workspaceIsProjectRoot` to `true` to skip the search
+for a manifest or descriptor in ancestor folders.
 While Stellaris and dependencies load, the server sends `pdxtra/status` with
 `{"reduced":true,"reason":"...","gameVersion":null}` and publishes local
 diagnostics. Once the game loads, `gameVersion` contains its numeric version

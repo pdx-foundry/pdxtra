@@ -149,7 +149,7 @@ fn serve(connection: &Connection) -> Result<()> {
                 "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
                 "codeActionProvider": action_provider,
                 "executeCommandProvider": {"commands":[server::DOWNLOAD]},
-                "experimental": {"pdxtraProtocolVersion": 1}
+                "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
             }
         }),
     )?;

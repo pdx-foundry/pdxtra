@@ -5,12 +5,11 @@
   "private": true,
   "publisher": "pdx-foundry",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.91.0"
   },
   "main": "./out/extension.js",
   "activationEvents": [
-    "workspaceContains:pdx.toml",
-    "workspaceContains:**/*.pdx"
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -56,14 +55,14 @@
   },
   "devDependencies": {
     "@types/node": "20.19.43",
-    "@types/vscode": "1.90.0",
+    "@types/vscode": "1.91.0",
     "@vscode/test-electron": "2.5.2",
     "typescript": "5.9.3",
-    "vscode-jsonrpc": "8.2.0",
+    "vscode-jsonrpc": "10.0.2",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
   },
   "dependencies": {
-    "vscode-languageclient": "9.0.1"
+    "vscode-languageclient": "12.0.0"
   }
 }

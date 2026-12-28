@@ -102,7 +102,7 @@ class SavedProject(unittest.TestCase):
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
                 "executeCommandProvider": {"commands": ["pdxtra.downloadRules"]},
-                "experimental": {"pdxtraProtocolVersion": 1},
+                "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": True},
             },
         )
         self.assertEqual(shutdown, {"jsonrpc": "2.0", "id": 2, "result": None})

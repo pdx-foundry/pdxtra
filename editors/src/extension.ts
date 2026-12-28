@@ -1,11 +1,19 @@
-import { access, constants } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { isAbsolute } from "node:path";
 import * as vscode from "vscode";
-import { LanguageClient, State, TransportKind } from "vscode-languageclient/node";
+import { InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
 
 const protocolVersion = 1;
 const restartCommand = "pdxtra.restartServer";
 const install = "Build pdx-lsp with cargo build -p pdx-lsp, set pdxtra.serverPath to its absolute path and run PDXtra: Restart Language Server.";
+
+class PdxLanguageClient extends LanguageClient {
+  // Startup failures have one actionable notification with the selected path.
+  override error(message: string, data?: unknown, notify: boolean | "force" = true) {
+    super.error(message, data, this.state === State.Running && notify);
+  }
+}
 
 interface ProjectStatus {
   reduced: boolean;
@@ -22,12 +30,32 @@ function statusText(version: string, status: ProjectStatus | undefined, progress
   return parts.join(" · ");
 }
 
+function incompatibility(result: InitializeResult, needsRootSupport: boolean) {
+  const capabilities = result.capabilities?.experimental;
+  const protocol = capabilities?.pdxtraProtocolVersion;
+  if (protocol !== protocolVersion) {
+    return `Server protocol ${protocol ?? "unknown"}. PDXtra requires protocol ${protocolVersion}.`;
+  }
+
+  if (needsRootSupport && capabilities.workspaceIsProjectRoot !== true) {
+    return `PDXtra requires protocol ${protocolVersion} and workspace root support for projects without pdx.toml or descriptor.mod.`;
+  }
+}
+
 async function projectFolder() {
   for (const folder of vscode.workspace.workspaceFolders ?? []) {
     if (folder.uri.scheme !== "file") continue;
 
-    const pattern = new vscode.RelativePattern(folder, "{pdx.toml,**/*.pdx}");
-    if ((await vscode.workspace.findFiles(pattern, null, 1)).length) return folder;
+    const hasFile = async (glob: string) => {
+      const pattern = new vscode.RelativePattern(folder, glob);
+      return (await vscode.workspace.findFiles(pattern, null, 1)).length > 0;
+    };
+
+    if (await hasFile("pdx.toml")) return { folder, needsRootSupport: false };
+    if (await hasFile("**/*.pdx")) {
+      const hasDescriptor = await hasFile("descriptor.mod");
+      return { folder, needsRootSupport: !hasDescriptor };
+    }
   }
 }
 
@@ -39,22 +67,15 @@ function showFailure(bar: vscode.StatusBarItem, message: string) {
   });
 }
 
-async function stop(client: LanguageClient) {
-  try {
-    await client.dispose();
-  } catch (error) {
-    // LanguageClient terminates the process after a shutdown timeout.
-    client.outputChannel.appendLine(`pdx-lsp did not shut down cleanly: ${error}`);
-  }
-}
-
 async function start(
   context: vscode.ExtensionContext,
   bar: vscode.StatusBarItem,
-  outputChannel: vscode.OutputChannel,
+  outputChannel: vscode.LogOutputChannel,
 ) {
-  const folder = await projectFolder();
-  if (!folder) return;
+  const project = await projectFolder();
+  if (!project) return;
+
+  const { folder, needsRootSupport } = project;
 
   bar.text = "$(sync~spin) PDXtra starting";
   bar.tooltip = undefined;
@@ -64,11 +85,8 @@ async function start(
   const executable = process.platform === "win32" ? "pdx-lsp.exe" : "pdx-lsp";
   const path = configured || context.asAbsolutePath(`bin/${executable}`);
 
-  try {
-    if (!isAbsolute(path)) throw new Error("Expected an absolute path");
-    await access(path, constants.X_OK);
-  } catch {
-    showFailure(bar, `Cannot run pdx-lsp at ${path}. ${install}`);
+  if (!isAbsolute(path)) {
+    showFailure(bar, `Expected an absolute path to pdx-lsp, got ${path}. ${install}`);
     return;
   }
 
@@ -84,25 +102,49 @@ async function start(
   const manifest = vscode.Uri.joinPath(folder.uri, "pdx.toml").toString();
 
   function shouldSync(document: vscode.TextDocument): boolean {
-    // LanguageClient opens existing documents before start() returns.
-    if (!compatible()) return false;
     if (document.uri.toString() === manifest) return true;
 
     return document.uri.path.endsWith(".pdx") && vscode.workspace.getWorkspaceFolder(document.uri) === folder;
   }
 
-  const client = new LanguageClient("pdxtra", "PDXtra", {
-    command: path,
-    transport: TransportKind.stdio,
-  }, {
+  const child = spawn(path, [], { cwd: folder.uri.fsPath });
+  try {
+    await once(child, "spawn");
+  } catch (error) {
+    showFailure(bar, `Cannot run pdx-lsp at ${path}. ${error}. ${install}`);
+    return;
+  }
+
+  let failure: string | undefined;
+  const client = new PdxLanguageClient("pdxtra", "PDXtra", async () => child, {
     outputChannel,
+    initializationFailedHandler: () => false,
     workspaceFolder: folder,
     initializationOptions: { workspaceIsProjectRoot: true },
     documentSelector: [
       { scheme: "file", language: "pdxtra", pattern: "**/*.pdx" },
       { scheme: "file", pattern: "**/pdx.toml" },
     ],
-    connectionOptions: { maxRestartCount: 0 },
+    connectionOptions: {
+      maxRestartCount: 0,
+      messageStrategy: {
+        handleMessage(message, next) {
+          // initialize is the only outstanding request during startup. Check its
+          // reply before LanguageClient sends initialized or opens documents.
+          if (client.state === State.Starting && Message.isResponse(message) && message.result) {
+            const result = message.result as InitializeResult;
+            const reason = incompatibility(result, needsRootSupport);
+            if (reason) {
+              failure = `Incompatible pdx-lsp ${result.serverInfo?.version ?? "unknown"} at ${path}. ${reason}`;
+              child.kill("SIGKILL");
+              return;
+            }
+          }
+
+          next(message);
+        },
+      },
+    },
     middleware: {
       async didOpen(document, next) {
         if (shouldSync(document)) await next(document);
@@ -113,11 +155,7 @@ async function start(
       async didClose(document, next) {
         if (shouldSync(document)) await next(document);
       },
-      handleDiagnostics(uri, diagnostics, next) {
-        if (compatible()) next(uri, diagnostics);
-      },
       handleWorkDoneProgress(token, value, next) {
-        if (!compatible()) return;
         if (value.kind === "end") progress.delete(token);
         else if (value.message) progress.set(token, value.message);
         else if (value.kind === "begin") progress.set(token, value.title);
@@ -128,28 +166,27 @@ async function start(
     },
   });
 
-  function compatible(): boolean {
-    return client.initializeResult?.capabilities.experimental?.pdxtraProtocolVersion === protocolVersion;
-  }
-
   client.onNotification("pdxtra/status", (update: ProjectStatus) => {
-    if (!compatible()) return;
     status = update;
     render();
   });
 
+  const timeout = setTimeout(() => {
+    failure = `Timed out starting pdx-lsp at ${path}.`;
+    child.kill("SIGKILL");
+  }, 10_000);
+
   try {
     await client.start();
   } catch (error) {
-    showFailure(bar, `Cannot start pdx-lsp at ${path}. ${error}. ${install}`);
-    return;
+    failure ??= `Cannot start pdx-lsp at ${path}. ${error}.`;
+    child.kill("SIGKILL");
+  } finally {
+    clearTimeout(timeout);
   }
 
-  if (!compatible()) {
-    const version = client.initializeResult?.serverInfo?.version ?? "unknown";
-    const actual = client.initializeResult?.capabilities.experimental?.pdxtraProtocolVersion ?? "unknown";
-    await stop(client);
-    showFailure(bar, `Incompatible pdx-lsp ${version} at ${path} (protocol ${actual}). PDXtra requires protocol ${protocolVersion}. ${install}`);
+  if (failure) {
+    showFailure(bar, `${failure} ${install}`);
     return;
   }
 
@@ -157,21 +194,28 @@ async function start(
     if (newState === State.Stopped) bar.text = "$(warning) PDXtra stopped";
   });
   render();
-  return client;
+  return async () => {
+    try {
+      await client.dispose();
+    } catch (error) {
+      outputChannel.appendLine(`pdx-lsp did not shut down cleanly: ${error}`);
+      child.kill("SIGKILL");
+    }
+  };
 }
 
-let running: Promise<LanguageClient | undefined> = Promise.resolve(undefined);
+let running: Promise<(() => Promise<void>) | undefined> = Promise.resolve(undefined);
 
 /** Start analysis for the first PDXtra folder and serialize restart requests. */
 export async function activate(context: vscode.ExtensionContext) {
-  const output = vscode.window.createOutputChannel("PDXtra");
+  const output = vscode.window.createOutputChannel("PDXtra", { log: true });
   const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
   bar.name = "PDXtra";
   bar.command = restartCommand;
 
   async function restart() {
-    running = running.then(async client => {
-      if (client) await stop(client);
+    running = running.then(async stop => {
+      await stop?.();
       bar.hide();
       bar.text = "";
       return start(context, bar, output);
@@ -189,6 +233,6 @@ export async function activate(context: vscode.ExtensionContext) {
 
 /** Let the server finish shutdown before the extension host exits. */
 export async function deactivate() {
-  const client = await running;
-  if (client) await stop(client);
+  const stop = await running;
+  await stop?.();
 }
