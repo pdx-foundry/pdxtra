@@ -570,6 +570,11 @@ fn check_bodies(
                 push_group(&mut checked.diagnostics, kind, id, errors);
             }
         }
+        let declaration_path = if crate::is_asset_kind(&rules.kinds[kind]) {
+            crate::registry::assets::declaration_path(&rules.kinds[kind], file.path(db))
+        } else {
+            file.path(db).to_string_lossy().into_owned()
+        };
         let collect_script = inferred.is_none() && scripts::is_script(kind);
         let bodies = rules.bodies.get(kind).map_or(&[][..], Vec::as_slice);
         if bodies.is_empty() && !collect_script {
@@ -607,6 +612,7 @@ fn check_bodies(
                 let checker = Checker {
                     db,
                     project,
+                    declaration_path: &declaration_path,
                     asset_links: Vec::new(),
                     scope: Default::default(),
                     script: script.as_mut(),

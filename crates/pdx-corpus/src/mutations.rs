@@ -75,6 +75,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 if matches!(
                     reference.family,
                     ReferenceFamily::Definition
+                        | ReferenceFamily::FileName
                         | ReferenceFamily::EventTarget
                         | ReferenceFamily::Value
                         | ReferenceFamily::ValueSetter
@@ -608,6 +609,20 @@ fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
     suffix
 }
 
+fn file_suffix(db: &Database, p: Project) -> String {
+    let mut suffix = "_pdx_missing".to_owned();
+    for path in std::iter::once(p.inventory(db))
+        .chain(p.libraries(db).map(|f| &f.inventory))
+        .flat_map(|files| files.paths())
+    {
+        let path = path.to_ascii_lowercase();
+        while path.contains(&suffix) {
+            suffix.push('x');
+        }
+    }
+    suffix
+}
+
 fn reference_suffix(db: &Database, p: Project) -> String {
     let local = definitions(db, p).index.values().flat_map(|ids| ids.keys());
     let external = p
@@ -659,7 +674,13 @@ fn check(
         let id = &original[site.edit.range.clone()];
         let (delta, detail) = match &site.mutation {
             Mutation::Reference(_) => {
-                let suffix = suffix.get_or_init(|| reference_suffix(db, p));
+                let suffix = suffix.get_or_init(|| {
+                    if family == "file-name" {
+                        file_suffix(db, p)
+                    } else {
+                        reference_suffix(db, p)
+                    }
+                });
                 changed.insert_str(site.edit.range.end, suffix);
                 (suffix.len() as isize, String::new())
             }

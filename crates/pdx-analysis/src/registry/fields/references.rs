@@ -226,6 +226,11 @@ impl Checker<'_> {
                         RuleValue::Scalar(Expression::Scalar),
                     )
                     | (Expression::Kind { .. }, RuleValue::Scalar(Expression::Scalar)) => true,
+                    (Expression::Kind { .. }, RuleValue::Scalar(other))
+                        if self.mutations && is_file(other) =>
+                    {
+                        true
+                    }
                     (
                         Expression::Value(_),
                         RuleValue::Scalar(Expression::Kind { name, subtype }),
@@ -351,11 +356,17 @@ impl Checker<'_> {
         let path = match expr {
             Expression::Filepath(None) => id.to_owned(),
             // The expander also sees calls outside definition bodies.
-            Expression::Filepath(Some(spec)) if spec == "common/inline_scripts/,.txt" => {
+            Expression::Filepath(Some(spec))
+                if spec == "common/inline_scripts/,.txt"
+                    && node.ancestors().filter_map(Entry::cast).take(2).any(|e| {
+                        e.key()
+                            .is_some_and(|k| plain::text(k.syntax()) == "inline_script")
+                    }) =>
+            {
                 return None;
             }
             Expression::Filepath(Some(spec)) if spec == "./" => {
-                let source = &self.item.origin.source.path;
+                let source = std::path::Path::new(self.declaration_path);
                 source
                     .parent()
                     .unwrap_or(std::path::Path::new(""))

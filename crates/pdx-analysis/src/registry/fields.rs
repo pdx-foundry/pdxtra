@@ -181,6 +181,7 @@ enum Details {
 struct Checker<'a> {
     db: &'a dyn salsa::Database,
     project: crate::Project,
+    declaration_path: &'a str,
     asset_links: Vec<Span>,
     scope: crate::scope::Context,
     script: Option<&'a mut scripts::Collector>,
@@ -467,7 +468,27 @@ impl<'r> Checker<'r> {
             }
         }
         if forms.len() > 1 {
-            forms.sort_by_key(|rule| matches!(&resolve(self.rules, rule).value, RuleValue::Scalar(e) if references::is_file(e)));
+            let file_form = |rule: &&Rule| matches!(&resolve(self.rules, rule).value, RuleValue::Scalar(e) if references::is_file(e));
+            if self.complete
+                && forms.iter().any(file_form)
+                // Scope expressions already matched by shape. Preserve their existing
+                // alternatives and diagnostics instead of interpreting them as paths.
+                && !forms.iter().any(|rule| matches!(&resolve(self.rules, rule).value,
+                    RuleValue::Scalar(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)))
+                && let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value()
+            {
+                let id = plain::text(value.syntax());
+                // An unchecked asset kind can only displace a file if its name exists.
+                forms.retain(|rule| match &resolve(self.rules, rule).value {
+                    RuleValue::Scalar(Expression::Kind { name, subtype })
+                        if !references::checks_kind(self.rules, name) =>
+                    {
+                        self.known(name, subtype.as_deref(), &id)
+                    }
+                    _ => true,
+                });
+                forms.sort_by_key(file_form);
+            }
         }
         if forms.len() == 1 {
             return self
@@ -1172,7 +1193,7 @@ impl<'r> Checker<'r> {
             self.out.extend(
                 nested
                     .into_iter()
-                    .filter(|p| matches!(p.details, Details::Scope { .. })),
+                    .filter(|p| matches!(p.details, Details::Scope { .. }) || matches!(&p.details, Details::Reference(error) if error.code() == Code::MissingFile)),
             );
         } else {
             self.calls = collection.calls.take();

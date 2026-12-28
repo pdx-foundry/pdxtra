@@ -14,6 +14,11 @@ fn file_forms_check_literal_values_only_in_complete_projects() {
     for (form, value, path) in [
         ("filepath", "gfx/p.dds", "gfx/p.dds"),
         ("filepath[gfx/job_,.dds]", "p", "gfx/job_p.dds"),
+        (
+            "filepath[common/inline_scripts/,.txt]",
+            "probe",
+            "common/inline_scripts/probe.txt",
+        ),
         ("filename[gfx]", "p.dds", "gfx/p.dds"),
         ("icon[gfx]", "p", "gfx/p.dds"),
     ] {
@@ -114,4 +119,44 @@ fn alternatives_take_precedence_over_file_checks() {
             assert_eq!(errors[0].arguments, [Argument::Id("gfx/absent.dds".into())]);
         }
     }
+}
+
+#[test]
+fn scoped_effects_keep_file_errors_but_allow_clearing_a_room() {
+    let db = Database::default();
+    let file = File::new(&db,"common/scripted_effects/test.txt".into(),
+        r#"probe = { room_name_override = outside root = { room_name_override = inside room_name_override = "" } }"#.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let paths: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.code == Code::MissingFile)
+        .map(|d| &d.arguments[0])
+        .collect();
+    assert_eq!(
+        paths,
+        [
+            &Argument::Id("gfx/portraits/city_sets/outside.dds".into()),
+            &Argument::Id("gfx/portraits/city_sets/inside.dds".into())
+        ]
+    );
+}
+
+#[test]
+fn relative_audio_uses_the_generated_directory() {
+    let db = Database::default();
+    let file = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "music: music = { name = track file = track.ogg }".into(),
+    );
+    let p = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled()).complete(true);
+    let project = p.new(&db);
+    assert!(
+        diagnostics(&db, project)
+            .iter()
+            .any(|d| d.code == Code::MissingFile
+                && d.arguments == [Argument::Id("music/track.ogg".into())])
+    );
 }
