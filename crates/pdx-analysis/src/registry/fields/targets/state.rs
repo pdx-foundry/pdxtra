@@ -153,6 +153,7 @@ pub(super) struct State {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Globals {
+    pub declared: BTreeMap<String, crate::registry::target_declarations::Declaration>,
     pub types: IndexMap<String, ScopeType>,
     pub untyped: HashSet<String>,
     pub vanilla: HashSet<String>,
@@ -379,6 +380,13 @@ impl State {
     }
 
     pub fn read(&self, globals: &Globals, name: &str, suggest: bool) -> Read {
+        if let Some(target) = globals.declared.get(name) {
+            return Read::Known {
+                scope: ScopeType::single(&target.scope),
+                closed: !self.open,
+                vanilla: false,
+            };
+        }
         let (global, global_vanilla) = if let Some((scope, vanilla)) = self.window.read(name) {
             (Some(scope), vanilla)
         } else {

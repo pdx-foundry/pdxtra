@@ -1062,7 +1062,9 @@ pub(crate) fn diagnostics(
         }
     }
     out.extend(call_reads.into_iter().cloned());
-    out.extend(target_solution(db, project).warnings(|file| &file_flow(db, project, file).origins));
+    out.extend(
+        target_solution(db, project).diagnostics(|file| &file_flow(db, project, file).origins),
+    );
     out.extend_from_slice(&script_inference(db, project).diagnostics);
     for &file in project.files(db) {
         let calls = verified_calls(db, project, file, complete);

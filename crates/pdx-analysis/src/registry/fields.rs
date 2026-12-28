@@ -728,6 +728,34 @@ impl<'r> Checker<'r> {
         });
     }
 
+    fn declared_target_trigger(&self, parent: &Block<'_>, name: &str) -> Option<&'r Rule> {
+        let targets = self.targets?;
+        let [trigger] = self.aliases.get("trigger")?.literal.get(name)?.as_slice() else {
+            return None;
+        };
+        let key = Entry::cast(parent.node.parent()?)?.key()?;
+        let selector = plain::text(key.syntax());
+        targets
+            .declared(crate::scope::target_name(&selector)?)
+            .then_some(*trigger)
+    }
+
+    fn check_command_scope(&mut self, rule: &Rule, name: &str, span: &Span) {
+        for option in &rule.options {
+            if let RuleOption::Scopes(expected) = option
+                && let Some(found) = self.scope.this.rejected(&self.rules.scopes, expected)
+            {
+                self.mismatch(
+                    span.clone(),
+                    name,
+                    expected,
+                    found,
+                    self.severity(rule, false),
+                );
+            }
+        }
+    }
+
     fn check_scoped_entry(
         &mut self,
         entry: &Entry,
@@ -765,19 +793,7 @@ impl<'r> Checker<'r> {
                 origin: self.item.origin_at(span.clone()),
             });
         }
-        for option in &rule.options {
-            if let RuleOption::Scopes(expected) = option
-                && let Some(found) = self.scope.this.rejected(&self.rules.scopes, expected)
-            {
-                self.mismatch(
-                    span.clone(),
-                    name,
-                    expected,
-                    found,
-                    self.severity(rule, false),
-                );
-            }
-        }
+        self.check_command_scope(rule, name, span);
         if !matches!(
             rule.value,
             RuleValue::Block(_) | RuleValue::Scalar(Expression::SingleAliasRight(_))
@@ -1512,6 +1528,12 @@ impl<'r> Checker<'r> {
                 }
                 if self.known(kind, None, &name) {
                     self.record_script_call(kind, &name, &entry, span);
+                } else if category == "effect"
+                    && let Some(trigger) = self.declared_target_trigger(parent, &folded)
+                {
+                    // A misplaced trigger still has a scope requirement. Check
+                    // only that requirement, without treating it as an effect.
+                    self.check_command_scope(trigger, &name, &span);
                 } else if self.targets.is_none() {
                     // A library may call a script supplied by its consumer.
                     self.flow.call(

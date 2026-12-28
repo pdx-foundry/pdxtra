@@ -499,7 +499,12 @@ pub(in crate::registry::fields) fn solve<'a>(
 ) -> Solution {
     // Only legacy libraries need the flat index. Complete inputs are
     // evaluated from the active declarations after resolving overrides.
-    let mut base = Globals::default();
+    let mut base = Globals {
+        declared: crate::registry::target_declarations::declarations(db, project)
+            .names
+            .clone(),
+        ..Default::default()
+    };
     base.untyped
         .extend(predefined.into_iter().flatten().cloned());
     for library in project

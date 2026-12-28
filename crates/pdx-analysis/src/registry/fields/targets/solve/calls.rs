@@ -250,6 +250,12 @@ impl Solver<'_> {
         };
         let ty = self.saved_scope(frame.binding(binding));
         let provider = self.graph.nodes[frame.id].provider;
+        if self.result.globals.declared.contains_key(name.as_ref()) {
+            if let Some(site) = site.or_else(|| self.calls.last().copied()) {
+                self.result.check_save(self.tables, site, &name, &ty);
+            }
+            return;
+        }
         if global {
             state.window.write(&name, &ty, provider == Some("vanilla"));
             if provider.is_none() {

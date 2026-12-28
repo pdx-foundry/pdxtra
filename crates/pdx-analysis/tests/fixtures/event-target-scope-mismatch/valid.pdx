@@ -1,0 +1,10 @@
+event_target = { name = site scope = country }
+country_event: event = {
+    id = probe.1
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        root = { save_event_target_as = site }
+        save_event_target_as = site
+    }
+}

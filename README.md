@@ -268,6 +268,21 @@ A reader or setter that uses another kind gets a `flag-kind-mismatch` error.
 If the name also belongs to a planet flag, add `planet_flag = echo_heard`.
 For names without declarations, setters still supply the known flags.
 
+### Event target declarations
+
+Declare a saved event target at the top level of a `.pdx` module when
+the checker cannot see the event chain that supplies it.
+
+```pdx
+event_target = { name = signal_world scope = planet }
+```
+
+The checker uses this type for reads throughout the project, including
+hand-written files. It checks both `save_event_target_as` and
+`save_global_event_target_as` against the declaration. Each name can have
+one declaration. The declaration emits no script. Undeclared targets keep
+their inferred types and overwrite warnings.
+
 ### Marked definitions
 
 The marker selects the registry kind. The rules give the first output

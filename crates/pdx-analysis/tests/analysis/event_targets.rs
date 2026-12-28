@@ -1946,3 +1946,97 @@ fn a_variable_can_supply_a_save_name_but_the_diagnostic_points_to_the_operand() 
     assert_eq!(&text[warning.related[0].range.clone()], "@key");
     assert_eq!(counts(&db, p), (1, 0, 0));
 }
+
+#[test]
+fn declared_targets_type_handwritten_reads_without_a_save() {
+    let mut db = Database::default();
+    let text = event(
+        "probe.1",
+        "trigger = { event_target:site = { is_ai = no } }",
+    );
+    let p = project(
+        &db,
+        &[
+            ("src/mod.pdx", "module = types"),
+            (
+                "src/types.pdx",
+                "event_target = { name = site scope = planet }",
+            ),
+            (EVENTS, &text),
+        ],
+    );
+    mismatch(diagnostics(&db, p), &text, "is_ai", "planet");
+    assert!(pdx_analysis::definitions(&db, p).output.is_empty());
+    let file = p.files(&db)[1];
+    file.set_text(&mut db)
+        .to("event_target = { name = site scope = country }".into());
+    assert!(diagnostics(&db, p).is_empty());
+}
+
+#[test]
+fn declarations_check_both_kinds_of_save_and_override_inference() {
+    let db = Database::default();
+    let declaration = "event_target = { name = site scope = planet }";
+    let text = event(
+        "probe.1",
+        "immediate = {
+        save_event_target_as = site
+        capital_scope = { save_global_event_target_as = site }
+        event_target:site = { is_ai = no }
+    }",
+    );
+    let p = project(&db, &[("src/mod.pdx", declaration), (EVENTS, &text)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 3, "{errors:?}");
+    let mut errors = errors.clone();
+    errors.sort_by_key(|e| e.location.range.start);
+    for (error, ty) in errors[..2].iter().zip(["country", "colony"]) {
+        assert_eq!(error.code, Code::EventTargetScopeMismatch);
+        assert!(error.arguments.contains(&Argument::ScopeType(ty.into())));
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&text[error.location.range.clone()], "site");
+        assert_eq!(error.related.len(), 1);
+        assert_eq!(error.related[0].path, std::path::Path::new("src/mod.pdx"));
+        assert_eq!(&declaration[error.related[0].range.clone()], "site");
+    }
+    mismatch(&errors[2..], &text, "is_ai", "planet");
+}
+
+#[test]
+fn target_declarations_require_both_fields() {
+    for fields in ["scope = country", "name = site"] {
+        let db = Database::default();
+        let text = format!("event_target = {{ {fields} }}");
+        let p = project(&db, &[("src/mod.pdx", &text)]);
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].code, Code::InvalidEventTarget);
+    }
+}
+
+#[test]
+fn declared_local_overwrite_reports_only_the_incompatible_save() {
+    let db = Database::default();
+    let text = event(
+        "probe.1",
+        "immediate = {
+        save_event_target_as = site
+        capital_scope = { save_event_target_as = site }
+        event_target:site = { set_country_flag = seen }
+    }",
+    );
+    let p = project(
+        &db,
+        &[
+            (
+                "src/mod.pdx",
+                "event_target = { name = site scope = country }",
+            ),
+            (EVENTS, &text),
+        ],
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventTargetScopeMismatch);
+    assert_eq!(errors[0].location.range.start, text.find("site }").unwrap());
+}
