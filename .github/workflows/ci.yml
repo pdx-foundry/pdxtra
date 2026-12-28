@@ -29,10 +29,15 @@ jobs:
         with:
           submodules: true
       - name: Install stable Rust
-        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          # The runner's work drive avoids unstable Windows short paths in cached
+          # build scripts. See https://github.com/aws/aws-lc-rs/issues/1401.
+          "CARGO_HOME=$env:RUNNER_TEMP\cargo" >> $env:GITHUB_ENV
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.task }}
+          cache-bin: false
       - name: Check formatting
         if: matrix.task == 'lint'
         run: cargo +stable fmt --all --check
