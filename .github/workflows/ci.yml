@@ -18,18 +18,26 @@ env:
   CARGO_PROFILE_TEST_DEBUG: "0"
 
 jobs:
-  grammar:
+  extension:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: editors
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci
-      - run: npm test
+      - run: npm run build
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: extension
+          cache-bin: false
+      - run: cargo build --locked -p pdx-lsp
+      - run: xvfb-run -a npm test
 
   check:
     strategy:

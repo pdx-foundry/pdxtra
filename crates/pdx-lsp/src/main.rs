@@ -53,8 +53,13 @@ struct Workspace {
 }
 
 impl Workspace {
-    fn discover(start: PathBuf) -> Result<Self> {
-        let root = pdx_project::discover(&start)?;
+    fn discover(start: PathBuf, workspace_is_root: bool) -> Result<Self> {
+        // An editor can identify a project by its .pdx files before it has a manifest.
+        let root = if workspace_is_root {
+            start.canonicalize()?
+        } else {
+            pdx_project::discover(&start)?
+        };
         let subtree = start.canonicalize()?.strip_prefix(&root)?.to_owned();
         // Preserve aliases above the project, even when the editor opens src/.
         let client_root = start
@@ -138,6 +143,7 @@ fn serve(connection: &Connection) -> Result<()> {
     connection.initialize_finish(
         id,
         json!({
+            "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
             "capabilities": {
                 "textDocumentSync": {"openClose":true,"change":2},
                 "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
@@ -155,7 +161,8 @@ fn serve(connection: &Connection) -> Result<()> {
             json!({"type":1,"message":error.to_string()}),
         )
     };
-    match workspace(&params).and_then(Workspace::discover) {
+    let workspace_is_root = params["initializationOptions"]["workspaceIsProjectRoot"] == true;
+    match workspace(&params).and_then(|start| Workspace::discover(start, workspace_is_root)) {
         Ok(workspace) => {
             let watch = &params["capabilities"]["workspace"]["didChangeWatchedFiles"];
             if watch["dynamicRegistration"] == true {
