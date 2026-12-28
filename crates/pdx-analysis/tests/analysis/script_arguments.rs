@@ -1105,3 +1105,213 @@ fn a_forwarded_guard_keeps_its_omission_rule_in_library_checks() {
         [(Code::ScopeMismatch, "set_planet_flag")]
     );
 }
+
+#[test]
+fn module_blocks_use_the_parameter_type_and_keep_source_ranges() {
+    let db = Database::default();
+    let source = r#"
+        scripted_effect apply_to_planets<country>(ACTION: effect<planet>, ENERGY: float) {
+            every_controlled_planet = { $ACTION$ }
+            add_resource = { energy = $ENERGY$ }
+        }
+        scripted_effect caller<country>() {
+            apply_to_planets = {
+                ACTION = {
+                    log = "λ"
+                    set_country_flag = x
+                }
+                ENERGY = { amount = 2 }
+            }
+        }
+    "#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let p = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let errors = diagnostics(&db, p);
+    let sites: Vec<_> = errors
+        .iter()
+        .map(|error| {
+            assert_eq!(error.location.path.to_str(), Some("src/mod.pdx"));
+            (error.code, &source[error.location.range.clone()])
+        })
+        .collect();
+    assert_eq!(
+        sites,
+        [
+            (Code::ScopeMismatch, "set_country_flag"),
+            (Code::InvalidArgument, "{ amount = 2 }")
+        ],
+        "{errors:?}"
+    );
+    assert_eq!(&source[errors[0].related[0].range.clone()], "$ACTION$");
+}
+
+#[test]
+fn a_module_checks_blocks_against_vanilla_insertion_sites() {
+    let mut db = Database::default();
+    let vanilla = facts(&db, project(&db, &[(EFFECTS, PROBE)]));
+    let source = r#"scripted_effect caller<country>() {
+        probe_each_planet = {
+            CONDITION = { is_ai = yes }
+            ACTION = { set_planet_flag = ok }
+        }
+    }"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    p.set_vanilla(&mut db).to(Some(vanilla.into()));
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(&source[errors[0].location.range.clone()], "is_ai");
+    assert!(
+        errors[0]
+            .arguments
+            .contains(&Argument::Library("vanilla".into()))
+    );
+}
+
+#[test]
+fn inferred_blocks_are_checked_in_each_insertion_scope() {
+    let db = Database::default();
+    let source = r#"
+        twice: scripted_effect = {
+            $ACTION$
+            capital_scope = { $ACTION$ }
+        }
+        scripted_effect caller<country>() {
+            twice = { ACTION = { set_country_flag = c set_planet_flag = p } }
+        }
+    "#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for (command, site) in [
+        ("set_planet_flag", source.find("$ACTION$")),
+        ("set_country_flag", source.rfind("$ACTION$")),
+    ] {
+        let error = errors
+            .iter()
+            .find(|error| &source[error.location.range.clone()] == command)
+            .unwrap();
+        assert_eq!(error.code, Code::ScopeMismatch);
+        assert_eq!(error.related[0].range.start, site.unwrap());
+    }
+}
+
+#[test]
+fn block_target_saves_belong_to_the_insertion_scope() {
+    let db = Database::default();
+    let source = r#"
+        namespace = probe
+        country_event = { id = probe.1 is_triggered_only = yes hide_window = yes
+            immediate = {
+                probe_each_planet = { CONDITION = { is_capital = yes } ACTION = { save_event_target_as = saved } }
+                event_target:saved = { set_country_flag = bad }
+            }
+        }
+    "#;
+    let p = project(&db, &[START, (EFFECTS, PROBE), ("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(
+        &source[errors[0].location.range.clone()],
+        "set_country_flag"
+    );
+    assert!(
+        errors[0]
+            .arguments
+            .contains(&Argument::ScopeType("colony".into()))
+    );
+}
+
+#[test]
+fn guarded_blocks_follow_the_active_parameter_use() {
+    let db = Database::default();
+    let source = r#"
+        choose: scripted_effect = {
+            [[ON] $ACTION$ ]
+            [[!ON] add_resource = { energy = $ACTION$ } ]
+        }
+        optional: scripted_effect = { [[ACTION] $ACTION$ ] }
+        scripted_effect caller<country>(USE?: bool) {
+            choose = { ON = yes ACTION = { set_planet_flag = bad } }
+            choose = { ON = no ACTION = { set_country_flag = wrong_type } }
+            optional = { [[USE] ACTION = { set_planet_flag = also_bad } ] }
+        }
+    "#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let p = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let errors = diagnostics(&db, p);
+    let sites: Vec<_> = errors
+        .iter()
+        .map(|error| (error.code, &source[error.location.range.clone()]))
+        .collect();
+    assert_eq!(
+        sites,
+        [
+            (Code::ScopeMismatch, "set_planet_flag"),
+            (Code::ScopeMismatch, "set_planet_flag"),
+            (Code::InvalidArgument, "{ set_country_flag = wrong_type }"),
+        ],
+        "{errors:?}"
+    );
+}
+
+#[test]
+fn a_multiline_string_cannot_be_quoted_as_single_line_script() {
+    let db = Database::default();
+    let source = "run: scripted_effect = { $ACTION$ }\ncaller: scripted_effect = { run = { ACTION = { log = \"one\ntwo\" } } }";
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidValue);
+    assert_eq!(&source[errors[0].location.range.clone()], "\"one\ntwo\"");
+}
+
+#[test]
+fn excessive_nested_escaping_stops_before_rendering() {
+    let db = Database::default();
+    let nested = "run = { ACTION = { ".repeat(30) + "log = \"x\"" + &" } }".repeat(30);
+    let source =
+        format!("run: scripted_effect = {{ $ACTION$ }} caller: scripted_effect = {{ {nested} }}");
+    let p = project(&db, &[("src/mod.pdx", &source)]);
+    assert!(
+        diagnostics(&db, p)
+            .iter()
+            .any(|d| d.code == Code::NestingLimit)
+    );
+    assert!(pdx_analysis::checked_mod(&db, p).is_none());
+}
+
+#[test]
+fn escape_budget_counts_defaults_at_each_use_before_rendering() {
+    let db = Database::default();
+    // After 18 layers, 62 escaped characters fit, including the two
+    // delimiters added when a bare word has a quoted default.
+    for (slashes, value, exceeds) in [
+        (40, r#""$LABEL$""#, false),
+        (40, r#""$LABEL$ $LABEL$""#, true),
+        (60, "$LABEL$", false),
+        (62, "$LABEL$", true),
+    ] {
+        let default = "\\".repeat(slashes);
+        let source = format!(
+            r#"run: scripted_effect = {{ $ACTION$ }}
+scripted_effect caller<country>(LABEL: string = "{default}") {{
+    {}log = {value}{}
+}}"#,
+            "run = { ACTION = { ".repeat(18),
+            " } }".repeat(18)
+        );
+        let p = project(&db, &[("src/mod.pdx", &source)]);
+        let errors = diagnostics(&db, p);
+        if exceeds {
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(errors[0].code, Code::NestingLimit);
+            assert_eq!(&source[errors[0].location.range.clone()], value);
+            assert!(pdx_analysis::checked_mod(&db, p).is_none());
+        } else {
+            assert!(errors.is_empty(), "{errors:?}");
+            assert!(pdx_analysis::checked_mod(&db, p).is_some());
+        }
+    }
+}

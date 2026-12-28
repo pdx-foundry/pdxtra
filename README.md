@@ -498,22 +498,31 @@ dynamic flags, the part before `@` identifies the flag family. The checker
 defers names with unknown arguments and forwarded names that would exceed
 4,096 fragments. This bounds repeated substitutions such as `$N$$N$`.
 
-When a parameter stands for a trigger or effect, the checker parses its
-quoted argument as script. It checks the script in each scope where the
-body inserts it. For example, a country can call this effect, but the
-action runs on its capital colony.
+In a `.pdx` module, pass a block or quoted script to a trigger or effect
+parameter. The compiler uses the written or inferred signature to decide
+which blocks to quote. This also works for calls to vanilla scripts.
 
 ```pdx
-at_capital = { capital_scope = { $ACTION$ } }
-at_capital = { ACTION = "set_planet_flag = visited" }
+scripted_effect at_capital<country>(ACTION: effect<colony>) {
+    capital_scope = { $ACTION$ }
+}
+
+visit: scripted_effect = {
+    at_capital = { ACTION = { set_planet_flag = visited } }
+}
 ```
 
-If the caller uses `set_country_flag`, the scope error points to that
-command inside the quotes and to `$ACTION$` in the body. The checker
-continues with other arguments after a syntax error. As in ordinary
-script, unknown names require complete reference data. Quoted values
-of other types keep their usual meaning. In plain files, the checker
-only treats quoted arguments as script.
+The call emits as `at_capital = { ACTION = "set_planet_flag = visited" }`.
+The compiler writes the script on one line and escapes each inner quote
+as `\"`. Keep each string inside the block on one line. Other block values
+keep their usual meaning. In plain files, only quoted arguments supply
+script.
+
+The compiler checks the script in each scope where the body inserts it. If the
+caller uses `set_country_flag`, the error points to that command in the
+block or quoted text and to `$ACTION$` in the body. A syntax error in one
+argument does not stop checks on the others. As in ordinary script,
+unknown names require complete reference data.
 
 ## Select a rule revision
 

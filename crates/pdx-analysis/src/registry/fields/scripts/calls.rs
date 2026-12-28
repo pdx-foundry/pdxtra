@@ -1,5 +1,6 @@
 //! Check only the calls that survived rule selection. Keep call sites out
 //! of exported signatures, including when the whole project is a library.
+mod blocks;
 mod names;
 mod quoted;
 mod substitute;
@@ -50,8 +51,8 @@ struct Supplied {
     value: Origin,
     // A block has no scalar form.
     scalar: Option<Resolved>,
-    // A deferred scalar may still contain independently checkable script.
-    quoted: Option<Box<quoted::Text>>,
+    // Only the resolved signature can tell whether the value supplies script.
+    script: Option<quoted::Script>,
     guard: BTreeMap<String, crate::RegionTest>,
 }
 
@@ -123,7 +124,7 @@ impl Checker<'_> {
                     return;
                 }
                 let key = self.item.origin_at(key.syntax().text_range().into());
-                let (value, scalar, quoted) = match entry.value() {
+                let (value, scalar, script) = match entry.value() {
                     Some(value) => {
                         let range: Span = value.syntax().text_range().into();
                         let mut at = self.item.origin_at(range.clone());
@@ -138,8 +139,23 @@ impl Checker<'_> {
                             Value::Scalar(v) => (
                                 at,
                                 Some(self.scalar(v.syntax())),
-                                quoted::Text::from_scalar(self.item, v.syntax()),
+                                quoted::Text::from_scalar(self.item, v.syntax())
+                                    .map(quoted::Script::Quoted),
                             ),
+                            Value::Block(block)
+                                if crate::engine::is_augmented(&at.source.path)
+                                    && self
+                                        .item
+                                        .map
+                                        .as_ref()
+                                        .is_none_or(|map| map.argument_start().is_none()) =>
+                            {
+                                // Target operations in an argument run only at insertion sites.
+                                self.literal_values.insert(range.start);
+                                let script =
+                                    quoted::Script::block(self, block.syntax(), at.clone());
+                                (at, None, Some(script))
+                            }
                             _ => (at, None, None),
                         }
                     }
@@ -150,7 +166,7 @@ impl Checker<'_> {
                     key,
                     value,
                     scalar,
-                    quoted,
+                    script,
                     guard,
                 });
             });
@@ -162,6 +178,7 @@ impl Checker<'_> {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Verification {
     pub diagnostics: Vec<Diagnostic>,
+    pub script_blocks: Vec<crate::Location>,
     pub called: BTreeMap<String, BTreeSet<String>>,
     pub contradictions: BTreeMap<String, usize>,
     pub names: names::Checks,
@@ -247,15 +264,24 @@ impl<'a> Inputs<'a> {
         };
 
         let mut result = Verification::default();
-        let mut quoted = quoted::Fields::default();
+        let mut arguments = quoted::Fields::default();
         for body in defaults {
-            self.check_defaults(body, &mut quoted);
+            self.check_defaults(body, &mut arguments);
         }
-        self.walk_quoted(calls, &mut quoted);
-        result.names.include_quoted(quoted.names);
-        result.diagnostics = quoted.diagnostics;
-        result.names.asset_uses = quoted.asset_uses;
-        for (call, insertion) in quoted.calls {
+        self.walk_script_arguments(calls, &mut arguments);
+        result.script_blocks = arguments.script_blocks;
+        result.names.include_quoted(arguments.names);
+        result.diagnostics = arguments.diagnostics;
+        if !result.script_blocks.is_empty() {
+            blocks::validate(
+                self.db,
+                self.file,
+                &result.script_blocks,
+                &mut result.diagnostics,
+            );
+        }
+        result.names.asset_uses = arguments.asset_uses;
+        for (call, insertion) in arguments.calls {
             let start = result.diagnostics.len();
             check(&call, &mut result, &mut Default::default());
             if let Some(source) = insertion {

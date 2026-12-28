@@ -1,5 +1,5 @@
-//! Check quoted arguments and defaults after resolving the callee's signature.
-//! Keep diagnostics on the quoted text and evaluate it at each insertion site.
+//! Check caller-supplied script at each insertion site. Module blocks already
+//! have source syntax. Only native quoted arguments and defaults need parsing.
 use super::{Call, Checker, Context, Inputs, ScopeType, inline};
 use crate::registry::fields::targets;
 use crate::{
@@ -26,7 +26,47 @@ pub(in crate::registry::fields::scripts) struct Text {
     enclosing: Option<Arc<variables::FileVariables>>,
 }
 
-struct Parsed {
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Script {
+    Quoted(Box<Text>),
+    Block(Box<Parsed>),
+}
+
+impl Script {
+    fn enables_region(&self) -> bool {
+        match self {
+            Self::Block(_) => true,
+            Self::Quoted(text) => text.has_assignment(),
+        }
+    }
+
+    pub(super) fn block(checker: &Checker, node: &SyntaxNode, origin: Origin) -> Self {
+        let offset = checker.item.offset + usize::from(node.text_range().start());
+        let end = checker.item.offset + usize::from(node.text_range().end());
+        let item = Item {
+            emission: None,
+            origin,
+            map: checker.item.map.clone(),
+            offset,
+            syntax: node.green().into_owned(),
+            subtypes: Default::default(),
+        };
+        // File variables have already been resolved at their original offsets.
+        let values = checker
+            .variables
+            .range(offset..end)
+            .map(|(&at, value)| (at, value.clone()))
+            .collect();
+        Self::Block(Box::new(Parsed {
+            item,
+            values,
+            bindings: None,
+        }))
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Parsed {
     item: Item,
     values: variables::Values,
     bindings: Option<Arc<variables::FileVariables>>,
@@ -34,15 +74,17 @@ struct Parsed {
 
 #[derive(Default)]
 pub(super) struct Fields {
+    pub(super) script_blocks: Vec<crate::Location>,
     pub(super) calls: Vec<(Call, Option<Source>)>,
     pub(super) names: Vec<names::Occurrence>,
     pub(super) asset_uses: Vec<crate::ResolvedReference>,
     pub(super) diagnostics: Vec<Diagnostic>,
+    deferred: Vec<Call>,
     saves: SavedTargets,
-    flow: Option<QuotedFlow>,
+    flow: Option<ArgumentFlow>,
 }
 
-struct QuotedFlow {
+struct ArgumentFlow {
     origins: Arc<targets::Origins>,
     bodies: Vec<(Origin, String, targets::Body)>,
 }
@@ -168,12 +210,13 @@ impl Text {
 }
 
 impl Inputs<'_> {
-    pub(in crate::registry::fields) fn save_quoted_targets(
+    pub(in crate::registry::fields) fn save_argument_targets(
         &self,
         calls: &[Call],
         saves: &mut SavedTargets,
     ) {
-        let fields = self.quoted_fields(calls);
+        let mut fields = Fields::default();
+        self.walk_script_arguments(calls, &mut fields);
         for (name, values) in fields.saves {
             saves.entry(name).or_default().extend(values);
         }
@@ -182,75 +225,116 @@ impl Inputs<'_> {
         }
     }
 
-    pub(in crate::registry::fields) fn attach_quoted_flows(
+    pub(in crate::registry::fields) fn attach_argument_flows(
         &self,
         calls: &[Call],
         flow: &mut targets::FileFlow,
     ) {
         let mut fields = Fields {
-            flow: Some(QuotedFlow {
+            flow: Some(ArgumentFlow {
                 origins: std::mem::take(&mut flow.origins),
                 bodies: Vec::new(),
             }),
             ..Default::default()
         };
-        self.walk_quoted(calls, &mut fields);
+        self.walk_script_arguments(calls, &mut fields);
         let mut quoted = fields.flow.unwrap();
         flow.origins = quoted.origins;
         targets::Body::attach_quotes(flow, &mut quoted.bodies);
     }
 
-    pub(super) fn quoted_fields(&self, calls: &[Call]) -> Fields {
-        let mut fields = Fields::default();
-        self.walk_quoted(calls, &mut fields);
-        fields
-    }
-
-    pub(super) fn walk_quoted(&self, calls: &[Call], fields: &mut Fields) {
+    pub(super) fn walk_script_arguments(&self, calls: &[Call], fields: &mut Fields) {
         for call in calls {
-            call.check_quoted(self, fields);
+            call.check_script_arguments(self, fields, false);
         }
-        // A supplied action can itself call a script with quoted arguments.
+        // A supplied action can itself call a script with script arguments.
         // Only descend into the text of the call, never the callee's body.
         let mut nested = Vec::new();
         while !fields.calls.is_empty() {
             for (call, site) in std::mem::take(&mut fields.calls) {
-                call.check_quoted(self, fields);
+                call.check_script_arguments(self, fields, false);
                 nested.push((call, site));
             }
         }
         fields.calls = nested;
+        while let Some(call) = fields.deferred.pop() {
+            call.check_script_arguments(self, fields, true);
+        }
     }
 }
 
+// A forwarded guard can leave both a script and a scalar use possible.
+// Only use this fallback for rendering, never to diagnose an inactive site.
+fn deferred_category(
+    target: &CallableScript,
+    parameter: &str,
+    test: impl Fn(&str, crate::RegionTest) -> Option<bool>,
+) -> Option<&'static str> {
+    if let Some((category, _)) = target.signature.parameters.get(parameter)?.ty.script() {
+        return Some(category);
+    }
+    let checks = target.argument_checks?.get(parameter)?;
+    checks.iter().find_map(|check| {
+        let (category, _) = check.ty.script()?;
+        check
+            .when
+            .iter()
+            .all(|(key, &expected)| test(key, expected) != Some(false))
+            .then_some(category)
+    })
+}
+
 impl Call {
-    pub(in crate::registry::fields) fn has_quoted_argument(&self) -> bool {
-        self.arguments.iter().any(|arg| arg.quoted.is_some())
+    pub(in crate::registry::fields) fn has_script_argument(&self) -> bool {
+        self.arguments.iter().any(|arg| arg.script.is_some())
     }
 
-    fn check_quoted(&self, inputs: &Inputs, fields: &mut Fields) {
-        if !self.has_quoted_argument() {
+    fn check_script_arguments(&self, inputs: &Inputs, fields: &mut Fields, emit_only: bool) {
+        if !self.has_script_argument() {
             return;
         }
         let Some(target) = inputs.signature(&self.target) else {
             return;
         };
         for arg in &self.arguments {
-            let Some(raw) = &arg.quoted else { continue };
+            let Some(script) = arg.script.as_ref() else {
+                continue;
+            };
+            let test = |name: &str, expected: crate::RegionTest| {
+                if name == arg.name && script.enables_region() {
+                    Some(expected.supplied == Some(true))
+                } else {
+                    self.test_result(name, expected)
+                }
+            };
             let uses = self.insertions(
                 inputs,
                 &target,
                 &arg.name,
                 !arg.guard.is_empty(),
-                |name, expected| {
-                    if name == arg.name && raw.has_assignment() {
-                        expected.supplied == Some(true)
-                    } else {
-                        self.matches_test(name, expected)
-                    }
-                },
+                |name, expected| test(name, expected) == Some(true),
             );
-            raw.check(inputs, fields, &arg.value, (&self.origin, &arg.name), uses);
+            let site = (&self.origin, arg.name.as_str());
+            match script {
+                Script::Quoted(raw) => {
+                    if !emit_only {
+                        raw.check(inputs, fields, &arg.value, site, uses);
+                    }
+                }
+                Script::Block(parsed) => {
+                    let category = uses
+                        .first()
+                        .map(|site| site.category)
+                        .or_else(|| deferred_category(&target, &arg.name, test));
+                    let Some(category) = category else { continue };
+                    fields.script_blocks.push(arg.value.source.clone());
+                    if emit_only || uses.is_empty() {
+                        parsed.collect_deferred_calls(inputs, fields, site, category);
+                    } else {
+                        parsed.check(inputs, fields, site, uses);
+                    }
+                }
+            }
         }
     }
 
@@ -337,7 +421,7 @@ impl Text {
         inputs: &Inputs,
         fields: &mut Fields,
         value: &Origin,
-        (call, parameter): (&Origin, &str),
+        site: (&Origin, &str),
         uses: Vec<Insertion>,
     ) {
         if uses.is_empty() {
@@ -346,8 +430,42 @@ impl Text {
         let Some(parsed) = self.parse(inputs, value, &mut fields.diagnostics) else {
             return;
         };
+        parsed.check(inputs, fields, site, uses);
+    }
+}
+
+impl Parsed {
+    // An unresolved guard can enable a nested call at runtime. Select its
+    // rules for rendering, without reporting errors or recording effects.
+    fn collect_deferred_calls(
+        &self,
+        inputs: &Inputs,
+        fields: &mut Fields,
+        (call, parameter): (&Origin, &str),
+        category: &'static str,
+    ) {
+        let mut ignored = Fields::default();
+        Insertion {
+            category,
+            scope: Context::open(),
+            source: None,
+            guarded: true,
+        }
+        .check(inputs, self, &mut ignored, call, parameter);
+        fields
+            .deferred
+            .extend(ignored.calls.into_iter().map(|(call, _)| call));
+    }
+
+    fn check(
+        &self,
+        inputs: &Inputs,
+        fields: &mut Fields,
+        (call, parameter): (&Origin, &str),
+        uses: Vec<Insertion>,
+    ) {
         for insertion in uses {
-            insertion.check(inputs, &parsed, fields, call, parameter);
+            insertion.check(inputs, self, fields, call, parameter);
             if fields.flow.is_some() {
                 break;
             }
@@ -441,7 +559,7 @@ impl Insertion {
         for mut call in calls {
             call.guarded |= self.guarded;
             for arg in &mut call.arguments {
-                if let Some(text) = &mut arg.quoted {
+                if let Some(Script::Quoted(text)) = arg.script.as_mut() {
                     text.enclosing = parsed.bindings.clone();
                 }
             }

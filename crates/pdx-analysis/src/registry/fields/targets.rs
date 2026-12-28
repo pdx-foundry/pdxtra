@@ -105,13 +105,22 @@ impl Checker<'_> {
     // Dynamic branches can discard speculative field checks. Keep their
     // concrete target reads, except where a rule identified literal data.
     pub(super) fn collect_targets(&mut self) {
-        for node in self.item.syntax().descendants() {
-            if !matches!(node.kind(), Kind::Key | Kind::Scalar)
-                || node.parent().is_some_and(|p| p.kind() == Kind::Key)
-                || self
-                    .literal_values
-                    .contains(&usize::from(node.text_range().start()))
+        let mut walk = self.item.syntax().preorder();
+        while let Some(event) = walk.next() {
+            let rowan::WalkEvent::Enter(node) = event else {
+                continue;
+            };
+            if !matches!(node.kind(), Kind::Key | Kind::Scalar | Kind::Block) {
+                continue;
+            }
+            if self
+                .literal_values
+                .contains(&usize::from(node.text_range().start()))
             {
+                walk.skip_subtree();
+                continue;
+            }
+            if node.kind() == Kind::Block || node.parent().is_some_and(|p| p.kind() == Kind::Key) {
                 continue;
             }
             if node.kind() == Kind::Key

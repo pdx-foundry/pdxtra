@@ -1,0 +1,6 @@
+run = {
+    $ACTION$
+}
+caller = {
+    run = { ACTION = "log = \"PDX181 two words\" log = \"path\\\\test \\\"ok\\\"\" if = { limit = { is_ai = yes } set_country_flag = done }" }
+}
