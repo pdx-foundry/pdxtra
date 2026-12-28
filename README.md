@@ -35,8 +35,9 @@ In the development window, set **PDXtra › Server Path** (`pdxtra.serverPath`)
 in User Settings to the absolute path of `target/debug/pdx-lsp` (`pdx-lsp.exe`
 on Windows). Run **PDXtra: Restart Language Server**. An explicit path takes
 precedence over the executable in `editors/bin/`. The extension never replaces
-the selected file. Syntax highlighting works even when the server is missing
-or incompatible.
+the selected file. Syntax highlighting for `.pdx` works even when the server
+is missing or incompatible. For plain scripts, the extension uses the server's
+project file list and adds colors only to files that open as Plain Text.
 
 Open the project root. The extension checks the first local workspace folder
 with a root `pdx.toml`, a root `descriptor.mod` or a `.pdx` file anywhere

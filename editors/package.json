@@ -26,7 +26,7 @@
           "type": "boolean",
           "scope": "window",
           "default": true,
-          "description": "Show PDXtra diagnostics and check unsaved edits in plain game files."
+          "description": "Check plain game files and unsaved edits. Highlight project scripts that open as Plain Text."
         },
         "pdxtra.serverPath": {
           "type": "string",
@@ -45,11 +45,22 @@
         "extensions": [
           ".pdx"
         ]
+      },
+      {
+        "id": "pdxscript",
+        "aliases": [
+          "PDXScript"
+        ]
       }
     ],
     "grammars": [
       {
         "language": "pdxtra",
+        "scopeName": "source.pdxtra",
+        "path": "./syntaxes/pdxtra.tmLanguage.json"
+      },
+      {
+        "language": "pdxscript",
         "scopeName": "source.pdxtra",
         "path": "./syntaxes/pdxtra.tmLanguage.json"
       }

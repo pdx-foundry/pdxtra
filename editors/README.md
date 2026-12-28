@@ -3,20 +3,26 @@
 [Run the extension from the repository](../README.md#run-the-vs-code-extension-from-the-repository).
 
 Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
-checks unsaved edits in plain scripts, localization and asset scripts. It
-selects the files by path, so each file keeps its existing language mode.
+checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
+
+PDXtra selects **PDXScript** for project scripts and assets that open as
+**Plain Text**. It keeps YAML for localization and respects language modes
+set by other extensions. If you change the language mode by hand, your
+choice stays in effect while the document is open.
 
 If CWTools is active, PDXtra asks once per workspace. **Keep Both** lets
 both extensions report problems. **Turn Off PDXtra for Plain Game Files**
 keeps PDXtra diagnostics and document sync for `.pdx` and `pdx.toml`.
 Change **PDXtra › Plain Game Files** (`pdxtra.plainGameFiles`) at any time
-to change that choice. The server restarts automatically. PDXtra never
-changes CWTools settings.
+to change that choice. Turning it off returns scripts that PDXtra highlighted
+automatically to Plain Text. The server restarts automatically. PDXtra
+never changes CWTools settings.
 
 Both editor clients can load [the TextMate grammar](syntaxes/pdxtra.tmLanguage.json)
-as `source.pdxtra`. The VS Code manifest registers the language id `pdxtra` for
-`.pdx` only. Syntax highlighting needs no language server.
+as `source.pdxtra`. The VS Code manifest associates `pdxtra` with `.pdx`
+even without a server. The `pdxscript` language has no file associations.
+Automatic selection uses the files registered by the server.
 
 After building `pdx-lsp`, run the tests with Node.js 24 from this directory.
 The integration test runs on macOS and Linux. It downloads VS Code and opens a temporary mod in an

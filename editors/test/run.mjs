@@ -11,6 +11,12 @@ const binaries = resolve(process.env.CARGO_TARGET_DIR ?? "../target", "debug");
 
 try {
   await mkdir(join(project, "events"), { recursive: true });
+  await mkdir(join(project, "interface"));
+  await writeFile(join(project, "interface/probe.gfx"), "spriteTypes = {}");
+  await writeFile(join(project, "events/owned.txt"), "country_event = {}");
+  await writeFile(join(project, "events/another.txt"), "country_event = {}");
+  await writeFile(join(project, "credits.txt"), "Credits");
+  await writeFile(join(root, "outside.txt"), "Outside");
   await writeFile(join(project, "events/legacy.txt"), `country_event = {
     id = legacy.1
     immediate = { give_technology = { tech = tech_space_sciense_1 } }
@@ -20,6 +26,7 @@ try {
   await writeFile(join(cwtools, "package.json"), JSON.stringify({
     publisher: "tboby", name: "cwtools-vscode", version: "1.0.0",
     engines: { vscode: "^1.91.0" }, main: "./extension.js", activationEvents: [],
+    contributes: { languages: [{ id: "stellaris", filenames: ["owned.txt"] }] },
   }));
   await writeFile(join(cwtools, "extension.js"), "exports.activate = () => {};");
 
