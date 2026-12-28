@@ -311,6 +311,28 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
     assert!(output.status.success(), "{output:?}");
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.matches("Mutations ").count(), 5);
+    // Reports stay together even when a later input finishes first.
+    let mut inputs = [
+        "vanilla",
+        "1121692237",
+        "2178603631",
+        "1504307690",
+        "3039370479",
+    ]
+    .into_iter()
+    .peekable();
+    for line in stdout.lines() {
+        if let Some(row) = line.strip_prefix("Mutation ") {
+            assert_eq!(
+                row.split_whitespace().next(),
+                inputs.peek().copied(),
+                "{line}"
+            );
+        } else if let Some(summary) = line.strip_prefix("Mutations ") {
+            assert_eq!(summary.split_whitespace().next(), inputs.next(), "{line}");
+        }
+    }
+    assert!(inputs.next().is_none());
     assert!(
         stdout
             .lines()

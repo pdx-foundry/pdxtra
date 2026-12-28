@@ -1,8 +1,9 @@
 use pdx_analysis::Project;
+use runner::{Prepared, Report};
 use std::collections::HashMap;
 use std::env;
 use std::fs::{self, File};
-use std::io::{self, BufRead, BufReader};
+use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -22,6 +23,7 @@ const ANCIENT_CACHE_USERS: [&str; 2] = ["2178603631", "1504307690"];
 mod baseline;
 mod memory;
 mod mutations;
+mod runner;
 
 struct Input {
     id: &'static str,
@@ -40,21 +42,21 @@ enum Mode {
 fn main() -> ExitCode {
     let start = std::time::Instant::now();
     let result = run();
-    match memory::peak_bytes() {
-        Ok(bytes) => println!(
-            "Time {:.3}s | peak memory {bytes} bytes",
-            start.elapsed().as_secs_f64()
-        ),
-        Err(error) => {
-            eprintln!("Cannot measure peak memory: {error}");
-            return ExitCode::FAILURE;
-        }
-    }
-    match result {
+    let timing = memory::peak_bytes()
+        .map_err(|error| format!("Cannot measure peak memory: {error}"))
+        .and_then(|bytes| {
+            writeln!(
+                io::stdout().lock(),
+                "Time {:.3}s | peak memory {bytes} bytes",
+                start.elapsed().as_secs_f64()
+            )
+            .map_err(|error| format!("Cannot print elapsed time: {error}"))
+        });
+    match result.and_then(|passed| timing.map(|()| passed)) {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(error) => {
-            eprintln!("{error}");
+            let _ = writeln!(io::stderr().lock(), "{error}");
             ExitCode::FAILURE
         }
     }
@@ -104,14 +106,13 @@ fn run() -> Result<bool, String> {
         .iter()
         .find(|input| input.id == "1419304439")
         .unwrap();
-    let mut passed = true;
-    for input in &inputs {
-        println!("{}", input.identity);
+    runner::run(&inputs, mutation_seed, |input, report| {
+        report.line(input.identity.clone());
         if input.id == dependency.id {
             if let Some(facts) = &ancient_cache {
-                report_assets(&facts.inventory, &facts.assets);
+                report_assets(report, &facts.inventory, &facts.assets);
             }
-            continue;
+            return Ok(None);
         }
         let mut providers = vec![];
         if vanilla.is_some() {
@@ -121,7 +122,7 @@ fn run() -> Result<bool, String> {
         if ANCIENT_CACHE_USERS.contains(&input.id) {
             providers.push(dependency.identity.clone());
             if ancient_cache.is_none() {
-                let scan = baseline::load_project(dependency)
+                let scan = baseline::load_project(dependency, report)
                     .map_err(|e| format!("{}: {e}", dependency.id))?;
                 let project =
                     Project::builder("src/mod.pdx".into(), scan.files, pdx_rules::bundled())
@@ -136,7 +137,7 @@ fn run() -> Result<bool, String> {
                     .map(|facts| ("Ancient Cache of Technologies".into(), facts)),
             );
         }
-        let mut scan = scan_input(input).map_err(|e| format!("{}: {e}", input.id))?;
+        let mut scan = scan_input(input, report).map_err(|e| format!("{}: {e}", input.id))?;
         let project = Project::builder(
             "src/mod.pdx".into(),
             scan.files.clone(),
@@ -148,45 +149,58 @@ fn run() -> Result<bool, String> {
         .dependencies(dependencies)
         .new(&scan.db);
         report_assets(
+            report,
             project.inventory(&scan.db),
             pdx_analysis::asset_definitions(&scan.db, project),
         );
-        if baselines {
-            passed &= baseline::check(input, &dir, providers, write, &mut scan, project)
-                .map_err(|e| format!("{}: {e}", input.id))?;
-        }
+        let passed = if baselines {
+            baseline::check(input, &dir, providers, write, &mut scan, project)
+                .map_err(|e| format!("{}: {e}", input.id))?
+        } else {
+            // The baseline pass normally warms this same read-only revision.
+            pdx_analysis::parallel_diagnostics(&scan.db, project);
+            true
+        };
         if input.id == "vanilla" {
             if baselines {
                 for (kind, [required, optional, unmarked]) in
                     pdx_analysis::missing_localization_counts(&scan.db, project)
                 {
-                    println!(
+                    report.line(format!(
                         "Missing localization {kind} | required {required} | optional {optional} | unmarked {unmarked}"
-                    );
+                    ));
                 }
             }
             pdx_analysis::definitions(&scan.db, project);
             let start = std::time::Instant::now();
             vanilla = Some(pdx_analysis::facts(&scan.db, project).into());
-            println!(
+            report.line(format!(
                 "Time extracting vanilla facts | {:.3}s",
                 start.elapsed().as_secs_f64()
-            );
+            ));
         }
-        if let Some(seed) = mutation_seed {
-            passed &= mutations::run(input, seed, &mut scan.db, project);
-        }
-    }
-    Ok(passed)
+        Ok(Some(Prepared {
+            db: scan.db,
+            project,
+            passed,
+        }))
+    })
 }
 
-fn report_assets(inventory: &pdx_analysis::FileInventory, assets: &pdx_analysis::Assets) {
+fn report_assets(
+    report: &Report,
+    inventory: &pdx_analysis::FileInventory,
+    assets: &pdx_analysis::Assets,
+) {
     let relationships: usize = assets
         .values()
         .flat_map(|ids| ids.values().flatten())
         .map(|asset| asset.relationships.len())
         .sum();
-    println!("File inventory | {} files", inventory.paths().len());
+    report.line(format!(
+        "File inventory | {} files",
+        inventory.paths().len()
+    ));
     for (name, kind) in &pdx_rules::bundled().kinds {
         if pdx_analysis::is_asset_kind(kind) {
             let count: usize = assets
@@ -195,10 +209,10 @@ fn report_assets(inventory: &pdx_analysis::FileInventory, assets: &pdx_analysis:
                 .flat_map(|ids| ids.values())
                 .map(Vec::len)
                 .sum();
-            println!("Asset definitions {name} {count}");
+            report.line(format!("Asset definitions {name} {count}"));
         }
     }
-    println!("Asset relationships {relationships}");
+    report.line(format!("Asset relationships {relationships}"));
 }
 
 fn identify(installation: pdx_project::Installation) -> Result<Vec<Input>, String> {

@@ -6,13 +6,13 @@ use std::{
 
 use pdx_analysis::{
     Argument, Database, File, Project, ScriptInferenceCoverage, ScriptVerificationCoverage,
-    definitions, diagnostics, parse,
+    definitions, parallel_diagnostics, parse,
 };
 use serde::{Deserialize, Serialize};
 
 use std::time::{Duration, Instant};
 
-use super::Input;
+use super::{Input, Report};
 
 #[derive(Serialize, Deserialize)]
 struct Baseline {
@@ -82,6 +82,7 @@ fn is_workshop_page(link: &str) -> bool {
 
 #[derive(Default)]
 pub(super) struct Scan {
+    report: Report,
     keys: Vec<Key>,
     pub db: Database,
     pub files: Vec<File>,
@@ -190,7 +191,7 @@ fn check_script(relative: &Path, bytes: &[u8], scan: &mut Scan) -> io::Result<()
     Ok(())
 }
 
-fn report_subtypes(result: &pdx_analysis::Definitions) {
+fn report_subtypes(report: &Report, result: &pdx_analysis::Definitions) {
     let rules = pdx_rules::bundled();
     for kind in ["event", "technology"] {
         let items = || {
@@ -202,7 +203,7 @@ fn report_subtypes(result: &pdx_analysis::Definitions) {
         };
         for name in rules.kinds[kind].subtypes.keys() {
             let count = items().filter(|item| item.subtypes.contains(name)).count();
-            println!("Subtype {kind}.{name} {count}");
+            report.line(format!("Subtype {kind}.{name} {count}"));
         }
         if kind == "event" {
             let count = items()
@@ -210,13 +211,13 @@ fn report_subtypes(result: &pdx_analysis::Definitions) {
                     item.subtypes.contains("triggered") && item.subtypes.contains("hidden")
                 })
                 .count();
-            println!("Subtype event.triggered&hidden {count}");
+            report.line(format!("Subtype event.triggered&hidden {count}"));
         }
     }
 }
 
-fn report_inline(stats: &pdx_analysis::InlineStats) {
-    println!(
+fn report_inline(report: &Report, stats: &pdx_analysis::InlineStats) {
+    report.line(format!(
         "Inline calls expanded {} ({} distinct sites) | not expanded {} (external script {}, missing script {}, missing parameter {}, invalid call {}, depth limit {}, work limit {}) | definitions from calls {}",
         stats.expanded,
         stats.distinct_sites,
@@ -233,7 +234,7 @@ fn report_inline(stats: &pdx_analysis::InlineStats) {
         stats.depth_limit,
         stats.work_limit,
         stats.definitions
-    );
+    ));
 }
 
 fn inference_line(kind: &str, counts: ScriptInferenceCoverage) -> String {
@@ -263,33 +264,34 @@ fn verification_line(kind: &str, counts: ScriptVerificationCoverage) -> String {
 }
 
 fn analyze(scan: &mut Scan, project: Project) {
-    println!(
+    let diagnostics = parallel_diagnostics(&scan.db, project);
+    scan.report.line(format!(
         "Events with known FROM | {}",
         pdx_analysis::known_event_from_count(&scan.db, project)
-    );
+    ));
     let targets = pdx_analysis::event_target_coverage(&scan.db, project);
-    println!(
+    scan.report.line(format!(
         "Event target reads | known {} | uncertain {} | no reaching save {}",
         targets.known, targets.uncertain, targets.missing
-    );
+    ));
     let coverage = pdx_analysis::script_inference_coverage(&scan.db, project);
     let verification = pdx_analysis::script_verification_coverage(&scan.db, project);
     for kind in ["scripted_trigger", "scripted_effect"] {
-        println!(
-            "{}",
-            inference_line(kind, coverage.get(kind).copied().unwrap_or_default())
-        );
+        scan.report.line(inference_line(
+            kind,
+            coverage.get(kind).copied().unwrap_or_default(),
+        ));
     }
     for kind in ["scripted_trigger", "scripted_effect"] {
-        println!(
-            "{}",
-            verification_line(kind, verification.get(kind).copied().unwrap_or_default())
-        );
+        scan.report.line(verification_line(
+            kind,
+            verification.get(kind).copied().unwrap_or_default(),
+        ));
     }
     if scan.files.is_empty() {
-        report_inline(&Default::default());
-        report_subtypes(&Default::default());
-        println!("Files matched 0 | unmatched 0");
+        report_inline(&scan.report, &Default::default());
+        report_subtypes(&scan.report, &Default::default());
+        scan.report.line("Files matched 0 | unmatched 0");
         return;
     }
     let db = &scan.db;
@@ -298,7 +300,7 @@ fn analyze(scan: &mut Scan, project: Project) {
         .iter()
         .map(|file| (file.path(db), file.text(db)))
         .collect();
-    for diagnostic in diagnostics(db, project) {
+    for diagnostic in diagnostics {
         let location = &diagnostic.location;
         let bytes = sources[&location.path].as_bytes();
         let arguments = diagnostic
@@ -327,11 +329,12 @@ fn analyze(scan: &mut Scan, project: Project) {
     }
     let result = definitions(db, project);
     for (name, members) in &result.enum_members {
-        println!("Complex enum {name} | {}", members.len());
+        scan.report
+            .line(format!("Complex enum {name} | {}", members.len()));
     }
-    report_inline(&result.inline);
-    report_subtypes(result);
-    println!(
+    report_inline(&scan.report, &result.inline);
+    report_subtypes(&scan.report, result);
+    scan.report.line(format!(
         "Files matched {} | unmatched {}",
         result.matched_files,
         scan.files
@@ -339,15 +342,15 @@ fn analyze(scan: &mut Scan, project: Project) {
             .filter(|f| !pdx_localization::is_localization(f.path(db)))
             .count()
             - result.matched_files
-    );
+    ));
     for (kind, ids) in &result.index {
         if pdx_analysis::is_asset_kind(&project.rules(db).kinds[kind]) {
             continue;
         }
-        println!(
+        scan.report.line(format!(
             "Definitions {kind} {}",
             ids.values().map(Vec::len).sum::<usize>()
-        );
+        ));
     }
 }
 
@@ -363,19 +366,23 @@ fn read_localization(input: &Input, paths: Vec<PathBuf>, scan: &mut Scan) -> io:
 }
 
 fn report_localization(input: &Input, scan: &Scan, elapsed: Duration) {
-    println!(
+    scan.report.line(format!(
         "Time reading localization {} | {} files | {:.3}s",
         input.id,
         scan.localization_files,
         elapsed.as_secs_f64()
-    );
+    ));
     for (language, keys) in &scan.languages {
-        println!("Localization {language} {} keys", keys.len());
+        scan.report
+            .line(format!("Localization {language} {} keys", keys.len()));
     }
 }
 
-pub(super) fn load_project(input: &Input) -> io::Result<Scan> {
-    let mut scan = Scan::default();
+pub(super) fn load_project(input: &Input, report: &Report) -> io::Result<Scan> {
+    let mut scan = Scan {
+        report: report.clone(),
+        ..Default::default()
+    };
     let localization = read_scripts(input, &mut scan, |path, bytes, scan| {
         if let Ok(text) = str::from_utf8(bytes) {
             scan.files
@@ -394,15 +401,18 @@ impl Scan {
     }
 }
 
-pub(super) fn scan_baseline(input: &Input) -> io::Result<Scan> {
-    let mut scan = Scan::default();
+pub(super) fn scan_baseline(input: &Input, report: &Report) -> io::Result<Scan> {
+    let mut scan = Scan {
+        report: report.clone(),
+        ..Default::default()
+    };
     let localization = read_scripts(input, &mut scan, check_script)?;
-    println!(
+    scan.report.line(format!(
         "Time parsing {} | {} files | {:.3}s",
         input.id,
         scan.files.len(),
         scan.parse_time.as_secs_f64()
-    );
+    ));
 
     read_localization(input, localization, &mut scan)?;
     Ok(scan)
@@ -427,30 +437,30 @@ pub fn check(
         Err(e) => return Err(io::Error::new(e.kind(), format!("{}: {e}", file.display()))),
     };
     if !write && (baseline.identity != input.identity || baseline.providers != providers) {
-        eprintln!("{}: inputs changed", input.id);
+        scan.report.error(format!("{}: inputs changed", input.id));
         return Ok(false);
     }
     let start = Instant::now();
     analyze(scan, project);
     if project.vanilla(&scan.db).is_some() {
-        println!(
+        scan.report.line(format!(
             "Calls using vanilla name templates | {}",
             pdx_analysis::vanilla_template_calls(&scan.db, project)
-        );
-        println!(
+        ));
+        scan.report.line(format!(
             "Event target reads resolved only by vanilla | {}",
             pdx_analysis::vanilla_target_uses(&scan.db, project)
-        );
-        println!(
+        ));
+        scan.report.line(format!(
             "Scripted variable uses resolved only by vanilla | {}",
             pdx_analysis::vanilla_scripted_variable_uses(&scan.db, project)
-        );
+        ));
     }
-    println!(
+    scan.report.line(format!(
         "Time checking {} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
-    );
+    ));
     let mut keys = std::mem::take(&mut scan.keys);
     keys.sort();
     // Different repairs on one line can have identical keys. Match each once.
@@ -490,7 +500,11 @@ pub fn check(
             _ => None,
         };
         if !write && let Some(problem) = problem {
-            eprintln!("{}: {problem} {}", input.id, serde_json::to_string(&key)?);
+            scan.report.error(format!(
+                "{}: {problem} {}",
+                input.id,
+                serde_json::to_string(&key)?
+            ));
             passed = false;
         }
         let (class, link) = review.unwrap_or_default();
@@ -508,10 +522,10 @@ pub fn check(
             None => unclassified += 1,
         }
     }
-    println!(
+    scan.report.line(format!(
         "Rows {} | input-defect {inputs} | rule-defect {rules} | tool-defect {tools} | other-mod {other_mods} | unresolved {unresolved} | unclassified {unclassified}",
         input.id
-    );
+    ));
     if write {
         let updated = Baseline {
             identity: input.identity.clone(),
@@ -522,7 +536,11 @@ pub fn check(
     } else {
         for (key, remaining) in expected {
             for _ in remaining {
-                eprintln!("{}: missing {}", input.id, serde_json::to_string(&key)?);
+                scan.report.error(format!(
+                    "{}: missing {}",
+                    input.id,
+                    serde_json::to_string(&key)?
+                ));
                 passed = false;
             }
         }

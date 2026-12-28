@@ -460,9 +460,11 @@ check. Existing errors from missing dependencies do not count as new diagnostics
 
 Each reference edit appends an unused suffix to one ID in memory. Inline references
 must have a literal spelling in the script or a call argument. The runner
-restores the original text after each check. Exactly one new
-`unknown-reference` must point to the edited site, including the script
-location attached to an inline call.
+compares each edit with the original diagnostics for that input and restores
+the text after each check. Exactly one new diagnostic must point to the
+edited site, including the script location attached to an inline call.
+The expected code is `missing-file` for file names and `unknown-reference`
+for other references.
 
 The `scope` family reports the share of scoped trigger and effect keys with
 a known `THIS` before sampling. For each category it selects one literal key
@@ -486,10 +488,18 @@ requirements, changing name patterns or restricting another slot. The edit
 must add exactly one `scope-mismatch` at the call. The sample excludes relative scope arguments
 whose meaning could change in the new body.
 
-The first edit per family and input must also
-give the same diagnostics in a fresh engine. The report lists each result,
-then the count and elapsed time per input. Hosted CI uses synthetic tests.
-Writing baselines skips mutations.
+The first edit per family and input must also give the same diagnostics in a
+fresh engine. For each input, one engine applies and restores edits in seed
+order. A worker checks the first edits independently using the original files,
+rules and library facts. A fresh engine can use up to eight threads to check
+files in a large project.
+
+With at least eight available CPU threads, the runner can check two inputs
+at once after exporting the facts their checks need. The report stays in
+input and seed order. Each input's mutation time covers site selection,
+edits and fresh checks. These times can overlap. To compare runs, use the
+final `Time` line, which also includes loading and initial analysis.
+Hosted CI uses synthetic tests. Writing baselines skips mutations.
 
 Review exceptions in `crates/pdx-corpus/known-mutations.txt`. Each row
 names a Linear ticket, the original ID and the exact failing report.
