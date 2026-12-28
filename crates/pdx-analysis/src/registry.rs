@@ -368,7 +368,10 @@ fn augmented_kind<'a>(
             diagnostics.push(Diagnostic {
                 code: Code::UnknownKind,
                 severity: Severity::Error,
-                location: location(marker.syntax()),
+                location: Location {
+                    path: path.into(),
+                    range: name.text_range().into(),
+                },
                 arguments: nearest
                     .cloned()
                     .map(Argument::SuggestedKind)

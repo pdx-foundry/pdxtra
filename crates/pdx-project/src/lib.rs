@@ -212,3 +212,6 @@ fn collect_plain(
 
 mod rules;
 pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
+
+mod check;
+pub use check::{CheckMode, LoadError, LoadEvent, load_check};
