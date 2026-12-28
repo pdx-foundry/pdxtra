@@ -1,0 +1,242 @@
+exports[`echo.pdx 1`] = `
+# ELEVEN SECONDS EARLY  ·  A Stellaris mod in augmented PDXScript[comment.line.number-sign]
+# One source file produces events, on-actions, technologies and localization.[comment.line.number-sign]
+# A trailing ! marks work done by the compiler.[comment.line.number-sign]
+# src/mod.pdx includes this file with:  module = echo[comment.line.number-sign]
+# pdx.toml supplies base_cost = 2000 and debug = false under [build.config].[comment.line.number-sign]
+
+output_name[keyword.control.directive] =[keyword.operator.assignment] zz_echo
+namespace[variable.other.property] =[keyword.operator.assignment] echo
+country_flag[variable.other.property] =[keyword.operator.assignment] echo_heard
+event_target[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] echo_source scope[variable.other.property] =[keyword.operator.assignment] system }[punctuation.section.block.end]
+
+# 1 · A science ship entering a new system picks up a transmission.[comment.line.number-sign]
+on_entering_system_first_time[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] events[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] echo.1 }[punctuation.section.block.end] }[punctuation.section.block.end]
+
+scripted_trigger[meta.function storage.type.function] echo_can_listen[meta.function entity.name.function] <[meta.function meta.type.parameters punctuation.definition.typeparameters.begin] country[meta.function meta.type.parameters entity.name.type] >[meta.function meta.type.parameters punctuation.definition.typeparameters.end] ([meta.function punctuation.definition.parameters.begin] FLAG[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] country_flag[meta.function entity.name.type] )[meta.function punctuation.definition.parameters.end] {[punctuation.section.block.begin]
+has_technology[variable.other.property] =[keyword.operator.assignment] tech_space_science_1
+NOT[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] has_country_flag[variable.other.property] =[keyword.operator.assignment] $FLAG$[variable.parameter] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+ship_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+id[variable.other.property] =[keyword.operator.assignment] echo.1
+from[variable.other.property] =[keyword.operator.assignment] system
+fromfrom[variable.other.property] =[keyword.operator.assignment] country
+hide_window[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+is_triggered_only[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+is_ship_class[variable.other.property] =[keyword.operator.assignment] shipclass_science_ship
+from[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] is_inside_nebula[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean] }[punctuation.section.block.end]
+fromfrom[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] echo_can_listen[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] FLAG[variable.other.property] =[keyword.operator.assignment] echo_heard }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+immediate[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+from[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] save_event_target_as[variable.other.property] =[keyword.operator.assignment] echo_source }[punctuation.section.block.end]
+if![keyword.control.conditional] $config.debug[variable.other.readwrite] {[punctuation.section.block.begin]
+event_target:echo_source[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] log[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Echo detected in [This.GetName][string.quoted.double] "[string.quoted.double] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+fromfrom[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+set_country_flag[variable.other.property] =[keyword.operator.assignment] echo_heard
+country_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] id[variable.other.property] =[keyword.operator.assignment] echo.2 }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+# 2 · The ship is now FROM. The saved system travels with the event.[comment.line.number-sign]
+country_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+id[variable.other.property] =[keyword.operator.assignment] echo.2
+from[variable.other.property] =[keyword.operator.assignment] ship
+is_triggered_only[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+picture[variable.other.property] =[keyword.operator.assignment] GFX_evt_physics_research
+title[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] english[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Eleven Seconds Early[string.quoted.double] "[string.quoted.double] french[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Onze secondes d’avance[string.quoted.double] "[string.quoted.double] }[punctuation.section.block.end]
+desc[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] At §Y[echo_source.GetName]§!, the [From.GetName] hears its captain’s voice.[string.quoted.double] \\n[string.quoted.double constant.character.escape] \\n[string.quoted.double constant.character.escape] §L“We hear you. Come home.”§![string.quoted.double] \\n[string.quoted.double constant.character.escape] \\n[string.quoted.double constant.character.escape] Eleven seconds later, the captain reaches for the transmitter.[string.quoted.double] "[string.quoted.double]
+
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] key[variable.other.property] =[keyword.operator.assignment] echo.2.reply english[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Say the words.[string.quoted.double] "[string.quoted.double] french[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Prononcez ces mots.[string.quoted.double] "[string.quoted.double] }[punctuation.section.block.end]
+fire_on_action[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] on_action[variable.other.property] =[keyword.operator.assignment] echo_replied }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Trace the signal.[string.quoted.double] "[string.quoted.double] study![entity.name.function.macro] =[keyword.operator.assignment] tech_echo_1 }[punctuation.section.block.end]
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Let the ship respond.[string.quoted.double] "[string.quoted.double] study![entity.name.function.macro] =[keyword.operator.assignment] tech_automated_exploration }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+macro[meta.function storage.type.function] study[meta.function entity.name.function] ([meta.function punctuation.definition.parameters.begin] $tech[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] technology[meta.function entity.name.type] )[meta.function punctuation.definition.parameters.end] {[punctuation.section.block.begin]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] NOT[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] has_technology[variable.other.property] =[keyword.operator.assignment] $tech[variable.other.readwrite] }[punctuation.section.block.end] }[punctuation.section.block.end]
+give_tech_option_or_progress_effect[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] TECH[variable.other.property] =[keyword.operator.assignment] $tech[variable.other.readwrite] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+# 3 · Most replies meet silence. One in four gets an answer.[comment.line.number-sign]
+echo_replied[variable.other.property] :[punctuation.separator.registry] on_action[entity.name.type] =[keyword.operator.assignment] {[punctuation.section.block.begin] random_events[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] 75[variable.other.property] =[keyword.operator.assignment] 0[constant.numeric] 25[variable.other.property] =[keyword.operator.assignment] echo.3 }[punctuation.section.block.end] }[punctuation.section.block.end]
+
+country_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+id[variable.other.property] =[keyword.operator.assignment] echo.3
+is_triggered_only[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+title[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Twelve Seconds Early[string.quoted.double] "[string.quoted.double]
+desc[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] has_country_flag[variable.other.property] =[keyword.operator.assignment] echo_heard }[punctuation.section.block.end]
+text[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] A child answers. §L“Which one of you is coming home?”§![string.quoted.double] "[string.quoted.double]
+}[punctuation.section.block.end]
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] FASCINATING add_resource[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] physics_research[variable.other.property] =[keyword.operator.assignment] 500[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+# 4 · Generate tech_echo_1 → tech_echo_2 → tech_echo_3 at build time.[comment.line.number-sign]
+tech_echo[variable.other.property] :[punctuation.separator.label] ladder![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Echo Cartography[string.quoted.double] "[string.quoted.double]
+levels[variable.other.property] =[keyword.operator.assignment] 3[constant.numeric]
+base_cost[variable.other.property] =[keyword.operator.assignment] $config.base_cost[variable.other.readwrite]
+}[punctuation.section.block.end]
+
+# Other modules can use echo::ladder! with their own settings.[comment.line.number-sign]
+pub[storage.modifier] macro[meta.function storage.type.function] ladder[meta.function entity.name.function] ([meta.function punctuation.definition.parameters.begin]
+$name[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] string[meta.function entity.name.type] ,[meta.function punctuation.separator.parameter]
+$levels[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] int[meta.function entity.name.type] ,[meta.function punctuation.separator.parameter]
+$base_cost[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] int[meta.function entity.name.type] ,[meta.function punctuation.separator.parameter]
+$level[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] int[meta.function entity.name.type] =[meta.function keyword.operator.assignment] 1[meta.function constant.numeric] ,[meta.function punctuation.separator.parameter]
+$previous[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] technology[meta.function entity.name.type] =[meta.function keyword.operator.assignment] tech_space_science_1[meta.function]
+)[meta.function punctuation.definition.parameters.end] {[punctuation.section.block.begin]
+!{[meta.interpolation punctuation.section.interpolation.begin] $ID[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] _ !{[meta.interpolation punctuation.section.interpolation.begin] $level[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] :[punctuation.separator.registry] technology[entity.name.type] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] !{[string.quoted.double meta.interpolation punctuation.section.interpolation.begin] $name[string.quoted.double meta.interpolation variable.other.readwrite] }[string.quoted.double meta.interpolation punctuation.section.interpolation.end] !{[string.quoted.double meta.interpolation punctuation.section.interpolation.begin] $level[string.quoted.double meta.interpolation variable.other.readwrite] }[string.quoted.double meta.interpolation punctuation.section.interpolation.end] "[string.quoted.double]
+desc[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] With[string.quoted.double] $tech_space_science_1$[string.quoted.double variable.parameter] , we can map a star before its light arrives.[string.quoted.double] "[string.quoted.double]
+area[variable.other.property] =[keyword.operator.assignment] physics
+tier[variable.other.property] =[keyword.operator.assignment] $level[variable.other.readwrite]
+category[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] computing }[punctuation.section.block.end]
+icon[variable.other.property] =[keyword.operator.assignment] tech_space_science_1
+prerequisites[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] $previous[variable.other.readwrite] }[punctuation.section.block.end]
+cost[variable.other.property] =[keyword.operator.assignment] ([meta.group punctuation.section.group.begin] $base_cost[meta.group variable.other.readwrite] *[meta.group keyword.operator.arithmetic] $level[meta.group variable.other.readwrite] )[meta.group punctuation.section.group.end]
+weight[variable.other.property] =[keyword.operator.assignment] 60[constant.numeric]
+potential[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] has_country_flag[variable.other.property] =[keyword.operator.assignment] echo_heard }[punctuation.section.block.end]
+modifier[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] science_ship_survey_speed[variable.other.property] =[keyword.operator.assignment] 0.10[constant.numeric] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+if![keyword.control.conditional] $level[variable.other.readwrite] <[keyword.operator.comparison] $levels[variable.other.readwrite] {[punctuation.section.block.begin]
+$ID[variable.other.readwrite] :[punctuation.separator.label] ladder![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] $name[variable.other.readwrite]
+levels[variable.other.property] =[keyword.operator.assignment] $levels[variable.other.readwrite]
+base_cost[variable.other.property] =[keyword.operator.assignment] $base_cost[variable.other.readwrite]
+level[variable.other.property] =[keyword.operator.assignment] ([meta.group punctuation.section.group.begin] $level[meta.group variable.other.readwrite] +[meta.group keyword.operator.arithmetic] 1[meta.group constant.numeric] )[meta.group punctuation.section.group.end]
+previous[variable.other.property] =[keyword.operator.assignment] !{[meta.interpolation punctuation.section.interpolation.begin] $ID[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] _ !{[meta.interpolation punctuation.section.interpolation.begin] $level[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+# Two optional fixes for faulty game rules, shown separately from the story.[comment.line.number-sign]
+# In an army cost trigger, assert the scope at one use:[comment.line.number-sign]
+#   from as country = { is_nomadic = no }[comment.line.number-sign]
+# To permit a second unlock description, suppress only that line’s error:[comment.line.number-sign]
+#   # pdx-ignore-next-line duplicate-field -- Show the second unlock too.[comment.line.number-sign]
+#   prereqfor_desc = { custom = { title = "Unlocks echo receivers." } }[comment.line.number-sign]
+
+`;
+
+exports[`mapped-event-options.pdx 1`] = `
+# A SIGNAL IN THE DUST  ·  The SDK's twelve-option country event[comment.line.number-sign]
+# Stellaris evaluates the trigger on each generated option.[comment.line.number-sign]
+
+output_name[keyword.control.directive] =[keyword.operator.assignment] signals_in_the_dust_signal
+namespace[variable.other.property] =[keyword.operator.assignment] signals_in_the_dust_signal
+
+country_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+id[variable.other.property] =[keyword.operator.assignment] signals_in_the_dust_signal.1
+title[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] A Signal in the Dust[string.quoted.double] "[string.quoted.double]
+desc[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] An ancient relay offers twelve paths, but only four suit the minds receiving its call.[string.quoted.double] "[string.quoted.double]
+is_triggered_only[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+
+regular[variable.other.property] :[punctuation.separator.label] reward_options![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] is_hive_empire[variable.other.property] =[keyword.operator.assignment] no[constant.language.boolean] is_machine_empire[variable.other.property] =[keyword.operator.assignment] no[constant.language.boolean] }[punctuation.section.block.end]
+options[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+horizon_corps[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Fund the Horizon Corps.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] influence[variable.other.property] =[keyword.operator.assignment] 25[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+stellar_archives[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Open the Stellar Archives.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] unity[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+frontier_markets[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Seed the Frontier Markets.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] energy[variable.other.property] =[keyword.operator.assignment] 250[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+expedition_foundries[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Stockpile alloys for the expedition.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] alloys[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+hive[variable.other.property] :[punctuation.separator.label] reward_options![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] is_hive_empire[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean] }[punctuation.section.block.end]
+options[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+listening_tendrils[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Extend the Listening Tendrils.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] influence[variable.other.property] =[keyword.operator.assignment] 25[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+ancestral_memory[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Join the Ancestral Memory.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] unity[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+outer_nests[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Feed the Outer Nests.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] food[variable.other.property] =[keyword.operator.assignment] 250[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+brood_carapace[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Harden the Brood Carapace.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] alloys[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+machine[variable.other.property] :[punctuation.separator.label] reward_options![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] is_machine_empire[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean] }[punctuation.section.block.end]
+options[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+prediction_mesh[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Expand the Prediction Mesh.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] influence[variable.other.property] =[keyword.operator.assignment] 25[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+cold_storage[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Commit the pattern to Cold Storage.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] unity[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+relay_grid[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Overclock the Relay Grid.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] energy[variable.other.property] =[keyword.operator.assignment] 250[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+survey_frames[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Print Redundant Survey Frames.[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] alloys[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+type[meta.type storage.type] RewardOption[meta.type entity.name.type] =[meta.type keyword.operator.assignment] {[meta.type punctuation.section.block.begin]
+name[meta.type variable.other.property] :[meta.type punctuation.separator.type] string[meta.type entity.name.type]
+reward[meta.type variable.other.property] :[meta.type punctuation.separator.type] entries[meta.type entity.name.type] <[meta.type meta.type.parameters punctuation.definition.typeparameters.begin] resource[meta.type meta.type.parameters entity.name.type] ,[meta.type meta.type.parameters punctuation.separator.type] float[meta.type meta.type.parameters entity.name.type] >[meta.type meta.type.parameters punctuation.definition.typeparameters.end]
+}[meta.type punctuation.section.block.end]
+
+macro[meta.function storage.type.function] reward_options[meta.function entity.name.function] ([meta.function punctuation.definition.parameters.begin]
+$trigger[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] trigger[meta.function entity.name.type] <[meta.function meta.type.parameters punctuation.definition.typeparameters.begin] country[meta.function meta.type.parameters entity.name.type] >[meta.function meta.type.parameters punctuation.definition.typeparameters.end] ,[meta.function punctuation.separator.parameter]
+$options[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] entries[meta.function entity.name.type] <[meta.function meta.type.parameters punctuation.definition.typeparameters.begin] token[meta.function meta.type.parameters entity.name.type] ,[meta.function meta.type.parameters punctuation.separator.type] RewardOption[meta.function meta.type.parameters entity.name.type] >[meta.function meta.type.parameters punctuation.definition.typeparameters.end]
+)[meta.function punctuation.definition.parameters.end] {[punctuation.section.block.begin]
+for![keyword.control.loop] $key[variable.other.readwrite] ,[punctuation.separator.binding] $choice[variable.other.readwrite] in[keyword.control.loop] $options[variable.other.readwrite] {[punctuation.section.block.begin]
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+key[variable.other.property] =[keyword.operator.assignment] signals_in_the_dust_signal.1. !{[meta.interpolation punctuation.section.interpolation.begin] $ID[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] _ !{[meta.interpolation punctuation.section.interpolation.begin] $key[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end]
+english[variable.other.property] =[keyword.operator.assignment] $choice.name[variable.other.readwrite]
+}[punctuation.section.block.end]
+trigger[variable.other.property] =[keyword.operator.assignment] $trigger[variable.other.readwrite]
+add_resource[variable.other.property] =[keyword.operator.assignment] $choice.reward[variable.other.readwrite]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+`;
+
+exports[`research-grants.pdx 1`] = `
+# A true cross-product. Every program offers every grant.[comment.line.number-sign]
+namespace[variable.other.property] =[keyword.operator.assignment] grants
+
+country_event[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+id[variable.other.property] =[keyword.operator.assignment] grants.1
+title[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] A Night at the Observatory[string.quoted.double] "[string.quoted.double]
+desc[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] The institute has funding for one project. Which team should receive it?[string.quoted.double] "[string.quoted.double]
+is_triggered_only[variable.other.property] =[keyword.operator.assignment] yes[constant.language.boolean]
+
+grants.1[variable.other.property] :[punctuation.separator.label] funding_options![entity.name.function.macro] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+programs[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+tech_space_science_1[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Deep Space Surveys[string.quoted.double] "[string.quoted.double]
+tech_automated_exploration[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Automated Exploration[string.quoted.double] "[string.quoted.double]
+}[punctuation.section.block.end]
+grants[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+equipment[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Equipment[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] alloys[variable.other.property] =[keyword.operator.assignment] 100[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+staff[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] name[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] Staff[string.quoted.double] "[string.quoted.double] reward[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] unity[variable.other.property] =[keyword.operator.assignment] 50[constant.numeric] }[punctuation.section.block.end] }[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+type[meta.type storage.type] Grant[meta.type entity.name.type] =[meta.type keyword.operator.assignment] {[meta.type punctuation.section.block.begin]
+name[meta.type variable.other.property] :[meta.type punctuation.separator.type] string[meta.type entity.name.type]
+reward[meta.type variable.other.property] :[meta.type punctuation.separator.type] entries[meta.type entity.name.type] <[meta.type meta.type.parameters punctuation.definition.typeparameters.begin] resource[meta.type meta.type.parameters entity.name.type] ,[meta.type meta.type.parameters punctuation.separator.type] float[meta.type meta.type.parameters entity.name.type] >[meta.type meta.type.parameters punctuation.definition.typeparameters.end]
+}[meta.type punctuation.section.block.end]
+
+macro[meta.function storage.type.function] funding_options[meta.function entity.name.function] ([meta.function punctuation.definition.parameters.begin]
+$programs[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] entries[meta.function entity.name.type] <[meta.function meta.type.parameters punctuation.definition.typeparameters.begin] technology[meta.function meta.type.parameters entity.name.type] ,[meta.function meta.type.parameters punctuation.separator.type] string[meta.function meta.type.parameters entity.name.type] >[meta.function meta.type.parameters punctuation.definition.typeparameters.end] ,[meta.function punctuation.separator.parameter]
+$grants[meta.function variable.parameter.function] :[meta.function punctuation.separator.type] entries[meta.function entity.name.type] <[meta.function meta.type.parameters punctuation.definition.typeparameters.begin] token[meta.function meta.type.parameters entity.name.type] ,[meta.function meta.type.parameters punctuation.separator.type] Grant[meta.function meta.type.parameters entity.name.type] >[meta.function meta.type.parameters punctuation.definition.typeparameters.end]
+)[meta.function punctuation.definition.parameters.end] {[punctuation.section.block.begin]
+for![keyword.control.loop] $tech[variable.other.readwrite] ,[punctuation.separator.binding] $program[variable.other.readwrite] in[keyword.control.loop] $programs[variable.other.readwrite] {[punctuation.section.block.begin]
+for![keyword.control.loop] $key[variable.other.readwrite] ,[punctuation.separator.binding] $grant[variable.other.readwrite] in[keyword.control.loop] $grants[variable.other.readwrite] {[punctuation.section.block.begin]
+option[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+name[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin]
+key[variable.other.property] =[keyword.operator.assignment] !{[meta.interpolation punctuation.section.interpolation.begin] $ID[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] . !{[meta.interpolation punctuation.section.interpolation.begin] $tech[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end] _ !{[meta.interpolation punctuation.section.interpolation.begin] $key[meta.interpolation variable.other.readwrite] }[meta.interpolation punctuation.section.interpolation.end]
+english[variable.other.property] =[keyword.operator.assignment] "[string.quoted.double] !{[string.quoted.double meta.interpolation punctuation.section.interpolation.begin] $program[string.quoted.double meta.interpolation variable.other.readwrite] }[string.quoted.double meta.interpolation punctuation.section.interpolation.end] —[string.quoted.double] !{[string.quoted.double meta.interpolation punctuation.section.interpolation.begin] $grant.name[string.quoted.double meta.interpolation variable.other.readwrite] }[string.quoted.double meta.interpolation punctuation.section.interpolation.end] "[string.quoted.double]
+}[punctuation.section.block.end]
+trigger[variable.other.property] =[keyword.operator.assignment] {[punctuation.section.block.begin] has_technology[variable.other.property] =[keyword.operator.assignment] $tech[variable.other.readwrite] }[punctuation.section.block.end]
+add_resource[variable.other.property] =[keyword.operator.assignment] $grant.reward[variable.other.readwrite]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+}[punctuation.section.block.end]
+
+`;
