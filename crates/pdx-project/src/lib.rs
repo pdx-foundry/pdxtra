@@ -218,6 +218,7 @@ pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, loa
 
 /// Apply one local file change using the same path rules as initial discovery.
 /// The entry has an absolute path. Plain files have project-relative paths.
+/// A failed disk read removes stale text from analysis and returns the error.
 pub fn update_file(
     db: &mut Database,
     project: Project,
@@ -238,21 +239,21 @@ pub fn update_file(
     }
     let root = project.entry(db).parent().unwrap().parent().unwrap();
     let absolute = root.join(relative);
-    let present = overlay.is_some() || absolute.try_exists()? && absolute.is_file();
+    let present = if overlay.is_some() {
+        Ok(true)
+    } else {
+        match fs::metadata(&absolute) {
+            Ok(metadata) => Ok(metadata.is_file()),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+            Err(error) => Err(error),
+        }
+    };
     let inputs = Inputs {
         rules: project.rules(db),
         full: project.vanilla(db).is_some(),
     };
     let reads = entry || inputs.reads(relative);
-    let text = if present && reads {
-        Some(match overlay {
-            Some(text) => text,
-            None => fs::read_to_string(&absolute)?.into(),
-        })
-    } else {
-        None
-    };
-    if !entry {
+    if !entry && let Ok(present) = present {
         let inventory = project.inventory(db);
         let exists = inventory.paths().any(|p| Path::new(p) == relative);
         if exists != present {
@@ -267,9 +268,19 @@ pub fn update_file(
         }
     }
     if !reads {
-        return Ok(());
+        return present.map(|_| ());
     }
+    let text = match (overlay, present) {
+        (Some(text), _) => Ok(Some(text)),
+        (None, Ok(false)) => Ok(None),
+        (None, Ok(true)) => fs::read_to_string(&absolute).map(|text| Some(text.into())),
+        (None, Err(error)) => Err(error),
+    };
     let path = if entry { absolute } else { relative.to_owned() };
+    let (text, result) = match text {
+        Ok(text) => (text, Ok(())),
+        Err(error) => (None, Err(error)),
+    };
     let files = project.files(db);
     match (files.iter().position(|f| f.path(db) == &path), text) {
         (Some(i), Some(text)) => {
@@ -291,5 +302,5 @@ pub fn update_file(
         }
         _ => {}
     }
-    Ok(())
+    result
 }

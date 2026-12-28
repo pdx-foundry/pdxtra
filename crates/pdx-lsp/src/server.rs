@@ -190,18 +190,21 @@ impl<'a> Server<'a> {
         let Some(model) = &mut self.model else {
             return Ok(());
         };
+        let mut errors = Vec::new();
         if let Some(project) = model.project {
-            // Keep the whole batch for retry if a file cannot be read.
+            // A later watch or open event will retry an unreadable file.
             for path in &self.pending {
                 let text = self.session.text(path);
                 if let Err(error) = pdx_project::update_file(&mut model.db, project, path, text) {
-                    self.progress.end(self.connection)?;
-                    return self.error(error.to_string());
+                    errors.push(format!("{}: {error}", path.display()));
                 }
             }
         }
         self.pending.clear();
         self.check = Some(Check::start(model, &self.session, self.encoding));
+        for message in errors {
+            self.error(message)?;
+        }
         Ok(())
     }
 

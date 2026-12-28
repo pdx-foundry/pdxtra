@@ -389,6 +389,48 @@ class SavedProject(unittest.TestCase):
                 self.assertEqual(closed[uri]["diagnostics"], [])
                 self.assertNotIn("version", closed[uri])
 
+    def test_unreadable_file_does_not_block_later_edits(self):
+        script = self.root / "common/inline_scripts/fields.txt"
+        script.parent.mkdir(parents=True)
+        script.write_text("is_ai = maybe")
+        source = "wrapper: scripted_trigger = { inline_script = fields }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+        uri = self.entry.as_uri()
+        doc = dict(uri=uri, languageId="pdx", version=1, text=source)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        original = self.reports[uri]
+        self.assertTrue(original)
+
+        script.write_bytes(b"\xff")
+        watch = {"changes": [{"uri": script.as_uri(), "type": 2}]}
+        self.send({"method": "workspace/didChangeWatchedFiles", "params": watch})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
+        errors = []
+        while (event := receive(self.live)).get("id") != 99:
+            if event.get("method") == "window/showMessage":
+                errors.append(event["params"]["message"])
+            elif event.get("method") == "textDocument/publishDiagnostics":
+                self.reports[event["params"]["uri"]] = event["params"]["diagnostics"]
+        self.assertEqual(len(errors), 1)
+        self.assertIn(script.name, errors[0])
+        self.assertNotEqual(self.reports[uri], original)
+
+        self.send({"method": "textDocument/didChange", "params": {
+            "textDocument": dict(uri=uri, version=2),
+            "contentChanges": [{"text": source + " "}],
+        }})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
+        event = receive(self.live)
+        self.assertEqual(event.get("method"), "textDocument/publishDiagnostics", event)
+        self.assertEqual(event["params"]["version"], 2)
+        self.assertEqual(event["params"]["diagnostics"], self.reports[uri])
+        self.assertEqual(receive(self.live)["id"], 99)
+
+        script.write_text("is_ai = maybe")
+        self.step("workspace/didChangeWatchedFiles", watch, (self.entry, source + " "))
+        self.assertEqual(self.reports[uri], original)
+
     def test_watch_and_cross_file(self):
         (self.game / "common/technology").mkdir(parents=True)
         (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')

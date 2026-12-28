@@ -194,17 +194,15 @@ fn panic_reports_one_error_and_next_edit_is_checked() {
 }
 
 #[test]
-fn failed_disk_read_retains_other_edits_for_retry() {
+fn failed_disk_read_does_not_block_other_edits_in_the_batch() {
     let (connection, client) = Connection::memory();
     let mut server = server(&connection);
     let unreadable = PathBuf::from("common/technology/\0.txt");
-    server.changed(vec![unreadable.clone()]);
+    server.changed(vec![unreadable]);
     edit(&mut server);
     server.start().unwrap();
     assert_eq!(notification(&client, "window/showMessage")["type"], 1);
-    assert!(server.check.is_none());
-    assert!(server.pending.remove(&unreadable));
-    server.start().unwrap();
+    assert!(server.pending.is_empty());
     let result = finish(&mut server);
     server.checked(result).unwrap();
     let report = notification(&client, "textDocument/publishDiagnostics");
