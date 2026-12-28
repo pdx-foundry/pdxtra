@@ -531,7 +531,11 @@ fn checked_fields(db: &dyn Database, project: Project, file: File, complete: boo
         .flat_map(|g| &g.entries)
         .any(|n| n.set == "event_target" && !n.write);
     if reads_target
-        || first.flow.bodies.iter().any(|body| body.has_reads())
+        || first
+            .flow
+            .bodies
+            .iter()
+            .any(|body| body.needs_resolved_inputs())
         || !file_event_scopes(db, project, file, complete).is_empty()
     {
         inferred_fields(db, project, file, complete)

@@ -27,7 +27,13 @@ impl Solver<'_> {
         }
     }
 
-    pub(super) fn fire(&mut self, fire: &Fire, frame: &Frame, state: &mut State) {
+    pub(super) fn fire(
+        &mut self,
+        fire: &Fire,
+        frame: &Frame,
+        state: &mut State,
+        site: Option<Site>,
+    ) {
         if state.preview {
             return;
         }
@@ -54,8 +60,16 @@ impl Solver<'_> {
             return;
         };
         let mut from = frame.incoming_slots(self.tables, &fire.from, state, &self.result.globals);
-        if self.in_event && fire.event_root {
+        let root = &self.graph.nodes[self.root].body.key;
+        if matches!(root, Key::Event(_)) && fire.event_root {
             from[0] = frame.input.scope.root.ty.clone();
+        }
+        // A detached script has no known calling context.
+        if let Some(site) = site
+            && !root.script()
+            && let Some(first) = from.first()
+        {
+            self.result.bind_script_from(site, first);
         }
         let snapshot = state.for_event();
         for id in ids {
@@ -161,7 +175,7 @@ impl Solver<'_> {
                         _ => false,
                     }
                 {
-                    self.fire(fire, frame, state);
+                    self.fire(fire, frame, state, None);
                 }
                 return None;
             }

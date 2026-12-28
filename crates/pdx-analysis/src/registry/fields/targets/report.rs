@@ -5,7 +5,10 @@ use super::{
     overwrite::Warnings,
     state::{Globals, Read, State},
 };
-use crate::{Diagnostic, File, Origin, scope::ScopeType};
+use crate::{
+    Diagnostic, File, Origin,
+    scope::{ScopeType, Slot, SlotOrigin},
+};
 use indexmap::IndexMap;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -19,6 +22,7 @@ struct Bindings {
     uses: HashMap<usize, BTreeMap<String, Read>>,
     arguments: HashMap<usize, BTreeMap<String, BTreeMap<String, Read>>>,
     unresolved: HashSet<usize>,
+    script_from: HashMap<usize, Slot>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -29,6 +33,13 @@ pub(in crate::registry::fields) struct Report {
 }
 
 impl Report {
+    pub(in crate::registry::fields) fn script_from(&self, site: &Origin) -> Option<&Slot> {
+        self.origins
+            .0
+            .get_index_of(site)
+            .and_then(|i| self.bindings.script_from.get(&i))
+    }
+
     pub(in crate::registry::fields) fn declared(&self, name: &str) -> bool {
         self.globals.declared.contains_key(name)
     }
@@ -148,6 +159,22 @@ impl Solution {
                         .insert(ty.clone());
                 }
             }
+        }
+    }
+
+    pub(super) fn bind_script_from(&mut self, site: Site, ty: &ScopeType) {
+        let ScopeType::Types(types) = ty else { return };
+        let slot = self
+            .bindings(site.file)
+            .script_from
+            .entry(site.index)
+            .or_insert_with(|| Slot {
+                ty: ScopeType::Types(Default::default()),
+                origin: SlotOrigin::Inferred,
+                source: None,
+            });
+        if let ScopeType::Types(known) = &mut slot.ty {
+            known.extend(types.iter().cloned());
         }
     }
 

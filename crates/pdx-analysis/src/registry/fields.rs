@@ -766,7 +766,7 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
-        if self.targets.is_none() || !self.contracts.events.is_empty() {
+        if self.targets.is_none() || !self.contracts.bodies.is_empty() {
             // A selector or a parameter guard can suppress unconditional
             // FROM inference while still supplying a conditional fire.
             self.event_effect(entry, rule);
@@ -1005,7 +1005,7 @@ impl<'r> Checker<'r> {
             };
             self.scope.from = from.to_vec();
             if kind.name == "event" && self.item.emission.is_some() {
-                self.apply_event_contract(id);
+                self.apply_event_contract();
             }
             if let Some(source) = &kind.source {
                 self.scope.apply(

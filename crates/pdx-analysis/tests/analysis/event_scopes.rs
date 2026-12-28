@@ -571,3 +571,81 @@ fn overrides_use_the_reaching_saved_target_type() {
         source.rfind("probe.1").unwrap()
     );
 }
+
+#[test]
+fn scripted_fires_use_the_calling_event_root_unless_overridden() {
+    let mut db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { send_probe = yes }
+        }
+        ship_event = { id = probe.2 from = country hide_window = yes is_triggered_only = yes }
+        ship_event = { id = probe.3 from = ship hide_window = yes is_triggered_only = yes }
+    "#;
+    let effect = File::new(&db, "common/scripted_effects/test.txt".into(), "".into());
+    let p = module(&db, source, vec![effect]);
+    for (id, overrides, rejected) in [
+        ("probe.2", "", None),
+        ("probe.3", "", Some("country")),
+        ("probe.2", "scopes = { from = this }", Some("ship")),
+        ("probe.3", "scopes = { from = this }", None),
+    ] {
+        effect.set_text(&mut db).to(format!(
+            "send_probe = {{ random_owned_ship = {{ ship_event = {{ id = {id} {overrides} }} }} }}"
+        )
+        .into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(
+            errors.len(),
+            usize::from(rejected.is_some()),
+            "{id} {overrides}: {errors:?}"
+        );
+        if let Some(ty) = rejected {
+            assert_eq!(errors[0].code, Code::EventScopeMismatch);
+            assert_eq!(
+                errors[0].arguments.last(),
+                Some(&Argument::ScopeType(ty.into()))
+            );
+        }
+    }
+}
+
+#[test]
+fn saved_target_overrides_must_accept_each_reaching_type() {
+    let db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 from = country is_triggered_only = yes hide_window = yes }
+        country_event = { id = probe.2 is_triggered_only = yes hide_window = yes
+            immediate = {
+                if = { limit = { is_ai = yes } capital_scope = { save_event_target_as = target } }
+                else = { save_event_target_as = target }
+                country_event = { id = probe.1 scopes = { from = event_target:target } }
+            }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventScopeMismatch);
+    assert_eq!(
+        errors[0].arguments.last(),
+        Some(&Argument::ScopeType("colony".into()))
+    );
+}
+
+#[test]
+fn duplicate_event_ids_keep_their_own_declarations_and_make_calls_ambiguous() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = system hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_star_flag = seen } }
+        }
+        ship_event = { id = probe.1 from = country hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_country_flag = seen } }
+        }
+        ship_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { ship_event = { id = probe.1 } }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert!(errors.is_empty(), "{errors:?}");
+}

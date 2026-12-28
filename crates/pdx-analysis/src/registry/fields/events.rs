@@ -45,8 +45,8 @@ pub(super) fn fires_event(rules: &pdx_rules::Rules, rule: &Rule, spelling: &str)
 impl Checker<'_> {
     // Apply declarations on both passes. The first pass forwards fixed types
     // to downstream events, while undeclared slots keep their symbolic inputs.
-    pub(super) fn apply_event_contract(&mut self, id: &str) {
-        let Some(slots) = self.contracts.events.get(id) else {
+    pub(super) fn apply_event_contract(&mut self) {
+        let Some(slots) = self.contracts.bodies.get(&self.item.origin) else {
             return;
         };
         self.scope.from.resize_with(DEPTH, Slot::default);
@@ -59,14 +59,26 @@ impl Checker<'_> {
         }
     }
 
-    fn check_event_contract(&mut self, node: &SyntaxNode, id: &str, from: &[Slot]) {
-        let Some(slots) = self.contracts.events.get(id) else {
+    fn check_event_contract(
+        &mut self,
+        node: &SyntaxNode,
+        id: &str,
+        from: &[Slot],
+        scripted_root: bool,
+    ) {
+        let Some(slots) = self.contracts.for_call(id) else {
             return;
         };
         for (&index, required) in slots {
-            let Some(actual) = from
-                .get(index)
-                .and_then(|slot| slot.rejected(&self.rules.scopes, [&required.scope]))
+            let slot = if index == 0 && scripted_root {
+                // Only the solver knows whether a script was called from an event.
+                self.targets.and_then(|targets| {
+                    targets.script_from(&self.item.origin_at(node.text_range().into()))
+                })
+            } else {
+                from.get(index)
+            };
+            let Some(actual) = slot.and_then(|s| s.rejected(&self.rules.scopes, [&required.scope]))
             else {
                 continue;
             };
@@ -164,14 +176,14 @@ impl Checker<'_> {
         }
         if let Some(calls) = &mut self.calls {
             self.flow
-                .fire(node, Fire::new(Key::Event(id.clone()), from));
+                .fire(node, Fire::new(Key::Event(id.clone()), from), None);
             calls.push(Call {
                 target: id.clone(),
                 caller: None,
                 from: from.to_vec(),
             });
         }
-        self.check_event_contract(node, &id, from);
+        self.check_event_contract(node, &id, from, false);
         if let Some((kind, source)) = expected {
             self.check_event_kind(node, id, kind, source);
         }
@@ -256,8 +268,18 @@ impl Checker<'_> {
         let Some((node, fire)) = self.event_fire(entry) else {
             return;
         };
+        let mut site = None;
         if let Resolved::Literal(target) = self.scalar(&node) {
-            self.check_event_contract(&node, &target, &fire.from);
+            if self.targets.is_none()
+                && fire.event_root
+                && self
+                    .contracts
+                    .for_call(&target)
+                    .is_some_and(|slots| slots.contains_key(&0))
+            {
+                site = Some(self.item.origin_at(node.text_range().into()));
+            }
+            self.check_event_contract(&node, &target, &fire.from, fire.event_root);
             if let Some(calls) = &mut self.calls {
                 calls.push(Call {
                     target,
@@ -267,7 +289,7 @@ impl Checker<'_> {
             }
         }
         if self.targets.is_none() {
-            self.flow.fire(&node, fire);
+            self.flow.fire(&node, fire, site);
         }
     }
 
@@ -296,7 +318,7 @@ impl Checker<'_> {
                 {
                     let id = self.target_id(value.syntax());
                     self.flow
-                        .fire(value.syntax(), Fire::new(Key::Action(id), &[]));
+                        .fire(value.syntax(), Fire::new(Key::Action(id), &[]), None);
                 }
             }
         }
@@ -409,7 +431,9 @@ impl Checker<'_> {
                 .scope
                 .evaluate_links(tables, &steps, target, |_, _| {})
                 .0;
-            if let Some(scope::Step::EventTarget(name)) = steps.last() {
+            if self.targets.is_none()
+                && let Some(scope::Step::EventTarget(name)) = steps.last()
+            {
                 slot.origin = SlotOrigin::SavedInput(name.clone());
             }
             Some(slot)

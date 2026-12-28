@@ -1,9 +1,9 @@
 //! Only scalar fields directly inside an event in a module declare FROM slots.
-use super::{Item, file_definitions, plain};
+use super::{Item, Origin, file_definitions, plain};
 use crate::{Argument, Code, Diagnostic, Location, Project, Severity};
 use pdxscript::script::syntax::{Entry, SyntaxNode, Value};
 use salsa::Database;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 // Stellaris exposes FROM through FROMFROMFROMFROM in event effects.
 pub(super) const DEPTH: usize = 4;
@@ -50,9 +50,12 @@ pub(super) struct Requirement {
     pub location: Location,
 }
 
+type Slots = BTreeMap<usize, Requirement>;
+
 #[derive(Default, Debug, PartialEq, Eq)]
 pub(super) struct Contracts {
-    pub events: BTreeMap<String, BTreeMap<usize, Requirement>>,
+    pub bodies: HashMap<Origin, Slots>,
+    unique: BTreeMap<String, Origin>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -60,17 +63,30 @@ pub(super) struct Contracts {
 pub(super) fn contracts(db: &dyn Database, project: Project) -> Contracts {
     let mut result = Contracts::default();
     let tables = &project.rules(db).scopes;
+    if !project
+        .files(db)
+        .iter()
+        .any(|file| crate::engine::is_augmented(file.path(db)))
+    {
+        return result;
+    }
+    let mut seen = HashSet::new();
     for &file in project.files(db) {
-        if !crate::engine::is_augmented(file.path(db)) {
-            continue;
-        }
         let definitions = &file_definitions(db, project, file).definitions;
         let Some(events) = definitions.index.get("event") else {
             continue;
         };
         for (id, items) in events {
             for item in items {
-                result.collect(tables, id, item);
+                if item.emission.is_some() {
+                    result.collect(tables, item);
+                }
+                // A duplicate in plain script also makes this ID ambiguous.
+                if !seen.insert(id) {
+                    result.unique.remove(id);
+                } else if result.bodies.contains_key(&item.origin) {
+                    result.unique.insert(id.clone(), item.origin.clone());
+                }
             }
         }
     }
@@ -78,7 +94,11 @@ pub(super) fn contracts(db: &dyn Database, project: Project) -> Contracts {
 }
 
 impl Contracts {
-    fn collect(&mut self, tables: &pdx_rules::ScopeTables, id: &str, item: &Item) {
+    pub fn for_call(&self, id: &str) -> Option<&Slots> {
+        self.bodies.get(self.unique.get(id)?)
+    }
+
+    fn collect(&mut self, tables: &pdx_rules::ScopeTables, item: &Item) {
         let Some(body) = Entry::cast(item.syntax())
             .and_then(|e| e.value())
             .and_then(plain::block)
@@ -101,7 +121,7 @@ impl Contracts {
                 });
                 continue;
             };
-            let slots = self.events.entry(id.into()).or_default();
+            let slots = self.bodies.entry(item.origin.clone()).or_default();
             if let Some(first) = slots.get(&index) {
                 self.diagnostics.push(Diagnostic {
                     code: Code::DuplicateField,
