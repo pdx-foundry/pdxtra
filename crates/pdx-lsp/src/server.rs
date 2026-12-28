@@ -38,6 +38,7 @@ pub struct Server<'a> {
     // Replay disk changes that raced either scan, even if already checked locally.
     during_load: BTreeSet<PathBuf>,
     waiters: BTreeSet<RequestId>,
+    action_literals: bool,
     download: Option<Download>,
     download_token: i32,
     progress: Progress,
@@ -50,6 +51,7 @@ impl<'a> Server<'a> {
         workspace: Workspace,
         encoding: Encoding,
         progress: bool,
+        action_literals: bool,
     ) -> Self {
         Self {
             connection,
@@ -64,6 +66,7 @@ impl<'a> Server<'a> {
             pending: BTreeSet::new(),
             during_load: BTreeSet::new(),
             waiters: BTreeSet::new(),
+            action_literals,
             download: None,
             download_token: 0,
             progress: Progress::new(progress),

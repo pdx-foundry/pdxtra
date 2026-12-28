@@ -15,6 +15,7 @@ use support::*;
 #[derive(PartialEq)]
 enum Case {
     Success,
+    CommandOnly,
     Rejected,
     Timeout,
     Cancel,
@@ -25,6 +26,11 @@ enum Case {
 #[test]
 fn download_rechecks_the_project() {
     session(Case::Success);
+}
+
+#[test]
+fn command_only_client_can_download_rules() {
+    session(Case::CommandOnly);
 }
 
 #[test]
@@ -86,10 +92,24 @@ fn session(case: Case) {
     };
     let mut receive = || json!(Message::read(&mut output).unwrap().unwrap());
     let uri = Uri::from_file_path(root.join("pdx.toml")).unwrap();
-    send(
-        json!({"id":1,"method":"initialize","params":{"rootUri":Uri::from_file_path(&root).unwrap(),"capabilities":{"window":{"workDoneProgress":true}}}}),
+    let mut capabilities = json!({"window":{"workDoneProgress":true}});
+    let provider = if case == Case::CommandOnly {
+        json!(true)
+    } else {
+        capabilities["textDocument"] = json!({"codeAction":{
+            "codeActionLiteralSupport":{"codeActionKind":{"valueSet":["quickfix"]}}
+        }});
+        json!({"codeActionKinds":["quickfix"]})
+    };
+    send(json!({"id":1,"method":"initialize","params":{
+        "rootUri":Uri::from_file_path(&root).unwrap(),"capabilities":capabilities
+    }}));
+    let init = receive();
+    assert_eq!(init["id"], 1);
+    assert_eq!(
+        init["result"]["capabilities"]["codeActionProvider"],
+        provider
     );
-    assert_eq!(receive()["id"], 1);
     send(json!({"method":"initialized","params":{}}));
     let report = loop {
         let event = receive();
@@ -114,8 +134,14 @@ fn session(case: Case) {
         }
     };
     let fix = &reply["result"][0];
-    assert_eq!(fix["kind"], "quickfix");
-    assert_eq!(fix["command"]["arguments"], json!([PIN]));
+    let command = if case == Case::CommandOnly {
+        fix
+    } else {
+        assert_eq!(fix["kind"], "quickfix");
+        &fix["command"]
+    };
+    assert_eq!(command["command"], "pdxtra.downloadRules");
+    assert_eq!(command["arguments"], json!([PIN]));
     // A disk edit can reach us before the file watcher notification.
     fs::write(
         root.join("pdx.toml"),
@@ -124,7 +150,7 @@ fn session(case: Case) {
     .unwrap();
     send(actions.clone());
     assert_eq!(receive()["result"], json!([]));
-    send(json!({"id":6,"method":"workspace/executeCommand","params":fix["command"]}));
+    send(json!({"id":6,"method":"workspace/executeCommand","params":command}));
     assert_eq!(receive()["error"]["code"], -32602);
     fs::write(root.join("pdx.toml"), &manifest).unwrap();
     server.set_nonblocking(true).unwrap();
@@ -140,7 +166,7 @@ fn session(case: Case) {
         file.lock().unwrap();
         file
     });
-    let mut command = fix["command"].clone();
+    let mut command = command.clone();
     if case == Case::CancelRequest {
         command["workDoneToken"] = json!("client-token");
     }
@@ -150,7 +176,7 @@ fn session(case: Case) {
     } else {
         let create = receive();
         assert_eq!(create["method"], "window/workDoneProgress/create");
-        if case == Case::Success {
+        if matches!(case, Case::Success | Case::CommandOnly) {
             // Let the installer finish before acknowledging progress creation.
             respond_once(
                 server.try_clone().unwrap(),
@@ -174,7 +200,7 @@ fn session(case: Case) {
     assert_eq!(receive()["params"]["value"]["kind"], "report");
     let start = Instant::now();
     let _stalled = match case {
-        Case::Success => None,
+        Case::Success | Case::CommandOnly => None,
         Case::Rejected => {
             respond_once(
                 server,
@@ -237,7 +263,9 @@ fn session(case: Case) {
         }
         match event["method"].as_str().unwrap() {
             "pdxtra/status" => (),
-            "textDocument/publishDiagnostics" if case == Case::Success => {
+            "textDocument/publishDiagnostics"
+                if matches!(case, Case::Success | Case::CommandOnly) =>
+            {
                 let params = &event["params"];
                 if params["uri"] == json!(uri) {
                     assert_eq!(params["diagnostics"], json!([]));
@@ -251,7 +279,7 @@ fn session(case: Case) {
             _ => panic!("{event}"),
         }
     }
-    if case == Case::Success {
+    if matches!(case, Case::Success | Case::CommandOnly) {
         assert!(checked && cleared);
         assert!(store.join(PIN).join(RULE).is_file());
     } else {

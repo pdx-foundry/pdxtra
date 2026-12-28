@@ -125,8 +125,11 @@ impl Server<'_> {
             return json!([]);
         }
         let title = "Download this rule revision";
-        json!([{"title":title,"kind":"quickfix","diagnostics":[diagnostic],
-            "command":{"title":title,"command":DOWNLOAD,"arguments":[pin.revision]}}])
+        let command = json!({"title":title,"command":DOWNLOAD,"arguments":[pin.revision]});
+        if !self.action_literals {
+            return json!([command]);
+        }
+        json!([{"title":title,"kind":"quickfix","diagnostics":[diagnostic],"command":command}])
     }
 
     pub(super) fn execute(&mut self, request: Request) -> Result<()> {

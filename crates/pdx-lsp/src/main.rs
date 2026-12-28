@@ -127,13 +127,21 @@ fn serve(connection: &Connection) -> Result<()> {
     } else {
         Encoding::Utf16
     };
+    let action_literals =
+        params["capabilities"]["textDocument"]["codeAction"]["codeActionLiteralSupport"]
+            .is_object();
+    let action_provider = if action_literals {
+        json!({"codeActionKinds":["quickfix"]})
+    } else {
+        json!(true)
+    };
     connection.initialize_finish(
         id,
         json!({
             "capabilities": {
                 "textDocumentSync": {"openClose":true,"change":2},
                 "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
-                "codeActionProvider": {"codeActionKinds":["quickfix"]},
+                "codeActionProvider": action_provider,
                 "executeCommandProvider": {"commands":[server::DOWNLOAD]},
                 "experimental": {"pdxtraProtocolVersion": 1}
             }
@@ -171,7 +179,8 @@ fn serve(connection: &Connection) -> Result<()> {
                 connection.sender.send(request.into())?;
             }
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
-            return server::Server::new(connection, workspace, encoding, progress).run();
+            return server::Server::new(connection, workspace, encoding, progress, action_literals)
+                .run();
         }
         Err(error) => show_error(error)?,
     }

@@ -100,7 +100,7 @@ class SavedProject(unittest.TestCase):
             {
                 "positionEncoding": encoding,
                 "textDocumentSync": {"openClose": True, "change": 2},
-                "codeActionProvider": {"codeActionKinds": ["quickfix"]},
+                "codeActionProvider": True,
                 "executeCommandProvider": {"commands": ["pdxtra.downloadRules"]},
                 "experimental": {"pdxtraProtocolVersion": 1},
             },
