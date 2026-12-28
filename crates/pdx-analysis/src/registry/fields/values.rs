@@ -3,6 +3,18 @@ use crate::registry::variables::{Resolved, VariableForm};
 use pdx_rules::{Expression as E, Range, Rule, RuleValue};
 use pdxscript::script::syntax::{Kind, SyntaxNode, Value};
 
+pub(in crate::registry) fn scalar(node: &SyntaxNode, variable: Option<&Resolved>) -> Resolved {
+    if let Some(value) = variable {
+        return value.clone();
+    }
+    let text = plain::text(node);
+    if deferred(&text) {
+        Resolved::Deferred
+    } else {
+        Resolved::Literal(text)
+    }
+}
+
 impl Checker<'_> {
     pub(super) fn variable_at(&self, node: &SyntaxNode) -> Option<&Resolved> {
         let offset = self.item.offset + usize::from(node.text_range().start());
@@ -10,15 +22,7 @@ impl Checker<'_> {
     }
 
     pub(super) fn scalar(&self, node: &SyntaxNode) -> Resolved {
-        if let Some(value) = self.variable_at(node) {
-            return value.clone();
-        }
-        let text = plain::text(node);
-        if deferred(&text) {
-            Resolved::Deferred
-        } else {
-            Resolved::Literal(text)
-        }
+        scalar(node, self.variable_at(node))
     }
 
     pub(super) fn accepts_form(&self, rule: &Rule, value: &Value) -> bool {

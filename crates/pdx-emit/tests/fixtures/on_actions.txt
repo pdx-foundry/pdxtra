@@ -1,0 +1,14 @@
+on_entering_system = {
+    events = {
+        resonance.1
+    }
+}
+resonance_signal_found = {
+    events = {
+        resonance.1
+    }
+    random_events = {
+        50 = resonance.1
+        150 = 0
+    }
+}

@@ -48,6 +48,21 @@ impl Solver<'_> {
             self.open_receivers(key);
             return;
         };
+        let mut from = frame.incoming_slots(self.tables, &fire.from, state, &self.result.globals);
+        let root = &self.graph.nodes[self.root].body.key;
+        if matches!(root, Key::Event(_)) && fire.event_root {
+            from[0] = frame.input.scope.root.ty.clone();
+        }
+        // A detached script has no known calling context.
+        if let Some(site) = site
+            && !root.script()
+        {
+            let recipient = fire
+                .recipient
+                .as_deref()
+                .map(|binding| frame.binding(binding));
+            self.result.bind_script_slots(site, &name, &from, recipient);
+        }
         let key = if matches!(key, Key::Event(_)) {
             Key::Event(name.into_owned())
         } else {
@@ -59,17 +74,6 @@ impl Solver<'_> {
             }
             return;
         };
-        let mut from = frame.incoming_slots(self.tables, &fire.from, state, &self.result.globals);
-        let root = &self.graph.nodes[self.root].body.key;
-        if matches!(root, Key::Event(_)) && fire.event_root {
-            from[0] = frame.input.scope.root.ty.clone();
-        }
-        // A detached script has no known calling context.
-        if let Some(site) = site
-            && !root.script()
-        {
-            self.result.bind_script_from(site, &from);
-        }
         let snapshot = state.for_event();
         for id in ids {
             self.send(id, &snapshot, &from);
@@ -174,7 +178,12 @@ impl Solver<'_> {
                         _ => false,
                     }
                 {
-                    self.fire(fire, frame, state, None);
+                    self.fire(
+                        fire,
+                        frame,
+                        state,
+                        site.filter(|_| fire.recipient.is_some()),
+                    );
                 }
                 return None;
             }

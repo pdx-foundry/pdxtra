@@ -16,6 +16,7 @@ pub use inline::InlineStats;
 mod enums;
 mod event_contracts;
 mod modules;
+mod on_actions;
 mod output;
 mod plain;
 mod target_declarations;
@@ -213,6 +214,10 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         (flags, targets) = augmented(
             &mut result,
             rules,
+            &project
+                .libraries(db)
+                .map(|lib| &lib.ids)
+                .collect::<Vec<_>>(),
             path,
             modules::output_name(db, project, file).as_ref(),
             tree.root(),
@@ -483,6 +488,7 @@ fn native_kind<'a>(rules: &'a Rules, key: &str) -> Option<&'a RegistryKind> {
 
 fn augmented_kind<'a>(
     rules: &'a Rules,
+    libraries: &[&fields::Index],
     path: &Path,
     node: &SyntaxNode,
     entry: Option<&Entry>,
@@ -522,6 +528,14 @@ fn augmented_kind<'a>(
         };
         kind
     } else if let Some(kind) = spelling.and_then(|key| native_kind(rules, key)) {
+        kind
+    } else if let Some(kind) = kinds.get("on_action")
+        && entry
+            .and_then(Entry::value)
+            .and_then(plain::block)
+            .is_some()
+        && spelling.is_some_and(|id| on_actions::candidate(rules, libraries, id))
+    {
         kind
     } else {
         diagnostics.push(Diagnostic {
@@ -618,6 +632,7 @@ fn flag_declaration(
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
+    libraries: &[&fields::Index],
     path: &Path,
     output_name: Option<&modules::OutputName>,
     root: pdxscript::script::syntax::Root,
@@ -668,6 +683,7 @@ fn augmented(
         let spelling = key.as_ref().map(|k| plain::text(k.syntax()));
         let kind = augmented_kind(
             rules,
+            libraries,
             path,
             &node,
             entry.as_ref(),

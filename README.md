@@ -290,6 +290,36 @@ A `scopes` override supplies the named slot. An unknown type leaves only that
 slot unchecked. The build omits the declarations and keeps scope links such
 as the `from` block in the trigger.
 
+### On-actions
+
+Add events to a game or dependency hook by writing its name directly in
+a module. Use the `on_action` marker to declare a custom hook.
+
+```pdx
+on_entering_system = { events = { resonance.1 } }
+
+resonance_signal_found: on_action = {
+    random_events = { 50 = resonance.1 150 = 0 }
+}
+```
+
+The first hook supplies a ship, a system in `FROM` and a country in
+`FROMFROM`. In a weighted list, `0` means no event fires. For a custom hook,
+the checker compares each `fire_on_action` call with the events in all its
+blocks. For example, a ship can supply the system required by `resonance.1`
+with this effect.
+
+```pdx
+fire_on_action = {
+    on_action = resonance_signal_found
+    scopes = { from = solar_system }
+}
+```
+
+The build writes each block to `common/on_actions/<output_name>.txt` in
+source order, visiting child modules where they are declared. Stellaris
+combines contributions from separate files.
+
 ### Event target declarations
 
 Declare a saved event target at the top level of a `.pdx` module when
