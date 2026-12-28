@@ -6,25 +6,35 @@ use salsa::Database;
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Project-relative file names, independent of references to those files.
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Debug, Default, Clone, PartialEq, Eq, Hash)]
 pub struct FileInventory {
-    paths: BTreeSet<String>,
+    paths: BTreeSet<PathBuf>,
     // Only mixed-case paths need an additional key for lookup.
     folded: BTreeSet<String>,
 }
 
 impl FileInventory {
-    /// Record a file without reading its contents.
+    /// Record a game path, accepting either slash as a separator.
     pub fn insert(&mut self, path: &Path) {
-        let path = path.to_string_lossy().replace('\\', "/");
-        if path.bytes().any(|byte| byte.is_ascii_uppercase()) {
-            self.folded.insert(path.to_ascii_lowercase());
+        self.insert_native(Path::new(&path.to_string_lossy().replace('\\', "/")));
+    }
+
+    /// Record a path from disk without interpreting literal backslashes as separators on Unix.
+    pub fn insert_native(&mut self, path: &Path) {
+        #[cfg(windows)]
+        let normalized = path.to_str().map(|s| s.replace('\\', "/"));
+        #[cfg(windows)]
+        let path = normalized.as_deref().map_or(path, Path::new);
+        if let Some(name) = path.to_str()
+            && name.bytes().any(|byte| byte.is_ascii_uppercase())
+        {
+            self.folded.insert(name.to_ascii_lowercase());
         }
-        self.paths.insert(path);
+        self.paths.insert(path.to_owned());
     }
 
     /// Look up a game-relative path using either separator and ignoring ASCII case.
@@ -33,12 +43,17 @@ impl FileInventory {
         while key.contains("//") {
             key = key.replace("//", "/");
         }
-        self.paths.contains(&key) || self.folded.contains(&key)
+        self.paths.contains(Path::new(&key)) || self.folded.contains(&key)
     }
 
-    /// Iterate over distinct paths in stable order with their original spelling.
-    pub fn paths(&self) -> impl ExactSizeIterator<Item = &str> {
-        self.paths.iter().map(String::as_str)
+    /// Iterate over paths that can be referenced from game script.
+    pub fn paths(&self) -> impl Iterator<Item = &str> {
+        self.file_paths().filter_map(Path::to_str)
+    }
+
+    /// All file paths, including names that cannot be represented in script text.
+    pub fn file_paths(&self) -> impl ExactSizeIterator<Item = &Path> {
+        self.paths.iter().map(PathBuf::as_path)
     }
 }
 

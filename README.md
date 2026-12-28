@@ -52,8 +52,9 @@ reduced checks. See [editor tests](editors/README.md) for test instructions.
 Start `pdx-lsp` over standard input and output. After `initialized`, it checks
 the project in the first workspace folder (or `rootUri`). It publishes diagnostics
 with `textDocument/publishDiagnostics` for project scripts, localization files,
-asset scripts, `.pdx` files and `pdx.toml`. It excludes vanilla, dependencies and
-generated files under `out/`. Open documents take precedence over disk until closed.
+asset scripts, `.pdx` files and `pdx.toml`. It excludes vanilla, dependencies,
+files under `out/` and plain files listed in `project.exclude`. Open documents
+take precedence over disk until closed.
 
 Clients that advertise `textDocument.synchronization.dynamicRegistration`
 receive file patterns for `didOpen`, incremental `didChange` and `didClose`.
@@ -159,16 +160,33 @@ A warning identifies the skipped checks. Reduced runs read plain files in
 directories named by the selected rules, asset scripts, `.txt` files in
 `common/scripted_variables/` and `common/inline_scripts/`, and localization.
 Reduced runs retain field checks for rule-matched assets.
-Both modes use the same [module tree](#modules). Plain file discovery skips `src/`,
-`out/`, the build destination and directories whose names start with a dot.
-If neither an entry nor a plain game file exists, the command reports
-`missing-entry` and exits with code 1.
+Both modes use the same [module tree](#modules). A project with only plain
+files needs no entry. An explicit entry must exist. If neither an entry nor
+a plain file exists, the command reports `missing-entry` and exits with code 1.
 
-`pdx check` reports diagnostics for all inputs without writing mod files.
-`pdx build` writes only generated files to the project's `out/` directory.
-It does not copy plain files. Use `--out <dir>` to select another location relative to the
-current directory or give an absolute path. The destination must be absent
-or empty, including on repeat builds.
+`pdx check` reports diagnostics without writing mod files. `pdx build` writes
+generated scripts and copies plain files to `out/`. Copies keep their paths
+and bytes, including `descriptor.mod`, scripts, localization, assets and files
+such as `credits.txt`. If a copy and a generated script need the same path,
+both commands report `output-conflict` with both sources before writing files.
+
+Plain file discovery skips the entry directory (normally `src/`), `pdx.toml`,
+hidden directories such as `.git/` and `.pdx/`, version control files, `out/`
+and the current build destination. For an entry at the project root, only
+the `.pdx` sources there are compiler inputs. To omit other files or whole
+directories from plain file checks and copies, list literal project-relative
+paths in `pdx.toml`. Use forward slashes and no wildcards. Exclusions
+and output conflicts ignore differences in case and Unicode composition.
+
+```toml
+[project]
+exclude = ["notes", "events/draft.txt", "release"]
+```
+
+Use `--out <dir>` to select a path relative to the current directory or an
+absolute path. The destination must be absent or empty, including on repeat
+builds. If you build inside the project with `--out release`, include `release`
+in `exclude` as above so later checks and the language server also skip it.
 
 Both commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive

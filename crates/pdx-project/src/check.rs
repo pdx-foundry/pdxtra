@@ -73,7 +73,7 @@ impl PreparedCheck {
             self.selection.rules.clone(),
             None,
             None,
-            self.selection.entry.as_deref(),
+            &self.selection.layout,
         )
         .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
     }
@@ -178,7 +178,7 @@ impl CheckLoader {
             selection.rules,
             output,
             providers,
-            selection.entry.as_deref(),
+            &selection.layout,
         )
         .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
     }

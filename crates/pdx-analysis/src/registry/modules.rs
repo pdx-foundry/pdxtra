@@ -423,10 +423,7 @@ impl Walk<'_> {
                 .push(report(Code::InvalidOutputName, &site, vec![]));
             return None;
         }
-        // Compare names as on a case-insensitive, normalization-insensitive volume.
-        let key = icu_normalizer::ComposingNormalizer::new_nfc()
-            .normalize(&name.to_lowercase())
-            .into_owned();
+        let key = super::output_key(name);
         if let Some(first) = self.owners.get(&key) {
             self.tree.diagnostics.push(report(
                 Code::ConflictingOutputName,

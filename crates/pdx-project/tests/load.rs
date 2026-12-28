@@ -167,7 +167,7 @@ fn mod_sees_vanilla_sprite_and_file_inventory_without_reexporting_them() {
             .inventory
             .contains(r"GFX\event_pictures\Asteroid_approaching_planet.DDS")
     );
-    assert_eq!(library.inventory.paths().len(), 2);
+    assert_eq!(library.inventory.file_paths().len(), 2);
     let local = facts(&db, project);
     assert!(!local.assets.contains_key("sprite"));
     assert!(!local.inventory.contains(texture));
@@ -234,11 +234,18 @@ fn configured_entry_limits_discovery_to_its_directory() {
     )
     .unwrap();
     fs::write(root.join("features/other.pdx"), "cost =").unwrap();
+    fs::write(root.join("features/story/notes.txt"), "draft").unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(root.join("src/credits.txt"), "credits").unwrap();
     fs::write(root.join("features/story/start.pdx"), "module = events").unwrap();
     fs::write(root.join("features/story/events.pdx"), "").unwrap();
     let db = Database::default();
     let project = load(&db, &root, pdx_rules::bundled()).unwrap();
     assert_eq!(project.entry(&db), &root.join("features/story/start.pdx"));
+    assert_eq!(
+        project.inventory(&db).paths().collect::<Vec<_>>(),
+        ["features/other.pdx", "src/credits.txt"]
+    );
     assert_eq!(project.files(&db).len(), 2);
     assert!(diagnostics(&db, project).is_empty());
 }
@@ -350,4 +357,25 @@ fn symlinked_source_directory_loads_the_entry_and_its_modules() {
     let project = load(&db, &root, pdx_rules::bundled()).unwrap();
     assert_eq!(project.files(&db).len(), 2);
     assert!(diagnostics(&db, project).is_empty());
+}
+
+#[test]
+fn exclusions_must_be_project_relative_paths() {
+    let temp = tempfile::tempdir().unwrap();
+    for (value, invalid) in [
+        (r#""notes""#, r#""notes""#),
+        ("[42]", "42"),
+        (r#"[""]"#, r#""""#),
+        (r#"["/tmp"]"#, r#""/tmp""#),
+        (r#"["C:/tmp"]"#, r#""C:/tmp""#),
+        (r#"["*.txt"]"#, r#""*.txt""#),
+        (r#"["."]"#, r#"".""#),
+        (r#"["notes", "../outside"]"#, r#""../outside""#),
+    ] {
+        let text = format!("[project]\nexclude = {value}");
+        fs::write(temp.path().join("pdx.toml"), &text).unwrap();
+        let errors = pdx_project::select_rules(temp.path()).err().unwrap();
+        assert_eq!(errors[0].code, "invalid-project");
+        assert_eq!(&text[errors[0].range.clone()], invalid);
+    }
 }

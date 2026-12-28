@@ -306,7 +306,7 @@ fn custom_output_is_excluded_before_checking_the_destination() {
 fn excluded_files_do_not_count_as_project_inputs() {
     let project = tempfile::tempdir().unwrap();
     let root = project.path();
-    fs::write(root.join("descriptor.mod"), "").unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
     for dir in [
         "out/common/technology",
         "src/common/technology",
@@ -322,7 +322,7 @@ fn excluded_files_do_not_count_as_project_inputs() {
 }
 
 #[test]
-fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
+fn mixed_project_checks_both_sources_before_writing_either() {
     let project = fixture("tech_probe: technology = {}");
     let root = project.path();
     let dir = Path::new("common").join("technology");
@@ -349,13 +349,17 @@ fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
     }
     fs::write(root.join("src/mod.pdx"), TECHNOLOGY).unwrap();
     assert_eq!(run(root, &["build"], 1)[0]["path"], json!(plain));
+    assert!(!root.join("out").exists());
     fs::write(
         root.join(&plain),
         TECHNOLOGY.replace("tech_resonance: technology", "tech_plain"),
     )
     .unwrap();
     assert_eq!(run(root, &["build"], 0), json!([]));
-    assert!(!root.join("out").join(plain).exists());
+    assert_eq!(
+        fs::read(root.join("out").join(&plain)).unwrap(),
+        fs::read(root.join(plain)).unwrap()
+    );
     assert_eq!(
         fs::read(root.join("out/common/technology/mod.txt")).unwrap(),
         GOLDEN
@@ -407,4 +411,170 @@ fn build_groups_nested_modules_in_declaration_order_under_their_top_level_name()
         assert_eq!(keys(stem), ["first", "last"]);
         assert_eq!(keys("resonance"), ["tech_resonance", "middle", "after"]);
     }
+}
+
+#[test]
+fn build_preserves_plain_bytes_and_excludes_compiler_and_author_paths() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    fs::write(
+        root.join("pdx.toml"),
+        r#"[project]
+exclude = ["notes", "events/draft.txt"]"#,
+    )
+    .unwrap();
+    let copies: &[(&str, &[u8])] = &[
+        ("descriptor.mod", b"name = \"Probe\"\r\n"),
+        ("events/legacy.txt", b"country_event = { id = probe.1 title = \"probe_title\" desc = \"probe_desc\" picture = GFX_evt_space is_triggered_only = yes }\r\n"),
+        ("localisation/probe_l_english.yml", b"\xef\xbb\xbfl_english:\r\n probe_title:0 \"Title\"\r\n"),
+        ("thumbnail.png", &[0x89, 0xff, 0, 0x0a]),
+        ("credits.txt", b"Contributors\r\n"),
+        ("notes.txt", b"Keep this file"),
+    ];
+    for (name, bytes) in copies {
+        let path = root.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+    for name in [
+        "src/asset.png",
+        ".git/config",
+        ".gitignore",
+        ".pdx/cache",
+        "Notes/private",
+        "events/draft.txt",
+        "out/events/old.txt",
+    ] {
+        let path = root.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, [0xff]).unwrap();
+    }
+    assert_eq!(run(root, &["build", "--out", "release"], 0), json!([]));
+    let out = root.join("release");
+    for (name, bytes) in copies {
+        assert_eq!(fs::read(out.join(name)).unwrap(), *bytes, "{name}");
+    }
+    assert_eq!(
+        fs::read(out.join("common/technology/mod.txt")).unwrap(),
+        GOLDEN
+    );
+    for name in [
+        "src",
+        "pdx.toml",
+        ".git",
+        ".gitignore",
+        ".pdx",
+        "out",
+        "release",
+        "Notes",
+        "events/draft.txt",
+    ] {
+        assert!(!out.join(name).exists(), "{name}");
+    }
+}
+
+#[test]
+fn plain_mod_needs_no_entry_or_parseable_script() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    fs::write(root.join("descriptor.mod"), "name = \"Art\"").unwrap();
+    fs::write(root.join("thumbnail.png"), [0xff, 0]).unwrap();
+    assert_eq!(run(root, &["build"], 0), json!([]));
+    for name in ["descriptor.mod", "thumbnail.png"] {
+        assert_eq!(
+            fs::read(root.join("out").join(name)).unwrap(),
+            fs::read(root.join(name)).unwrap()
+        );
+    }
+}
+
+#[test]
+fn output_conflict_names_both_sources_once_before_writing() {
+    let project = fixture(format!(
+        "{TECHNOLOGY}\n{}",
+        TECHNOLOGY.replace("resonance", "second")
+    ));
+    let root = project.path();
+    let plain = Path::new("common").join("technology").join("mod.txt");
+    fs::create_dir_all(root.join(plain.parent().unwrap())).unwrap();
+    fs::write(root.join(&plain), "# hand-written").unwrap();
+    fs::write(root.join("descriptor.mod"), "").unwrap();
+    for command in ["check", "build"] {
+        let errors = run(root, &[command], 1);
+        assert_eq!(errors.as_array().unwrap().len(), 1);
+        assert_eq!(errors[0]["code"], "output-conflict");
+        assert_eq!(errors[0]["path"], json!(Path::new("src").join("mod.pdx")));
+        assert_eq!(
+            Path::new(errors[0]["related"][0]["path"].as_str().unwrap()),
+            plain
+        );
+        assert!(!root.join("out").exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn literal_backslashes_in_a_filename_are_not_directory_separators() {
+    let project = fixture("");
+    let root = project.path();
+    let name = r"..\credits.txt";
+    fs::write(root.join(name), "credits").unwrap();
+    assert_eq!(run(root, &["build"], 0), json!([]));
+    assert_eq!(fs::read(root.join("out").join(name)).unwrap(), b"credits");
+    assert!(!root.join("credits.txt").exists());
+}
+
+#[test]
+fn output_conflicts_use_the_same_case_and_unicode_rules_as_module_names() {
+    for (generated, plain) in [("Écho", "e\u{301}cho.txt"), ("σ", "ς.txt")] {
+        let project = fixture(format!("output_name = {generated}\n{TECHNOLOGY}"));
+        let root = project.path();
+        let dir = root.join("common/technology");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(plain), "# hand-written").unwrap();
+        let errors = run(root, &["build"], 1);
+        assert_eq!(errors[0]["code"], "output-conflict", "{errors}");
+        assert!(!root.join("out").exists());
+    }
+}
+
+#[test]
+fn generated_and_copied_files_cannot_require_each_other_as_directories() {
+    for name in ["common", "common/technology/mod.txt/notes.txt"] {
+        let project = fixture(TECHNOLOGY);
+        let root = project.path();
+        let file = root.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, "# hand-written").unwrap();
+        for command in ["check", "build"] {
+            let errors = run(root, &[command], 1);
+            assert_eq!(errors[0]["code"], "output-conflict", "{errors}");
+            assert!(!root.join("out").exists());
+        }
+    }
+}
+
+#[test]
+fn output_conflict_ignores_repeated_separators_in_rule_paths() {
+    let project = fixture("x: custom = {}");
+    let root = project.path();
+    let rules = pinned(root).join("config");
+    fs::create_dir_all(&rules).unwrap();
+    fs::write(
+        rules.join("paths.cwt"),
+        "types = { type[custom] = { path = game/common//custom } }",
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("common/custom")).unwrap();
+    fs::write(root.join("common/custom/mod.txt"), "# hand-written").unwrap();
+    let errors = run(root, &["build"], 1);
+    let codes: Vec<_> = errors
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["severity"] == "error")
+        .map(|item| &item["code"])
+        .collect();
+    assert_eq!(codes, ["output-conflict"], "{errors}");
+    assert!(!root.join("out").exists());
 }

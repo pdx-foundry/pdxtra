@@ -1,4 +1,4 @@
-//! Render a checked output plan as plain PDXScript in memory.
+//! Render generated scripts and pass through the paths of files to copy.
 use std::{collections::BTreeMap, path::PathBuf};
 
 use pdx_analysis::{CheckedMod, Item};
@@ -6,19 +6,28 @@ use pdxscript::script::syntax::Kind;
 use rowan::WalkEvent;
 
 pub struct RenderedMod {
+    /// Generated scripts, keyed by destination.
     pub files: BTreeMap<PathBuf, Vec<u8>>,
+    /// Files to stream from the project root at write time.
+    pub copies: Vec<PathBuf>,
 }
 
 pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     let mut files = BTreeMap::new();
-    for (path, items) in checked.output() {
+    for (path, items) in checked.output().generated {
         let mut text = String::new();
         for item in items {
             write_item(&mut text, item);
         }
         files.insert(path.clone(), text.into_bytes());
     }
-    RenderedMod { files }
+    let copies = checked
+        .output()
+        .copies
+        .file_paths()
+        .map(PathBuf::from)
+        .collect();
+    RenderedMod { files, copies }
 }
 
 // Walk iteratively so deeply nested scripts do not consume the call stack.
