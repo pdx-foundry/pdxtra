@@ -333,3 +333,21 @@ fn symlinked_module_files_match_on_load_and_update() {
     assert!(diagnostics(&db, fresh).is_empty());
     assert_eq!(diagnostics(&db, live), diagnostics(&db, fresh));
 }
+
+#[cfg(unix)]
+#[test]
+fn symlinked_source_directory_loads_the_entry_and_its_modules() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let source = tempfile::tempdir().unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    fs::write(source.path().join("mod.pdx"), "module = echo").unwrap();
+    fs::write(source.path().join("echo.pdx"), "").unwrap();
+    std::os::unix::fs::symlink(source.path(), root.join("src")).unwrap();
+    std::os::unix::fs::symlink(source.path(), source.path().join("loop")).unwrap();
+
+    let db = Database::default();
+    let project = load(&db, &root, pdx_rules::bundled()).unwrap();
+    assert_eq!(project.files(&db).len(), 2);
+    assert!(diagnostics(&db, project).is_empty());
+}

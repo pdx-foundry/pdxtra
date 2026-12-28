@@ -248,7 +248,14 @@ fn collect_files(
         let name = entry.file_name();
         let path = dir.join(&name);
         let ty = entry.file_type()?;
-        if ty.is_dir() {
+        // Follow directory links only along the explicit path to the entry.
+        // Each step consumes a component, so links below it cannot start a cycle.
+        let source_link = ty.is_symlink()
+            && inputs
+                .source
+                .is_some_and(|source| source.starts_with(&path))
+            && entry.path().is_dir();
+        if ty.is_dir() || source_link {
             if excluded_dir(&path)
                 || (path == Path::new("src") && inputs.source.is_none())
                 || output.is_some_and(|out| entry.path() == out)
