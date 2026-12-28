@@ -113,7 +113,7 @@ impl From<pdx_localization::Problem> for Code {
 }
 
 /// Use symbolic names only. Never include parser messages or source excerpts.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 pub enum Argument {
     ExpectedKind(String),
     ActualKind(String),

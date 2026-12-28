@@ -129,7 +129,10 @@ or empty, including on repeat builds.
 
 Both commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
-end. The `complete` field reports whether analysis finished. Full reports
+end. Analysis diagnostics include an ordered `arguments` array, also available
+as `data.arguments` in the language server. Each argument pairs its kind with
+its value, for example `{"SuggestedKind":"technology"}`.
+The `complete` field reports whether analysis finished. Full reports
 include `game.version`, `game.checksum` and `game.analysis_seconds`. The time
 covers loading or deriving the vanilla inputs for this run. Reduced
 reports set `game` to `null` and `reduced` to `true`. Exit codes are
