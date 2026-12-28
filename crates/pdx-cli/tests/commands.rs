@@ -137,7 +137,7 @@ fn readable_diagnostic_includes_path_range_and_suggestion() {
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
         stderr.contains(&format!(
-            "{}:1..12",
+            "{}:3..12",
             Path::new("src").join("mod.pdx").display()
         )),
         "{stderr}"

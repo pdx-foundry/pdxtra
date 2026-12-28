@@ -19,6 +19,20 @@ cargo run --bin pdx -- --help
 
 GitHub Actions runs the checks on Windows. Run them locally on macOS.
 
+## Run the language server
+
+Start `pdx-lsp` over standard input and output. After `initialized`, it checks
+the saved project in the first workspace folder (or `rootUri`) once. It publishes
+diagnostics for project `.pdx` files and `pdx.toml`. Restart it to read changes.
+The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
+
+The initialization result reports `capabilities.experimental.pdxtraProtocolVersion`
+as `1`. If Stellaris is missing, the server sends `pdxtra/status` with
+`{"reduced":true,"reason":"..."}` and continues with local checks.
+
+After building the workspace, run the scripted sessions with
+`python3 crates/pdx-lsp/tests/sessions.py`.
+
 ## Check and build a project
 
 ```sh

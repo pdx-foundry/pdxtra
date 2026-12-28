@@ -196,3 +196,6 @@ pub fn tree_diagnostics(path: &Path, tree: &Parse<'_>) -> Vec<Diagnostic> {
 
     diagnostics
 }
+
+mod message;
+pub use message::message;

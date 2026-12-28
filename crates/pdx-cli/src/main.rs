@@ -109,33 +109,35 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         Command::Check(options) => (options, None),
         Command::Build { options, out } => (options, out.as_deref()),
     };
-    let selection = match pdx_project::select_rules(&root) {
-        Ok(selection) => selection,
-        Err(errors) => {
-            for error in errors {
-                report.config_diagnostic(&root, error);
-            }
-            return 2;
-        }
+    use pdx_project::{CheckMode, LoadEvent};
+    let mode = if options.reduced {
+        CheckMode::Reduced
+    } else {
+        CheckMode::Strict
     };
-    let providers = match prepare_check(&root, &selection, options, report) {
-        Ok(providers) => providers,
-        Err(status) => return status,
-    };
-    let missing = providers
-        .as_ref()
-        .is_some_and(pdx_project::Providers::missing);
     let db = Database::default();
-    let project = match pdx_project::load_root_with_output(
+    let loaded = pdx_project::load_check(
         &db,
         &root,
-        selection.rules,
         destination,
-        providers,
-    ) {
+        mode,
+        options.no_cache,
+        |event| match event {
+            LoadEvent::Config(d) => report.config_diagnostic(&root, d),
+            LoadEvent::Warning(code, message) => report.warning(code, message),
+            LoadEvent::Reduced(message) => report.reduced(message),
+            LoadEvent::Game(game, elapsed) => report.game(game, elapsed),
+        },
+    );
+    let project = match loaded {
         Ok(project) => project,
-        Err(error) => {
-            report.error("analysis-failed", format!("{}: {error}", root.display()));
+        Err(pdx_project::LoadError::Configuration) => return 2,
+        Err(pdx_project::LoadError::Installation(error)) => {
+            report.error("invalid-installation", error.to_string());
+            return 2;
+        }
+        Err(pdx_project::LoadError::Analysis(message)) => {
+            report.error("analysis-failed", message);
             return 3;
         }
     };
@@ -143,7 +145,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     for diagnostic in diagnostics {
         report.diagnostic(&root, diagnostic);
     }
-    if missing {
+    if *project.missing_dependency(&db) {
         return 2;
     }
     let Some(checked) = checked_mod(&db, project) else {
@@ -160,53 +162,4 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         }
     }
     0
-}
-
-fn prepare_check(
-    root: &Path,
-    selection: &pdx_project::Selection,
-    options: &Options,
-    report: &mut Report,
-) -> Result<Option<pdx_project::Providers>, u8> {
-    let installation = if options.reduced {
-        report.reduced();
-        None
-    } else {
-        match pdx_project::Installation::find() {
-            Ok(game) => Some(game),
-            Err(error)
-                if selection.has_dependencies() && error.kind() == io::ErrorKind::NotFound =>
-            {
-                report.missing_game(error);
-                None
-            }
-            Err(error) => {
-                report.error("invalid-installation", error.to_string());
-                return Err(2);
-            }
-        }
-    };
-    if let Some((code, message)) = selection.version_warning(root, installation.as_ref()) {
-        report.warning(code, message);
-    }
-    let Some(game) = installation else {
-        return Ok(None);
-    };
-    let start = std::time::Instant::now();
-    let vanilla = if options.no_cache {
-        game.analyze(selection.rules.clone())
-    } else {
-        game.load_vanilla(selection, env!("CARGO_PKG_VERSION"))
-    }
-    .map_err(|error| {
-        report.error(
-            "analysis-failed",
-            format!("Cannot analyze Stellaris: {error}"),
-        );
-        3
-    })?;
-    report.game(&game, start.elapsed());
-    Ok(Some(selection.providers(root, &game, vanilla, |d| {
-        report.config_diagnostic(root, d)
-    })))
 }
