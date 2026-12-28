@@ -1,0 +1,5 @@
+country_event = {
+    id = galaxy.1
+    is_triggered_only = yes
+    hide_window = yes
+}

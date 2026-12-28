@@ -365,10 +365,11 @@ fn duplicate_ids_keep_declaration_order_across_module_boundaries() {
     let result = definitions(&db, p);
     let items = &result.index["technology"]["x"];
     assert_eq!(items, &result.items);
-    assert_eq!(
-        items,
-        &result.output[Path::new("common/technology/mod.txt")]
-    );
+    let output = |name| &result.output[Path::new("common/technology").join(name).as_path()];
+    assert_eq!(result.output.len(), 3);
+    assert_eq!(output("mod.txt"), &[items[0].clone(), items[4].clone()]);
+    assert_eq!(output("b.txt"), &items[1..2]);
+    assert_eq!(output("a.txt"), &items[2..4]);
     let paths = items
         .iter()
         .map(|item| item.origin.source.path.as_path())
@@ -386,4 +387,95 @@ fn duplicate_ids_keep_declaration_order_across_module_boundaries() {
     );
     assert_eq!(items[0].origin.source.range.start, 0);
     assert!(items[4].origin.source.range.start > 0);
+}
+
+#[test]
+fn output_name_conflicts_follow_declaration_order_and_point_to_the_first_owner() {
+    let db = Database::default();
+    for (first, second) in [
+        ("music", "music"),
+        ("Music", "music"),
+        ("café", "cafe\u{301}"),
+    ] {
+        let files = vec![
+            File::new(
+                &db,
+                "src/a.pdx".into(),
+                format!("output_name = {second}").into(),
+            ),
+            File::new(
+                &db,
+                "src/z.pdx".into(),
+                format!("output_name = {first}").into(),
+            ),
+            File::new(&db, "src/mod.pdx".into(), "module = z\nmodule = a".into()),
+        ];
+        let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        let error = &errors[0];
+        assert_eq!(error.code, Code::ConflictingOutputName);
+        assert_eq!(error.location.path, Path::new("src/a.pdx"));
+        assert_eq!(error.location.range, 14..14 + second.len());
+        assert_eq!(error.related[0].path, Path::new("src/z.pdx"));
+        assert_eq!(error.related[0].range, 14..14 + first.len());
+        assert!(pdx_analysis::checked_mod(&db, p).is_none());
+    }
+}
+
+#[test]
+fn output_names_are_portable_filename_stems() {
+    let db = Database::default();
+    for name in [
+        "",
+        "..",
+        "../other",
+        r"a\b",
+        "c:foo",
+        "trailing.",
+        "trailing ",
+        "COM1",
+        "lpt².test",
+        "a?b",
+        "a|b",
+        &"a".repeat(252),
+    ] {
+        let p = project(
+            &db,
+            &format!("output_name = \"{name}\"\ntech: technology = {{}}"),
+        );
+        assert!(
+            diagnostics(&db, p)
+                .iter()
+                .any(|d| d.code == Code::InvalidOutputName),
+            "{name}"
+        );
+        assert!(definitions(&db, p).output.is_empty());
+    }
+}
+
+#[test]
+fn event_namespaces_require_a_scalar_assignment() {
+    let db = Database::default();
+    for source in ["namespace > story", "namespace = { foo = bar }"] {
+        let p = project(&db, source);
+        assert_eq!(diagnostics(&db, p)[0].code, Code::InvalidValue);
+        assert!(pdx_analysis::checked_mod(&db, p).is_none());
+    }
+}
+
+#[test]
+fn inline_calls_cannot_supply_output_names() {
+    let db = Database::default();
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), "inline_script = rename".into()),
+        File::new(&db, "common/inline_scripts/rename.txt".into(),
+            "output_name = other\ncountry_event = { id = story.1 is_triggered_only = yes hide_window = yes }".into()),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::NestedOutputName);
+    assert_eq!(errors[0].location.path, Path::new("src/mod.pdx"));
+    assert!(pdx_analysis::checked_mod(&db, p).is_none());
 }

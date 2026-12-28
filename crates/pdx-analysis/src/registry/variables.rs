@@ -436,6 +436,77 @@ pub(super) enum Check<'a> {
 }
 
 impl FileVariables {
+    // Follow the same bindings as the checker, including initializer dependencies
+    // and names inside native math. Never split a preserved inline call.
+    pub(super) fn plan_locals(
+        &self,
+        db: &dyn Database,
+        project: Project,
+        result: &mut super::Definitions,
+    ) {
+        if self.declarations.is_empty() {
+            return;
+        }
+        let locals: Vec<_> = result
+            .items
+            .iter()
+            .filter(|item| {
+                Entry::cast(item.syntax())
+                    .as_ref()
+                    .and_then(declaration)
+                    .is_some()
+            })
+            .collect();
+        if locals.is_empty() {
+            return;
+        }
+        for items in result.output.values_mut() {
+            // Substitution can consume a variable before expansion. Quoted
+            // script is parsed later with its caller's bindings.
+            if self.map.is_some()
+                || items.iter().any(|item| {
+                    item.syntax()
+                        .descendants_with_tokens()
+                        .filter_map(|e| e.into_token())
+                        .any(|token| token.kind() == Kind::Quoted && token.text().contains('@'))
+                })
+            {
+                items.extend(locals.iter().map(|item| Arc::clone(item)));
+                items.sort_by_key(|item| item.offset);
+                continue;
+            }
+            // A fresh resolver per destination visits exactly its local
+            // dependencies, including computed names such as tier@level.
+            let mut resolver = Resolver::new(&self.declarations, &globals(db, project).values);
+            for item in items.iter() {
+                let start = self.uses.partition_point(|expr| expr.start < item.offset);
+                let end = item.offset + usize::from(item.syntax.text_len());
+                for expr in self.uses[start..]
+                    .iter()
+                    .take_while(|expr| expr.start < end)
+                {
+                    expr.evaluate(|name, _| {
+                        resolver
+                            .lookup(name, expr.start)
+                            .unwrap_or(Resolved::Deferred)
+                    });
+                }
+            }
+            let needed: BTreeSet<_> = resolver
+                .cache
+                .keys()
+                .map(|&(key, index)| self.declarations[key][index].name_start)
+                .collect();
+            items.extend(
+                locals
+                    .iter()
+                    .filter(|item| needed.contains(&(item.offset + 1)))
+                    .map(|item| Arc::clone(item)),
+            );
+            items.sort_by_key(|item| item.offset);
+        }
+    }
+
     fn origin(&self, path: &Path, range: Range<usize>) -> Origin {
         if let Some(map) = &self.map {
             return map.origin(range);

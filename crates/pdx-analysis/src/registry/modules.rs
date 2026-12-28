@@ -5,7 +5,7 @@ use crate::{
 use pdxscript::script::syntax::{Entry, Value};
 use salsa::Database;
 use std::{
-    collections::{BTreeMap, BTreeSet, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -14,6 +14,7 @@ use std::{
 pub(super) struct Modules {
     // Each child splits its parent's source into two runs in traversal order.
     runs: BTreeMap<PathBuf, BTreeMap<usize, usize>>,
+    names: BTreeMap<PathBuf, String>,
     pub(super) diagnostics: Vec<Diagnostic>,
 }
 
@@ -35,32 +36,38 @@ impl Modules {
         project: Project,
         definitions: &mut Definitions,
     ) {
-        if self.runs.len() < 2 {
-            return;
-        }
-        let lists = std::iter::once(&mut definitions.items)
-            .chain(
-                definitions
-                    .index
-                    .values_mut()
-                    .flat_map(|ids| ids.values_mut()),
-            )
-            .chain(definitions.output.values_mut());
-        for items in lists {
-            items.sort_by_key(|item| self.order(site(item)));
+        if self.runs.len() > 1 {
+            let lists = std::iter::once(&mut definitions.items)
+                .chain(
+                    definitions
+                        .index
+                        .values_mut()
+                        .flat_map(|ids| ids.values_mut()),
+                )
+                .chain(definitions.output.values_mut());
+            for items in lists {
+                items.sort_by_key(|item| self.order(site(item)));
+            }
         }
 
+        if definitions.output.is_empty() {
+            return;
+        }
         // The output contains the original call, but its expanded assignments
         // determine which bindings it changes. One call can assign several names.
+        let mut namespaces = HashSet::new();
         let mut assignments = HashMap::new();
         for item in &definitions.items {
             let location = site(item);
             if !self.includes(&location.path) {
                 continue;
             }
-            if let Some(entry) = Entry::cast(item.syntax())
-                && variables::declaration(&entry).is_some()
-            {
+            let Some(entry) = Entry::cast(item.syntax()) else {
+                continue;
+            };
+            if directive(&entry, "namespace") {
+                namespaces.insert(location);
+            } else if variables::declaration(&entry).is_some() {
                 let key = plain::text(entry.key().unwrap().syntax());
                 assignments
                     .entry(location)
@@ -68,11 +75,17 @@ impl Modules {
                     .push((key[1..].to_owned(), item.clone()));
             }
         }
-        if assignments.is_empty() {
-            return;
-        }
         for items in definitions.output.values_mut() {
-            restore_bindings(db, project, items, &assignments);
+            if !namespaces.is_empty() {
+                items.sort_by_key(|item| !namespaces.contains(site(item)));
+            }
+            if assignments.is_empty() {
+                continue;
+            }
+            place_initial_bindings(items, &assignments);
+            if self.runs.len() > 1 {
+                restore_bindings(db, project, items, &assignments);
+            }
         }
     }
 }
@@ -85,6 +98,43 @@ fn site(item: &Item) -> &Location {
 }
 
 type Bindings = Vec<(String, Arc<Item>)>;
+
+// A first assignment is visible above its declaration. Stop at a write that
+// must stay in place, since later initializers can depend on its value.
+fn place_initial_bindings(items: &mut Vec<Arc<Item>>, assignments: &HashMap<&Location, Bindings>) {
+    let mut seen = BTreeSet::new();
+    let mut fixed = BTreeSet::new();
+    let mut initial = HashMap::new();
+    items.retain(|item| {
+        let location = &item.origin.source;
+        let Some(writes) = assignments.get(location) else {
+            return true;
+        };
+        let path = &location.path;
+        if fixed.contains(path) {
+            return true;
+        }
+        if !item.origin.expansion.is_empty()
+            || !Entry::cast(item.syntax())
+                .is_some_and(|entry| variables::declaration(&entry).is_some())
+            || !seen.insert((path.clone(), &writes[0].0))
+        {
+            fixed.insert(path.clone());
+            return true;
+        }
+        initial
+            .entry(path.clone())
+            .or_insert_with(Vec::new)
+            .push(item.clone());
+        false
+    });
+    for item in std::mem::take(items) {
+        if let Some(declarations) = initial.remove(&item.origin.source.path) {
+            items.extend(declarations);
+        }
+        items.push(item);
+    }
+}
 
 // Restore the destination source's environment before its next item. Replaying
 // just an expanded assignment avoids emitting other effects of its call twice.
@@ -179,11 +229,8 @@ fn restore_global(
     assignment(name, &format!("@{backup}"))
 }
 
-pub(super) fn is_declaration(entry: &Entry) -> bool {
-    entry.marker().is_none()
-        && entry
-            .key()
-            .is_some_and(|key| key.syntax().text() == "module")
+pub(super) fn directive(entry: &Entry, key: &str) -> bool {
+    entry.marker().is_none() && entry.key().is_some_and(|k| k.syntax().text() == key)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -192,27 +239,36 @@ struct Declaration {
     location: Location,
 }
 
-// Only explicit declarations in the original file can bring in another file.
-// Body edits that leave these declarations intact need not change the tree.
+#[derive(Default, Debug, PartialEq, Eq)]
+struct Declarations {
+    children: Vec<Declaration>,
+    outputs: Vec<Declaration>,
+}
+
+// Only directives in the original file affect the module tree.
 #[salsa::tracked(returns(ref))]
-fn declarations(db: &dyn Database, file: File) -> Vec<Declaration> {
-    let mut declarations = Vec::new();
-    for entry in parse(db, file).root().entries().filter(is_declaration) {
+fn declarations(db: &dyn Database, file: File) -> Declarations {
+    let mut declarations = Declarations::default();
+    for entry in parse(db, file).root().entries() {
+        let list = if directive(&entry, "module") {
+            &mut declarations.children
+        } else if directive(&entry, "output_name") {
+            &mut declarations.outputs
+        } else {
+            continue;
+        };
         let Some(value) = entry.value() else {
             // The parser reports a missing value.
             continue;
         };
         let name = match &value {
-            Value::Scalar(s) => plain::text(s.syntax()),
-            _ => String::new(),
+            Value::Scalar(s) if entry.operator().is_some_and(|op| op.syntax().text() == "=") => {
+                Some(plain::text(s.syntax()))
+            }
+            _ => None,
         };
-        let valid = entry.operator().is_some_and(|op| op.syntax().text() == "=")
-            && !name.is_empty()
-            && !name.contains(['/', '\\', ':'])
-            && name != "."
-            && name != "..";
-        declarations.push(Declaration {
-            name: valid.then_some(name),
+        list.push(Declaration {
+            name,
             location: Location {
                 path: file.path(db).clone(),
                 range: value.syntax().text_range().into(),
@@ -220,6 +276,39 @@ fn declarations(db: &dyn Database, file: File) -> Vec<Declaration> {
         });
     }
     declarations
+}
+
+// Check the component before joining it to any registry directory. Windows
+// reserves device names even with a suffix, e.g. COM1.backup.txt.
+fn portable_stem(name: &str) -> bool {
+    if name.is_empty()
+        || name.len() + ".txt".len() > 255
+        || name.ends_with(['.', ' '])
+        || name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
+        || name.chars().any(|c| c < ' ')
+    {
+        return false;
+    }
+    let device = name
+        .split('.')
+        .next()
+        .unwrap()
+        .trim_end()
+        .to_ascii_uppercase();
+    !matches!(
+        device.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) && !matches!(
+        device
+            .strip_prefix("COM")
+            .or_else(|| device.strip_prefix("LPT")),
+        Some("1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³")
+    )
+}
+
+#[salsa::tracked(returns(ref))]
+pub(super) fn output_name(db: &dyn Database, project: Project, file: File) -> Option<String> {
+    tree(db, project).names.get(file.path(db)).cloned()
 }
 
 #[salsa::tracked(returns(ref))]
@@ -244,8 +333,9 @@ pub(super) fn tree(db: &dyn Database, project: Project) -> Modules {
                 .into_iter()
                 .collect(),
             order: 0,
+            owners: BTreeMap::new(),
         };
-        walk.visit(file, entry.parent().unwrap());
+        walk.visit(file, entry.parent().unwrap(), None, None);
     }
     for path in sources.keys() {
         if !tree.includes(path) {
@@ -271,13 +361,90 @@ struct Walk<'a> {
     tree: &'a mut Modules,
     ancestors: Vec<&'a str>,
     order: usize,
+    owners: BTreeMap<String, Location>,
 }
 
 impl Walk<'_> {
-    fn visit(&mut self, file: File, directory: &Path) {
+    fn resolve_name(
+        &mut self,
+        file: File,
+        declaration: Option<&Location>,
+        inherited: Option<&str>,
+    ) -> Option<String> {
+        let outputs = &declarations(self.db, file).outputs;
+        let report = |code, location: &Location, related| Diagnostic {
+            code,
+            severity: Severity::Error,
+            location: location.clone(),
+            arguments: vec![],
+            scope_source: None,
+            related,
+        };
+        for duplicate in outputs.iter().skip(1) {
+            self.tree.diagnostics.push(report(
+                Code::DuplicateOutputName,
+                &duplicate.location,
+                vec![outputs[0].location.clone()],
+            ));
+        }
+        if self.ancestors.len() > 2 {
+            if let Some(first) = outputs.first() {
+                self.tree
+                    .diagnostics
+                    .push(report(Code::NestedOutputName, &first.location, vec![]));
+            }
+            return inherited.map(str::to_owned);
+        }
+
+        let path = file.path(self.db);
+        let (name, site) = match outputs.first() {
+            Some(output) => (
+                output.name.as_deref().unwrap_or_default(),
+                output.location.clone(),
+            ),
+            None => (
+                path.file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or_default(),
+                declaration.cloned().unwrap_or_else(|| Location {
+                    path: path.clone(),
+                    range: 0..0,
+                }),
+            ),
+        };
+        if !portable_stem(name) {
+            self.tree
+                .diagnostics
+                .push(report(Code::InvalidOutputName, &site, vec![]));
+            return None;
+        }
+        // Compare names as on a case-insensitive, normalization-insensitive volume.
+        let key = icu_normalizer::ComposingNormalizer::new_nfc()
+            .normalize(&name.to_lowercase())
+            .into_owned();
+        if let Some(first) = self.owners.get(&key) {
+            self.tree.diagnostics.push(report(
+                Code::ConflictingOutputName,
+                &site,
+                vec![first.clone()],
+            ));
+        } else {
+            self.owners.insert(key, site);
+        }
+        Some(name.to_owned())
+    }
+
+    fn visit(
+        &mut self,
+        file: File,
+        directory: &Path,
+        declaration: Option<&Location>,
+        inherited: Option<&str>,
+    ) {
+        let output = self.resolve_name(file, declaration, inherited);
         let mut runs = BTreeMap::from([(0, self.order)]);
         let mut declared = BTreeMap::new();
-        for Declaration { name, location } in declarations(self.db, file) {
+        for Declaration { name, location } in &declarations(self.db, file).children {
             let error = |code, arguments, related| Diagnostic {
                 code,
                 severity: Severity::Error,
@@ -286,7 +453,12 @@ impl Walk<'_> {
                 scope_source: None,
                 related,
             };
-            let Some(name) = name else {
+            let Some(name) = name.as_ref().filter(|name| {
+                !name.is_empty()
+                    && !name.contains(['/', '\\', ':'])
+                    && *name != "."
+                    && *name != ".."
+            }) else {
                 self.tree.diagnostics.push(error(
                     Code::InvalidValue,
                     vec![Argument::ExpectedForm("a module name".into())],
@@ -325,10 +497,18 @@ impl Walk<'_> {
 
             self.ancestors.push(name);
             self.order += 1;
-            self.visit(file, &directory.join(name));
+            self.visit(
+                file,
+                &directory.join(name),
+                Some(location),
+                output.as_deref(),
+            );
             self.ancestors.pop();
             self.order += 1;
             runs.insert(location.range.end, self.order);
+        }
+        if let Some(name) = output {
+            self.tree.names.insert(file.path(self.db).clone(), name);
         }
         self.tree.runs.insert(file.path(self.db).clone(), runs);
     }

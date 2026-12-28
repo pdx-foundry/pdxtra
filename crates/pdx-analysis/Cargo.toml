@@ -9,6 +9,7 @@ publish = false
 vanilla-cache = ["pdx-localization/vanilla-cache"]
 
 [dependencies]
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 indexmap = "2"
 pdx-localization = { path = "../pdx-localization" }
 pdxscript.workspace = true

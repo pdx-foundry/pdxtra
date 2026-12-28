@@ -760,6 +760,7 @@ dependencies = [
 name = "pdx-analysis"
 version = "0.1.0"
 dependencies = [
+ "icu_normalizer",
  "indexmap",
  "pdx-localization",
  "pdx-rules",

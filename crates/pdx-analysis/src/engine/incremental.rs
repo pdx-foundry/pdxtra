@@ -211,3 +211,38 @@ fn declaring_creating_and_removing_a_module_matches_fresh_analysis() {
         assert_eq!(checked_mod(&db, incremental).is_some(), present);
     }
 }
+
+#[test]
+fn renaming_a_module_updates_unchanged_children_like_a_fresh_build() {
+    fn tree(db: &Database, text: &str) -> (Project, File) {
+        let module = File::new(db, "src/story.pdx".into(), text.into());
+        let files = vec![
+            File::new(db, ENTRY.into(), "module = story".into()),
+            module,
+            File::new(db, "src/story/tech.pdx".into(), RESONANCE.into()),
+        ];
+        (
+            Project::new(db, ENTRY.into(), files, pdx_rules::bundled()),
+            module,
+        )
+    }
+
+    let mut db = Database::default();
+    let (incremental, module) = tree(&db, "");
+    for text in [
+        "module = tech",
+        "module = tech\noutput_name = one",
+        "module = tech\noutput_name = two",
+        "module = tech\noutput_name = mod",
+        "module = tech",
+    ] {
+        module.set_text(&mut db).to(text.into());
+        let fresh = Database::default();
+        let (baseline, _) = tree(&fresh, text);
+        assert_eq!(diagnostics(&db, incremental), diagnostics(&fresh, baseline));
+        assert_eq!(
+            definitions(&db, incremental).output,
+            definitions(&fresh, baseline).output
+        );
+    }
+}
