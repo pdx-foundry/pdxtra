@@ -5,9 +5,10 @@ mod order;
 
 use super::super::{plain, scripts};
 use crate::{
-    Item, NamePart, NamePattern, Origin,
+    File, Item, NamePart, NamePattern, Origin,
     scope::{ArgumentScope, Context, ScopeBinding, ScopeSlot, ScriptInput, Slot, SlotOrigin},
 };
+use indexmap::IndexSet;
 use pdxscript::script::syntax::{Entry, SyntaxNode};
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
@@ -17,7 +18,7 @@ use std::{
 };
 
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(in crate::registry::fields) enum Key {
     Event(String),
     Action(String),
@@ -68,6 +69,30 @@ pub struct TargetFlowFacts {
     pub(super) complete: bool,
 }
 
+// Byte ranges move when a preceding name is edited. The solver only needs
+// to distinguish sites, including separate expansions of the same source.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Site {
+    pub file: File,
+    pub index: usize,
+}
+
+#[derive(Clone, Debug, Default, Eq)]
+pub(in crate::registry::fields) struct Origins(pub(super) IndexSet<Origin>);
+
+impl PartialEq for Origins {
+    fn eq(&self, other: &Self) -> bool {
+        // The index, not just membership, connects a site to its origin.
+        self.0.as_slice() == other.0.as_slice()
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(in crate::registry::fields) struct FileFlow {
+    pub bodies: Vec<Arc<Body>>,
+    pub origins: Arc<Origins>,
+}
+
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Body {
@@ -80,9 +105,9 @@ pub(in crate::registry::fields) struct Body {
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Step {
-    // Body::export clears this local source location before it becomes a fact.
+    // Body::export clears this local site before it becomes a fact.
     #[cfg_attr(feature = "vanilla-cache", serde(skip))]
-    pub site: Option<Origin>,
+    pub site: Option<Site>,
     pub op: Op,
 }
 
@@ -255,23 +280,29 @@ fn context(scope: &Context) -> ArgumentScope {
     changes
 }
 
-#[derive(Default)]
 pub(in crate::registry::fields) struct Collector {
+    file: File,
     pub(in crate::registry::fields) marks: Vec<Mark>,
     pub(in crate::registry::fields) engine_hook: bool,
 }
 
 pub(in crate::registry::fields) struct Mark {
     at: usize,
-    step: Step,
+    site: Option<Origin>,
+    op: Op,
 }
 
 impl Collector {
+    pub(in crate::registry::fields) fn new(file: File) -> Self {
+        Self {
+            file,
+            marks: Vec::new(),
+            engine_hook: false,
+        }
+    }
+
     fn record(&mut self, at: usize, site: Option<Origin>, op: Op) {
-        self.marks.push(Mark {
-            at,
-            step: Step { site, op },
-        });
+        self.marks.push(Mark { at, site, op });
     }
 
     pub(in crate::registry::fields) fn fire(&mut self, node: &SyntaxNode, fire: Fire) {
@@ -368,13 +399,22 @@ impl Collector {
         );
     }
 
-    pub(in crate::registry::fields) fn finish(self, key: Key, item: &Item) -> Option<Body> {
+    pub(in crate::registry::fields) fn finish(
+        &mut self,
+        key: Key,
+        item: &Item,
+        origins: &mut Arc<Origins>,
+    ) -> Option<Body> {
         if self.marks.is_empty() && matches!(key, Key::Callback) {
             return None;
         }
         let mut points: BTreeMap<usize, Vec<Step>> = BTreeMap::new();
-        for mark in self.marks {
-            points.entry(mark.at).or_default().push(mark.step);
+        for Mark { at, site, op } in self.marks.drain(..) {
+            let site = site.map(|origin| Site {
+                file: self.file,
+                index: Arc::make_mut(origins).0.insert_full(origin).0,
+            });
+            points.entry(at).or_default().push(Step { site, op });
         }
         // An id in a fire is also a typed field. Only other references are
         // additional entrances with unknown input.
@@ -390,12 +430,14 @@ impl Collector {
         let presence = matches!(key, Key::Trigger(_))
             .then(|| order::presence(item.syntax()))
             .flatten();
-        Some(Body {
+        let mut body = Body {
             presence,
             key,
             engine_hook: self.engine_hook,
             steps,
-        })
+        };
+        body.number_selectors();
+        Some(body)
     }
 }
 
@@ -424,18 +466,19 @@ impl Body {
     }
 
     pub(in crate::registry::fields) fn attach_quotes(
-        bodies: &mut [Arc<Self>],
+        flow: &mut FileFlow,
         quotes: &mut Vec<(Origin, String, Self)>,
     ) {
         // The quote walker visits outer calls before the calls in their
         // arguments. Attach from the leaves back towards the caller.
         let mut by_site = std::collections::HashMap::new();
+        let origin = |site: Site| &flow.origins.0[site.index];
         let attach =
             |body: &mut Self,
              map: &mut std::collections::HashMap<Origin, BTreeMap<String, Arc<Self>>>| {
                 for step in &mut body.steps {
                     if let Op::Call(call) = &mut step.op
-                        && let Some(quoted) = step.site.as_ref().and_then(|s| map.remove(s))
+                        && let Some(quoted) = step.site.and_then(|s| map.remove(origin(s)))
                     {
                         call.quoted = quoted;
                     }
@@ -449,11 +492,10 @@ impl Body {
                 .insert(param, Arc::new(body));
         }
         if !by_site.is_empty() {
-            for body in bodies {
+            for body in &mut flow.bodies {
                 if body.steps.iter().any(|s| {
                     s.site
-                        .as_ref()
-                        .is_some_and(|site| by_site.contains_key(site))
+                        .is_some_and(|site| by_site.contains_key(origin(site)))
                 }) {
                     attach(Arc::make_mut(body), &mut by_site);
                 }
@@ -461,8 +503,8 @@ impl Body {
         }
     }
 
-    // Byte offsets distinguish selectors while collecting a body. Export
-    // local indices so whitespace and comments cannot affect library facts.
+    // Byte offsets distinguish selectors during collection. Local indices
+    // preserve the bindings when text shifts, both here and in library facts.
     fn number_selectors(&mut self) {
         let mut indices = BTreeMap::new();
         let mut number = |at: &mut usize| {
@@ -509,7 +551,6 @@ impl Body {
 
     pub(super) fn export(&self, parameters: &BTreeMap<Key, BTreeSet<String>>) -> Self {
         let mut body = self.clone();
-        body.number_selectors();
         for step in &mut body.steps {
             step.site = None;
             if let Some(fire) = step.op.fire_mut() {

@@ -422,13 +422,7 @@ impl Call {
         let parameters = &target.signature.parameters;
         let Some(parameter) = parameters.get(&arg.name) else {
             let mut unknown = self.argument_error(&arg.key, Code::UnknownArgument, &arg.name);
-            if let Some((_, near)) = parameters
-                .keys()
-                .filter(|name| name.len().abs_diff(arg.name.len()) <= 2)
-                .map(|name| (strsim::levenshtein(&arg.name, name), name))
-                .filter(|(distance, _)| *distance <= 2)
-                .min()
-            {
+            if let Some(near) = crate::suggestions::nearest(&arg.name, parameters.keys()) {
                 unknown.arguments.push(Argument::SuggestedId(near.clone()));
             }
             out.push(unknown);

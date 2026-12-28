@@ -9,40 +9,45 @@ use super::{
 };
 use crate::scope::ScopeType;
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
-    sync::Arc,
+    collections::{BTreeSet, HashMap, VecDeque},
+    rc::Rc,
 };
+
+// A branch in a large selection list usually changes one name. Copy a
+// small group of slots on write and skip unchanged groups at a join.
+const PAGE: usize = 16;
+type Page = [Option<Refill>; PAGE];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Window {
     pub immediate: bool,
     // A selection list can have hundreds of alternatives. Share the name
     // index so splitting a path does not clone every string and type set.
-    slots: Arc<BTreeMap<String, usize>>,
+    slots: Rc<HashMap<String, usize>>,
     // None means the reset was not established on every incoming path.
-    values: Arc<Vec<Option<Refill>>>,
+    pages: Rc<Vec<Rc<Page>>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Refill {
-    scope: Option<Arc<ScopeType>>,
+    scope: Option<Rc<ScopeType>>,
     present: bool,
     vanilla: bool,
 }
 
 impl Refill {
-    fn add(&mut self, scope: &ScopeType, vanilla: bool) -> bool {
+    fn add(&mut self, scope: &Rc<ScopeType>, vanilla: bool) -> bool {
         let Some(prior) = &mut self.scope else {
-            self.scope = Some(Arc::new(scope.clone()));
+            self.scope = Some(scope.clone());
             self.vanilla = vanilla;
             return true;
         };
         let changed = self.vanilla && !vanilla;
         self.vanilla &= vanilla;
-        if prior.as_ref() == scope {
+        if prior == scope {
             return changed;
         }
-        include(Arc::make_mut(prior), scope) || changed
+        include(Rc::make_mut(prior), scope) || changed
     }
 
     fn merge(slot: &mut Option<Self>, other: Option<&Self>) -> bool {
@@ -57,7 +62,7 @@ impl Refill {
             && prior
                 .scope
                 .as_ref()
-                .is_none_or(|p| !Arc::ptr_eq(p, scope) || prior.vanilla != other.vanilla)
+                .is_none_or(|p| !Rc::ptr_eq(p, scope) || prior.vanilla != other.vanilla)
         {
             return prior.add(scope, other.vanilla) || changed;
         }
@@ -66,32 +71,46 @@ impl Refill {
 }
 
 impl Window {
+    fn slot(&self, index: usize) -> &Option<Refill> {
+        &self.pages[index / PAGE][index % PAGE]
+    }
+
+    fn slot_mut(&mut self, index: usize) -> &mut Option<Refill> {
+        let pages = Rc::make_mut(&mut self.pages);
+        &mut Rc::make_mut(&mut pages[index / PAGE])[index % PAGE]
+    }
+
     pub fn clear(&mut self, name: &str) {
         if !self.immediate {
             self.forget_writes(name);
             return;
         }
-        let next = self.values.len();
+        let next = self.slots.len();
         let index = *self.slots.get(name).unwrap_or(&next);
-        let values = Arc::make_mut(&mut self.values);
         if index == next {
-            Arc::make_mut(&mut self.slots).insert(name.into(), index);
-            values.push(Some(Refill::default()));
-        } else {
-            values[index] = Some(Refill::default());
+            Rc::make_mut(&mut self.slots).insert(name.into(), index);
+            if index.is_multiple_of(PAGE) {
+                Rc::make_mut(&mut self.pages).push(Rc::default());
+            }
         }
+        *self.slot_mut(index) = Some(Refill::default());
     }
 
     pub fn forget_writes(&mut self, name: &str) {
+        // Branches share all slots. A reset with no subsequent write is
+        // already empty, so keep the shared vector in that case.
         if let Some(&i) = self.slots.get(name)
-            && self.values[i].is_some()
+            && self
+                .slot(i)
+                .as_ref()
+                .is_some_and(|slot| slot.scope.is_some())
         {
-            Arc::make_mut(&mut self.values)[i] = Some(Refill::default());
+            *self.slot_mut(i) = Some(Refill::default());
         }
     }
 
     fn get(&self, name: &str) -> Option<&Refill> {
-        self.values[*self.slots.get(name)?].as_ref()
+        self.slot(*self.slots.get(name)?).as_ref()
     }
 
     pub fn present(&self, name: &str) -> bool {
@@ -104,14 +123,16 @@ impl Window {
                 self.clear(&name);
             }
         }
-        for slot in Arc::make_mut(&mut self.values).iter_mut().flatten() {
-            *slot = Refill::default();
+        for page in Rc::make_mut(&mut self.pages) {
+            for slot in Rc::make_mut(page).iter_mut().flatten() {
+                *slot = Refill::default();
+            }
         }
     }
 
-    pub fn write(&mut self, name: &str, scope: &ScopeType, vanilla: bool) {
+    pub fn write(&mut self, name: &str, scope: &Rc<ScopeType>, vanilla: bool) {
         if let Some(&i) = self.slots.get(name)
-            && let Some(slot) = &mut Arc::make_mut(&mut self.values)[i]
+            && let Some(slot) = self.slot_mut(i)
         {
             slot.present = true;
             slot.add(scope, vanilla);
@@ -129,28 +150,34 @@ impl Window {
 
     pub fn invalidate(&mut self) {
         self.slots = Default::default();
-        self.values = Default::default();
+        self.pages = Default::default();
     }
 
     pub fn invalidate_name(&mut self, name: &str) {
         if let Some(&i) = self.slots.get(name) {
-            Arc::make_mut(&mut self.values)[i] = None;
+            *self.slot_mut(i) = None;
         }
     }
 
     pub fn merge(&mut self, other: &Self) -> bool {
-        if !self.active() || Arc::ptr_eq(&self.values, &other.values) {
+        if !self.active() || Rc::ptr_eq(&self.pages, &other.pages) {
             return false;
         }
         let mut changed = false;
-        let values = Arc::make_mut(&mut self.values);
-        if Arc::ptr_eq(&self.slots, &other.slots) {
-            for (slot, incoming) in values.iter_mut().zip(other.values.iter()) {
-                changed |= Refill::merge(slot, incoming.as_ref());
+        let pages = Rc::make_mut(&mut self.pages);
+        if Rc::ptr_eq(&self.slots, &other.slots) {
+            for (page, next) in pages.iter_mut().zip(other.pages.iter()) {
+                if Rc::ptr_eq(page, next) {
+                    continue;
+                }
+                for (slot, incoming) in Rc::make_mut(page).iter_mut().zip(next.iter()) {
+                    changed |= Refill::merge(slot, incoming.as_ref());
+                }
             }
         } else {
             for (name, &index) in self.slots.iter() {
-                changed |= Refill::merge(&mut values[index], other.get(name));
+                let slot = &mut Rc::make_mut(&mut pages[index / PAGE])[index % PAGE];
+                changed |= Refill::merge(slot, other.get(name));
             }
         }
         changed
@@ -262,5 +289,49 @@ impl Writes {
             }
         }
         writes
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_branch_copies_only_changed_slots_and_joins_by_name() {
+        let names: Vec<_> = (0..=2 * PAGE).map(|i| format!("target_{i}")).collect();
+        let mut base = Window {
+            immediate: true,
+            ..Default::default()
+        };
+        base.clear_all(names.iter().cloned());
+        let mut branch = base.clone();
+        let name = &names[PAGE];
+        branch.forget_writes(name);
+        assert!(Rc::ptr_eq(&branch.pages, &base.pages));
+
+        let country = Rc::new(ScopeType::single("country"));
+        branch.write(name, &country, true);
+        assert!(Rc::ptr_eq(&branch.pages[0], &base.pages[0]));
+        assert!(Rc::ptr_eq(&branch.pages[2], &base.pages[2]));
+        assert!(base.read(name).is_none());
+        assert_eq!(branch.read(name), Some((country.as_ref(), true)));
+
+        // Only one path refilled the slot. Its type is still possible.
+        assert!(base.merge(&branch));
+        assert!(!base.present(name));
+        assert_eq!(base.read(name), Some((country.as_ref(), true)));
+
+        let mut reordered = Window {
+            immediate: true,
+            ..Default::default()
+        };
+        reordered.clear_all(names.iter().rev().cloned());
+        reordered.write(&names[PAGE - 1], &country, false);
+        reordered.invalidate_name(name);
+        assert!(base.merge(&reordered));
+        assert!(base.read(name).is_none());
+        assert_eq!(base.read(&names[PAGE - 1]), Some((country.as_ref(), false)));
+        assert!(base.read(&names[PAGE + 1]).is_none());
+        assert_eq!(branch.read(name), Some((country.as_ref(), true)));
     }
 }

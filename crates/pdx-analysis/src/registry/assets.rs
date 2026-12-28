@@ -1,5 +1,5 @@
 use super::{Item, file_definitions, plain};
-use crate::Project;
+use crate::{File, Project};
 use pdx_rules::RegistryKind;
 use pdxscript::script::syntax::{Block, Entry, Value};
 use salsa::Database;
@@ -100,12 +100,41 @@ pub enum AssetReference {
     AudioFile(String),
 }
 
+pub(super) const LINKED_KINDS: [&str; 5] = [
+    "sprite",
+    "sound_effect",
+    "sound",
+    "model_entity",
+    "model_mesh",
+];
+
+// A body edit in a script file need not rebuild the asset graph. Use the
+// actual declarations so augmented files and inline definitions count too.
+#[salsa::tracked(returns(ref))]
+pub(super) fn asset_files(db: &dyn Database, project: Project) -> Vec<File> {
+    let rules = project.rules(db);
+    project
+        .files(db)
+        .iter()
+        .copied()
+        .filter(|&file| {
+            file_definitions(db, project, file)
+                .definitions
+                .index
+                .keys()
+                .any(|kind| {
+                    LINKED_KINDS.contains(&kind.as_str()) || is_asset_kind(&rules.kinds[kind])
+                })
+        })
+        .collect()
+}
+
 /// Extract this project's assets with the same path, key and ID rules as other definitions.
 #[salsa::tracked(returns(ref))]
 pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
     let mut assets = Assets::new();
     let rules = project.rules(db);
-    for &file in project.files(db) {
+    for &file in asset_files(db, project) {
         for (kind, ids) in &file_definitions(db, project, file).definitions.index {
             if !is_asset_kind(&rules.kinds[kind]) {
                 continue;

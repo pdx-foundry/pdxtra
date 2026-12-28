@@ -10,6 +10,7 @@ pub use signature::{
     ScriptSignatures, ScriptVerificationCoverage,
 };
 mod localization;
+mod suggestions;
 pub use localization::{Localization, localization};
 mod engine;
 pub use engine::*;

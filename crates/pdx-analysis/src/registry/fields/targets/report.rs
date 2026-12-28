@@ -1,26 +1,42 @@
 //! A read has one result per expanded site and name. Keep only those
 //! results across queries, leaving the transient execution state in solve.
-use super::state::{Globals, Read, State};
-use crate::{Diagnostic, ExpansionFrame, Origin, scope::ScopeType};
+use super::{
+    flow::{Origins, Site},
+    overwrite::Warnings,
+    state::{Globals, Read, State},
+};
+use crate::{Diagnostic, File, Origin, scope::ScopeType};
+use indexmap::IndexMap;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
-    path::{Path, PathBuf},
     sync::Arc,
 };
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(in crate::registry::fields) struct Report {
-    globals: Arc<Globals>,
+struct Bindings {
     // A template or a quoted insertion can run after the call has
     // already made a save. Retain the binding at the actual body use.
-    uses: HashMap<Origin, BTreeMap<String, Read>>,
-    arguments: HashMap<Origin, BTreeMap<String, BTreeMap<String, Read>>>,
-    unresolved: HashSet<Origin>,
+    uses: HashMap<usize, BTreeMap<String, Read>>,
+    arguments: HashMap<usize, BTreeMap<String, BTreeMap<String, Read>>>,
+    unresolved: HashSet<usize>,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(in crate::registry::fields) struct Report {
+    globals: Arc<Globals>,
+    origins: Arc<Origins>,
+    bindings: Arc<Bindings>,
 }
 
 impl Report {
     fn lookup(&self, site: &Origin, name: &str, suggest: bool) -> Read {
-        if let Some(read) = self.uses.get(site).and_then(|names| names.get(name)) {
+        if let Some(index) = self.origins.0.get_index_of(site)
+            && let Some(read) = self
+                .bindings
+                .uses
+                .get(&index)
+                .and_then(|names| names.get(name))
+        {
             return read.clone();
         }
         State::open().read(&self.globals, name, suggest)
@@ -32,11 +48,20 @@ impl Report {
         parameter: &str,
         name: &str,
     ) -> Option<Read> {
-        self.arguments.get(site)?.get(parameter)?.get(name).cloned()
+        let index = self.origins.0.get_index_of(site)?;
+        self.bindings
+            .arguments
+            .get(&index)?
+            .get(parameter)?
+            .get(name)
+            .cloned()
     }
 
     pub(in crate::registry::fields) fn unresolved(&self, site: &Origin) -> bool {
-        self.unresolved.contains(site)
+        self.origins
+            .0
+            .get_index_of(site)
+            .is_some_and(|i| self.bindings.unresolved.contains(&i))
     }
 
     pub(in crate::registry::fields) fn read(&self, site: &Origin, name: &str) -> Read {
@@ -51,61 +76,60 @@ impl Report {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Solution {
     pub(super) globals: Arc<Globals>,
-    files: BTreeMap<PathBuf, Arc<Report>>,
-    pub(in crate::registry::fields) warnings: Vec<Diagnostic>,
-    pub(in crate::registry::fields) local_globals: BTreeMap<String, ScopeType>,
+    files: HashMap<File, Arc<Bindings>>,
+    pub(super) warnings: Warnings,
+    pub(in crate::registry::fields) local_globals: IndexMap<String, ScopeType>,
 }
 
 impl Solution {
-    pub(super) fn new(globals: Globals) -> Self {
+    pub(super) fn new(mut globals: Globals) -> Self {
+        // Keep resets of all global targets in a consistent order.
+        globals.types.sort_unstable_keys();
         Self {
             globals: Arc::new(globals),
             ..Default::default()
         }
     }
 
-    pub(in crate::registry::fields) fn file(&self, path: &Path) -> Arc<Report> {
-        self.files.get(path).cloned().unwrap_or_else(|| {
-            Arc::new(Report {
-                globals: self.globals.clone(),
-                ..Default::default()
-            })
-        })
+    pub(in crate::registry::fields) fn file(&self, file: File, origins: Arc<Origins>) -> Report {
+        Report {
+            globals: self.globals.clone(),
+            origins,
+            bindings: self.files.get(&file).cloned().unwrap_or_default(),
+        }
     }
 
-    pub(super) fn mark_unresolved(&mut self, site: &Origin) {
-        self.report(site).unresolved.insert(site.clone());
+    pub(in crate::registry::fields) fn warnings<'a>(
+        &self,
+        origins: impl Fn(File) -> &'a Origins,
+    ) -> Vec<Diagnostic> {
+        self.warnings
+            .diagnostics(|site| &origins(site.file).0[site.index])
     }
 
-    fn report(&mut self, site: &Origin) -> &mut Report {
-        let path = match site.expansion.first() {
-            Some(ExpansionFrame::Call(call)) => &call.path,
-            _ => &site.source.path,
-        };
-        let file = self.files.entry(path.clone()).or_insert_with(|| {
-            Arc::new(Report {
-                globals: self.globals.clone(),
-                ..Default::default()
-            })
-        });
-        Arc::make_mut(file)
+    pub(super) fn mark_unresolved(&mut self, site: Site) {
+        self.bindings(site.file).unresolved.insert(site.index);
     }
 
-    pub(super) fn bind(&mut self, site: &Origin, name: &str, read: &Read) {
-        self.report(site)
+    fn bindings(&mut self, file: File) -> &mut Bindings {
+        Arc::make_mut(self.files.entry(file).or_default())
+    }
+
+    pub(super) fn bind(&mut self, site: Site, name: &str, read: &Read) {
+        self.bindings(site.file)
             .uses
-            .entry(site.clone())
+            .entry(site.index)
             .or_default()
             .entry(name.into())
             .and_modify(|prior| prior.merge(read))
             .or_insert_with(|| read.clone());
     }
 
-    pub(super) fn argument(&mut self, source: &(Origin, String), name: &str, read: &Read) {
+    pub(super) fn argument(&mut self, source: &(Site, String), name: &str, read: &Read) {
         let (site, parameter) = source;
-        self.report(site)
+        self.bindings(site.file)
             .arguments
-            .entry(site.clone())
+            .entry(site.index)
             .or_default()
             .entry(parameter.clone())
             .or_default()

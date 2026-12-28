@@ -9,6 +9,7 @@ use salsa::Database;
 use crate::{Code, Diagnostic, Location, Severity};
 
 #[salsa::input]
+#[derive(Debug)]
 pub struct File {
     #[returns(ref)]
     pub path: PathBuf,
@@ -264,9 +265,10 @@ pub fn mutation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedRefere
 
 pub use crate::registry::fields::{
     EventTargetCoverage, ScopeOperand, ScopeSite, TargetFlowFacts, callable_scripts,
-    event_target_coverage, known_event_from_count, missing_localization_counts, scope_sites,
-    script_inference_coverage, script_signatures, script_verification_coverage, value_sets,
-    vanilla_scripted_variable_uses, vanilla_target_uses, vanilla_template_calls,
+    event_target_coverage, known_event_from_count, missing_localization_counts,
+    parallel_diagnostics, scope_sites, script_inference_coverage, script_signatures,
+    script_verification_coverage, value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
+    vanilla_template_calls,
 };
 
 #[salsa::tracked(returns(ref))]
@@ -303,7 +305,7 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
 }
 
 #[salsa::tracked(returns(ref))]
-fn localization_diagnostics(db: &dyn Database, file: File) -> Vec<Diagnostic> {
+pub(crate) fn localization_diagnostics(db: &dyn Database, file: File) -> Vec<Diagnostic> {
     let path = file.path(db);
     pdx_localization::read(path, file.text(db))
         .diagnostics

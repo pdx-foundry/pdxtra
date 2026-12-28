@@ -79,7 +79,23 @@ pub fn localization(db: &dyn Database, project: Project) -> &Localization {
     &report(db, project).keys
 }
 
+// A missing key can have hundreds of thousands of candidates. Build this
+// index only for a diagnostic that asks for a spelling suggestion.
+#[salsa::tracked(returns(ref))]
+fn keys_by_length(db: &dyn Database, project: Project) -> BTreeMap<usize, Vec<String>> {
+    let mut lengths = BTreeMap::<usize, Vec<String>>::new();
+    let libraries = project.libraries(db).map(|f| f.localization.as_ref());
+    for source in std::iter::once(localization(db, project)).chain(libraries) {
+        for key in source.usable.keys() {
+            lengths.entry(key.len()).or_default().push(key.clone());
+        }
+    }
+    lengths
+}
+
 pub(crate) struct Lookup<'a> {
+    db: &'a dyn Database,
+    project: Project,
     local: &'a Localization,
     libraries: Vec<&'a Localization>,
 }
@@ -87,6 +103,8 @@ pub(crate) struct Lookup<'a> {
 impl<'a> Lookup<'a> {
     pub fn new(db: &'a dyn Database, project: Project) -> Self {
         Self {
+            db,
+            project,
             local: localization(db, project),
             libraries: project
                 .libraries(db)
@@ -114,13 +132,12 @@ impl<'a> Lookup<'a> {
     pub fn arguments(&self, key: &str, suggest: bool) -> Vec<Argument> {
         let mut args = vec![Argument::Id(key.into()), Argument::ExpectedKind(KEY.into())];
         if suggest
-            && let Some((_, near)) = std::iter::once(self.local)
-                .chain(self.libraries.iter().copied())
-                .flat_map(|l| l.usable.keys())
-                .filter(|s| s.len().abs_diff(key.len()) <= 2)
-                .map(|s| (strsim::levenshtein(key, s), s))
-                .filter(|(d, _)| *d <= 2)
-                .min()
+            && let Some(near) = crate::suggestions::nearest(
+                key,
+                keys_by_length(self.db, self.project)
+                    .range(key.len().saturating_sub(2)..=key.len() + 2)
+                    .flat_map(|(_, keys)| keys),
+            )
         {
             args.push(Argument::SuggestedId(near.clone()));
         }

@@ -1,27 +1,25 @@
 //! The absence of an entry in a closed input proves a missing save. The
 //! same absence in an open input says nothing about the caller's targets.
-use super::window::Window;
-use crate::{
-    Origin,
-    scope::{ScopeBinding, ScopeType},
-};
+use super::{flow::Site, window::Window};
+use crate::scope::{ScopeBinding, ScopeType};
+use indexmap::IndexMap;
 use std::{
-    collections::{BTreeMap, BTreeSet},
-    sync::Arc,
+    collections::{BTreeMap, BTreeSet, HashSet},
+    rc::Rc,
 };
 
 // A branch can run again on a later iteration. Structural equality is
 // needed for convergence, but only the same execution excludes a pair.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Arm {
-    choice: Arc<(usize, usize)>,
+    choice: Rc<(usize, usize)>,
     pub index: usize,
 }
 
 impl Arm {
     pub fn first(body: usize, step: usize) -> Self {
         Self {
-            choice: Arc::new((body, step)),
+            choice: Rc::new((body, step)),
             index: 0,
         }
     }
@@ -51,13 +49,13 @@ impl Conditions {
         result
     }
 
-    fn for_read(saves: &[Arc<Save>]) -> Option<Self> {
+    fn for_read(saves: &[Rc<Save>]) -> Option<Self> {
         if !saves.iter().any(|s| !s.conditions.0.is_empty()) {
             return None;
         }
         let mut result = Self::default();
         for save in saves {
-            let ScopeType::Types(types) = &save.scope else {
+            let ScopeType::Types(types) = save.scope.as_ref() else {
                 return None;
             };
             for ty in types {
@@ -68,7 +66,7 @@ impl Conditions {
                     .and_modify(|prior| {
                         prior.retain(|old| {
                             choices.iter().any(|arm| {
-                                old.index == arm.index && Arc::ptr_eq(&old.choice, &arm.choice)
+                                old.index == arm.index && Rc::ptr_eq(&old.choice, &arm.choice)
                             })
                         });
                     })
@@ -87,16 +85,16 @@ impl Conditions {
         self.path(before).iter().any(|a| {
             next.path(after)
                 .iter()
-                .any(|b| a.index != b.index && Arc::ptr_eq(&a.choice, &b.choice))
+                .any(|b| a.index != b.index && Rc::ptr_eq(&a.choice, &b.choice))
         })
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Save {
-    pub scope: ScopeType,
-    pub site: Option<Origin>,
-    pub calls: Vec<Arc<Origin>>,
+    pub site: Option<Site>,
+    pub calls: Vec<Site>,
+    pub scope: Rc<ScopeType>,
     pub input: Option<(usize, ScopeBinding)>,
     pub provider: Option<String>,
     pub conditions: Conditions,
@@ -104,7 +102,7 @@ pub(super) struct Save {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Binding {
-    pub saves: Vec<Arc<Save>>,
+    pub saves: Vec<Rc<Save>>,
     unknown: bool,
     definite: bool,
 }
@@ -128,7 +126,7 @@ impl Binding {
         let mut types = BTreeSet::new();
         if !self.unknown {
             for save in &self.saves {
-                let ScopeType::Types(more) = &save.scope else {
+                let ScopeType::Types(more) = save.scope.as_ref() else {
                     return ScopeType::Unknown;
                 };
                 types.extend(more.iter().cloned());
@@ -147,17 +145,17 @@ pub(super) struct State {
     pub window: Window,
     pub preview: bool,
     open: bool,
-    locals: Arc<BTreeMap<String, Binding>>,
+    locals: Rc<BTreeMap<String, Binding>>,
     // Globals are visible project-wide. Retain ordered writes separately
     // only to establish an earlier location for an overwrite.
-    ordered_globals: Arc<BTreeMap<String, Binding>>,
+    ordered_globals: Rc<BTreeMap<String, Binding>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Globals {
-    pub types: BTreeMap<String, ScopeType>,
-    pub untyped: BTreeSet<String>,
-    pub vanilla: BTreeSet<String>,
+    pub types: IndexMap<String, ScopeType>,
+    pub untyped: HashSet<String>,
+    pub vanilla: HashSet<String>,
 }
 
 impl Globals {
@@ -178,6 +176,9 @@ impl Globals {
 pub(super) fn include(known: &mut ScopeType, scope: &ScopeType) -> bool {
     match (known, scope) {
         (ScopeType::Types(types), ScopeType::Types(more)) => {
+            if types == more {
+                return false;
+            }
             let before = types.len();
             types.extend(more.iter().cloned());
             types.len() != before
@@ -217,7 +218,9 @@ impl Read {
                     vanilla: other_vanilla,
                 },
             ) => {
-                types.extend(more.iter().cloned());
+                if types != more {
+                    types.extend(more.iter().cloned());
+                }
                 *closed &= also;
                 *vanilla &= other_vanilla;
             }
@@ -284,7 +287,7 @@ impl State {
         }
         match name {
             Some(name) if self.ordered_globals.contains_key(name) => {
-                Arc::make_mut(&mut self.ordered_globals).remove(name);
+                Rc::make_mut(&mut self.ordered_globals).remove(name);
             }
             Some(_) => {}
             None => self.ordered_globals = Default::default(),
@@ -295,13 +298,13 @@ impl State {
         self.window.forget_writes(name);
         for values in [&mut self.locals, &mut self.ordered_globals] {
             if values.contains_key(name) {
-                Arc::make_mut(values).remove(name);
+                Rc::make_mut(values).remove(name);
             }
         }
     }
 
     pub fn uncertain(&mut self, name: &str) {
-        Arc::make_mut(&mut self.locals)
+        Rc::make_mut(&mut self.locals)
             .entry(name.into())
             .or_default()
             .unknown = true;
@@ -311,19 +314,19 @@ impl State {
         self.open = true;
         self.window.invalidate();
         for values in [&mut self.locals, &mut self.ordered_globals] {
-            for binding in Arc::make_mut(values).values_mut() {
+            for binding in Rc::make_mut(values).values_mut() {
                 binding.unknown = true;
             }
         }
     }
 
-    pub fn replace(&mut self, name: String, global: bool, save: Arc<Save>) -> Option<Binding> {
+    pub fn replace(&mut self, name: String, global: bool, save: Rc<Save>) -> Option<Binding> {
         let store = if global {
             &mut self.ordered_globals
         } else {
             &mut self.locals
         };
-        Arc::make_mut(store).insert(
+        Rc::make_mut(store).insert(
             name,
             Binding {
                 saves: vec![save],
@@ -340,10 +343,10 @@ impl State {
             (&mut self.locals, &other.locals),
             (&mut self.ordered_globals, &other.ordered_globals),
         ] {
-            if Arc::ptr_eq(left, right) || left == right {
+            if Rc::ptr_eq(left, right) || left == right {
                 continue;
             }
-            let entries = Arc::make_mut(left);
+            let entries = Rc::make_mut(left);
             for (name, binding) in entries.iter_mut() {
                 if !right.contains_key(name) {
                     changed |= binding.definite || (other.open && !binding.unknown);
@@ -392,19 +395,16 @@ impl State {
         } else if self.open || globals.untyped.contains(name) {
             return Read::Uncertain;
         } else {
-            let suggestion = suggest
-                .then(|| {
-                    self.locals
-                        .keys()
-                        .chain(globals.types.keys())
-                        .chain(&globals.untyped)
-                        .filter(|id| id.len().abs_diff(name.len()) <= 2)
-                        .map(|id| (strsim::levenshtein(name, id), id))
-                        .filter(|(distance, _)| *distance <= 2)
-                        .min()
-                        .map(|(_, id)| id.clone())
-                })
-                .flatten();
+            let suggestion = if suggest {
+                let candidates = self
+                    .locals
+                    .keys()
+                    .chain(globals.types.keys())
+                    .chain(&globals.untyped);
+                crate::suggestions::nearest(name, candidates).cloned()
+            } else {
+                None
+            };
             return Read::Missing(suggestion);
         };
         if matches!(&scope, ScopeType::Types(set) if !set.is_empty()) {

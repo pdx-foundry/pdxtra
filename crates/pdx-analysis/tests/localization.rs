@@ -59,6 +59,41 @@ fn event_titles_track_usable_keys_across_edits() {
 }
 
 #[test]
+fn suggestions_rank_all_usable_keys_and_follow_library_changes() {
+    let mut db = Database::default();
+    let keys = french(&db, "local", " probe_b: \"B\"");
+    let script = File::new(
+        &db,
+        "events/test.txt".into(),
+        "country_event = { id = probe.1 title = probe_x }".into(),
+    );
+    let p = Project::builder("mod.pdx".into(), vec![keys, script], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    for (entries, expected) in [
+        (" probe_a: \"A\"", "probe_a"),
+        (" probe_ab: \"AB\"", "probe_b"),
+        (" probe_: \"Short\"", "probe_"),
+        (" probe_a: \"unfinished", "probe_b"),
+    ] {
+        let file = french(&db, "library", entries);
+        let library = Project::new(&db, "mod.pdx".into(), vec![file], pdx_rules::bundled());
+        let vanilla = facts(&db, library);
+        p.set_vanilla(&mut db).to(Some(vanilla.into()));
+        let errors = diagnostics(&db, p);
+        assert!(
+            errors.iter().any(|error| error.arguments
+                == [
+                    Id("probe_x".into()),
+                    ExpectedKind("localization_key".into()),
+                    SuggestedId(expected.into()),
+                ]),
+            "{errors:?}"
+        );
+    }
+}
+
+#[test]
 fn subtype_templates_apply_each_option_even_without_a_body_rule() {
     let db = Database::default();
     let rules = Rules::load(&[(

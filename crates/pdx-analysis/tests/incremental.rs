@@ -70,6 +70,194 @@ fn only_the_edited_file_is_parsed_again() {
 }
 
 #[test]
+fn moving_script_evidence_does_not_recheck_unrelated_event_fields() {
+    let (mut db, log) = log_query("inferred_fields(");
+    let script = File::new(
+        &db,
+        "common/scripted_effects/test.txt".into(),
+        "mark = { set_country_flag = seen }".into(),
+    );
+    let event = File::new(
+        &db,
+        "events/test.txt".into(),
+        "country_event = { id = test.1 hide_window = yes is_triggered_only = yes
+            immediate = { save_event_target_as = who event_target:who = { mark = yes } }
+        }"
+        .into(),
+    );
+    let p = Project::builder("mod.pdx".into(), vec![script, event], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    assert!(diagnostics(&db, p).is_empty());
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 1);
+
+    script
+        .set_text(&mut db)
+        .to("mark = {   set_country_flag = seen }".into());
+    assert!(diagnostics(&db, p).is_empty());
+    assert!(log.lock().unwrap().is_empty());
+
+    script
+        .set_text(&mut db)
+        .to("mark = { set_ship_flag = seen }".into());
+    assert_eq!(diagnostics(&db, p)[0].code, Code::ScopeMismatch);
+}
+
+#[test]
+fn only_changes_to_event_calls_recompute_incoming_scopes() {
+    let (mut db, log) = log_query("event_scopes(");
+    let source = "country_event = { id = probe.1 is_triggered_only = yes hide_window = yes
+        immediate = { set_country_flag = seen country_event = { id = probe.2 } }
+    }";
+    let file = File::new(&db, "events/test.txt".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    diagnostics(&db, p);
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 1);
+
+    file.set_text(&mut db)
+        .to(source.replace("seen", "other").into());
+    diagnostics(&db, p);
+    assert!(log.lock().unwrap().is_empty());
+
+    file.set_text(&mut db)
+        .to(source.replace("probe.2", "probe.3").into());
+    diagnostics(&db, p);
+    assert_eq!(*log.lock().unwrap(), initial);
+}
+
+#[test]
+fn moving_target_sites_updates_diagnostics_without_solving_the_graph_again() {
+    let (mut db, log) = log_query("target_solution(");
+    let source = "country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+        immediate = {
+            set_country_flag = seen
+            capital_scope = { save_event_target_as = world }
+            event_target:world = { set_country_flag = wrong }
+            save_event_target_as = world
+        }
+    }";
+    let file = File::new(&db, "events/test.txt".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let check = |db: &LoggedDatabase, text: &str| {
+        let errors = diagnostics(db, p);
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        let mismatch = errors
+            .iter()
+            .find(|d| d.code == Code::ScopeMismatch)
+            .unwrap();
+        assert_eq!(
+            mismatch.location.range.start,
+            text.rfind("set_country_flag").unwrap()
+        );
+        let warning = errors
+            .iter()
+            .find(|d| d.code == Code::EventTargetOverwrite)
+            .unwrap();
+        assert_eq!(warning.location.range.start, text.rfind("world").unwrap());
+        assert_eq!(warning.related[0].range.start, text.find("world").unwrap());
+    };
+    check(&db, source);
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 1);
+
+    let shifted = source.replace("seen", "seen_pdx_missing");
+    file.set_text(&mut db).to(shifted.clone().into());
+    check(&db, &shifted);
+    assert!(log.lock().unwrap().is_empty());
+
+    let changed = shifted.replace("capital_scope", "root");
+    file.set_text(&mut db).to(changed.into());
+    assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
+    assert_eq!(*log.lock().unwrap(), initial);
+}
+
+#[test]
+fn moving_a_sprite_use_preserves_the_lookup_and_moves_the_error() {
+    let (mut db, log) = log_query("asset_diagnostics(");
+    let sprite = File::new(
+        &db,
+        "interface/test.gfx".into(),
+        "spriteTypes = { spriteType = { name = broken texturefile = gfx/missing.dds } }".into(),
+    );
+    let library = Project::new(&db, "mod.pdx".into(), vec![sprite], pdx_rules::bundled());
+    let source = "country_event = { id = test.1 title = title desc = description picture = broken is_triggered_only = yes option = { name = choice } }";
+    let file = File::new(&db, "events/test.txt".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .vanilla(Some(pdx_analysis::facts(&db, library).into()))
+        .new(&db);
+    let check = |db: &LoggedDatabase, text: &str| {
+        let problem = diagnostics(db, p)
+            .iter()
+            .find(|error| error.code == Code::MissingTexture)
+            .unwrap();
+        assert_eq!(problem.location.range.start, text.find("broken").unwrap());
+    };
+    check(&db, source);
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 1);
+
+    let shifted = source.replace("title = title", "title = title_pdx_missing");
+    file.set_text(&mut db).to(shifted.clone().into());
+    check(&db, &shifted);
+    assert!(log.lock().unwrap().is_empty());
+
+    file.set_text(&mut db)
+        .to(shifted.replace("broken", "absent").into());
+    assert!(
+        !diagnostics(&db, p)
+            .iter()
+            .any(|d| d.code == Code::MissingTexture)
+    );
+    assert_eq!(*log.lock().unwrap(), initial);
+}
+
+#[test]
+fn unrelated_reference_edits_reuse_asset_checks() {
+    let (mut db, log) = log_query("asset_diagnostics(");
+    let sprite = File::new(
+        &db,
+        "interface/test.gfx".into(),
+        "spriteTypes = { spriteType = { name = probe texturefile = gfx/a.dds } }".into(),
+    );
+    let source = "country_event = { id = probe.1 hide_window = yes is_triggered_only = yes trigger = { has_technology = tech_a } }";
+    let event = File::new(&db, "events/test.txt".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![sprite, event], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let check = |db: &LoggedDatabase, id: &str, texture: &str| {
+        let errors = diagnostics(db, p);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.code == Code::UnknownReference
+                    && error.arguments.contains(&Argument::Id(id.into())))
+        );
+        assert!(errors.iter().any(|error| error.code == Code::MissingTexture
+            && error.arguments == [Argument::Id(texture.into())]));
+    };
+    check(&db, "tech_a", "gfx/a.dds");
+    let initial = std::mem::take(&mut *log.lock().unwrap());
+    assert_eq!(initial.len(), 1);
+
+    event
+        .set_text(&mut db)
+        .to(source.replace("tech_a", "tech_missing").into());
+    check(&db, "tech_missing", "gfx/a.dds");
+    assert!(log.lock().unwrap().is_empty());
+
+    let edited = sprite.text(&db).replace("gfx/a.dds", "gfx/b.dds");
+    sprite.set_text(&mut db).to(edited.into());
+    check(&db, "tech_missing", "gfx/b.dds");
+    assert_eq!(*log.lock().unwrap(), initial);
+}
+
+#[test]
 fn editing_a_reference_reuses_the_other_files_field_checks() {
     let (mut db, log) = log_query("file_fields(");
     let rules = Rules::load(&[(
@@ -352,5 +540,42 @@ fn editing_a_script_body_refreshes_transitive_callers_and_matches_a_fresh_engine
             assert_eq!(signature.scope(ScopeSlot::This), &scope, "{text}");
             assert_eq!(signature.parameters[param].ty, ty, "{text}");
         }
+    }
+}
+
+#[test]
+fn parallel_checks_preserve_diagnostic_order_and_track_subsequent_edits() {
+    fn project(db: &Database, text: &str) -> Project {
+        let mut files = vec![
+            File::new(db, "common/scripted_effects/test.txt".into(), text.into()),
+            File::new(
+                db,
+                "localisation/test_l_english.yml".into(),
+                "\u{feff}l_english:\n probe: \"Title\"".into(),
+            ),
+        ];
+        for i in 0..100 {
+            files.push(File::new(
+                db, format!("events/{i}.txt").into(),
+                format!("country_event = {{ id = probe.{i} hide_window = yes is_triggered_only = yes immediate = {{ mark = yes }} trigger = {{ has_technology = tech_{i} }} }}").into(),
+            ));
+        }
+        Project::builder("mod.pdx".into(), files, pdx_rules::bundled())
+            .complete(true)
+            .new(db)
+    }
+
+    let mut db = Database::default();
+    let original = "mark = { set_country_flag = seen }";
+    let p = project(&db, original);
+    let file = p.files(&db)[0];
+    for text in [original, "mark = { set_ship_flag = seen }", original] {
+        if file.text(&db).as_ref() != text {
+            file.set_text(&mut db).to(text.into());
+        }
+        let fresh = Database::default();
+        let expected = diagnostics(&fresh, project(&fresh, text));
+        assert_eq!(expected.len(), if text == original { 100 } else { 200 });
+        assert_eq!(pdx_analysis::parallel_diagnostics(&db, p), expected);
     }
 }

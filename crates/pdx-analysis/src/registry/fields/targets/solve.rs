@@ -5,20 +5,21 @@ mod frame;
 
 use super::{
     super::events,
-    flow::{Body, Fire, Isolation, Key, Op},
+    flow::{Body, Fire, Isolation, Key, Op, Site},
     graph::Graph,
     overwrite::Warnings,
     report::Solution,
     state::{Arm, Conditions, Globals, Read, State},
 };
 use crate::{
-    NamePart, NamePattern, Origin, Project,
+    NamePart, NamePattern, Project,
     scope::{Context, ScopeSlot, ScopeType, Slot, SlotOrigin},
 };
 use pdx_rules::ScopeTables;
 use salsa::Database;
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
+    collections::{BTreeMap, BTreeSet, HashSet, VecDeque},
+    rc::Rc,
     sync::Arc,
 };
 
@@ -98,13 +99,13 @@ fn merge_into(current: &mut Option<State>, state: &State) -> bool {
 }
 
 struct Input {
-    witness: Option<Origin>,
+    witness: Option<Site>,
     state: State,
     scope: Context,
     paths: BTreeMap<ScopeSlot, Conditions>,
     arms: Vec<Arm>,
     args: Args,
-    sources: BTreeMap<String, (Origin, String)>,
+    sources: BTreeMap<String, (Site, String)>,
     quotes: BTreeMap<String, usize>,
 }
 
@@ -134,7 +135,7 @@ impl Uses {
 
     // An invocation has two results: its outgoing state and the names each
     // caller must check. Reuse both when two branches make the same call.
-    fn replay(&self, site: Option<&Origin>, caller: Option<&mut Frame>, result: &mut Solution) {
+    fn replay(&self, site: Option<Site>, caller: Option<&mut Frame>, result: &mut Solution) {
         let Some(site) = site else { return };
         let mut caller = caller.filter(|f| f.input.witness.is_some());
         for (name, read) in &self.0 {
@@ -174,7 +175,8 @@ struct Solver<'a> {
     rules: &'a pdx_rules::Rules,
     in_event: bool,
     // Only saves need to keep a call path after their frame returns.
-    calls: Vec<Arc<Origin>>,
+    calls: Vec<Site>,
+    scopes: BTreeMap<ScopeType, Rc<ScopeType>>,
     inputs: Vec<BTreeMap<Vec<ScopeType>, Pending>>,
     visited: Vec<bool>,
     queue: VecDeque<(usize, Vec<ScopeType>)>,
@@ -182,11 +184,22 @@ struct Solver<'a> {
     warnings: Warnings,
     observed_globals: Globals,
     imported_globals: Globals,
-    unguarded: BTreeSet<String>,
-    tracked: BTreeSet<String>,
+    unguarded: HashSet<String>,
+    tracked: HashSet<String>,
 }
 
 impl Solver<'_> {
+    // Many saves in one script have the same small set of possible types.
+    // Normalize each set once per solve and share it across branch snapshots.
+    fn saved_scope(&mut self, scope: &ScopeType) -> Rc<ScopeType> {
+        if let Some(known) = self.scopes.get(scope) {
+            return known.clone();
+        }
+        let ty = Rc::new(canonical(self.tables, scope));
+        self.scopes.insert(scope.clone(), ty.clone());
+        ty
+    }
+
     fn send(&mut self, id: usize, state: &State, from: &[ScopeType]) {
         if !self.graph.relevant[id] {
             return;
@@ -266,11 +279,9 @@ impl Solver<'_> {
                 if matches!(body.key, Key::Trigger(_)) {
                     state = frame.input.state.clone();
                 }
-                frame.uses.replay(
-                    frame.input.witness.as_ref(),
-                    stack.last_mut(),
-                    &mut self.result,
-                );
+                frame
+                    .uses
+                    .replay(frame.input.witness, stack.last_mut(), &mut self.result);
                 if stack.len() <= 1 {
                     completed.clear();
                 } else if body.key.script() {
@@ -294,7 +305,7 @@ impl Solver<'_> {
             frame.pc += 1;
             previous = previous.max(step.op.previous_depth());
             let args = &frame.input.args;
-            let site = step.site.as_ref();
+            let site = step.site;
             match &step.op {
                 Op::Read { name, selector } => {
                     frame.read(&state, &mut self.result, site, name, *selector);
@@ -356,18 +367,16 @@ impl Solver<'_> {
                             .iter()
                             .find(|c| c.input.matches(&next.input, previous))
                     }) {
-                        prior.uses.replay(
-                            next.input.witness.as_ref(),
-                            Some(frame),
-                            &mut self.result,
-                        );
+                        prior
+                            .uses
+                            .replay(next.input.witness, Some(frame), &mut self.result);
                         state = prior.state.clone();
                         continue;
                     }
                     self.visited[id] = true;
                     active.insert(id);
-                    if let Some(site) = &next.input.witness {
-                        self.calls.push(Arc::new(site.clone()));
+                    if let Some(site) = next.input.witness {
+                        self.calls.push(site);
                     }
                     stack.push(next);
                 }
@@ -412,7 +421,7 @@ impl Solver<'_> {
                             &state,
                             frame.context(changes),
                             Args::new(),
-                            frame.input.witness.clone(),
+                            frame.input.witness,
                         );
                         next.inherit(frame, changes);
                         self.visited[id] = true;
@@ -473,12 +482,12 @@ impl Solver<'_> {
 
 // A link can return an alias of a declared scope (galactic_object and
 // system, for example). Both spellings denote one possible type.
-fn canonical(tables: &ScopeTables, ty: ScopeType) -> ScopeType {
+fn canonical(tables: &ScopeTables, ty: &ScopeType) -> ScopeType {
     match ty {
         ScopeType::Types(set) => {
             ScopeType::Types(set.iter().map(|name| tables.display_name(name)).collect())
         }
-        other => other,
+        other => other.clone(),
     }
 }
 
@@ -502,7 +511,7 @@ pub(in crate::registry::fields) fn solve<'a>(
             for save in saves.iter().filter(|save| save.global) {
                 base.add(
                     name,
-                    &canonical(&project.rules(db).scopes, save.scope.clone()),
+                    &canonical(&project.rules(db).scopes, &save.scope),
                     project
                         .vanilla(db)
                         .as_ref()
@@ -529,14 +538,15 @@ pub(in crate::registry::fields) fn solve<'a>(
         rules: project.rules(db),
         in_event: false,
         calls: Vec::new(),
+        scopes: BTreeMap::new(),
         inputs: (0..count).map(|_| BTreeMap::new()).collect(),
         visited: vec![false; count],
         queue: VecDeque::new(),
         warnings: Warnings::default(),
         observed_globals: Globals::default(),
         imported_globals: Globals::default(),
-        unguarded: BTreeSet::new(),
-        tracked: BTreeSet::new(),
+        unguarded: HashSet::new(),
+        tracked: HashSet::new(),
         result: Solution::new(base.clone()),
     };
     // A save in a script can acquire a type from its calls. A selector
@@ -577,7 +587,7 @@ pub(in crate::registry::fields) fn solve<'a>(
         }
         if globals == *solver.result.globals && before == solver.tracked.len() {
             solver.result.local_globals = solver.observed_globals.types;
-            solver.result.warnings = solver.warnings.finish();
+            solver.result.warnings = solver.warnings;
             return solver.result;
         }
         for inputs in &mut solver.inputs {

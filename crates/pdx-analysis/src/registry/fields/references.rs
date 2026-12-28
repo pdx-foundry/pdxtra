@@ -721,9 +721,7 @@ pub(super) fn enum_arguments(
     let folded = id.to_ascii_lowercase();
     let suggestion = members
         .iter()
-        .filter(|(key, _)| key.len().abs_diff(id.len()) <= 2)
-        .map(|(key, member)| (strsim::levenshtein(&folded, key), member))
-        .filter(|(distance, _)| *distance <= 2)
+        .filter_map(|(key, member)| Some((crate::suggestions::distance(&folded, key)?, member)))
         .min();
     let mut arguments = vec![Argument::Id(id.into()), Argument::ExpectedKind(name.into())];
     if let Some((_, member)) = suggestion {
@@ -765,24 +763,18 @@ pub(super) fn definition_arguments(
     {
         arguments.push(Argument::ActualKind(other.clone()));
     }
-    if let Some((_, suggestion)) = indexes
+    let candidates = indexes
         .iter()
         .filter_map(|index| index.get(name))
         .flatten()
-        .filter(|(candidate, types)| {
-            candidate.len().abs_diff(id.len()) <= 2 && matches_subtype(types, subtype)
-        })
+        .filter(|(_, types)| matches_subtype(types, subtype))
         .map(|(candidate, _)| candidate)
         .chain(
             aliases
                 .into_iter()
-                .flat_map(|aliases| aliases.literal.keys())
-                .filter(|candidate| candidate.len().abs_diff(id.len()) <= 2),
-        )
-        .map(|candidate| (strsim::levenshtein(id, candidate), candidate))
-        .filter(|(distance, _)| *distance <= 2)
-        .min()
-    {
+                .flat_map(|aliases| aliases.literal.keys()),
+        );
+    if let Some(suggestion) = crate::suggestions::nearest(id, candidates) {
         arguments.push(Argument::SuggestedId(suggestion.clone()));
     }
     arguments

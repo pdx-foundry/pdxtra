@@ -547,7 +547,7 @@ fn globals_merge_across_chains_but_overwrites_require_order() {
 
 #[test]
 fn an_inline_expansion_retains_its_own_reaching_saves() {
-    let db = Database::default();
+    let mut db = Database::default();
     let source = event(
         "probe.1",
         "immediate = { save_event_target_as = site inline_script = check_site }",
@@ -577,6 +577,34 @@ fn an_inline_expansion_retains_its_own_reaching_saves() {
     assert_eq!(
         error.related[0].path.to_str(),
         Some("common/inline_scripts/check_site.txt")
+    );
+
+    // The same inline source has two different incoming bindings. Move
+    // both calls and the shared body without changing those bindings.
+    let [caller, script] = p.files(&db)[..] else {
+        unreachable!()
+    };
+    let shifted = format!("# shifted\n{source}");
+    let body = "# comment\nevent_target:site = { set_country_flag = checked }";
+    caller.set_text(&mut db).to(shifted.clone().into());
+    script.set_text(&mut db).to(body.into());
+    let fresh = Database::default();
+    let rebuilt = project(
+        &fresh,
+        &[
+            (EVENTS, &shifted),
+            ("common/inline_scripts/check_site.txt", body),
+        ],
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors, diagnostics(&fresh, rebuilt));
+    assert_eq!(
+        errors[0].location.range.start,
+        shifted.rfind("inline_script").unwrap()
+    );
+    assert_eq!(
+        errors[0].related[0].range.start,
+        body.find("set_country_flag").unwrap()
     );
 }
 
@@ -684,7 +712,7 @@ fn a_guard_against_an_existing_binding_prevents_an_overwrite() {
 
 #[test]
 fn a_quoted_action_in_a_wrapper_observes_and_updates_only_its_chain() {
-    let db = Database::default();
+    let mut db = Database::default();
     let effects = "run = { $COMMAND$ } wrapper = { run = { COMMAND = $ACTION$ } }";
     let text = event(
         "probe.1",
@@ -697,6 +725,14 @@ fn a_quoted_action_in_a_wrapper_observes_and_updates_only_its_chain() {
     let p = project(&db, &[(EVENTS, &text), (EFFECTS, effects)]);
     mismatch(diagnostics(&db, p), &text, "set_country_flag", "colony");
     assert_eq!(counts(&db, p), (2, 0, 0));
+
+    let file = p.files(&db)[0];
+    let shifted = text.replace("wrapper =", "# move the quoted selector\nwrapper =");
+    file.set_text(&mut db).to(shifted.clone().into());
+    mismatch(diagnostics(&db, p), &shifted, "set_country_flag", "colony");
+    file.set_text(&mut db)
+        .to(shifted.replace("capital_scope", "root").into());
+    assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
 }
 
 #[test]

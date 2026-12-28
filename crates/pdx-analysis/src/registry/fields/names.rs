@@ -129,14 +129,8 @@ impl Occurrence {
             if let Some(suggestion) = target.suggestion() {
                 arguments.push(Argument::SuggestedId(suggestion.into()));
             }
-        } else if let Some((_, suggestion)) = sources
-            .iter()
-            .filter_map(|s| s.get(set))
-            .flatten()
-            .filter(|id| id.len().abs_diff(name.len()) <= 2)
-            .map(|id| (strsim::levenshtein(name, id), id))
-            .filter(|(distance, _)| *distance <= 2)
-            .min()
+        } else if let Some(suggestion) =
+            crate::suggestions::nearest(name, sources.iter().filter_map(|s| s.get(set)).flatten())
         {
             arguments.push(Argument::SuggestedId(suggestion.clone()));
         }

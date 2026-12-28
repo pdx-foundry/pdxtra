@@ -597,6 +597,7 @@ dependencies = [
 name = "pdx-analysis"
 version = "0.1.0"
 dependencies = [
+ "indexmap",
  "pdx-localization",
  "pdx-rules",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=ad9ac547a12713bd99dd4288bf3b928b26980db3)",
