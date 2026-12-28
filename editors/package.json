@@ -1,0 +1,27 @@
+{
+  "name": "pdxtra",
+  "displayName": "PDXtra",
+  "version": "0.0.0",
+  "private": true,
+  "publisher": "pdx-foundry",
+  "engines": { "vscode": "^1.90.0" },
+  "contributes": {
+    "languages": [
+      { "id": "pdxtra", "aliases": ["PDXtra"], "extensions": [".pdx"] }
+    ],
+    "grammars": [
+      {
+        "language": "pdxtra",
+        "scopeName": "source.pdxtra",
+        "path": "./syntaxes/pdxtra.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}
