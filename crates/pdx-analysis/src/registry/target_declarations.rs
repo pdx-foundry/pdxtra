@@ -17,17 +17,19 @@ pub(super) fn parse(
     rules: &Rules,
     path: &Path,
     map: Option<&inline::SourceMap>,
-) -> Result<Declaration, Diagnostic> {
-    let invalid = |expected: &str| Diagnostic {
-        code: Code::InvalidEventTarget,
-        severity: Severity::Error,
-        location: Location {
-            path: path.into(),
-            range: entry.syntax().text_range().into(),
-        },
-        arguments: vec![Argument::ExpectedForm(expected.into())],
-        scope_source: None,
-        related: vec![],
+) -> Result<Declaration, Box<Diagnostic>> {
+    let invalid = |expected: &str| {
+        Box::new(Diagnostic {
+            code: Code::InvalidEventTarget,
+            severity: Severity::Error,
+            location: Location {
+                path: path.into(),
+                range: entry.syntax().text_range().into(),
+            },
+            arguments: vec![Argument::ExpectedForm(expected.into())],
+            scope_source: None,
+            related: vec![],
+        })
     };
     let form = "event_target = { name = <name> scope = <scope type> }";
     let mut name = None;

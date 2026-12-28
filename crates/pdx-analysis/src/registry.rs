@@ -649,7 +649,7 @@ fn augmented(
             if modules::directive(entry, "event_target") {
                 match target_declarations::parse(entry, rules, path, map.map(Arc::as_ref)) {
                     Ok(target) => targets.push(target),
-                    Err(error) => result.diagnostics.push(error),
+                    Err(error) => result.diagnostics.push(*error),
                 }
                 continue;
             }
