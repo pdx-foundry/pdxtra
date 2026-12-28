@@ -46,6 +46,20 @@ pub fn message(d: &Diagnostic) -> String {
                 }
             }
         }
+        FlagKindMismatch => {
+            let [Argument::Id(name), Argument::ExpectedKind(used), kinds @ ..] = arguments else {
+                unreachable!()
+            };
+            let declared = kinds
+                .iter()
+                .filter_map(|arg| match arg {
+                    Argument::ActualKind(kind) => Some(kind.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("Flag '{name}' is used as {used}{source} but declared as {declared}.")
+        }
         UnknownReference => {
             let mut message = match arguments {
                 [Argument::Id(id), Argument::ExpectedKind(kind), ..] => {

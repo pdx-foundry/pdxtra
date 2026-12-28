@@ -759,3 +759,23 @@ fn a_flag_owner_that_names_a_saved_target_requires_a_matching_save() {
         "seeded@$OWNER$"
     );
 }
+
+#[test]
+fn a_scripted_setter_must_match_the_declared_flag_kind() {
+    let db = Database::default();
+    let source = event("immediate = { probe_mark = { BUILDING = affluence_emporium } }");
+    let p = project(
+        &db,
+        &[
+            ("src/mod.pdx", "planet_flag = affluence_emporium_can_build"),
+            (EVENTS, &source),
+            (EFFECTS, MARK),
+        ],
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    let error = &errors[0];
+    assert_eq!(error.code, Code::FlagKindMismatch);
+    assert_eq!(&source[error.location.range.clone()], "affluence_emporium");
+    assert_eq!(error.related[0].path.to_str(), Some("src/mod.pdx"));
+}

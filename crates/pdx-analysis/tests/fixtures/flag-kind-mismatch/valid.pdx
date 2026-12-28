@@ -1,0 +1,9 @@
+planet_flag = echo_heard
+country_flag = echo_heard
+country_event = {
+    id = echo.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { NOT = { has_country_flag = echo_heard } }
+    immediate = { capital_scope = { set_planet_flag = echo_heard } }
+}

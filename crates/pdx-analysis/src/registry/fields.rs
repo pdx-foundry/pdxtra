@@ -1195,7 +1195,7 @@ impl<'r> Checker<'r> {
             }
         }
         if let Some(start) = &mut collection.setters_from {
-            names::keep_setters(self.names, *start);
+            names::guard_reads(self.names, *start);
             *start = self.names.len();
         }
         if let Some(rule) = collection.rules.next() {

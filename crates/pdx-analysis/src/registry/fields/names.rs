@@ -12,15 +12,23 @@ pub(super) struct Occurrence {
     /// writes them all.
     pub alternatives: Vec<String>,
     pub write: bool,
-    /// Severity of the report if no script sets the name.
-    pub severity: Severity,
+    /// Flag selected by THIS for fields that list several flag kinds.
+    pub scoped_flag: Option<String>,
+    /// Optional regions can constrain a declared flag without requiring a setter.
+    pub missing_severity: Option<Severity>,
     pub origin: Origin,
 }
 
 // An optional region can supply a setter, but a read might never run.
-pub(super) fn keep_setters(names: &mut Vec<Occurrence>, start: usize) {
+pub(super) fn guard_reads(names: &mut Vec<Occurrence>, start: usize) {
     let mut optional = names.split_off(start);
-    optional.retain(|name| name.write);
+    optional.retain_mut(|name| {
+        if name.write {
+            return true;
+        }
+        name.missing_severity = None;
+        name.set.ends_with("_flag")
+    });
     names.append(&mut optional);
 }
 
@@ -29,6 +37,8 @@ pub(super) fn can_stay_unset(set: &str) -> bool {
     set == "variable" || set.ends_with("_flag")
 }
 
+/// Flag name, then declared kind and its first declaration.
+pub(super) type Flags = BTreeMap<String, BTreeMap<String, crate::Location>>;
 pub(super) type Sets = BTreeMap<String, BTreeSet<String>>;
 
 pub(super) fn setters<'a>(names: impl Iterator<Item = &'a Occurrence>) -> Sets {
@@ -57,9 +67,48 @@ pub(super) fn sources<'a>(
 
 /// The setter name behind a flag such as `host_0`. The game replaces the
 /// scope in `host_@this` with a number.
-fn dynamic_flag<'a>(set: &str, name: &'a str) -> Option<&'a str> {
+fn numeric_family(name: &str) -> Option<&str> {
     let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
-    (set.ends_with("_flag") && prefix.len() < name.len() && prefix.ends_with('_')).then_some(prefix)
+    (prefix.len() < name.len() && prefix.ends_with('_')).then_some(prefix)
+}
+
+pub(super) fn declared_kinds<'a>(
+    flags: &'a Flags,
+    name: &str,
+) -> Option<&'a BTreeMap<String, crate::Location>> {
+    flags.get(name).or_else(|| flags.get(numeric_family(name)?))
+}
+
+// A saved date writes a variable as well as the flag for the current object.
+// Preserve all setter alternatives for names with no explicit declaration.
+pub(super) fn scoped_flag(
+    set: &str,
+    alternatives: &[String],
+    scope: &crate::scope::ScopeType,
+    tables: &pdx_rules::ScopeTables,
+) -> Option<String> {
+    if alternatives.is_empty() {
+        return None;
+    }
+    let crate::scope::ScopeType::Types(types) = scope else {
+        return None;
+    };
+    if types.len() != 1 {
+        return None;
+    }
+    let this = types.first()?;
+    std::iter::once(set)
+        .chain(alternatives.iter().map(String::as_str))
+        .find_map(|kind| {
+            let owner = match kind.strip_suffix("_flag")? {
+                "star" => "system",
+                "archaeology" => "archaeological_site",
+                "global" => "no_scope",
+                "planet" if this == "colony" => "colony",
+                other => other,
+            };
+            tables.accepts(owner, this).then(|| kind.to_owned())
+        })
 }
 
 impl Occurrence {
@@ -67,7 +116,7 @@ impl Occurrence {
         std::iter::once(&self.set)
             .chain(&self.alternatives)
             .find(|set| {
-                let dynamic = dynamic_flag(set, &self.name);
+                let dynamic = numeric_family(&self.name).filter(|_| set.ends_with("_flag"));
                 sources
                     .iter()
                     .filter_map(|values| values.get(*set))
@@ -78,6 +127,7 @@ impl Occurrence {
     }
 
     pub(super) fn into_site(self, sources: &[&Sets]) -> Option<ResolvedReference> {
+        self.missing_severity?;
         let (family, expected) = if self.write {
             (ReferenceFamily::ValueSetter, self.set)
         } else if self.set == "event_target" {
@@ -96,7 +146,60 @@ impl Occurrence {
         })
     }
 
-    pub(super) fn diagnostic(&self, sources: &[&Sets]) -> Option<Diagnostic> {
+    fn flag_mismatch(&self, flags: &Flags) -> Option<Diagnostic> {
+        if flags.is_empty() {
+            return None;
+        }
+        let declared = declared_kinds(flags, &self.name)?;
+        let used = if let Some(kind) = &self.scoped_flag {
+            kind
+        } else {
+            let mut kinds = std::iter::once(&self.set)
+                .chain(&self.alternatives)
+                .filter(|kind| kind.ends_with("_flag"));
+            let first = kinds.next()?;
+            if kinds.any(|kind| declared.contains_key(kind)) {
+                return None;
+            }
+            first
+        };
+        if declared.contains_key(used) {
+            return None;
+        }
+        let mut arguments = vec![
+            Argument::Id(self.name.clone()),
+            Argument::ExpectedKind(used.clone()),
+        ];
+        arguments.extend(declared.keys().cloned().map(Argument::ActualKind));
+        let mut related = self.related();
+        related.extend(declared.values().cloned());
+        Some(Diagnostic {
+            location: self.origin.source.clone(),
+            code: Code::FlagKindMismatch,
+            severity: Severity::Error,
+            arguments,
+            scope_source: None,
+            related,
+        })
+    }
+
+    fn related(&self) -> Vec<crate::Location> {
+        match self.origin.expansion.first() {
+            Some(crate::ExpansionFrame::Call(call)) => vec![call.clone()],
+            _ => vec![],
+        }
+    }
+
+    pub(super) fn diagnostic(
+        &self,
+        flags: &Flags,
+        sources: Option<&[&Sets]>,
+    ) -> Option<Diagnostic> {
+        if let Some(error) = self.flag_mismatch(flags) {
+            return Some(error);
+        }
+        let severity = self.missing_severity?;
+        let sources = sources?;
         if self.write
             || match &self.target {
                 Some(target) => !target.missing(),
@@ -134,17 +237,13 @@ impl Occurrence {
         {
             arguments.push(Argument::SuggestedId(suggestion.clone()));
         }
-        let related = match origin.expansion.first() {
-            Some(crate::ExpansionFrame::Call(call)) => vec![call.clone()],
-            _ => vec![],
-        };
         Some(Diagnostic {
             location: origin.source.clone(),
             code: Code::UnknownReference,
-            severity: self.severity,
+            severity,
             arguments,
             scope_source: None,
-            related,
+            related: self.related(),
         })
     }
 }

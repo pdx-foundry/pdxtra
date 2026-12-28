@@ -253,6 +253,21 @@ A `.pdx` file under the entry directory that no declaration reaches gets
 an `outside-build` warning. The editor still shows syntax errors in that file.
 Its definitions stay out of the index and the build.
 
+### Flag declarations
+
+Declare a flag at the top level of a `.pdx` module to let any file in the
+project read it without a setter. The declaration adds no script to the build.
+
+```pdx
+country_flag = echo_heard
+
+heard_echo: scripted_trigger = { has_country_flag = echo_heard }
+```
+
+A reader or setter that uses another kind gets a `flag-kind-mismatch` error.
+If the name also belongs to a planet flag, add `planet_flag = echo_heard`.
+For names without declarations, setters still supply the known flags.
+
 ### Marked definitions
 
 The marker selects the registry kind. The rules give the first output

@@ -40,14 +40,17 @@ impl Checks {
         self.values.iter().map(|v| &v.occurrence)
     }
 
-    pub fn reads(&self, sources: &[&names::Sets]) -> Vec<Diagnostic> {
+    pub fn diagnostics(
+        &self,
+        flags: &names::Flags,
+        sources: Option<&[&names::Sets]>,
+    ) -> Vec<Diagnostic> {
         let mut out = Vec::new();
         let mut seen = std::collections::HashSet::new();
         for value in &self.values {
             let use_site = &value.occurrence;
-            if !use_site.write
+            if let Some(mut error) = use_site.diagnostic(flags, sources)
                 && seen.insert((&use_site.origin.source, &use_site.set, &use_site.name))
-                && let Some(mut error) = use_site.diagnostic(sources)
             {
                 if let Some(source) = &value.source {
                     source.attach(&mut error);
@@ -352,17 +355,19 @@ impl Check<'_, '_> {
             name: id.into(),
             set: kind.into(),
             write,
+            scoped_flag: names::scoped_flag(
+                kind,
+                &alternatives,
+                &self.call.scope.this.ty,
+                &self.inputs.rules.scopes,
+            ),
             alternatives,
-            severity: if names::can_stay_unset(kind) {
+            missing_severity: Some(if names::can_stay_unset(kind) {
                 Severity::Warning
             } else {
                 Severity::Error
-            },
-            origin: if write {
-                self.call.origin.clone()
-            } else {
-                name.at(self.call).clone()
-            },
+            }),
+            origin: name.at(self.call).clone(),
         };
         if let Some(sites) = &mut self.sites {
             if write {

@@ -1,7 +1,7 @@
 use crate::{Expression, Operator, Rule, RuleOption, RuleValue, reader, resolve};
 use pdxscript::cwt;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     hash::{DefaultHasher, Hash, Hasher},
 };
 
@@ -57,6 +57,8 @@ pub struct Rules {
     pub bodies: BTreeMap<String, Vec<Rule>>,
     pub enums: BTreeMap<String, Vec<String>>,
     pub complex_enums: BTreeMap<String, Rule>,
+    /// Sets named by value and value_set expressions, including sets without defaults.
+    pub value_set_names: BTreeSet<String>,
     /// Value set name, then the names and name patterns that need no setter.
     pub values: BTreeMap<String, Vec<Rule>>,
     pub single_aliases: BTreeMap<String, Rule>,
@@ -83,6 +85,32 @@ pub(crate) fn read(files: &[(&str, &str)]) -> (Vec<Rule>, Diagnostics) {
         diagnostics.extend(reader.diagnostics.into_iter().map(|d| (file.to_owned(), d)));
     }
     (nodes, diagnostics)
+}
+
+fn collect_value_sets(rule: &Rule, sets: &mut BTreeSet<String>) {
+    fn collect(expr: &Expression, sets: &mut BTreeSet<String>) {
+        match expr {
+            Expression::Value(name) | Expression::ValueSet(name) => {
+                sets.insert(name.clone());
+            }
+            Expression::Alias { key, .. }
+            | Expression::ValuePair { target: key, .. }
+            | Expression::Template { reference: key, .. } => collect(key, sets),
+            _ => {}
+        }
+    }
+
+    if let Some(key) = &rule.key {
+        collect(key, sets);
+    }
+    match &rule.value {
+        RuleValue::Scalar(value) => collect(value, sets),
+        RuleValue::Block(children) => {
+            for child in children {
+                collect_value_sets(child, sets);
+            }
+        }
+    }
 }
 
 impl Rules {
@@ -120,6 +148,7 @@ impl Rules {
             ..Self::default()
         };
         for node in nodes {
+            collect_value_sets(&node, &mut rules.value_set_names);
             match &node.key {
                 Some(Expression::Alias {
                     category, spelling, ..

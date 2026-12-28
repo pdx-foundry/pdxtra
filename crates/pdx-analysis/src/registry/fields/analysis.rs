@@ -809,6 +809,24 @@ pub fn vanilla_scripted_variable_uses(db: &dyn Database, project: Project) -> us
         .sum()
 }
 
+#[salsa::tracked(returns(ref))]
+fn flag_declarations(db: &dyn Database, project: Project) -> names::Flags {
+    let mut flags = names::Flags::new();
+    for &file in project.files(db) {
+        if !crate::engine::is_augmented(file.path(db)) {
+            continue;
+        }
+        for flag in &file_definitions(db, project, file).flags {
+            flags
+                .entry(flag.name.clone())
+                .or_default()
+                .entry(flag.kind.clone())
+                .or_insert_with(|| flag.location.clone());
+        }
+    }
+    flags
+}
+
 // Reader edits do not change the project-wide set of names.
 #[salsa::tracked(returns(ref))]
 fn file_setters(db: &dyn Database, project: Project, file: File) -> names::Sets {
@@ -836,18 +854,33 @@ pub fn vanilla_template_calls(db: &dyn Database, project: Project) -> usize {
         .sum()
 }
 
-/// Local names written by matched value_set rules, without library names.
+/// Local flag declarations and names written by value_set rules, without library names.
 /// Exports use the winning alternatives from a complete check, even for a
 /// library whose own diagnostics skip reference checks.
 #[salsa::tracked(returns(ref))]
 pub fn value_sets(db: &dyn Database, project: Project) -> BTreeMap<String, BTreeSet<String>> {
     let mut local = names::Sets::new();
+    let flags = flag_declarations(db, project);
+    for (name, kinds) in flags {
+        for kind in kinds.keys() {
+            local.entry(kind.clone()).or_default().insert(name.clone());
+        }
+    }
     for &file in project.files(db) {
         for (set, names) in file_setters(db, project, file) {
-            local
-                .entry(set.clone())
-                .or_default()
-                .extend(names.iter().cloned());
+            // Declarations supply all allowed kinds for that name, even in exported facts.
+            let flag_kind = set.ends_with("_flag");
+            let known = local.entry(set.clone()).or_default();
+            known.extend(
+                names
+                    .iter()
+                    .filter(|name| {
+                        !flag_kind
+                            || flags.is_empty()
+                            || names::declared_kinds(flags, name).is_none()
+                    })
+                    .cloned(),
+            );
         }
     }
     local
@@ -925,21 +958,24 @@ struct FileReads {
     calls: Vec<Diagnostic>,
 }
 
-// A reader depends on all setters, but cannot change which rule won in a body.
+// Only absence checks need complete libraries. A declared kind is a local constraint.
 #[salsa::tracked(returns(ref))]
 fn file_reads(db: &dyn Database, project: Project, file: File) -> FileReads {
     let fields = checked_fields(db, project, file, true);
     let mut errors = Vec::new();
-    let sources = names::sources(
-        value_sets(db, project),
-        external_values(db, project),
-        project.libraries(db),
-    );
+    let flags = flag_declarations(db, project);
+    let sources = project.checks_references(db).then(|| {
+        names::sources(
+            value_sets(db, project),
+            external_values(db, project),
+            project.libraries(db),
+        )
+    });
     for group in &fields.names {
         let diagnostics = group
             .entries
             .iter()
-            .filter_map(|entry| entry.diagnostic(&sources))
+            .filter_map(|entry| entry.diagnostic(flags, sources.as_deref()))
             .collect();
         push_group(&mut errors, &group.kind, &group.id, diagnostics);
     }
@@ -947,7 +983,7 @@ fn file_reads(db: &dyn Database, project: Project, file: File) -> FileReads {
         fields: errors,
         calls: verified_calls(db, project, file, true)
             .names
-            .reads(&sources),
+            .diagnostics(flags, sources.as_deref()),
     }
 }
 
@@ -1008,7 +1044,9 @@ pub(crate) fn diagnostics(
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
-        if complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()) {
+        if (complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()))
+            || (!complete && !flag_declarations(db, project).is_empty())
+        {
             let errors = file_reads(db, project, file);
             reads.extend(&errors.fields);
             call_reads.extend(&errors.calls);

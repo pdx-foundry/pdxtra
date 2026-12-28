@@ -9,7 +9,7 @@ fn project(db: &Database, source: &str) -> Project {
 }
 
 #[test]
-fn only_setters_define_names_and_only_in_their_set() {
+fn undeclared_names_are_known_only_in_the_set_written() {
     let mut db = Database::default();
     let source = r#"
     reads: scripted_trigger = {
@@ -571,4 +571,179 @@ fn literal_arguments_are_not_mutation_sites_or_vanilla_reads() {
         source.rfind("known").unwrap()
     );
     assert_eq!(pdx_analysis::vanilla_target_uses(&db, p), 1);
+}
+
+#[test]
+fn declarations_cover_plain_readers_and_constrain_even_known_setters() {
+    let mut db = Database::default();
+    let declarations = "country_flag = echo_heard\nglobal_flag = echo_heard\nship_flag = unused";
+    let reader = "listen = { has_country_flag = echo_heard has_global_flag = echo_heard has_planet_flag = echo_heard }";
+    let setter = "mark = { set_planet_flag = echo_heard }";
+    let files = [
+        ("common/scripted_triggers/listen.txt", reader),
+        ("common/scripted_effects/mark.txt", setter),
+        ("src/mod.pdx", "module = flags"),
+        ("src/flags.pdx", declarations),
+    ]
+    .map(|(path, source)| File::new(&db, path.into(), source.into()));
+    let p = Project::builder("src/mod.pdx".into(), files.to_vec(), pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let exported = facts(&db, p).values;
+    assert!(exported["country_flag"].contains("echo_heard"));
+    assert!(
+        !exported
+            .get("planet_flag")
+            .is_some_and(|ids| ids.contains("echo_heard"))
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for (file, source) in [(files[0], reader), (files[1], setter)] {
+        let error = errors
+            .iter()
+            .find(|d| &d.location.path == file.path(&db))
+            .unwrap();
+        assert_eq!(error.code, Code::FlagKindMismatch);
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(
+            error.location.range.start,
+            source.rfind("echo_heard").unwrap()
+        );
+        assert_eq!(&source[error.location.range.clone()], "echo_heard");
+        assert_eq!(
+            error.arguments,
+            [
+                Id("echo_heard".into()),
+                ExpectedKind("planet_flag".into()),
+                ActualKind("country_flag".into()),
+                ActualKind("global_flag".into())
+            ]
+        );
+        assert_eq!(error.related.len(), 2);
+        for (site, (start, _)) in error
+            .related
+            .iter()
+            .zip(declarations.match_indices("echo_heard"))
+        {
+            assert_eq!(&site.path, files[3].path(&db));
+            assert_eq!(site.range, start..start + "echo_heard".len());
+        }
+        assert!(pdx_analysis::message(error).contains("country_flag, global_flag"));
+    }
+    files[3]
+        .set_text(&mut db)
+        .to(format!("{declarations}\nplanet_flag = echo_heard").into());
+    assert!(diagnostics(&db, p).is_empty());
+    files[3].set_text(&mut db).to("".into());
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2);
+    assert!(
+        errors
+            .iter()
+            .all(|d| d.code == Code::UnknownReference && d.severity == Severity::Warning)
+    );
+}
+
+#[test]
+fn declarations_require_a_flag_set_in_the_active_rules_and_a_module() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = { path = game/common/test } }
+        test = { read = value[custom_flag] set = value_set[only_set_flag] var = value_set[variable] }
+        "#,
+    )])
+    .unwrap();
+    let files = [
+        (
+            "mod.pdx",
+            "custom_flag = a only_set_flag = b variable = c unknown_flag = d",
+        ),
+        ("common/test/plain.txt", "custom_flag = plain"),
+    ]
+    .map(|(path, text)| File::new(&db, path.into(), text.into()));
+    let p = Project::builder("mod.pdx".into(), files.to_vec(), rules.into())
+        .complete(true)
+        .new(&db);
+    let values = pdx_analysis::value_sets(&db, p);
+    assert_eq!(values.len(), 2);
+    assert_eq!(values["custom_flag"], ["a".into()].into());
+    assert_eq!(values["only_set_flag"], ["b".into()].into());
+    let errors: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| &d.location.path == files[0].path(&db))
+        .collect();
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors.iter().all(|d| d.code == Code::MissingRegistryMarker));
+}
+
+#[test]
+fn only_direct_declarations_in_reachable_modules_count() {
+    let db = Database::default();
+    let files = [
+        (
+            "src/mod.pdx",
+            "inline_script = local inline_script = imported inline_script = part split country_flag = direct",
+        ),
+        ("src/draft.pdx", "country_flag = draft"),
+        ("common/inline_scripts/local.txt", "country_flag = local"),
+        ("common/inline_scripts/part.txt", "country_flag ="),
+    ]
+    .map(|(path, source)| File::new(&db, path.into(), source.into()));
+    let p = Project::builder("src/mod.pdx".into(), files.to_vec(), pdx_rules::bundled())
+        .external_scripts([("imported".into(), "country_flag = imported".into())].into())
+        .new(&db);
+    assert_eq!(
+        pdx_analysis::value_sets(&db, p)["country_flag"],
+        ["direct".into()].into()
+    );
+}
+
+#[test]
+fn a_declared_flag_in_a_multi_kind_field_uses_the_current_scope() {
+    let db = Database::default();
+    let source = r#"country_flag = seen
+        country_event = {
+            id = echo.1 is_triggered_only = yes hide_window = yes
+            trigger = {
+                timed_flag_days_left = { flag = seen value > 0 }
+                capital_scope = { timed_flag_days_left = { flag = seen value > 0 } }
+            }
+            immediate = {
+                set_saved_date = { key = seen }
+                capital_scope = { set_saved_date = { key = seen } }
+            }
+        }"#;
+    let p = project(&db, source);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.code, Code::FlagKindMismatch);
+        assert_eq!(error.arguments[1], ExpectedKind("planet_flag".into()));
+    }
+}
+
+#[test]
+fn optional_reads_and_dynamic_families_respect_declarations() {
+    let mut db = Database::default();
+    let source = r#"country_flag = host_
+        country_flag = owned@this
+        listen: scripted_trigger = {
+            [[ENABLE] has_planet_flag = owned has_planet_flag = absent ]
+            has_country_flag = owned@prev
+            has_country_flag = host_0
+            has_planet_flag = host_0
+        }"#;
+    let p = project(&db, source);
+    p.set_complete(&mut db).to(true);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(
+        errors
+            .iter()
+            .all(|error| error.code == Code::FlagKindMismatch)
+    );
+    assert_eq!(errors[0].arguments[0], Id("owned".into()));
+    assert_eq!(errors[1].arguments[0], Id("host_0".into()));
 }
