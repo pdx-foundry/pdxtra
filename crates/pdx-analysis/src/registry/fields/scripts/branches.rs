@@ -53,6 +53,22 @@ impl Branches {
         };
     }
 
+    // The enclosing block restores its scope after this arm. The current
+    // test succeeds here, while all earlier tests in the chain failed.
+    pub fn narrow(&self, checker: &mut Checker) {
+        if self.tests.is_empty() {
+            return;
+        }
+        let tables = &checker.rules.scopes;
+        let crate::scope::ScopeType::Types(types) = &mut checker.scope.this.ty else {
+            return;
+        };
+        for (i, (_, name)) in self.tests.iter().enumerate() {
+            let positive = self.last == Clause::Guarded && i + 1 == self.tests.len();
+            types.retain(|ty| tables.accepts(name, ty) == positive);
+        }
+    }
+
     fn fallback(&mut self, script: &mut Collector) {
         if self.last == Clause::Guarded {
             // Without an else, the false path imposes no requirements.

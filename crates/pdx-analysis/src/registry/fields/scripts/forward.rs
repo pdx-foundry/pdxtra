@@ -369,7 +369,8 @@ impl Collector {
             }
             let mut branch = command.clone();
             branch.when.extend(guard.clone());
-            let active = parameters::Bindings::in_region(entry, &branch.when);
+            let active =
+                parameters::Bindings::in_region(entry, &branch.when, self.declaration.as_deref());
             self.observations.push(Observation::Forward(Forward {
                 kind: kind.into(),
                 command: branch,

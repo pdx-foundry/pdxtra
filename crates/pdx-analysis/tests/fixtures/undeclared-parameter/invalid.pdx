@@ -1,0 +1,3 @@
+scripted_effect grant<country>() {
+    add_resource = { energy = $BONUS$ }
+}

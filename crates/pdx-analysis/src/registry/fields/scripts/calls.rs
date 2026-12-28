@@ -531,6 +531,50 @@ fn diagnostic(origin: &Origin, code: Code, arguments: Vec<Argument>) -> Diagnost
 }
 
 impl Inputs<'_> {
+    pub(in crate::registry::fields) fn check_defaults(
+        &self,
+        body: &super::Body,
+        out: &mut Vec<Diagnostic>,
+    ) {
+        let Some(declaration) = &body.declaration else {
+            return;
+        };
+        let Some(target) = self.signature(&body.key) else {
+            return;
+        };
+        let mut context = Context::open();
+        for (&slot, ty) in &target.signature.scopes {
+            context.declare(slot, ty.clone());
+        }
+        for (name, parameter) in &declaration.parameters {
+            let Some(contract) = target.signature.parameters.get(name) else {
+                continue;
+            };
+            let ty = &contract.ty;
+            for default in parameter.default.iter().chain(&parameter.native_defaults) {
+                let accepts = |scope: &Context| {
+                    self.accepts(ty, default.scalar.as_ref(), scope, (&default.origin, name))
+                };
+                let valid = if ty.reads_scope()
+                    && let Some(checks) = target.argument_checks.and_then(|p| p.get(name))
+                {
+                    checks
+                        .iter()
+                        .all(|check| accepts(&context.at_use(&check.scope)))
+                } else {
+                    accepts(&context)
+                };
+                if default.scalar.is_none() || !valid {
+                    out.push(diagnostic(
+                        &default.origin,
+                        Code::InvalidValue,
+                        vec![Argument::ExpectedForm(types::describe(ty))],
+                    ));
+                }
+            }
+        }
+    }
+
     fn accepts(
         &self,
         ty: &ParameterType,

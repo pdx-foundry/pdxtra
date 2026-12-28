@@ -269,7 +269,7 @@ impl Slot {
                 .into_iter()
                 .any(|required| tables.accepts(required, actual))
             {
-                if self.origin != SlotOrigin::Inferred {
+                if !matches!(self.origin, SlotOrigin::Inferred | SlotOrigin::Open(_)) {
                     return None;
                 }
             } else {
@@ -292,6 +292,23 @@ impl Context {
             root: Slot::open(ScopeSlot::Root),
             script_pushes: Some(0),
             ..Self::default()
+        }
+    }
+
+    pub(crate) fn declare(&mut self, slot: ScopeSlot, ty: ScopeType) {
+        let value = Slot {
+            ty,
+            ..Slot::open(slot)
+        };
+        match slot {
+            ScopeSlot::This => self.this = value,
+            ScopeSlot::Root => self.root = value,
+            ScopeSlot::From(n) => {
+                replace(&mut self.from, n, value, |i| Slot::open(ScopeSlot::From(i)))
+            }
+            ScopeSlot::Prev(n) => {
+                replace(&mut self.prev, n, value, |i| Slot::open(ScopeSlot::Prev(i)))
+            }
         }
     }
 

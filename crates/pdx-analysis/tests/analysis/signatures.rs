@@ -1045,3 +1045,255 @@ fn a_guarded_cycle_preserves_the_type_alternatives_of_each_script() {
         ParameterType::OneOf(vec![ParameterType::Id("building".into()), technology])
     );
 }
+
+#[test]
+fn written_contracts_control_calls_and_export_only_optionality() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect grant_resources<country>(ENERGY: float = 12345, MINERALS?: float) {
+    add_resource = { energy = $ENERGY$ }
+    [[MINERALS] add_resource = { minerals = $MINERALS$ } ]
+}
+scripted_effect paid<country>(NAME) { add_resource = { energy = $NAME|5$ } }
+scripted_effect caller<country, root: planet>() {
+    grant_resources = {}
+    grant_resources = { ENERGY = yes }
+    grant_resources = { MINERALS = no }
+    root = { grant_resources = {} }
+    paid = {}
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    let actual: Vec<_> = errors
+        .iter()
+        .map(|d| (d.code, &source[d.location.range.clone()]))
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            (Code::InvalidArgument, "yes"),
+            (Code::InvalidArgument, "no"),
+            (Code::ScopeMismatch, "grant_resources"),
+            (Code::MissingArgument, "paid"),
+        ],
+        "{errors:#?}"
+    );
+    assert_eq!(&source[errors[2].related[0].range.clone()], "country");
+    let exported = facts(&db, p);
+    assert!(!format!("{exported:?}").contains("12345"));
+    let effects = &exported.script_signatures["scripted_effect"];
+    assert_eq!(
+        effects["paid"].parameters["NAME"],
+        ScriptParameter {
+            ty: ParameterType::Float,
+            required: Required::Always
+        }
+    );
+    for name in ["ENERGY", "MINERALS"] {
+        assert_eq!(
+            effects["grant_resources"].parameters[name],
+            ScriptParameter {
+                ty: ParameterType::Float,
+                required: Required::Never
+            }
+        );
+    }
+}
+
+#[test]
+fn written_scopes_and_types_propagate_alongside_inferred_ones() {
+    let db = Database::default();
+    let source = r#"
+scripted_trigger allowed<country | planet, from: system, prev: planet>(TECH, COUNT: int) {
+    root = { has_technology = $TECH$ }
+    has_country_flag = echo_$COUNT$
+}
+wrapper: scripted_trigger = { allowed = { TECH = $T$ COUNT = $N$ } }
+scripted_trigger check<planet, from: system, prev: planet>() {
+    allowed = { TECH = tech_a COUNT = 4 }
+}
+"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let signatures = script_signatures(&db, p);
+    for name in ["allowed", "wrapper"] {
+        let sig = &signatures["scripted_trigger"][name];
+        assert_eq!(
+            sig.scope(This),
+            &ScopeType::Types(["country".into(), "planet".into()].into())
+        );
+        assert_eq!(sig.scope(From(1)), &ScopeType::single("galactic_object"));
+        assert_eq!(sig.scope(Prev(1)), &ScopeType::single("planet"));
+        assert_eq!(sig.scope(Root), &ScopeType::single("country"));
+    }
+    let wrapper = &signatures["scripted_trigger"]["wrapper"];
+    assert_eq!(
+        wrapper.parameters["T"].ty,
+        ParameterType::Id("technology".into())
+    );
+    assert_eq!(wrapper.parameters["N"].ty, ParameterType::Int);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:#?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(
+        &source[errors[0].location.range.clone()],
+        "has_country_flag"
+    );
+}
+
+#[test]
+fn written_parameter_problems_do_not_need_a_caller() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect bad<country | planet>(AMOUNT: bool, OTHER: float = "high", EMPTY, INFERRED = yes) {
+    add_resource = { energy = $AMOUNT$ minerals = $OTHER$ food = $INFERRED$ }
+    [[MISSING] log = "test" ]
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    let actual: Vec<_> = errors
+        .iter()
+        .map(|d| (d.code, d.severity, &source[d.location.range.clone()]))
+        .collect();
+    use Severity::*;
+    let expected = [
+        (Code::ScopeMismatch, Error, "add_resource"),
+        (Code::ParameterConflict, Error, "AMOUNT: bool"),
+        (Code::ParameterConflict, Error, "$AMOUNT$"),
+        (Code::UndeclaredParameter, Error, "MISSING"),
+        (Code::UnusedParameter, Warning, "EMPTY"),
+        (Code::InvalidValue, Error, "\"high\""),
+        (Code::InvalidValue, Error, "yes"),
+    ];
+    for issue in expected {
+        assert!(actual.contains(&issue), "{issue:?} missing from {actual:?}");
+    }
+    assert_eq!(actual.len(), expected.len());
+}
+
+#[test]
+fn written_scope_parameter_is_checked_even_when_its_use_only_needs_a_token() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect move_to<country>(WHERE: scope<planet>) {
+    $WHERE$ = { log = "hello" }
+}
+scripted_effect caller<country, root: planet>() {
+    move_to = { WHERE = root }
+    move_to = { WHERE = this }
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidArgument);
+    assert_eq!(&source[errors[0].location.range.clone()], "this");
+}
+
+#[test]
+fn written_defaults_apply_to_local_selectors_only() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect select_home<country>(WHERE: scope<colony> = capital_scope, ACTION) {
+    $WHERE$ = { $ACTION$ }
+}
+scripted_effect caller<country>() {
+    select_home = { ACTION = "set_country_flag = bad" }
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(
+        &source[errors[0].location.range.clone()],
+        "set_country_flag"
+    );
+    assert!(!format!("{:?}", facts(&db, p)).contains("capital_scope"));
+}
+
+#[test]
+fn written_script_parameters_must_accept_the_insertion_scope() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect run<country>(ACTION: effect<planet>) { $ACTION$ }
+scripted_trigger enabled<country>(CONDITION: trigger<country | planet>) { $CONDITION$ }
+"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(errors.iter().all(|d| d.code == Code::ParameterConflict));
+    assert_eq!(&source[errors[1].location.range.clone()], "$ACTION$");
+}
+
+#[test]
+fn written_union_checks_only_reachable_branches() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect country_only<country>() { add_resource = { energy = 5 } }
+scripted_effect grant<country | planet>() {
+    if = { limit = { is_scope_type = country } country_only = yes add_resource = { energy = 5 } }
+    else = { set_planet_flag = seen }
+    set_country_flag = bad
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(
+        &source[errors[0].location.range.clone()],
+        "set_country_flag"
+    );
+}
+
+#[test]
+fn written_types_restrict_native_fallbacks_and_inactive_arguments() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect resize<planet>(N?: int) { set_planet_size = $N|0.5$ }
+scripted_effect change<planet>(SIZE: float) { set_planet_size = $SIZE$ }
+scripted_effect optional<planet>(ON: bool, TARGET: scope<country>) {
+    [[ON] $TARGET$ = { set_country_flag = seen } ]
+}
+scripted_effect caller<planet>() { optional = { ON = no TARGET = this } }
+"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let issues: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .map(|d| (d.code, &source[d.location.range.clone()]))
+        .collect();
+    for issue in [
+        (Code::ParameterConflict, "SIZE: float"),
+        (Code::ParameterConflict, "$SIZE$"),
+        (Code::InvalidArgument, "this"),
+        (Code::InvalidValue, "0.5"),
+    ] {
+        assert!(issues.contains(&issue), "{issue:?} missing from {issues:?}");
+    }
+}
+
+#[test]
+fn written_scope_defaults_follow_the_selector_context() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect visit<country>(HOME: scope<colony> = this, OTHER: scope<colony> = capital_scope) {
+    capital_scope = { $HOME$ = { log = "here" } $OTHER$ = { log = "there" } }
+}"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(&source[errors[0].location.range.clone()], "capital_scope");
+}
+
+#[test]
+fn written_script_slots_restrict_the_enclosing_call() {
+    let db = Database::default();
+    let source = r#"
+scripted_effect run(ACTION: effect<planet, from: country>) { $ACTION$ }
+scripted_effect caller<planet, from: planet>() { run = { ACTION = "set_planet_flag = ok" } }
+"#;
+    let p = project(&db, &[("src/mod.pdx", source)]);
+    let sig = &script_signatures(&db, p)["scripted_effect"]["run"];
+    assert_eq!(sig.scope(This), &ScopeType::single("planet"));
+    assert_eq!(sig.scope(From(1)), &ScopeType::single("country"));
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(&source[errors[0].location.range.clone()], "run");
+}

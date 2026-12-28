@@ -315,8 +315,15 @@ fn parameter_inputs<'a>(
                         ..
                     } => match graph.target(target) {
                         Target::Local(index) => {
-                            uses.forwarded.push((site, (index, argument.as_str())));
-                            continue;
+                            // An explicit contract terminates inference even in a cycle.
+                            if let Some(ty) =
+                                bodies[index].written(argument).and_then(|p| p.ty.as_ref())
+                            {
+                                ty.clone()
+                            } else {
+                                uses.forwarded.push((site, (index, argument.as_str())));
+                                continue;
+                            }
                         }
                         Target::Library(entry) => {
                             let Some(p) = entry.signature.parameters.get(argument) else {
@@ -419,7 +426,32 @@ fn parameter_types<'a>(
             }
         }
         let sources = checks::specialize(&report.argument_checks, graph, sources);
-        if edges.iter().any(|(_, site, _)| !site.guard.is_empty())
+        let (index, name) = group[0];
+        if let Some(parameter) = bodies[index].written(name)
+            && let Some(ty) = &parameter.ty
+        {
+            // No edge enters a written type, so this component is a singleton.
+            for source in &sources {
+                if !types::permits_use(domain, ty, &source.check.ty) {
+                    let site = &source.site.origin.source;
+                    report.diagnostics.push(type_conflict(
+                        name,
+                        &parameter.location,
+                        ty,
+                        site,
+                        &source.check.ty,
+                    ));
+                    report.diagnostics.push(type_conflict(
+                        name,
+                        site,
+                        &source.check.ty,
+                        &parameter.location,
+                        ty,
+                    ));
+                }
+            }
+            resolved.insert((index, name), ty.clone());
+        } else if edges.iter().any(|(_, site, _)| !site.guard.is_empty())
             && let Some(types) = guarded_cycle(domain, &sources, &edges)
         {
             resolved.extend(types);
@@ -445,20 +477,36 @@ fn parameter_types<'a>(
 }
 
 fn conflict(source: &Evidence, other: &Evidence) -> Diagnostic {
-    let mut error = Diagnostic {
-        code: Code::ParameterConflict,
-        severity: Severity::Error,
-        location: source.site.origin.source.clone(),
-        arguments: vec![
-            Argument::Id(source.parameter.1.into()),
-            Argument::ExpectedKind(types::describe(&source.check.ty)),
-            Argument::ActualKind(types::describe(&other.check.ty)),
-        ],
-        scope_source: None,
-        related: vec![other.site.origin.source.clone()],
-    };
+    let mut error = type_conflict(
+        source.parameter.1,
+        &source.site.origin.source,
+        &source.check.ty,
+        &other.site.origin.source,
+        &other.check.ty,
+    );
     crate::registry::inline::locate(&mut error, source.site.origin.clone());
     error
+}
+
+fn type_conflict(
+    name: &str,
+    location: &crate::Location,
+    expected: &ParameterType,
+    related: &crate::Location,
+    actual: &ParameterType,
+) -> Diagnostic {
+    Diagnostic {
+        code: Code::ParameterConflict,
+        severity: Severity::Error,
+        location: location.clone(),
+        arguments: vec![
+            Argument::Id(name.into()),
+            Argument::ExpectedKind(types::describe(expected)),
+            Argument::ActualKind(types::describe(actual)),
+        ],
+        scope_source: None,
+        related: vec![related.clone()],
+    }
 }
 
 pub(in crate::registry::fields) fn infer<'a>(
@@ -476,6 +524,11 @@ pub(in crate::registry::fields) fn infer<'a>(
     let scopes = graph.scopes(&domain, &bodies);
     let types = parameter_types(&domain, &graph, &bodies, &scopes, &mut report);
     for (i, (body, requirements)) in bodies.into_iter().zip(scopes).enumerate() {
+        if let Some(declaration) = &body.declaration {
+            report
+                .diagnostics
+                .extend_from_slice(&declaration.diagnostics);
+        }
         let mut signature = ScriptSignature {
             scopes: requirements.slots,
             parameters: BTreeMap::new(),
@@ -486,7 +539,11 @@ pub(in crate::registry::fields) fn infer<'a>(
                 name.clone(),
                 ScriptParameter {
                     ty,
-                    required: parameter.required.clone(),
+                    required: match body.written(name) {
+                        Some(p) if p.optional => crate::Required::Never,
+                        Some(_) => crate::Required::Always,
+                        None => parameter.required.clone(),
+                    },
                 },
             );
         }

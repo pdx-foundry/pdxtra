@@ -1,0 +1,5 @@
+check_flag = {
+    has_country_flag = prefix_$FLAG|known$
+    has_country_flag = $FLAG|known$
+    has_country_flag = $FLAG|known$
+}

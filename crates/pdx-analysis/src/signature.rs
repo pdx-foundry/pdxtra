@@ -3,6 +3,31 @@ use crate::scope::{ArgumentScope, ScopeSlot, ScopeType};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Yield the byte span, name and optional native default of each substitution
+/// in one script token. Ignore unmatched dollar signs and invalid names.
+pub fn script_substitutions(
+    text: &str,
+) -> impl Iterator<Item = (std::ops::Range<usize>, &str, Option<&str>)> {
+    let mut rest = text;
+    std::iter::from_fn(move || {
+        loop {
+            let (_, tail) = rest.split_once('$')?;
+            let (parameter, suffix) = tail.split_once('$')?;
+            let (name, default) = parameter
+                .split_once('|')
+                .map_or((parameter, None), |(name, value)| (name, Some(value)));
+            if !pdxscript::script::is_param_name(name) {
+                rest = tail;
+                continue;
+            }
+            let start = text.len() - tail.len() - 1;
+            let end = text.len() - suffix.len();
+            rest = suffix;
+            return Some((start..end, name, default));
+        }
+    })
+}
+
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.
 pub type ScriptSignatures = BTreeMap<String, BTreeMap<String, ScriptSignature>>;
 

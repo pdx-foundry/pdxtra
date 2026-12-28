@@ -130,6 +130,29 @@ pub(super) fn common(domain: &scopes::Domain, a: &Type, b: &Type) -> Option<Type
     }
 }
 
+// Every value the declaration admits must work at the substitution.
+// For caller-supplied script, every insertion must be a supported scope.
+pub(super) fn permits_use(domain: &scopes::Domain, declared: &Type, used: &Type) -> bool {
+    use Type::*;
+    match (declared, used) {
+        (Unknown, _) | (_, Unknown) => true,
+        (_, OneOf(options)) => options.iter().any(|ty| permits_use(domain, declared, ty)),
+        (Trigger(allowed), Trigger(site)) | (Effect(allowed), Effect(site)) => {
+            !matches!((allowed, site), (ScopeType::Types(_), ScopeType::Types(_)))
+                || domain.intersect(allowed, site) == *site
+        }
+        (Scope(actual), Scope(expected)) => {
+            !matches!(
+                (actual, expected),
+                (ScopeType::Types(_), ScopeType::Types(_))
+            ) || domain.intersect(expected, actual) == *actual
+        }
+        (_, Token | String) => common(domain, declared, used).is_some(),
+        (Token, Name(_)) | (LocalizationKey, LocalizationTemplate(_)) => true,
+        _ => common(domain, declared, used).as_ref() == Some(declared),
+    }
+}
+
 pub(super) fn describe(ty: &Type) -> String {
     let scoped = |kind: &str, scope: &ScopeType| {
         let names = match scope {

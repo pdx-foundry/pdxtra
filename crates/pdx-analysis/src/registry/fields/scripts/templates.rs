@@ -10,7 +10,7 @@ use pdxscript::script::{
     is_param_name,
     syntax::{Entry, SyntaxNode, Value},
 };
-use std::{collections::BTreeMap, sync::Arc};
+use std::collections::BTreeMap;
 
 impl NamePattern {
     pub(in crate::registry::fields) fn parse(text: &str) -> Option<Self> {
@@ -138,6 +138,12 @@ pub(super) fn selector_context(scope: &Context) -> ArgumentScope {
 }
 
 impl Collector {
+    pub(super) fn pattern(&self, text: &str) -> Option<NamePattern> {
+        let mut pattern = NamePattern::parse(text)?;
+        self.apply_defaults(&mut pattern);
+        Some(pattern)
+    }
+
     // Saves depend on script inference. Retain only the target name here,
     // then evaluate it alongside parameter selectors when checking the call.
     pub(in crate::registry::fields) fn target_selector(
@@ -145,7 +151,7 @@ impl Collector {
         at: usize,
         name: &str,
     ) -> Option<SlotOrigin> {
-        let target = NamePattern::parse(&format!("event_target:{name}"))?;
+        let target = self.pattern(&format!("event_target:{name}"))?;
         self.selectors
             .insert(at, (target.parts, ArgumentScope::default()));
         Some(SlotOrigin::EventTarget(at))
@@ -209,7 +215,7 @@ impl Collector {
         if !text.contains('$') {
             return;
         }
-        let Some(mut pattern) = NamePattern::parse(text) else {
+        let Some(mut pattern) = self.pattern(text) else {
             return;
         };
         let Some(when) = parameters::body_guard(node) else {
@@ -283,7 +289,7 @@ impl Collector {
         };
         let operand = match entry.value() {
             Some(Value::Scalar(value)) if accepts_name() => {
-                NamePattern::parse(&plain::text(value.syntax()))
+                self.pattern(&plain::text(value.syntax()))
             }
             _ => None,
         };
@@ -292,16 +298,10 @@ impl Collector {
         // propagate bindings selected by an actual callee's name templates.
         if entry.value().and_then(plain::block).is_some()
             && let Some(when) = parameters::body_guard(entry.syntax())
-            && let Some(mut command) = NamePattern::parse(&name)
+            && let Some(mut command) = self.pattern(&name)
         {
             command.when = when;
-            self.forward(
-                entry,
-                &kind,
-                command,
-                scope,
-                Arc::new(parameters::Bindings::of(entry)),
-            );
+            self.forward(entry, &kind, command, scope, self.bindings(entry));
         }
         self.template(
             key.syntax(),

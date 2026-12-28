@@ -374,5 +374,13 @@ pub(super) fn solve<'a>(
             result.slots.insert(slot, required);
         }
     }
+    if let Some(declaration) = &body.declaration {
+        for (&slot, (ty, location)) in &declaration.scopes {
+            result.slots.insert(slot, domain.expand(ty));
+            result
+                .sources
+                .insert(slot, vec![(ty.clone(), location.clone())]);
+        }
+    }
     result
 }

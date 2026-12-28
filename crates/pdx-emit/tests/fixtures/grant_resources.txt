@@ -1,0 +1,4 @@
+grant_resources = {
+    add_resource = { energy = $ENERGY|100$ }
+    [[MINERALS] add_resource = { minerals = $MINERALS$ } ]
+}
