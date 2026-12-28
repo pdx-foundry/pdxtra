@@ -9,7 +9,7 @@ Add one directory named after each stable code in `diagnostic_codes!`.
 Keep the original bytes. The operator-less entry starts with a UTF-8 BOM.
 The stray closing brace follows a CRLF. Git text conversion is disabled for these files.
 
-Run `cargo test -p pdx-analysis --test fixtures`. Review and commit any expectation changes by hand.
+Run `cargo test -p pdx-analysis --test analysis fixtures::`. Review and commit any expectation changes by hand.
 
 Use the same pair with a `.pdx` extension for augmented syntax. For project
 diagnostics use `invalid/` and `valid/` project directories. A missing entry

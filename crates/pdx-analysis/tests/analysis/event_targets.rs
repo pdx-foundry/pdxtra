@@ -2,7 +2,6 @@ use pdx_analysis::{
     Argument, Code, Database, Diagnostic, File, Project, Setter, Severity, diagnostics, facts,
 };
 
-#[path = "event_targets/window.rs"]
 mod window;
 
 const EVENTS: &str = "events/probe.txt";
