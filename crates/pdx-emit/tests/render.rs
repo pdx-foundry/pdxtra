@@ -449,3 +449,26 @@ fn flag_declarations_emit_no_script() {
         round_trip(script).files
     );
 }
+
+#[test]
+fn event_scope_declarations_leave_native_scope_links_unchanged() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = {
+            id = probe.1
+            from = system
+            fromfrom = country
+            is_triggered_only = yes
+            hide_window = yes
+            trigger = { from = { is_inside_nebula = yes } }
+            immediate = { fromfrom = { set_country_flag = seen } }
+        }
+    "#;
+    let p = project(&db, source);
+    assert!(diagnostics(&db, p).is_empty(), "{:?}", diagnostics(&db, p));
+    let result = render(checked_mod(&db, p).unwrap());
+    let native = source
+        .replace("from = system", "")
+        .replace("fromfrom = country", "");
+    assert_eq!(result.files, round_trip(&native).files);
+}

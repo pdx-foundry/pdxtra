@@ -18,6 +18,7 @@ pub struct Emission {
     insert_name: Option<rowan::GreenNode>,
     /// The file itself is the definition. Write just its contents.
     pub body_only: bool,
+    pub(super) event: bool,
 }
 
 impl Emission {
@@ -114,6 +115,7 @@ pub(super) fn plan(
     let mut plan = Emission {
         roots: kind.root_keys().map(String::from).collect(),
         body_only: kind.type_per_file,
+        event: kind.name == "event",
         ..Default::default()
     };
     if plan.roots.iter().any(|root| root == "any") {

@@ -72,6 +72,7 @@ diagnostic_codes! {
     DuplicateArgument => "duplicate-argument",
     InvalidArgument => "invalid-argument",
     ScopeMismatch => "scope-mismatch",
+    EventScopeMismatch => "event-scope-mismatch",
     InvalidEventTarget => "invalid-event-target",
     DuplicateEventTarget => "duplicate-event-target",
     EventTargetScopeMismatch => "event-target-scope-mismatch",

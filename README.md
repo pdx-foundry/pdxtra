@@ -268,6 +268,28 @@ A reader or setter that uses another kind gets a `flag-kind-mismatch` error.
 If the name also belongs to a planet flag, add `planet_flag = echo_heard`.
 For names without declarations, setters still supply the known flags.
 
+### Event scope declarations
+
+In a `.pdx` module, declare the scope an event needs in any slot from
+`from` through `fromfromfromfrom`. Each slot is independent. For example,
+an event can declare only `fromfrom = country`.
+
+```pdx
+ship_event = {
+    id = resonance.1
+    from = system
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { from = { is_inside_nebula = yes } }
+}
+```
+
+The checker uses the declared types in the event body and infers the other
+slots. It checks each event effect and on-action list against the declarations.
+A `scopes` override supplies the named slot. An unknown type leaves only that
+slot unchecked. The build omits the declarations and keeps scope links such
+as the `from` block in the trigger.
+
 ### Event target declarations
 
 Declare a saved event target at the top level of a `.pdx` module when

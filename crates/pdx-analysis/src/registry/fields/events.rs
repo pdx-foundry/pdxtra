@@ -7,7 +7,7 @@ use super::{
     targets::{Fire, Key, Operand},
 };
 use crate::{
-    Argument, Severity,
+    Argument, Code, Severity,
     registry::variables::Resolved,
     scope::{self, Context, ScopeType, Slot, SlotOrigin},
 };
@@ -15,8 +15,7 @@ use pdx_rules::{Expression, Rule, RuleOption, RuleValue};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode, Value};
 use std::collections::{BTreeMap, btree_map::Entry as MapEntry};
 
-// Stellaris exposes FROM through FROMFROMFROMFROM in event effects.
-pub(super) const DEPTH: usize = 4;
+pub(super) use crate::registry::event_contracts::DEPTH;
 pub(super) type Chains = BTreeMap<String, Vec<Slot>>;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -44,6 +43,54 @@ pub(super) fn fires_event(rules: &pdx_rules::Rules, rule: &Rule, spelling: &str)
 }
 
 impl Checker<'_> {
+    // Apply declarations on both passes. The first pass forwards fixed types
+    // to downstream events, while undeclared slots keep their symbolic inputs.
+    pub(super) fn apply_event_contract(&mut self, id: &str) {
+        let Some(slots) = self.contracts.events.get(id) else {
+            return;
+        };
+        self.scope.from.resize_with(DEPTH, Slot::default);
+        for (&index, required) in slots {
+            self.scope.from[index] = Slot {
+                ty: ScopeType::single(&required.scope),
+                origin: SlotOrigin::Inferred,
+                source: None,
+            };
+        }
+    }
+
+    fn check_event_contract(&mut self, node: &SyntaxNode, id: &str, from: &[Slot]) {
+        let Some(slots) = self.contracts.events.get(id) else {
+            return;
+        };
+        for (&index, required) in slots {
+            let Some(actual) = from
+                .get(index)
+                .and_then(|slot| slot.rejected(&self.rules.scopes, [&required.scope]))
+            else {
+                continue;
+            };
+            let ScopeType::Types(found) = actual.ty else {
+                continue;
+            };
+            self.out.push(Problem {
+                severity: Severity::Error,
+                details: Details::Scope {
+                    span: node.text_range().into(),
+                    code: Code::EventScopeMismatch,
+                    source: actual.source,
+                    arguments: vec![
+                        Argument::Id(id.into()),
+                        Argument::FieldName("FROM".repeat(index + 1)),
+                        Argument::ExpectedForm(required.scope.clone()),
+                        Argument::ScopeType(found.into_iter().collect::<Vec<_>>().join(", ")),
+                    ],
+                    related: vec![required.location.clone()],
+                },
+            });
+        }
+    }
+
     fn action_rule(&self, id: &str) -> Option<&Rule> {
         self.rules
             .tables
@@ -124,6 +171,7 @@ impl Checker<'_> {
                 from: from.to_vec(),
             });
         }
+        self.check_event_contract(node, &id, from);
         if let Some((kind, source)) = expected {
             self.check_event_kind(node, id, kind, source);
         }
@@ -182,6 +230,8 @@ impl Checker<'_> {
                         Argument::ActualKind(found.clone()),
                     ],
                     source: Some(source.clone()),
+                    code: Code::ScopeMismatch,
+                    related: vec![],
                 },
             });
         }
@@ -197,6 +247,31 @@ impl Checker<'_> {
         if category != "effect" {
             return;
         }
+        if !fires_event(self.rules, rule, spelling) {
+            if self.targets.is_none() {
+                self.target_effect(entry, spelling);
+            }
+            return;
+        }
+        let Some((node, fire)) = self.event_fire(entry) else {
+            return;
+        };
+        if let Resolved::Literal(target) = self.scalar(&node) {
+            self.check_event_contract(&node, &target, &fire.from);
+            if let Some(calls) = &mut self.calls {
+                calls.push(Call {
+                    target,
+                    caller: self.caller.map(str::to_owned),
+                    from: fire.from.clone(),
+                });
+            }
+        }
+        if self.targets.is_none() {
+            self.flow.fire(&node, fire);
+        }
+    }
+
+    fn target_effect(&mut self, entry: &Entry, spelling: &str) {
         if spelling.eq_ignore_ascii_case("clear_global_event_target") {
             if let Some(Value::Scalar(value)) = entry.value() {
                 let name = self.target_id(value.syntax());
@@ -210,38 +285,21 @@ impl Checker<'_> {
                 .clear(entry.syntax().text_range().start().into(), None);
             return;
         }
-        if spelling.eq_ignore_ascii_case("fire_on_action") {
-            if let Some(block) = entry.value().and_then(plain::block) {
-                for field in block.entries() {
-                    if field
-                        .key()
-                        .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
-                        && let Some(Value::Scalar(value)) = field.value()
-                    {
-                        let id = self.target_id(value.syntax());
-                        self.flow
-                            .fire(value.syntax(), Fire::new(Key::Action(id), &[]));
-                    }
+        if spelling.eq_ignore_ascii_case("fire_on_action")
+            && let Some(block) = entry.value().and_then(plain::block)
+        {
+            for field in block.entries() {
+                if field
+                    .key()
+                    .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
+                    && let Some(Value::Scalar(value)) = field.value()
+                {
+                    let id = self.target_id(value.syntax());
+                    self.flow
+                        .fire(value.syntax(), Fire::new(Key::Action(id), &[]));
                 }
             }
-            return;
         }
-        if !fires_event(self.rules, rule, spelling) {
-            return;
-        }
-        let Some((node, fire)) = self.event_fire(entry) else {
-            return;
-        };
-        if let Resolved::Literal(target) = self.scalar(&node)
-            && let Some(calls) = &mut self.calls
-        {
-            calls.push(Call {
-                target,
-                caller: self.caller.map(str::to_owned),
-                from: fire.from.clone(),
-            });
-        }
-        self.flow.fire(&node, fire);
     }
 
     // A parameter can supply the effect name. Record the possible transfer
@@ -341,7 +399,16 @@ impl Checker<'_> {
                 return None;
             };
             let steps = scope::parse(tables, &name)?;
-            let mut slot = self.scope.evaluate(tables, &steps).0;
+            let target = super::targets::lookup(
+                self.targets,
+                self.item,
+                s.syntax().text_range().into(),
+                &steps,
+            );
+            let mut slot = self
+                .scope
+                .evaluate_links(tables, &steps, target, |_, _| {})
+                .0;
             if let Some(scope::Step::EventTarget(name)) = steps.last() {
                 slot.origin = SlotOrigin::SavedInput(name.clone());
             }

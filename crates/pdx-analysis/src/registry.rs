@@ -14,6 +14,7 @@ pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
+mod event_contracts;
 mod modules;
 mod output;
 mod plain;
@@ -334,6 +335,7 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
             });
         }
     }
+    diagnostics.extend_from_slice(&event_contracts::contracts(db, project).diagnostics);
     diagnostics.extend_from_slice(&target_declarations::declarations(db, project).diagnostics);
     diagnostics.extend(expansion_errors);
     diagnostics.extend_from_slice(&modules::tree(db, project).diagnostics);

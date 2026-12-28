@@ -610,6 +610,7 @@ fn check_bodies(
         ..Default::default()
     });
 
+    let contracts = crate::registry::event_contracts::contracts(db, project);
     let mut event_calls = Vec::new();
     for (kind, ids) in &part.definitions.index {
         let refine_with = |item: &Arc<Item>, unknown: bool| {
@@ -694,6 +695,7 @@ fn check_bodies(
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
                 let checker = Checker {
+                    contracts,
                     db,
                     project,
                     declaration_path: &declaration_path,

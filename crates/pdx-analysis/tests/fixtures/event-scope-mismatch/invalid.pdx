@@ -1,0 +1,12 @@
+ship_event = {
+    id = probe.1
+    from = system
+    is_triggered_only = yes
+    hide_window = yes
+}
+ship_event = {
+    id = probe.2
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = { ship_event = { id = probe.1 } }
+}

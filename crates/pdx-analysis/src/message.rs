@@ -146,6 +146,15 @@ pub fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
+        EventScopeMismatch => match arguments {
+            [
+                Argument::Id(id),
+                Argument::FieldName(slot),
+                Argument::ExpectedForm(expected),
+                Argument::ScopeType(found),
+            ] => format!("Event '{id}' requires {expected} for {slot}, found {found}."),
+            _ => "The supplied scope differs from the event declaration.".into(),
+        },
         InvalidEventTarget => match arguments {
             [Argument::ExpectedForm(form)] => {
                 format!("Expected {form} in the event target declaration.")

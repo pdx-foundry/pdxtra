@@ -68,9 +68,14 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
     let plan = item.emission.as_deref();
     let body_only = plan.is_some_and(|p| p.body_only);
     let root = item.syntax();
-    for event in root.preorder() {
+    let mut walk = root.preorder();
+    while let Some(event) = walk.next() {
         match event {
             Enter(node) => {
+                if node.kind() == Entry && item.is_event_scope_declaration(&node) {
+                    walk.skip_subtree();
+                    continue;
+                }
                 let parent = node.parent().map(|n| n.kind());
                 if node == root && body_only {
                     continue;
