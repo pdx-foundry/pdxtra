@@ -1,0 +1,2 @@
+target = event_target:probe
+[[FLAG] set_country_flag = $FLAG$ ]

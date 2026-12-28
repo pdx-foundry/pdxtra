@@ -18,12 +18,14 @@ const registry = new textmate.Registry({
 });
 const grammar = await registry.loadGrammar(registration.scopeName);
 
-test("registers only .pdx files", () => {
+test("both languages share the grammar and only .pdx has a file association", () => {
   assert.equal(registration.language, "pdxtra");
   assert.equal(registration.scopeName, "source.pdxtra");
   assert.deepEqual(definition.fileTypes, ["pdx"]);
-  assert.deepEqual(manifest.contributes.languages.map(({ id, extensions }) => [id, extensions]),
-    [["pdxtra", [".pdx"]]]);
+  const [augmented, plain] = manifest.contributes.languages;
+  assert.deepEqual(augmented.extensions, [".pdx"]);
+  assert.deepEqual(plain, { id: "pdxscript", aliases: ["PDXScript"] });
+  assert.deepEqual(manifest.contributes.grammars[1], { ...registration, language: plain.id });
 });
 
 function tokenize(source) {
@@ -48,6 +50,20 @@ function checkScopes(source, expected) {
     }
   }
 }
+
+test("plain PDXScript keeps native targets, parameters and regions", () => {
+  const script = readFileSync(new URL("./plain.txt", import.meta.url), "utf8");
+  checkScopes(script, {
+    "event_target:probe": "source",
+    "[[": "punctuation.section.region.begin",
+    FLAG: "variable.parameter",
+    "$FLAG$": "variable.parameter",
+  });
+  const brackets = tokenize(script).flat().filter(token => token.text === "]");
+  assert.deepEqual(brackets.map(token => token.scopes.at(-1)), [
+    "punctuation.separator.region.pdxtra", "punctuation.section.region.end.pdxtra",
+  ]);
+});
 
 test("native script keeps the same scopes inside a macro", () => {
   const script = [

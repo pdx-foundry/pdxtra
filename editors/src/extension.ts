@@ -5,6 +5,8 @@ import * as vscode from "vscode";
 import { CancellationToken, InitializeResult, LanguageClient, Message, State } from "vscode-languageclient/node";
 
 const protocolVersion = 1;
+const scriptLanguage = "pdxscript";
+const languageChoice = new WeakMap<vscode.TextDocument, "automatic" | "manual">();
 const restartCommand = "pdxtra.restartServer";
 const install = "Build pdx-lsp with cargo build -p pdx-lsp, set pdxtra.serverPath to its absolute path and run PDXtra: Restart Language Server.";
 
@@ -67,6 +69,27 @@ function showFailure(bar: vscode.StatusBarItem, message: string) {
   });
 }
 
+async function highlightScript(document: vscode.TextDocument) {
+  if (document.isClosed || document.languageId !== "plaintext" || languageChoice.has(document)) return;
+  if (!/\.(txt|gfx|asset|gui)$/i.test(document.uri.path)) return;
+
+  const script = await vscode.languages.setTextDocumentLanguage(document, scriptLanguage);
+  languageChoice.set(script, "automatic");
+}
+
+async function restorePlainText(output: vscode.LogOutputChannel) {
+  for (const document of vscode.workspace.textDocuments) {
+    if (document.isClosed || languageChoice.get(document) !== "automatic" || document.languageId !== scriptLanguage) continue;
+
+    try {
+      await vscode.languages.setTextDocumentLanguage(document, "plaintext");
+      languageChoice.delete(document);
+    } catch (error) {
+      output.warn(`Could not restore Plain Text for ${document.fileName}: ${error}`);
+    }
+  }
+}
+
 async function start(
   context: vscode.ExtensionContext,
   bar: vscode.StatusBarItem,
@@ -84,6 +107,8 @@ async function start(
   const settings = vscode.workspace.getConfiguration("pdxtra");
   const configured = settings.get<string>("serverPath");
   const plainGameFiles = settings.get<boolean>("plainGameFiles", true);
+  if (!plainGameFiles) await restorePlainText(outputChannel);
+
   const executable = process.platform === "win32" ? "pdx-lsp.exe" : "pdx-lsp";
   const path = configured || context.asAbsolutePath(`bin/${executable}`);
 
@@ -160,7 +185,11 @@ async function start(
         }
       },
       async didOpen(document, next) {
-        if (shouldSync(document)) await next(document);
+        if (!shouldSync(document)) return;
+
+        await next(document);
+        // The server's didOpen selectors restrict plain scripts to project files.
+        if (plainGameFiles) await highlightScript(document);
       },
       async didChange(event, next) {
         if (shouldSync(event.document)) await next(event);
@@ -282,6 +311,11 @@ export async function activate(context: vscode.ExtensionContext) {
   }
 
   context.subscriptions.push(output, bar, vscode.commands.registerCommand(restartCommand, restart));
+  // A language change closes and reopens the same document. A real reopen
+  // creates a new document, so a manual choice lasts for this buffer only.
+  context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(document => {
+    languageChoice.set(document, "manual");
+  }));
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
     if (event.affectsConfiguration("pdxtra.plainGameFiles")) void restart();
   }));

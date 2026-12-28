@@ -36,7 +36,10 @@ exports.run = async function () {
   const legacy = vscode.Uri.file(join(root, "events/legacy.txt"));
   const plain = await vscode.workspace.openTextDocument(legacy);
   await vscode.window.showTextDocument(plain);
-  assert.equal(plain.languageId, "plaintext");
+  const open = path => vscode.workspace.openTextDocument(vscode.Uri.file(join(root, path)));
+  const owned = await open("events/owned.txt");
+  const credits = await open("credits.txt");
+  const outside = await open("../outside.txt");
 
   await mkdir(join(game, "common/technology"), { recursive: true });
   await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');
@@ -45,12 +48,25 @@ exports.run = async function () {
   await status(/Stellaris 4\.6\.2/);
   const typo = () => diagnostics(legacy).find(d => d.code === "unknown-reference");
   await until(typo, () => JSON.stringify(diagnostics(legacy)));
+  const highlighted = document => until(() => document.languageId === "pdxscript",
+    () => `Expected PDXScript for ${document.fileName}, got ${document.languageId}`);
+  await highlighted(plain);
+  // captureSyntaxTokens guesses by filename. Colorize uses the open model's language.
+  await vscode.commands.executeCommand("_workbench.colorizeTextMateTokens", legacy);
+  const asset = await open("interface/probe.gfx");
+  await highlighted(asset);
+  assert.equal(owned.languageId, "stellaris");
+  assert.equal(credits.languageId, "plaintext");
+  assert.equal(outside.languageId, "plaintext");
+
+  await vscode.languages.setTextDocumentLanguage(plain, "plaintext");
   assert.equal(plain.getText(typo().range), "tech_space_sciense_1");
   const fix = new vscode.WorkspaceEdit();
   fix.replace(legacy, typo().range, "tech_space_science_1");
   assert.ok(await vscode.workspace.applyEdit(fix));
   await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
   assert.ok(plain.isDirty);
+  assert.equal(plain.languageId, "plaintext");
   assert.match(await readFile(legacy.fsPath, "utf8"), /tech_space_sciense_1/);
   await vscode.commands.executeCommand("workbench.action.files.revert");
   await until(typo, () => "Reverting the edit did not restore the diagnostic");
@@ -63,6 +79,7 @@ exports.run = async function () {
   breakEntry.delete(translation, new vscode.Range(1, 12, 1, 13));
   assert.ok(await vscode.workspace.applyEdit(breakEntry));
   assert.ok(localization.isDirty);
+  assert.equal(localization.languageId, "yaml");
   await until(() => diagnostics(translation).some(d => d.code === "malformed-localization-entry"),
     () => "Missing localization error");
   assert.deepEqual(diagnostics(translation).map(d => d.code), ["malformed-localization-entry"]);
@@ -92,6 +109,17 @@ exports.run = async function () {
   await status(/Stellaris 4\.6\.2/);
   assert.equal(prompts.length, 1);
   assert.equal(setting(), keep);
+  assert.equal(plain.languageId, "plaintext");
+  assert.equal(owned.languageId, "stellaris");
+  const another = await open("events/another.txt");
+  if (!keep) {
+    assert.equal(another.languageId, "plaintext");
+    assert.equal(asset.languageId, "plaintext");
+    await vscode.workspace.getConfiguration("pdxtra").update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
+  }
+  await highlighted(another);
+  await highlighted(asset);
+  assert.equal(plain.languageId, "plaintext");
   vscode.window.showInformationMessage = original;
 
   await rm(game, { recursive: true });
