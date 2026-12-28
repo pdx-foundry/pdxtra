@@ -1,0 +1,1 @@
+guiTypes = { browserType = { name = probe spriteType = "child" } }

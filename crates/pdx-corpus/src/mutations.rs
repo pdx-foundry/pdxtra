@@ -515,6 +515,9 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
             {
                 "scripted-call"
             }
+            ReferenceFamily::Definition if site.kind.split('.').next() == Some("sprite") => {
+                "sprite-name"
+            }
             ReferenceFamily::Definition => "reference",
             ReferenceFamily::ValueSetter
             | ReferenceFamily::ScriptedSetter { .. }

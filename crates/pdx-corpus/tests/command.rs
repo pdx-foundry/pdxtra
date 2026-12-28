@@ -318,6 +318,7 @@ fn mutations_only_skips_baselines_and_reports_each_checked_input() {
                 && line.ends_with("reference technology | pass"))
     );
     assert!(stdout.contains("complex-enum policy_flag | pass"));
+    assert!(stdout.contains("sprite-name sprite | pass"));
     assert!(stdout.contains("localization localization_key | pass"));
     assert_eq!(
         stdout.matches(" scripted-name technology | pass").count(),

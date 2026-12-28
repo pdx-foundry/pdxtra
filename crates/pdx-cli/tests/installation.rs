@@ -868,3 +868,42 @@ fn inline_expansion_requires_an_unambiguous_body() {
         serde_json::json!([])
     );
 }
+
+#[test]
+fn broken_library_sprite_stops_build_at_the_use_until_the_mod_supplies_the_texture() {
+    let dir = fixture();
+    let root = dir.path();
+    write(&root.join("mod"), EVENT, "");
+    write(
+        root,
+        "mod/interface/probe.gui",
+        r#"guiTypes = { browserType = { name = example spriteType = "child" } }"#,
+    );
+    write(
+        root,
+        "game/pdx_online_assets/interface/online_core.gfx",
+        r#"
+        spriteTypes = {
+            spriteType = { name = child parent = base }
+            spriteType = { name = base texturefile = "gfx/base.dds" }
+            spriteType = { name = unused texturefile = "gfx/unrelated.dds" }
+        }
+    "#,
+    );
+    let report = run(root, &["build"], 1);
+    let errors = report["diagnostics"].as_array().unwrap();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    let error = &errors[0];
+    assert_eq!(error["code"], "missing-texture");
+    assert_eq!(
+        Path::new(error["path"].as_str().unwrap()),
+        Path::new("interface/probe.gui")
+    );
+    let message = error["message"].as_str().unwrap();
+    assert!(message.contains("vanilla") && message.contains("child -> base -> gfx/base.dds"));
+    write(root, "mod/gfx/base.dds", "not texture data");
+    assert_eq!(
+        run(root, &["check"], 0)["diagnostics"],
+        serde_json::json!([])
+    );
+}

@@ -171,6 +171,23 @@ fn message(d: &Diagnostic) -> String {
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }
+        MissingTexture | CircularSprite | ConflictingSprite => {
+            let chain = arguments
+                .iter()
+                .filter_map(|arg| match arg {
+                    Argument::Id(id) => Some(id.as_str()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join(" -> ");
+            match d.code {
+                MissingTexture => format!("Missing sprite texture{source}: {chain}."),
+                CircularSprite => format!("Circular sprite inheritance{source}: {chain}."),
+                _ => {
+                    format!("Sprite validity depends on load order. Failing path{source}: {chain}.")
+                }
+            }
+        }
         UnknownReference => {
             let mut message = match arguments {
                 [Argument::Id(id), Argument::ExpectedKind(kind), ..] => {
@@ -178,6 +195,13 @@ fn message(d: &Diagnostic) -> String {
                 }
                 _ => "Unknown definition reference.".into(),
             };
+            if let [Argument::Id(_), Argument::ExpectedKind(_), rest @ ..] = arguments {
+                for link in rest {
+                    if let Argument::Id(id) = link {
+                        message.push_str(&format!(" Referenced by '{id}'."));
+                    }
+                }
+            }
             if let Some(Argument::SuggestedId(near)) = arguments.last() {
                 message.push_str(&format!(" Did you mean '{near}'?"));
             }

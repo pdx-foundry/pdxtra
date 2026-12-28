@@ -84,6 +84,22 @@ pub(super) fn inner_id<'a>(text: &'a str, prefix: &str, suffix: &str) -> Option<
     text.strip_prefix(prefix)?.strip_suffix(suffix)
 }
 
+// Snippets build IDs from a value, unlike pre_<kind>_suf which extracts
+// an ID from the spelling in the file.
+pub(super) fn sprite_patterns(expr: &Expression) -> Option<&str> {
+    if let Expression::Template {
+        prefix,
+        reference,
+        suffix,
+    } = expr
+        && prefix.is_empty()
+        && matches!(reference.as_ref(), Expression::Kind {name, subtype: None} if name == "sprite")
+    {
+        return suffix.strip_prefix('|').filter(|s| s.contains('$'));
+    }
+    None
+}
+
 pub(super) struct Missing {
     pub span: Span,
     pub id: String,
@@ -122,7 +138,7 @@ pub(super) fn checks_kind(rules: &pdx_rules::Rules, name: &str) -> bool {
     rules
         .kinds
         .get(name)
-        .is_some_and(|kind| !crate::is_asset_kind(kind))
+        .is_some_and(|kind| name == "sprite" || !crate::is_asset_kind(kind))
 }
 
 impl Checker<'_> {
@@ -133,6 +149,9 @@ impl Checker<'_> {
                 !super::scripts::is_script(name) && checks_kind(self.rules, name)
             }
             Expression::Enum(name) => self.enums.contains_key(name.as_str()),
+            Expression::ValuePair { target, .. } => {
+                matches!(target.as_ref(), Expression::Kind {name, ..} if name == "sprite")
+            }
             Expression::Template { reference, .. } => self.reference_key(reference),
             _ => false,
         }
@@ -207,8 +226,60 @@ impl Checker<'_> {
         }
     }
 
+    // Arbitrary strings cannot test absence in the mutation run. A known
+    // sprite still needs its texture checked when no specific form fits.
+    pub(super) fn optional_sprite(&mut self, forms: &[&Rule], node: &SyntaxNode) {
+        let expressions = || {
+            forms
+                .iter()
+                .filter_map(|form| match &resolve(self.rules, form).value {
+                    RuleValue::Scalar(expr) => Some(expr),
+                    _ => None,
+                })
+        };
+        if !expressions().any(|e| {
+            matches!(
+                e,
+                Expression::Scalar | Expression::Icon(_) | Expression::Filepath(_)
+            )
+        }) {
+            return;
+        }
+        let Some(subtype) = expressions().find_map(|e| match e {
+            Expression::Kind { name, subtype } if name == "sprite" => Some(subtype.as_deref()),
+            _ => None,
+        }) else {
+            return;
+        };
+        let text = node.to_string();
+        let id = text.trim_matches('"');
+        if !self.known("sprite", subtype, id)
+            || expressions().any(|e| match e {
+                Expression::Localisation => {
+                    self.localization.is_some_and(|l| l.missing(id).is_none())
+                }
+                Expression::Kind { name, subtype } if name != "sprite" => {
+                    self.known(name, subtype.as_deref(), id)
+                }
+                Expression::Literal(literal) => literal.eq_ignore_ascii_case(id),
+                _ => false,
+            })
+        {
+            return;
+        }
+        let start = usize::from(node.text_range().start()) + usize::from(text.starts_with('"'));
+        self.record(
+            expected_kind("sprite", subtype),
+            id,
+            start,
+            ReferenceFamily::Definition,
+        );
+    }
+
     fn report_missing(&mut self, severity: Severity, error: Missing) {
-        let severity = if matches!(error.expected, Expected::Localization) {
+        let severity = if matches!(&error.expected, Expected::Localization)
+            || matches!(&error.expected, Expected::Definition {name, ..} if name == "sprite")
+        {
             Severity::Error
         } else {
             severity
@@ -317,7 +388,7 @@ impl Checker<'_> {
                 // A component set's key also declares its ID. Renaming it
                 // would change both the declaration and its inferred keys. A
                 // template's value is only a part of its key.
-                None if self.sites.is_some()
+                None if self.mutations
                     && !matches!(expr, Expression::LocalisationTemplate(_))
                     && !self.name_field.is_some_and(|field| {
                         node.parent()
@@ -355,7 +426,42 @@ impl Checker<'_> {
             return None;
         }
         let mut start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
+        if let Some(patterns) = sprite_patterns(expr) {
+            let span = start..start + text.len();
+            let mut missing = None;
+            for pattern in patterns.split(',') {
+                let id = pattern.replace('$', text);
+                if !self.known("sprite", None, &id) {
+                    missing.get_or_insert(Missing {
+                        span: span.clone(),
+                        id,
+                        expected: Expected::Definition {
+                            name: "sprite".into(),
+                            subtype: None,
+                            category: None,
+                        },
+                    });
+                    continue;
+                }
+                if !self.mutations
+                    && let Some(uses) = &mut self.sites
+                {
+                    uses.push(crate::ResolvedReference {
+                        family: ReferenceFamily::Definition,
+                        expected: "sprite".into(),
+                        id,
+                        origin: self.item.origin_at(span.clone()),
+                    });
+                }
+            }
+            return missing;
+        }
         let (expr, id) = match expr {
+            Expression::ValuePair { target, .. } => {
+                let (key, id) = text.split_once(':')?;
+                start += key.len() + 1;
+                (target.as_ref(), id)
+            }
             Expression::Template {
                 prefix,
                 reference,
@@ -442,6 +548,9 @@ impl Checker<'_> {
     }
 
     fn record(&mut self, expected: String, id: &str, start: usize, family: ReferenceFamily) {
+        if !self.mutations && family != ReferenceFamily::Definition {
+            return;
+        }
         if let Some(sites) = &mut self.sites {
             sites.push(crate::ResolvedReference {
                 family,
@@ -475,7 +584,7 @@ impl Checker<'_> {
         category: Option<&str>,
     ) -> Option<Missing> {
         if self.known(name, subtype, id) {
-            if self.sites.is_some() {
+            if self.mutations || name == "sprite" {
                 self.record(
                     expected_kind(name, subtype),
                     id,

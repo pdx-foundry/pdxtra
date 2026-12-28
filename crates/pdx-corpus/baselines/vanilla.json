@@ -4066,6 +4066,36 @@
       "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
+      "path": "common/menace_perks/00_menace_perks.txt",
+      "line": 1411,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GFX_crisis_icon_behemoth_mind_control"
+        },
+        {
+          "expected-kind": "sprite"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/menace_perks/00_menace_perks.txt",
+      "line": 1464,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GFX_crisis_icon_behemoth_mind_control_2"
+        },
+        {
+          "expected-kind": "sprite"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/missions/mission_categories/00_mission_categories.txt",
       "line": 19,
       "code": "unknown-reference",
@@ -5334,6 +5364,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/resolutions/00_resolutions.txt",
+      "line": 14326,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GFX_resolution_galactic_threats_committee"
+        },
+        {
+          "expected-kind": "sprite"
+        },
+        {
+          "suggested-id": "GFX_resolution_galactic_threats_commitee"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/resolutions/00_resolutions.txt",
+      "line": 14579,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GFX_resolution_galactic_threats_committee"
+        },
+        {
+          "expected-kind": "sprite"
+        },
+        {
+          "suggested-id": "GFX_resolution_galactic_threats_commitee"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/resolutions/03_resolutions_first_contact_dlc.txt",
       "line": 531,
       "code": "duplicate-field",
@@ -5904,6 +5970,21 @@
         },
         {
           "expected-kind": "on_action"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_actions/03_arkships.txt",
+      "line": 1630,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "GFX_fleet_order_drop_off_prisoners"
+        },
+        {
+          "expected-kind": "sprite"
         }
       ],
       "class": "input-defect",
@@ -25778,6 +25859,42 @@
       "link": "https://linear.app/yeager-j/issue/PDX-157"
     },
     {
+      "path": "interface/core.gfx",
+      "line": 71,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "gfx/interface/buttons/standard_button_626_24.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "interface/core.gfx",
+      "line": 503,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "gfx/interface/tiles/text_highlight_bg_tile.dds "
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "interface/diplomacy_view.gfx",
+      "line": 291,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "gfx/interface/intel/intel_icon_keyrelationship.dds"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "interface/dlc_icons.gfx",
       "line": 522,
       "code": "operator-less-entry",
@@ -25924,6 +26041,18 @@
       "arguments": [
         {
           "id": "archaeologist_symbiont"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "pdx_online_assets/interface/online_core.gfx",
+      "line": 13,
+      "code": "missing-texture",
+      "arguments": [
+        {
+          "id": "pdx_online_assets/gfx/interface/transp_black.dds"
         }
       ],
       "class": "input-defect",

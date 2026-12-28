@@ -29,7 +29,10 @@ impl FileInventory {
 
     /// Look up a game-relative path using either separator and ignoring ASCII case.
     pub fn contains(&self, path: &str) -> bool {
-        let key = path.replace('\\', "/").to_ascii_lowercase();
+        let mut key = path.replace('\\', "/").to_ascii_lowercase();
+        while key.contains("//") {
+            key = key.replace("//", "/");
+        }
         self.paths.contains(&key) || self.folded.contains(&key)
     }
 
@@ -41,9 +44,16 @@ impl FileInventory {
 
 /// Asset roots shared by file discovery, indexing and reference checks.
 pub fn is_asset_path(path: &Path) -> bool {
-    ["interface", "gfx", "sound", "music", "fonts"]
-        .iter()
-        .any(|dir| path.starts_with(dir))
+    [
+        "interface",
+        "gfx",
+        "sound",
+        "music",
+        "fonts",
+        "pdx_online_assets/interface",
+    ]
+    .iter()
+    .any(|dir| path.starts_with(dir))
 }
 
 /// Whether the rules locate this kind under an asset root.
@@ -60,6 +70,8 @@ pub type Assets = BTreeMap<String, BTreeMap<String, Vec<AssetDefinition>>>;
 pub struct AssetDefinition {
     /// Project-relative path of the declaring script.
     pub path: String,
+    /// Subtypes of this declaration, independent of other declarations with the same ID.
+    pub subtypes: BTreeSet<String>,
     /// References in source order, whether or not the target exists.
     pub relationships: Vec<AssetReference>,
 }
@@ -111,6 +123,7 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
                     .or_default()
                     .extend(items.iter().map(|item| AssetDefinition {
                         path: path.clone(),
+                        subtypes: item.subtypes.clone(),
                         relationships: relationships(kind, item),
                     }));
             }
@@ -121,16 +134,28 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
 
 fn relationships(kind: &str, item: &Item) -> Vec<AssetReference> {
     let mut references = Vec::new();
+    visit_references(kind, item, |reference, _| references.push(reference));
+    references
+}
+
+pub(super) fn visit_references(
+    kind: &str,
+    item: &Item,
+    mut record: impl FnMut(AssetReference, std::ops::Range<usize>),
+) {
     if let Some(body) = Entry::cast(item.syntax())
         .and_then(|entry| entry.value())
         .and_then(plain::block)
     {
-        collect(kind, body, &mut references);
+        collect(kind, body, &mut record);
     }
-    references
 }
 
-fn collect(context: &str, body: Block, references: &mut Vec<AssetReference>) {
+fn collect(
+    context: &str,
+    body: Block,
+    record: &mut impl FnMut(AssetReference, std::ops::Range<usize>),
+) {
     use AssetReference::*;
     for field in body.entries() {
         let (Some(key), Some(value)) = (field.key(), field.value()) else {
@@ -152,14 +177,18 @@ fn collect(context: &str, body: Block, references: &mut Vec<AssetReference>) {
             | ("sound_effect", "sounds")
             | ("sounds", "weighted_sound") => {
                 if let Some(block) = plain::block(value) {
-                    collect(&key, block, references);
+                    collect(&key, block, record);
                 }
                 continue;
             }
             _ => continue,
         };
         if let Value::Scalar(scalar) = value {
-            references.push(target(plain::text(scalar.syntax())));
+            let node = scalar.syntax();
+            let raw = node.to_string();
+            let value = raw.trim_matches('"');
+            let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
+            record(target(value.into()), start..start + value.len());
         }
     }
 }
