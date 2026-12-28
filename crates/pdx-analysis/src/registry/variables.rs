@@ -248,7 +248,7 @@ pub fn scripted_variable_names(
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Globals {
-    values: BTreeMap<String, Resolved>,
+    pub(super) values: BTreeMap<String, Resolved>,
     vanilla_only: BTreeSet<String>,
     pub(crate) exported: BTreeMap<String, Option<VariableForm>>,
 }

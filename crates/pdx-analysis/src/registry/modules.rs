@@ -5,7 +5,7 @@ use crate::{
 use pdxscript::script::syntax::{Entry, Value};
 use salsa::Database;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet, HashMap},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -29,7 +29,12 @@ impl Modules {
             .map_or(usize::MAX, |(_, &order)| order)
     }
 
-    pub(super) fn order_items(&self, definitions: &mut Definitions) {
+    pub(super) fn order_items(
+        &self,
+        db: &dyn Database,
+        project: Project,
+        definitions: &mut Definitions,
+    ) {
         if self.runs.len() < 2 {
             return;
         }
@@ -42,52 +47,136 @@ impl Modules {
             )
             .chain(definitions.output.values_mut());
         for items in lists {
-            items.sort_by_key(|item| {
-                let origin = &item.origin;
-                let site = match origin.expansion.first() {
-                    Some(ExpansionFrame::Call(site)) => site,
-                    _ => &origin.source,
-                };
-                self.order(site)
-            });
+            items.sort_by_key(|item| self.order(site(item)));
+        }
+
+        // The output contains the original call, but its expanded assignments
+        // determine which bindings it changes. One call can assign several names.
+        let mut assignments = HashMap::new();
+        for item in &definitions.items {
+            let location = site(item);
+            if !self.includes(&location.path) {
+                continue;
+            }
+            if let Some(entry) = Entry::cast(item.syntax())
+                && variables::declaration(&entry).is_some()
+            {
+                let key = plain::text(entry.key().unwrap().syntax());
+                assignments
+                    .entry(location)
+                    .or_insert_with(Vec::new)
+                    .push((key[1..].to_owned(), item.clone()));
+            }
+        }
+        if assignments.is_empty() {
+            return;
         }
         for items in definitions.output.values_mut() {
-            restore_locals(items);
+            restore_bindings(db, project, items, &assignments);
         }
     }
 }
 
-// A child can assign a different value to a parent's local. Re-emit shadowed
-// assignments in source order when returning to the parent, keeping native
-// references (including inline math and inline script calls) intact.
-fn restore_locals(items: &mut Vec<Arc<Item>>) {
-    let mut locals: BTreeMap<PathBuf, Vec<(String, Arc<Item>)>> = BTreeMap::new();
-    let mut active = BTreeMap::new();
+fn site(item: &Item) -> &Location {
+    match item.origin.expansion.first() {
+        Some(ExpansionFrame::Call(site)) => site,
+        _ => &item.origin.source,
+    }
+}
+
+type Bindings = Vec<(String, Arc<Item>)>;
+
+// Restore the destination source's environment before its next item. Replaying
+// just an expanded assignment avoids emitting other effects of its call twice.
+fn restore_bindings(
+    db: &dyn Database,
+    project: Project,
+    items: &mut Vec<Arc<Item>>,
+    assignments: &HashMap<&Location, Bindings>,
+) {
+    let mut locals: BTreeMap<PathBuf, Bindings> = BTreeMap::new();
+    let mut active: BTreeMap<String, PathBuf> = BTreeMap::new();
     let mut previous = None;
+    let mut globals = BTreeMap::new();
+    let mut prelude = Vec::new();
+    let mut reserved = None;
     for item in std::mem::take(items) {
         let path = &item.origin.source.path;
+        let bindings = locals.entry(path.clone()).or_default();
+        let writes = assignments
+            .get(&item.origin.source)
+            .map_or(&[][..], Vec::as_slice);
         if previous.as_ref() != Some(path) {
-            if let Some(bindings) = locals.get(path) {
-                for (name, declaration) in bindings {
-                    if active.get(name) != Some(path) {
-                        items.push(declaration.clone());
-                        active.insert(name.clone(), path.clone());
-                    }
+            active.retain(|name, owner| {
+                if owner == path || bindings.iter().chain(writes).any(|(key, _)| key == name) {
+                    return true;
+                }
+                if let Some(value) = variables::globals(db, project).values.get(name) {
+                    let restore = globals.entry(name.clone()).or_insert_with(|| {
+                        let reserved = reserved.get_or_insert_with(|| {
+                            variables::scripted_variable_names(db, project)
+                                .cloned()
+                                .collect()
+                        });
+                        restore_global(name, value, &item, &mut prelude, reserved)
+                    });
+                    items.push(Arc::clone(restore));
+                }
+                false
+            });
+            for (name, declaration) in bindings.iter() {
+                if active.get(name) != Some(path) {
+                    items.push(declaration.clone());
+                    active.insert(name.clone(), path.clone());
                 }
             }
             previous = Some(path.clone());
         }
-        if let Some(entry) = Entry::cast(item.syntax())
-            && variables::declaration(&entry).is_some()
-        {
-            let name = plain::text(entry.key().unwrap().syntax());
-            let bindings = locals.entry(path.clone()).or_default();
-            bindings.retain(|(key, _)| *key != name);
-            bindings.push((name.clone(), item.clone()));
-            active.insert(name, path.clone());
+        for (name, declaration) in writes {
+            bindings.retain(|(key, _)| key != name);
+            bindings.push((name.clone(), declaration.clone()));
+            active.insert(name.clone(), path.clone());
         }
         items.push(item);
     }
+    items.splice(0..0, prelude);
+}
+
+// A library exports the variable's form only. Save its native value before
+// the first local assignment, using a name absent from all input scopes.
+fn restore_global(
+    name: &str,
+    value: &variables::Resolved,
+    at: &Item,
+    prelude: &mut Vec<Arc<Item>>,
+    reserved: &mut BTreeSet<String>,
+) -> Arc<Item> {
+    let assignment = |key: &str, value: &str| {
+        let text = format!("@{key} = {value}");
+        let tree = pdxscript::script::parse_syntax(&text, pdxscript::script::Mode::Plain);
+        let node = tree.root().items().next().unwrap();
+        Arc::new(Item {
+            origin: at.origin.clone(),
+            subtypes: BTreeSet::new(),
+            map: None,
+            offset: at.offset,
+            syntax: node.green().into_owned(),
+        })
+    };
+    if let variables::Resolved::Literal(text) = value
+        && !text.is_empty()
+        && text
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | '+' | '-'))
+    {
+        return assignment(name, text);
+    }
+    let mut backup = format!("pdxtra_global_{name}");
+    while !reserved.insert(backup.clone()) {
+        backup.push('_');
+    }
+    prelude.push(assignment(&backup, &format!("@{name}")));
+    assignment(name, &format!("@{backup}"))
 }
 
 pub(super) fn is_declaration(entry: &Entry) -> bool {

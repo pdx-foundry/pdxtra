@@ -264,7 +264,7 @@ pub fn definitions(db: &dyn Database, project: Project) -> Definitions {
         result.merge_file_index(&part.definitions);
         sites.extend(&part.sites);
     }
-    modules::tree(db, project).order_items(&mut result);
+    modules::tree(db, project).order_items(db, project, &mut result);
     // Nested calls can reach the same physical site from different files.
     result.inline.distinct_sites = sites.len();
     result.inline.definitions = result
