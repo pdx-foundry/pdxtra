@@ -3,7 +3,11 @@ mod publish;
 use gen_lsp_types::Uri;
 use lsp_server::{Connection, ErrorCode, Message, Notification, Response};
 use serde_json::{Value, json};
-use std::{env, error::Error, path::PathBuf};
+use std::{
+    env,
+    error::Error,
+    path::{Path, PathBuf},
+};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -36,6 +40,71 @@ fn workspace(params: &Value) -> Result<PathBuf> {
         }
         None => Ok(env::current_dir()?),
     }
+}
+
+struct Workspace {
+    root: PathBuf,
+    client_root: PathBuf,
+    start: PathBuf,
+    subtree: PathBuf,
+}
+
+impl Workspace {
+    fn discover(start: PathBuf) -> Result<Self> {
+        let root = pdx_project::discover(&start)?;
+        let subtree = start.canonicalize()?.strip_prefix(&root)?.to_owned();
+        // Preserve aliases above the project, even when the editor opens src/.
+        let client_root = start
+            .ancestors()
+            .find(|dir| dir.canonicalize().is_ok_and(|path| path == root))
+            .map(Path::to_owned)
+            .unwrap_or(
+                Uri::from_file_path(&root)
+                    .map_err(|_| "Invalid root")?
+                    .to_file_path()
+                    .map_err(|_| "Invalid root URI")?,
+            );
+        Ok(Self {
+            root,
+            client_root,
+            start,
+            subtree,
+        })
+    }
+
+    fn relative(&self, path: &Path) -> Option<PathBuf> {
+        // The workspace itself can also be a symlink to a project subdirectory.
+        if let Ok(rest) = path.strip_prefix(&self.start) {
+            return Some(self.subtree.join(rest));
+        }
+        Some(path.strip_prefix(&self.client_root).ok()?.to_owned())
+    }
+
+    fn client_path(&self, path: &Path) -> PathBuf {
+        let Ok(relative) = path.strip_prefix(&self.root) else {
+            return path.to_owned();
+        };
+        match relative.strip_prefix(&self.subtree) {
+            Ok(rest) => self.start.join(rest),
+            Err(_) => self.client_root.join(relative),
+        }
+    }
+}
+
+fn watch_glob(root: &Path) -> String {
+    let mut pattern = String::new();
+    for ch in root.to_string_lossy().chars() {
+        match ch {
+            std::path::MAIN_SEPARATOR => pattern.push('/'),
+            '[' | ']' | '*' | '?' | '{' | '}' => pattern.extend(['[', ch, ']']),
+            _ => pattern.push(ch),
+        }
+    }
+    if !pattern.ends_with('/') {
+        pattern.push('/');
+    }
+    pattern.push_str("**/*");
+    pattern
 }
 
 #[derive(Clone, Copy)]
@@ -73,23 +142,16 @@ fn serve(connection: &Connection) -> Result<()> {
             json!({"type":1,"message":error.to_string()}),
         )
     };
-    let mut session = match workspace(&params).and_then(|start| Ok(pdx_project::discover(&start)?))
-    {
-        Ok(root) => {
-            let root_uri = Uri::from_file_path(&root).map_err(|_| "Invalid root")?;
-            // Windows canonical paths can have a verbatim prefix absent from client URIs.
-            let client_root = root_uri.to_file_path().map_err(|_| "Invalid root URI")?;
+    let mut session = match workspace(&params).and_then(Workspace::discover) {
+        Ok(workspace) => {
             let watch = &params["capabilities"]["workspace"]["didChangeWatchedFiles"];
             if watch["dynamicRegistration"] == true {
                 let glob = if watch["relativePatternSupport"] == true {
+                    let root_uri =
+                        Uri::from_file_path(&workspace.client_root).map_err(|_| "Invalid root")?;
                     json!({"baseUri": root_uri, "pattern": "**/*"})
                 } else {
-                    json!(format!(
-                        "{}/**/*",
-                        client_root
-                            .to_string_lossy()
-                            .replace(std::path::MAIN_SEPARATOR, "/")
-                    ))
+                    json!(watch_glob(&workspace.client_root))
                 };
                 let registration = json!({
                     "id": "pdx-project",
@@ -103,7 +165,7 @@ fn serve(connection: &Connection) -> Result<()> {
                 );
                 connection.sender.send(request.into())?;
             }
-            let mut session = publish::Session::new(root, client_root);
+            let mut session = publish::Session::new(workspace);
             if let Err(error) = session
                 .reload(connection, encoding)
                 .and_then(|_| session.publish(connection, encoding))

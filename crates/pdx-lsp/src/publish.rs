@@ -1,4 +1,4 @@
-use super::{Encoding, Result, notify};
+use super::{Encoding, Result, Workspace, notify};
 use gen_lsp_types::{
     Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity as Level, Location, Position,
     PublishDiagnosticsParams, Range, Uri,
@@ -77,14 +77,14 @@ fn uri(path: &Path) -> Result<Uri> {
 }
 
 fn related_locations(
-    root: &Path,
+    workspace: &Workspace,
     d: &pdx_analysis::Diagnostic,
     documents: &mut BTreeMap<PathBuf, Document>,
     encoding: Encoding,
 ) -> Result<Option<Vec<DiagnosticRelatedInformation>>> {
     let mut related = Vec::new();
     for loc in &d.related {
-        let path = root.join(&loc.path);
+        let path = workspace.root.join(&loc.path);
         let doc = documents.entry(path.clone()).or_insert_with(|| {
             Document::new(
                 fs::read_to_string(&path).unwrap_or_default().into(),
@@ -92,7 +92,7 @@ fn related_locations(
             )
         });
         related.push(DiagnosticRelatedInformation::new(
-            Location::new(uri(&path)?, doc.range(&loc.range)),
+            Location::new(uri(&workspace.client_path(&path))?, doc.range(&loc.range)),
             "Related location".into(),
         ));
     }
@@ -106,7 +106,7 @@ fn related_locations(
                 source.line
             ))?
         } else {
-            uri(path)?
+            uri(&workspace.client_path(path))?
         };
         related.push(DiagnosticRelatedInformation::new(
             Location::new(target, Range::new(pos, pos)),
@@ -116,10 +116,8 @@ fn related_locations(
     Ok((!related.is_empty()).then_some(related))
 }
 
-#[derive(Default)]
 pub struct Session {
-    root: PathBuf,
-    client_root: PathBuf,
+    workspace: Workspace,
     db: Database,
     project: Option<pdx_analysis::Project>,
     loader: CheckLoader,
@@ -129,11 +127,15 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn new(root: PathBuf, client_root: PathBuf) -> Self {
+    pub fn new(workspace: Workspace) -> Self {
         Self {
-            root,
-            client_root,
-            ..Default::default()
+            workspace,
+            db: Database::default(),
+            project: None,
+            loader: CheckLoader::default(),
+            open: BTreeMap::new(),
+            config: Reports::new(),
+            sent: BTreeMap::new(),
         }
     }
 
@@ -143,7 +145,7 @@ impl Session {
         self.config.clear();
         self.loader.manifest = self.text(Path::new("pdx.toml"));
         self.loader.descriptor = self.text(Path::new("descriptor.mod"));
-        let root = &self.root;
+        let root = &self.workspace.root;
         let mut config = Vec::new();
         let mut notifications = Vec::new();
         let result =
@@ -197,14 +199,14 @@ impl Session {
             return None;
         }
         let path = uri.to_file_path().ok()?;
-        let relative = path.strip_prefix(&self.client_root).ok()?;
+        let relative = self.workspace.relative(&path)?;
         if relative
             .components()
             .any(|c| !matches!(c, std::path::Component::Normal(_)))
         {
             return None;
         }
-        Some(relative.to_owned())
+        Some(relative)
     }
 
     pub fn apply(
@@ -302,15 +304,19 @@ impl Session {
     pub fn publish(&mut self, connection: &Connection, encoding: Encoding) -> Result<()> {
         let mut reports = self.config.clone();
         if let Some(project) = self.project {
-            source_diagnostics(&self.db, project, &self.root, encoding, &mut reports)?;
+            source_diagnostics(&self.db, project, &self.workspace, encoding, &mut reports)?;
         }
         let mut next = BTreeMap::new();
         for (path, items) in reports {
             let version = self
                 .open
-                .get(path.strip_prefix(&self.root)?)
+                .get(path.strip_prefix(&self.workspace.root)?)
                 .map(|(v, _)| *v);
-            let params = PublishDiagnosticsParams::new(uri(&path)?, version, items);
+            let params = PublishDiagnosticsParams::new(
+                uri(&self.workspace.client_path(&path))?,
+                version,
+                items,
+            );
             if self.sent.remove(&path).as_ref() != Some(&params) {
                 notify(connection, "textDocument/publishDiagnostics", json!(params))?;
             }
@@ -319,7 +325,7 @@ impl Session {
         for (path, old) in &self.sent {
             let version = self
                 .open
-                .get(path.strip_prefix(&self.root)?)
+                .get(path.strip_prefix(&self.workspace.root)?)
                 .map(|(v, _)| *v);
             let clear = PublishDiagnosticsParams::new(old.uri.clone(), version, vec![]);
             notify(connection, "textDocument/publishDiagnostics", json!(clear))?;
@@ -376,10 +382,11 @@ fn manifest_diagnostics(
 fn source_diagnostics(
     db: &Database,
     project: pdx_analysis::Project,
-    root: &Path,
+    workspace: &Workspace,
     encoding: Encoding,
     reports: &mut Reports,
 ) -> Result<()> {
+    let root = &workspace.root;
     let mut documents = BTreeMap::new();
     let diagnostics = diagnostics(db, project);
     let related: std::collections::BTreeSet<_> = diagnostics
@@ -416,7 +423,7 @@ fn source_diagnostics(
                 Severity::Info => Level::Information,
             }),
             message: message(d).into(),
-            related_information: related_locations(root, d, &mut documents, encoding)?,
+            related_information: related_locations(workspace, d, &mut documents, encoding)?,
             ..Default::default()
         });
     }

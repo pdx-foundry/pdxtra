@@ -150,7 +150,7 @@ class SavedProject(unittest.TestCase):
                     )
         return by_file
 
-    def start_live(self, encoding="utf-16"):
+    def start_live(self, encoding="utf-16", workspace=None):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -160,7 +160,7 @@ class SavedProject(unittest.TestCase):
         self.reports = {}
         self.init = [
             {"method": "initialize", "id": 1, "params": {
-                "rootUri": self.root.as_uri(),
+                "rootUri": (workspace or self.root).as_uri(),
                 "capabilities": {
                     "general": {"positionEncodings": [encoding]},
                     "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True}},
@@ -201,6 +201,7 @@ class SavedProject(unittest.TestCase):
             if event.get("method") == "client/registerCapability":
                 self.registered = True
                 registration = event["params"]["registrations"][0]
+                self.glob = registration["registerOptions"]["watchers"][0]["globPattern"]
                 self.assertEqual(registration["method"], "workspace/didChangeWatchedFiles")
                 self.send({"id": event["id"], "result": None})
             if event.get("method") == "textDocument/publishDiagnostics":
@@ -228,6 +229,45 @@ class SavedProject(unittest.TestCase):
         for uri in self.reports.keys() | expected.keys():
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
+
+    def test_symlink_workspace(self):
+        alias = self.root.parent / "alias"
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(str(error))
+        self.root = alias
+        self.start_live(workspace=alias / "src")
+        uri = self.entry.as_uri()
+        self.assertIn(uri, self.reports)
+        self.assertEqual(self.glob, alias.as_posix() + "/**/*")
+        doc = {"uri": uri, "version": 1, "languageId": "pdx", "text": SOURCE}
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        reports = self.step("textDocument/didChange", {
+            "textDocument": {"uri": uri, "version": 2},
+            "contentChanges": [{"text": ""}],
+        }, (self.entry, ""))
+        self.assertEqual(reports[uri]["version"], 2)
+        self.assertEqual(reports[uri]["diagnostics"], [])
+
+    def test_symlink_to_source_directory(self):
+        alias = self.root.parent / "source"
+        try:
+            alias.symlink_to(self.root / "src", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(str(error))
+        self.start_live(workspace=alias)
+        uri = (alias / "mod.pdx").as_uri()
+        self.assertIn(uri, self.reports)
+        self.assertIn((self.root / "pdx.toml").as_uri(), self.reports)
+        doc = {"uri": uri, "version": 1, "languageId": "pdx", "text": ""}
+        reports = self.step("textDocument/didOpen", {"textDocument": doc}, (self.entry, ""))
+        self.assertEqual(reports[uri]["diagnostics"], [])
+
+    def test_literal_watch_path(self):
+        self.root = self.root.rename(self.root.parent / "[4.6] TestMod")
+        self.start_live()
+        self.assertTrue(self.glob.endswith("/[[]4.6[]] TestMod/**/*"), self.glob)
 
     def test_incremental(self):
         for encoding in ("utf-16", "utf-8"):
