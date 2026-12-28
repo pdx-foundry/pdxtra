@@ -54,12 +54,15 @@ pub(super) fn check(
         resolved: HashMap::new(),
         cycles: HashSet::new(),
     };
+    let start = out.len();
+    let mut disputed = Vec::new();
     for &file in project.files(db) {
         let definitions = &file_definitions(db, project, file).definitions;
         let Some(sprites) = definitions.index.get("sprite") else {
             continue;
         };
         for (id, items) in sprites {
+            let first = out.len();
             for item in items {
                 assets::visit_references("sprite", item, |reference, span| match reference {
                     AssetReference::SpriteTexture(path) => {
@@ -80,11 +83,35 @@ pub(super) fn check(
                     _ => {}
                 });
             }
+            if out[first..].iter().any(|d| d.severity == Severity::Error)
+                && lookup.has_working_alternative(id, &uses)
+            {
+                disputed.extend(out.drain(first..).map(|d| (id, d)));
+            }
         }
     }
     for site in uses {
         let subtype = site.expected.strip_prefix("sprite.");
         lookup.check_use(&site.id, subtype, None, &site.origin, out);
+    }
+    // Warn at each affected use, or at the local path for an unused sprite.
+    let end = out.len();
+    for (id, mut problem) in disputed {
+        let mut used = false;
+        for warning in &mut out[start..end] {
+            if warning.code == Code::ConflictingSprite
+                && matches!(warning.arguments.first(), Some(Argument::Id(name)) if name == id)
+            {
+                warning.related.push(problem.location.clone());
+                used = true;
+            }
+        }
+        if !used {
+            problem.code = Code::ConflictingSprite;
+            problem.severity = Severity::Warning;
+            problem.arguments.insert(0, Argument::Id(id.clone()));
+            out.push(problem);
+        }
     }
 }
 
@@ -247,6 +274,21 @@ impl Lookup<'_> {
         path.rsplit_once('.').is_some_and(|(stem, ext)| {
             ext.eq_ignore_ascii_case("tga") && present(&format!("{stem}.dds"))
         })
+    }
+
+    // A subtype can exclude a working definition in another source.
+    fn has_working_alternative(&mut self, id: &str, uses: &[&ResolvedReference]) -> bool {
+        let shared = self.sources.iter().skip(1).any(|s| {
+            s.assets
+                .get("sprite")
+                .is_some_and(|ids| ids.contains_key(id))
+        });
+        shared
+            && self.resolve(id, None).possible
+            && uses.iter().filter(|site| site.id == id).all(|site| {
+                self.resolve(id, site.expected.strip_prefix("sprite."))
+                    .possible
+            })
     }
 
     fn check_use(

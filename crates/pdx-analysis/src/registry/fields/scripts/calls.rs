@@ -438,7 +438,7 @@ impl Call {
         if parameter.ty == ParameterType::Unknown || parameter.ty.script().is_some() {
             return;
         }
-        let mut check_type = |ty: &ParameterType, context: &Context| {
+        let mut type_error = |ty: &ParameterType, context: &Context| {
             let accepted =
                 inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name));
             if inputs.complete
@@ -447,7 +447,7 @@ impl Call {
                 && let Some(Resolved::Literal(id)) = &arg.scalar
             {
                 if !accepted {
-                    return Err(diagnostic(
+                    return Some(diagnostic(
                         &arg.value,
                         Code::UnknownReference,
                         vec![
@@ -464,35 +464,35 @@ impl Call {
                 });
             }
             if accepted {
-                return Ok(());
+                return None;
             }
             let mut invalid = self.argument_error(&arg.value, Code::InvalidArgument, &arg.name);
             invalid
                 .arguments
                 .push(Argument::ExpectedKind(types::describe(ty)));
-            Err(invalid)
+            Some(invalid)
         };
-        let result = match target
+        let error = match target
             .argument_checks
             .and_then(|checks| checks.get(&arg.name))
         {
-            None => check_type(&parameter.ty, &self.scope),
-            Some(checks) => checks.iter().try_for_each(|check| {
+            None => type_error(&parameter.ty, &self.scope),
+            Some(checks) => checks.iter().find_map(|check| {
                 if !check
                     .when
                     .iter()
                     .all(|(name, &on)| enabled(name) == Some(on))
                 {
-                    return Ok(());
+                    return None;
                 }
                 if check.ty.reads_scope() {
-                    check_type(&check.ty, &self.scope.at_use(&check.scope))
+                    type_error(&check.ty, &self.scope.at_use(&check.scope))
                 } else {
-                    check_type(&check.ty, &self.scope)
+                    type_error(&check.ty, &self.scope)
                 }
             }),
         };
-        if let Err(error) = result {
+        if let Some(error) = error {
             out.push(error);
         }
     }

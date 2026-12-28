@@ -413,3 +413,31 @@ fn a_missing_generated_name_does_not_hide_a_broken_texture_on_another() {
         [Code::UnknownReference, Code::MissingTexture]
     );
 }
+
+#[test]
+fn a_working_library_alternative_keeps_a_broken_local_sprite_from_blocking_the_build() {
+    let db = Database::default();
+    let file = sprites(
+        &db,
+        "spriteType = { name = shared texturefile = missing.dds }",
+    );
+    let gui = File::new(
+        &db,
+        "interface/example.gui".into(),
+        "guiTypes = { browserType = { name = example spriteType = shared } }".into(),
+    );
+    let vanilla = library(
+        &db,
+        "spriteType = { name = shared texturefile = present.dds }",
+        &["present.dds"],
+    );
+    let p = Project::builder("src/mod.pdx".into(), vec![file, gui], pdx_rules::bundled())
+        .vanilla(Some(vanilla))
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].severity, Severity::Warning);
+    assert_eq!(errors[0].code, Code::ConflictingSprite);
+    assert_eq!(&errors[0].location.path, gui.path(&db));
+    assert_eq!(&errors[0].related[0].path, file.path(&db));
+}
