@@ -1,6 +1,5 @@
 """Run after cargo build -p pdx-cli -p pdx-lsp from the workspace root."""
 
-import io
 import json
 import os
 from pathlib import Path
@@ -14,22 +13,35 @@ SOURCE = (
 )
 
 
+def send(process, message):
+    data = json.dumps({"jsonrpc": "2.0", **message}).encode()
+    process.stdin.write(f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
+    process.stdin.flush()
+
+
+def receive(process):
+    stream = process.stdout
+    length = int(stream.readline().decode().removeprefix("Content-Length: "))
+    if stream.readline() != b"\r\n":
+        raise ValueError("Invalid frame")
+    return json.loads(stream.read(length))
+
+
 def session(env, script):
-    frames = []
-    for message in script:
-        data = json.dumps({"jsonrpc": "2.0", **message}).encode()
-        frames.append(f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
-    output = subprocess.check_output(
-        [BIN / "pdx-lsp"], input=b"".join(frames), env=env, timeout=30
-    )
-    stream = io.BytesIO(output)
-    replies = []
-    while header := stream.readline():
-        length = int(header.decode().removeprefix("Content-Length: "))
-        if stream.readline() != b"\r\n":
-            raise ValueError("Invalid frame")
-        replies.append(json.loads(stream.read(length)))
-    return replies
+    with subprocess.Popen(
+        [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env
+    ) as process:
+        for message in script:
+            if message["method"] == "shutdown":
+                send(process, {"method": "pdxtra/waitForDiagnostics", "id": 99})
+                replies = []
+                while (event := receive(process)).get("id") != 99:
+                    replies.append(event)
+                assert "result" in event, event
+            send(process, message)
+        replies.append(receive(process))
+        assert process.wait(timeout=10) == 0
+        return replies
 
 
 def position(data, offset, encoding):
@@ -92,7 +104,13 @@ class SavedProject(unittest.TestCase):
         self.assertEqual(shutdown, {"jsonrpc": "2.0", "id": 2, "result": None})
         status = [e["params"] for e in events if e["method"] == "pdxtra/status"]
         reduced = not self.game.exists() and "src/mod.pdx" in files
-        self.assertEqual(len(status), int(reduced))
+        if "src/mod.pdx" not in files:
+            self.assertEqual([s["reduced"] for s in status], [True])
+            self.assertIn("configuration", status[0]["reason"])
+        elif self.game.exists():
+            self.assertEqual([s["reduced"] for s in status], [True, False])
+        else:
+            self.assertEqual(len(status), int(reduced))
         if reduced:
             self.assertIs(status[0]["reduced"], True)
             self.assertIn("Stellaris", status[0]["reason"])
@@ -175,9 +193,7 @@ class SavedProject(unittest.TestCase):
         self.assertTrue(self.registered)
 
     def send(self, message):
-        data = json.dumps({"jsonrpc": "2.0", **message}).encode()
-        self.live.stdin.write(f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
-        self.live.stdin.flush()
+        send(self.live, message)
 
     def stop_live(self, process):
         self.live = process
@@ -208,15 +224,12 @@ class SavedProject(unittest.TestCase):
     def step(self, method=None, params=None, overlay=None):
         if method:
             self.send({"method": method, "params": params})
-        # An unsupported request gives a response after all prior publications.
-        self.send({"method": "test/barrier", "id": 99})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
         changed = {}
         while True:
-            header = self.live.stdout.readline()
-            length = int(header.decode().removeprefix("Content-Length: "))
-            self.assertEqual(self.live.stdout.readline(), b"\r\n")
-            event = json.loads(self.live.stdout.read(length))
+            event = receive(self.live)
             if event.get("id") == 99:
+                self.assertIn("result", event)
                 break
             if event.get("method") == "client/registerCapability":
                 self.registered = True
@@ -243,6 +256,66 @@ class SavedProject(unittest.TestCase):
         for uri in self.reports.keys() | expected.keys():
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
+
+    def test_burst(self):
+        self.start_live()
+        uri = self.entry.as_uri()
+        doc = dict(uri=uri, languageId="pdx", version=1, text=SOURCE)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        for version in range(2, 52):
+            self.send({"method": "textDocument/didChange", "params": {
+                "textDocument": dict(uri=uri, version=version),
+                "contentChanges": [{"text": "" if version == 51 else SOURCE * 2}],
+            }})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
+        reports = []
+        while (event := receive(self.live)).get("id") != 99:
+            self.assertEqual(event["method"], "textDocument/publishDiagnostics")
+            reports.append(event["params"])
+        self.assertEqual(reports, [dict(uri=uri, version=51, diagnostics=[])])
+
+    def test_cold_start(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        entry = self.root / "src/mod.pdx"
+        entry.write_text("tech_probe: technology = { area = physics tier = 1 category = { computing } "
+                         "cost = 2000 weight = 10 prerequisites = { tech_missing } }")
+        events = session(self.env, [
+            {"method": "initialize", "id": 1, "params": {
+                "rootUri": self.root.as_uri(), "capabilities": {},
+            }},
+            {"method": "initialized", "params": {}},
+            {"method": "shutdown", "id": 2},
+            {"method": "exit"},
+        ])
+        self.assertEqual(events[0]["id"], 1)
+        statuses = [e["params"]["reduced"] for e in events if e.get("method") == "pdxtra/status"]
+        self.assertEqual(statuses, [True, False])
+        local, full = [e["params"]["diagnostics"] for e in events
+                       if e.get("method") == "textDocument/publishDiagnostics"
+                       and e["params"]["uri"] == entry.as_uri()]
+        self.assertEqual(local, [])
+        self.assertTrue(any(d["code"] == "unknown-reference" and "tech_missing" in d["message"]
+                            for d in full))
+
+    def test_missing_dependency_keeps_checks_incomplete(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        (self.root / "pdx.toml").write_text("[dependencies]\npartner = { path = '../missing' }")
+        events = session(self.env, [
+            {"method": "initialize", "id": 1, "params": {
+                "rootUri": self.root.as_uri(), "capabilities": {},
+            }},
+            {"method": "initialized", "params": {}},
+            {"method": "shutdown", "id": 2},
+            {"method": "exit"},
+        ])
+        statuses = [e["params"] for e in events if e.get("method") == "pdxtra/status"]
+        self.assertEqual([s["reduced"] for s in statuses], [True, True])
+        self.assertIn("dependency", statuses[-1]["reason"])
+        self.assertTrue(any(d["code"] == "missing-dependency" for e in events
+                            if e.get("method") == "textDocument/publishDiagnostics"
+                            for d in e["params"]["diagnostics"]))
 
     def test_symlink_workspace(self):
         alias = self.root.parent / "alias"
@@ -315,6 +388,48 @@ class SavedProject(unittest.TestCase):
                 closed = self.step("textDocument/didClose", {"textDocument": {"uri": uri}})
                 self.assertEqual(closed[uri]["diagnostics"], [])
                 self.assertNotIn("version", closed[uri])
+
+    def test_unreadable_file_does_not_block_later_edits(self):
+        script = self.root / "common/inline_scripts/fields.txt"
+        script.parent.mkdir(parents=True)
+        script.write_text("is_ai = maybe")
+        source = "wrapper: scripted_trigger = { inline_script = fields }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+        uri = self.entry.as_uri()
+        doc = dict(uri=uri, languageId="pdx", version=1, text=source)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        original = self.reports[uri]
+        self.assertTrue(original)
+
+        script.write_bytes(b"\xff")
+        watch = {"changes": [{"uri": script.as_uri(), "type": 2}]}
+        self.send({"method": "workspace/didChangeWatchedFiles", "params": watch})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
+        errors = []
+        while (event := receive(self.live)).get("id") != 99:
+            if event.get("method") == "window/showMessage":
+                errors.append(event["params"]["message"])
+            elif event.get("method") == "textDocument/publishDiagnostics":
+                self.reports[event["params"]["uri"]] = event["params"]["diagnostics"]
+        self.assertEqual(len(errors), 1)
+        self.assertIn(script.name, errors[0])
+        self.assertNotEqual(self.reports[uri], original)
+
+        self.send({"method": "textDocument/didChange", "params": {
+            "textDocument": dict(uri=uri, version=2),
+            "contentChanges": [{"text": source + " "}],
+        }})
+        self.send({"method": "pdxtra/waitForDiagnostics", "id": 99})
+        event = receive(self.live)
+        self.assertEqual(event.get("method"), "textDocument/publishDiagnostics", event)
+        self.assertEqual(event["params"]["version"], 2)
+        self.assertEqual(event["params"]["diagnostics"], self.reports[uri])
+        self.assertEqual(receive(self.live)["id"], 99)
+
+        script.write_text("is_ai = maybe")
+        self.step("workspace/didChangeWatchedFiles", watch, (self.entry, source + " "))
+        self.assertEqual(self.reports[uri], original)
 
     def test_watch_and_cross_file(self):
         (self.game / "common/technology").mkdir(parents=True)

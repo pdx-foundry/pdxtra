@@ -1,0 +1,151 @@
+use crate::{
+    Encoding,
+    publish::{Reports, Session, source_diagnostics},
+};
+use crossbeam_channel::{Receiver, Sender, unbounded};
+use pdx_analysis::{Database, Project};
+use pdx_project::{CheckLoader, ConfigDiagnostic, LoadError, LoadEvent, PreparedCheck};
+use salsa::{CancellationToken, Database as _};
+use std::{
+    panic::{AssertUnwindSafe, catch_unwind},
+    path::PathBuf,
+    sync::Arc,
+    thread,
+};
+
+pub struct Model {
+    pub db: Database,
+    pub project: Option<Project>,
+    pub config: Reports,
+}
+
+pub enum Loaded {
+    Local(Database, Project),
+    Dependencies,
+    Warning(String),
+    Reduced(String),
+    Finished(Database, Option<Project>, Vec<ConfigDiagnostic>),
+    Failed(String),
+}
+
+pub struct Load {
+    pub manifest: Option<Arc<str>>,
+    pub descriptor: Option<Arc<str>>,
+    pub events: Sender<Loaded>,
+}
+
+// Keep local configuration checks independent of a previous, slow provider scan.
+// Each queue coalesces replacements. Only the current receiver can publish.
+pub fn loader(root: PathBuf) -> Sender<Load> {
+    let (send, jobs) = unbounded::<Load>();
+    let (providers, scans) = unbounded::<(Load, PreparedCheck)>();
+    let project_root = root.clone();
+    thread::spawn(move || {
+        let mut loader = CheckLoader::default();
+        while let Ok(scan) = scans.recv() {
+            let (job, prepared) = scans.try_iter().last().unwrap_or(scan);
+            job.run(|db, report| {
+                loader
+                    .load_prepared(db, &project_root, None, prepared, false, report)
+                    .map(|project| (project, None))
+            });
+        }
+    });
+    thread::spawn(move || {
+        let mut loader = CheckLoader::default();
+        while let Ok(job) = jobs.recv() {
+            let job = jobs.try_iter().last().unwrap_or(job);
+            loader.manifest = job.manifest.clone();
+            loader.descriptor = job.descriptor.clone();
+            let prepared = job.run(|db, report| {
+                let prepared = loader.prepare(&root, pdx_project::CheckMode::Editor, report)?;
+                let project = prepared.local(db, &root)?;
+                Ok((project, prepared.has_installation().then_some(prepared)))
+            });
+            if let Some(prepared) = prepared {
+                let _ = providers.send((job, prepared));
+            }
+        }
+    });
+    send
+}
+
+impl Load {
+    fn run(
+        &self,
+        load: impl FnOnce(
+            &Database,
+            &mut dyn FnMut(LoadEvent<'_>),
+        ) -> Result<(Project, Option<PreparedCheck>), LoadError>,
+    ) -> Option<PreparedCheck> {
+        let mut config = vec![];
+        let db = Database::default();
+        let outcome = catch_unwind(AssertUnwindSafe(|| {
+            load(&db, &mut |event| {
+                let event = match event {
+                    LoadEvent::Config(d) => return config.push(d),
+                    LoadEvent::Game(..) => Loaded::Dependencies,
+                    LoadEvent::Warning(_, message) => Loaded::Warning(message),
+                    LoadEvent::Reduced(reason) => Loaded::Reduced(reason),
+                };
+                let _ = self.events.send(event);
+            })
+        }));
+        let event = match outcome {
+            Ok(Ok((project, Some(prepared)))) => {
+                self.events.send(Loaded::Local(db, project)).ok()?;
+                return Some(prepared);
+            }
+            Ok(Ok((project, None))) => Loaded::Finished(db, Some(project), config),
+            Ok(Err(LoadError::Configuration)) => Loaded::Finished(db, None, config),
+            Ok(Err(LoadError::Installation(e))) => Loaded::Failed(e.to_string()),
+            Ok(Err(LoadError::Analysis(e))) => Loaded::Failed(e),
+            Err(_) => Loaded::Failed("Project loader panicked".into()),
+        };
+        let _ = self.events.send(event);
+        None
+    }
+}
+
+pub type Checked = Result<Reports, String>;
+
+pub struct Check {
+    pub cancel: CancellationToken,
+    pub result: Receiver<Checked>,
+}
+
+impl Check {
+    pub fn start(model: &Model, session: &Session, encoding: Encoding) -> Self {
+        let workspace = session.workspace.clone();
+        let project = model.project;
+        let mut reports = model.config.clone();
+        Self::spawn(model.db.clone(), move |db| {
+            if let Some(project) = project {
+                source_diagnostics(db, project, &workspace, encoding, &mut reports)?;
+            }
+            Ok(reports)
+        })
+    }
+
+    pub fn spawn(
+        db: Database,
+        compute: impl FnOnce(&Database) -> crate::Result<Reports> + Send + 'static,
+    ) -> Self {
+        let cancel = db.cancellation_token();
+        let (send, result) = unbounded();
+        thread::spawn(move || {
+            let checked = catch_unwind(AssertUnwindSafe(|| {
+                db.attach(|db| compute(db).map_err(|error| error.to_string()))
+            }));
+            // Release the snapshot before the loop can apply pending Salsa writes.
+            drop(db);
+            let outcome = match checked {
+                Ok(result) => result,
+                Err(panic) if panic.is::<salsa::Cancelled>() => Err("Check cancelled".into()),
+                Err(_) => Err("Diagnostic worker panicked".into()),
+            };
+            let _ = send.send(outcome);
+        });
+        Self { cancel, result }
+    }
+}

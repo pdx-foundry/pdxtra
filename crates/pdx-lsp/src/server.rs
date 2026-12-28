@@ -1,0 +1,408 @@
+use crate::{
+    Encoding, Result, Workspace, notify,
+    publish::{Reports, Session, manifest_diagnostics},
+    worker::{self, Check, Load, Loaded, Model},
+};
+use crossbeam_channel::{Receiver, Sender, at, never, select_biased, unbounded};
+use lsp_server::{Connection, ErrorCode, Message, Request, RequestId, Response};
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeSet,
+    path::{Path, PathBuf},
+    time::{Duration, Instant},
+};
+
+const EDIT_DELAY: Duration = Duration::from_millis(10);
+
+enum Completion {
+    Full,
+    MissingDependency,
+    InvalidConfiguration,
+}
+
+pub struct Server<'a> {
+    connection: &'a Connection,
+    encoding: Encoding,
+    session: Session,
+    loader: Sender<Load>,
+    loading: Option<Receiver<Loaded>>,
+    model: Option<Model>,
+    check: Option<Check>,
+    due: Option<Instant>,
+    reload: bool,
+    pending: BTreeSet<PathBuf>,
+    // Replay disk changes that raced either scan, even if already checked locally.
+    during_load: BTreeSet<PathBuf>,
+    waiters: BTreeSet<RequestId>,
+    progress: Progress,
+    completion: Option<Completion>,
+}
+
+impl<'a> Server<'a> {
+    pub fn new(
+        connection: &'a Connection,
+        workspace: Workspace,
+        encoding: Encoding,
+        progress: bool,
+    ) -> Self {
+        Self {
+            connection,
+            encoding,
+            loader: worker::loader(workspace.root.clone()),
+            session: Session::new(workspace),
+            loading: None,
+            model: None,
+            check: None,
+            due: Some(Instant::now()),
+            reload: true,
+            pending: BTreeSet::new(),
+            during_load: BTreeSet::new(),
+            waiters: BTreeSet::new(),
+            progress: Progress::new(progress),
+            completion: None,
+        }
+    }
+
+    pub fn run(mut self) -> Result<()> {
+        loop {
+            let checked = self.check.as_ref().map_or_else(never, |c| c.result.clone());
+            // Finish a local pass before promoting even a fast cache hit.
+            let loading = if self.check.is_none() && self.due.is_none() {
+                self.loading.clone().unwrap_or_else(never)
+            } else {
+                never()
+            };
+            let timer = if self.check.is_none() {
+                self.due.map_or_else(never, at)
+            } else {
+                never()
+            };
+
+            if self.loading.is_none() && self.due.is_none() && self.check.is_none() {
+                for id in std::mem::take(&mut self.waiters) {
+                    self.connection
+                        .sender
+                        .send(Response::new_ok(id, Value::Null).into())?;
+                }
+            }
+
+            select_biased! {
+                recv(self.connection.receiver) -> message => {
+                    if self.handle(message?)? {
+                        return Ok(());
+                    }
+                }
+                recv(checked) -> result => self.checked(result?)?,
+                recv(loading) -> event => self.loaded(event?)?,
+                recv(timer) -> _ => self.start()?,
+            }
+        }
+    }
+
+    fn handle(&mut self, message: Message) -> Result<bool> {
+        match message {
+            Message::Request(r) if r.method == "shutdown" => {
+                self.progress.end(self.connection)?;
+                if let Some(check) = &self.check {
+                    check.cancel.cancel();
+                }
+                for id in std::mem::take(&mut self.waiters) {
+                    self.cancel_wait(id)?;
+                }
+                self.connection.handle_shutdown(&r)?;
+                return Ok(true);
+            }
+            Message::Request(r) if r.method == "pdxtra/waitForDiagnostics" => {
+                self.waiters.insert(r.id);
+            }
+            Message::Request(r) => {
+                self.connection.sender.send(
+                    Response::new_err(r.id, ErrorCode::MethodNotFound as i32, r.method).into(),
+                )?;
+            }
+            Message::Response(r) => self.progress.response(self.connection, r)?,
+            Message::Notification(n) if n.method == "exit" => {
+                return Err("Session ended without shutdown".into());
+            }
+            Message::Notification(n) if n.method == "$/cancelRequest" => {
+                if let Ok(id) = serde_json::from_value::<RequestId>(n.params["id"].clone())
+                    && self.waiters.remove(&id)
+                {
+                    self.cancel_wait(id)?;
+                }
+            }
+            Message::Notification(n) => match self.session.apply(self.encoding, n) {
+                Ok(paths) => self.changed(paths),
+                Err(error) => self.error(error.to_string())?,
+            },
+        }
+        Ok(false)
+    }
+
+    fn cancel_wait(&self, id: RequestId) -> Result<()> {
+        let response = Response::new_err(
+            id,
+            ErrorCode::RequestCanceled as i32,
+            "Request cancelled".into(),
+        );
+        self.connection.sender.send(response.into())?;
+        Ok(())
+    }
+
+    fn changed(&mut self, paths: Vec<PathBuf>) {
+        if paths.is_empty() {
+            return;
+        }
+        if let Some(check) = &self.check {
+            check.cancel.cancel();
+        }
+        for path in paths {
+            if path == Path::new("pdx.toml") || path == Path::new("descriptor.mod") {
+                self.reload = true;
+            }
+            if self.loading.is_some() {
+                self.during_load.insert(path.clone());
+            }
+            self.pending.insert(path);
+        }
+        self.due = Some(Instant::now() + EDIT_DELAY);
+    }
+
+    fn start(&mut self) -> Result<()> {
+        self.due = None;
+        if self.reload {
+            self.reload = false;
+            self.completion = None;
+            self.model = None;
+            self.pending.clear();
+            self.during_load.clear();
+            self.progress.end(self.connection)?;
+            let (events, receiver) = unbounded();
+            self.loading = Some(receiver);
+            self.loader.send(Load {
+                manifest: self.session.text(Path::new("pdx.toml")),
+                descriptor: self.session.text(Path::new("descriptor.mod")),
+                events,
+            })?;
+            return Ok(());
+        }
+
+        let Some(model) = &mut self.model else {
+            return Ok(());
+        };
+        let mut errors = Vec::new();
+        if let Some(project) = model.project {
+            // A later watch or open event will retry an unreadable file.
+            for path in &self.pending {
+                let text = self.session.text(path);
+                if let Err(error) = pdx_project::update_file(&mut model.db, project, path, text) {
+                    errors.push(format!("{}: {error}", path.display()));
+                }
+            }
+        }
+        self.pending.clear();
+        self.check = Some(Check::start(model, &self.session, self.encoding));
+        for message in errors {
+            self.error(message)?;
+        }
+        Ok(())
+    }
+
+    fn loaded(&mut self, event: Loaded) -> Result<()> {
+        let mut reports = Reports::new();
+        let (db, project) = match event {
+            Loaded::Warning(message) => {
+                return notify(
+                    self.connection,
+                    "window/logMessage",
+                    json!({"type":2,"message":message}),
+                );
+            }
+            Loaded::Reduced(reason) => return self.status(true, &reason),
+            Loaded::Dependencies => {
+                return self
+                    .progress
+                    .report(self.connection, "Loading dependencies");
+            }
+            Loaded::Local(db, project) => {
+                self.status(
+                    true,
+                    "Loading Stellaris and dependencies. Checks are incomplete.",
+                )?;
+                self.progress.request_token(self.connection)?;
+                (db, Some(project))
+            }
+            Loaded::Finished(db, project, config) => {
+                self.loading = None;
+                self.completion = match project {
+                    None => Some(Completion::InvalidConfiguration),
+                    Some(p) if *p.missing_dependency(&db) => Some(Completion::MissingDependency),
+                    Some(p) if p.vanilla(&db).is_some() => Some(Completion::Full),
+                    _ => None,
+                };
+                let manifest = self.session.workspace.root.join("pdx.toml");
+                let (config, other): (Vec<_>, Vec<_>) =
+                    config.into_iter().partition(|d| d.path == manifest);
+                for d in other {
+                    self.error(d.message)?;
+                }
+                manifest_diagnostics(
+                    manifest,
+                    config,
+                    self.session.text(Path::new("pdx.toml")),
+                    self.encoding,
+                    &mut reports,
+                );
+                (db, project)
+            }
+            Loaded::Failed(message) => {
+                self.loading = None;
+                self.reload = self.model.is_none();
+                self.progress.end(self.connection)?;
+                self.status(true, "Project loading failed. Checks are incomplete.")?;
+                return self.error(message);
+            }
+        };
+        self.model = Some(Model {
+            db,
+            project,
+            config: reports,
+        });
+        self.pending.extend(self.session.open.keys().cloned());
+        self.pending.extend(self.during_load.iter().cloned());
+        if self.loading.is_none() {
+            self.during_load.clear();
+        }
+        self.due = Some(Instant::now());
+        Ok(())
+    }
+
+    fn checked(&mut self, result: worker::Checked) -> Result<()> {
+        self.check = None;
+        // Any accepted change schedules the next pass, including changes to other files.
+        // A finished result can already be queued when the cancellation arrives.
+        if !self.pending.is_empty() {
+            return Ok(());
+        }
+
+        match result {
+            Ok(reports) => {
+                self.session.publish(self.connection, reports)?;
+                match self.completion.take() {
+                    Some(Completion::Full) => self.status(false, "Full checks complete.")?,
+                    Some(Completion::InvalidConfiguration) => self.status(
+                        true,
+                        "Invalid project configuration. Checks are incomplete.",
+                    )?,
+                    Some(Completion::MissingDependency) => self.status(
+                        true,
+                        "A dependency is unavailable. Reference checks are incomplete.",
+                    )?,
+                    None => {}
+                }
+            }
+            Err(message) => {
+                if self.completion.is_some() {
+                    self.status(true, "Project check failed. Checks are incomplete.")?;
+                }
+                self.error(message)?;
+            }
+        }
+        if self.loading.is_none() {
+            self.progress.end(self.connection)?;
+        }
+        Ok(())
+    }
+
+    fn status(&self, reduced: bool, reason: &str) -> Result<()> {
+        notify(
+            self.connection,
+            "pdxtra/status",
+            json!({"reduced":reduced,"reason":reason}),
+        )
+    }
+
+    fn error(&self, message: String) -> Result<()> {
+        notify(
+            self.connection,
+            "window/showMessage",
+            json!({"type":1,"message":message}),
+        )
+    }
+}
+
+// A client must accept window/workDoneProgress/create before the first report.
+struct Progress {
+    enabled: bool,
+    token: i32,
+    pending: bool,
+    active: bool,
+    message: &'static str,
+}
+
+impl Progress {
+    fn new(enabled: bool) -> Self {
+        Self {
+            enabled,
+            token: 1,
+            pending: false,
+            active: false,
+            message: "",
+        }
+    }
+
+    fn request_token(&mut self, connection: &Connection) -> Result<()> {
+        if self.enabled {
+            self.token += 1;
+            self.pending = true;
+            self.message = "Loading Stellaris";
+            connection.sender.send(
+                Request::new(
+                    self.token.into(),
+                    "window/workDoneProgress/create".into(),
+                    json!({"token":self.token}),
+                )
+                .into(),
+            )?;
+        }
+        Ok(())
+    }
+
+    fn response(&mut self, connection: &Connection, response: Response) -> Result<()> {
+        if self.pending && response.id == self.token.into() {
+            self.pending = false;
+            self.active = response.response_result.is_ok();
+            self.send(
+                connection,
+                json!({"kind":"begin","title":"Checking project","message":self.message}),
+            )?;
+        }
+        Ok(())
+    }
+
+    fn report(&mut self, connection: &Connection, message: &'static str) -> Result<()> {
+        self.message = message;
+        self.send(connection, json!({"kind":"report","message":message}))
+    }
+
+    fn end(&mut self, connection: &Connection) -> Result<()> {
+        self.send(connection, json!({"kind":"end"}))?;
+        self.pending = false;
+        self.active = false;
+        Ok(())
+    }
+
+    fn send(&self, connection: &Connection, value: Value) -> Result<()> {
+        if self.active {
+            notify(
+                connection,
+                "$/progress",
+                json!({"token":self.token,"value":value}),
+            )?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests;
