@@ -196,8 +196,13 @@ fn collect(
             let node = scalar.syntax();
             let raw = node.to_string();
             let value = raw.trim_matches('"');
+            let reference = target(value.into());
+            // Stellaris 4.6.2 accepts pdxmesh = "" on entities without a mesh.
+            if matches!(&reference, Mesh(name) if name.is_empty()) {
+                continue;
+            }
             let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
-            record(target(value.into()), start..start + value.len());
+            record(reference, start..start + value.len());
         }
     }
 }

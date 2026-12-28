@@ -201,6 +201,34 @@ fn mesh_paths_start_at_root_and_texture_names_search_only_model_directories() {
 }
 
 #[test]
+fn an_empty_entity_mesh_is_equivalent_to_an_omitted_mesh() {
+    let db = Database::default();
+    let entities = file(
+        &db,
+        "gfx/models/projectiles.asset",
+        r#"
+        entity = { name = empty pdxmesh = "" }
+        entity = { name = omitted }
+        entity = { name = broken pdxmesh = "missing" }
+        "#,
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![entities], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+    assert_eq!(
+        &entities.text(&db)[errors[0].location.range.clone()],
+        "missing"
+    );
+
+    let assets = &facts(&db, project).assets["model_entity"];
+    assert!(assets["empty"][0].relationships.is_empty());
+    assert!(assets["omitted"][0].relationships.is_empty());
+}
+
+#[test]
 fn entity_and_mesh_can_share_a_name_and_come_from_different_sources() {
     let mut db = Database::default();
     let site = file(
@@ -232,7 +260,7 @@ fn entity_and_mesh_can_share_a_name_and_come_from_different_sources() {
     );
     let mesh = file(
         &db,
-        "gfx/models/ship.gfx",
+        "gfx/particles/ship.gfx",
         "objectTypes = { pdxmesh = { name = ship file = gfx/ship.mesh } }",
     );
     let alpha = library(&db, vec![mesh], &[]);
