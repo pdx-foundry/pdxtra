@@ -59,22 +59,64 @@ fn serve(connection: &Connection) -> Result<()> {
         id,
         json!({
             "capabilities": {
+                "textDocumentSync": {"openClose":true,"change":2},
                 "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
                 "experimental": {"pdxtraProtocolVersion": 1}
             }
         }),
     )?;
 
-    if let Err(error) = workspace(&params).and_then(|start| {
-        let root = pdx_project::discover(&start)?;
-        publish::project(connection, &root, encoding)
-    }) {
+    let show_error = |error: Box<dyn Error>| {
         notify(
             connection,
             "window/showMessage",
             json!({"type":1,"message":error.to_string()}),
-        )?;
-    }
+        )
+    };
+    let mut session = match workspace(&params).and_then(|start| Ok(pdx_project::discover(&start)?))
+    {
+        Ok(root) => {
+            let root_uri = Uri::from_file_path(&root).map_err(|_| "Invalid root")?;
+            // Windows canonical paths can have a verbatim prefix absent from client URIs.
+            let client_root = root_uri.to_file_path().map_err(|_| "Invalid root URI")?;
+            let watch = &params["capabilities"]["workspace"]["didChangeWatchedFiles"];
+            if watch["dynamicRegistration"] == true {
+                let glob = if watch["relativePatternSupport"] == true {
+                    json!({"baseUri": root_uri, "pattern": "**/*"})
+                } else {
+                    json!(format!(
+                        "{}/**/*",
+                        client_root
+                            .to_string_lossy()
+                            .replace(std::path::MAIN_SEPARATOR, "/")
+                    ))
+                };
+                let registration = json!({
+                    "id": "pdx-project",
+                    "method": "workspace/didChangeWatchedFiles",
+                    "registerOptions": {"watchers": [{"globPattern": glob}]}
+                });
+                let request = lsp_server::Request::new(
+                    1.into(),
+                    "client/registerCapability".into(),
+                    json!({"registrations": [registration]}),
+                );
+                connection.sender.send(request.into())?;
+            }
+            let mut session = publish::Session::new(root, client_root);
+            if let Err(error) = session
+                .reload(connection, encoding)
+                .and_then(|_| session.publish(connection, encoding))
+            {
+                show_error(error)?;
+            }
+            Some(session)
+        }
+        Err(error) => {
+            show_error(error)?;
+            None
+        }
+    };
 
     for message in &connection.receiver {
         match message {
@@ -87,6 +129,15 @@ fn serve(connection: &Connection) -> Result<()> {
                 connection.sender.send(response.into())?;
             }
             Message::Notification(n) if n.method == "exit" => break,
+            Message::Notification(n) => {
+                if let Some(session) = &mut session {
+                    match session.apply(connection, encoding, n) {
+                        Ok(true) => session.publish(connection, encoding)?,
+                        Ok(false) => {}
+                        Err(error) => show_error(error)?,
+                    }
+                }
+            }
             _ => {}
         }
     }

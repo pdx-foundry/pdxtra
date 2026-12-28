@@ -94,18 +94,20 @@ struct Manifest {
 }
 
 impl Manifest {
-    fn read(root: &Path) -> Result<Self, Vec<ConfigDiagnostic>> {
+    fn read(root: &Path, text: Option<&str>) -> Result<Self, Vec<ConfigDiagnostic>> {
         let path = root.join("pdx.toml");
-        let source = optional_file(&path).map_err(|e| {
-            vec![ConfigDiagnostic {
-                code: "invalid-rules",
-                warning: false,
-                path: path.clone(),
-                range: 0..0,
-                line: 1,
-                message: e.to_string(),
-            }]
-        })?;
+        let source = text
+            .map_or_else(|| optional_file(&path), |s| Ok(s.to_owned()))
+            .map_err(|e| {
+                vec![ConfigDiagnostic {
+                    code: "invalid-rules",
+                    warning: false,
+                    path: path.clone(),
+                    range: 0..0,
+                    line: 1,
+                    message: e.to_string(),
+                }]
+            })?;
         Ok(Self { path, source })
     }
 
@@ -153,13 +155,20 @@ impl Manifest {
 
 /// Resolve the project pin without loading rules, dependencies or game files.
 pub fn rule_pin(root: &Path) -> Result<Option<RulePin>, Vec<ConfigDiagnostic>> {
-    let manifest = Manifest::read(root)?;
+    let manifest = Manifest::read(root, None)?;
     Ok(manifest.resolve_rules()?.1)
 }
 
 /// Select rules before analysis. A failed pin never falls back to the bundle.
 pub fn select_rules(root: &Path) -> Result<Selection, Vec<ConfigDiagnostic>> {
-    let manifest = Manifest::read(root)?;
+    select_with_text(root, None)
+}
+
+pub(crate) fn select_with_text(
+    root: &Path,
+    text: Option<&str>,
+) -> Result<Selection, Vec<ConfigDiagnostic>> {
+    let manifest = Manifest::read(root, text)?;
     let (doc, pin) = manifest.resolve_rules()?;
     let (rules, revision, version) = match pin {
         Some(pin) => (
@@ -262,6 +271,18 @@ impl Selection {
         root: &Path,
         game: Option<&crate::Installation>,
     ) -> Option<(&'static str, String)> {
+        self.warning_with_text(root, game, None)
+    }
+
+    pub(crate) fn warning_with_text(
+        &self,
+        root: &Path,
+        game: Option<&crate::Installation>,
+        text: Option<&str>,
+    ) -> Option<(&'static str, String)> {
+        if let Some(text) = text {
+            return compatibility(self.version, game, text);
+        }
         let descriptor = match optional_file(&root.join("descriptor.mod")) {
             Ok(text) => text,
             Err(e) => {
