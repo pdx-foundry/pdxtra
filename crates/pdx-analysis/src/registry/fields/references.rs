@@ -106,7 +106,17 @@ pub(super) struct Missing {
     expected: Expected,
 }
 
+impl Missing {
+    pub(super) fn code(&self) -> crate::Code {
+        match self.expected {
+            Expected::File => crate::Code::MissingFile,
+            _ => crate::Code::UnknownReference,
+        }
+    }
+}
+
 enum Expected {
+    File,
     Definition {
         name: String,
         subtype: Option<String>,
@@ -139,6 +149,13 @@ pub(super) fn checks_kind(rules: &pdx_rules::Rules, name: &str) -> bool {
         .kinds
         .get(name)
         .is_some_and(|kind| super::asset_checks::is_kind(name) || !crate::is_asset_kind(kind))
+}
+
+pub(super) fn is_file(expr: &Expression) -> bool {
+    matches!(
+        expr,
+        Expression::Filepath(_) | Expression::Filename(_) | Expression::Icon(_)
+    )
 }
 
 impl Checker<'_> {
@@ -208,12 +225,7 @@ impl Checker<'_> {
                         | Expression::LocalisationInline,
                         RuleValue::Scalar(Expression::Scalar),
                     )
-                    | (
-                        Expression::Kind { .. },
-                        RuleValue::Scalar(
-                            Expression::Scalar | Expression::Icon(_) | Expression::Filepath(_),
-                        ),
-                    ) => true,
+                    | (Expression::Kind { .. }, RuleValue::Scalar(Expression::Scalar)) => true,
                     (
                         Expression::Value(_),
                         RuleValue::Scalar(Expression::Kind { name, subtype }),
@@ -237,12 +249,7 @@ impl Checker<'_> {
                     _ => None,
                 })
         };
-        if !expressions().any(|e| {
-            matches!(
-                e,
-                Expression::Scalar | Expression::Icon(_) | Expression::Filepath(_)
-            )
-        }) {
+        if !expressions().any(|e| matches!(e, Expression::Scalar)) {
             return;
         }
         let Some((kind, subtype)) = expressions().find_map(|e| match e {
@@ -279,7 +286,7 @@ impl Checker<'_> {
     }
 
     fn report_missing(&mut self, severity: Severity, error: Missing) {
-        let severity = if matches!(&error.expected, Expected::Localization)
+        let severity = if matches!(&error.expected, Expected::Localization | Expected::File)
             || matches!(&error.expected, Expected::Definition {name, ..} if super::asset_checks::is_kind(name))
         {
             Severity::Error
@@ -328,6 +335,69 @@ impl Checker<'_> {
         if let Some((rule, error)) = first {
             self.report_missing(self.severity(rule, false), error);
         }
+    }
+
+    fn check_file(
+        &mut self,
+        expr: &Expression,
+        node: &SyntaxNode,
+        isolated: bool,
+    ) -> Option<Missing> {
+        let raw = node.to_string();
+        let id = raw.trim_matches('"');
+        if values::deferred(id) || self.variable_at(node).is_some() {
+            return None;
+        }
+        let path = match expr {
+            Expression::Filepath(None) => id.to_owned(),
+            // The expander also sees calls outside definition bodies.
+            Expression::Filepath(Some(spec)) if spec == "common/inline_scripts/,.txt" => {
+                return None;
+            }
+            Expression::Filepath(Some(spec)) if spec == "./" => {
+                let source = &self.item.origin.source.path;
+                source
+                    .parent()
+                    .unwrap_or(std::path::Path::new(""))
+                    .join(id)
+                    .to_string_lossy()
+                    .replace('\\', "/")
+            }
+            Expression::Filepath(Some(spec)) => {
+                let (prefix, suffix) = spec.split_once(',').unwrap_or((spec, ""));
+                let prefix = prefix.strip_prefix("./").unwrap_or(prefix);
+                format!("{prefix}{id}{suffix}")
+            }
+            Expression::Filename(dir) => format!("{}/{id}", dir.trim_end_matches('/')),
+            Expression::Icon(dir) => format!("{}/{id}.dds", dir.trim_end_matches('/')),
+            _ => unreachable!(),
+        };
+        let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
+        if self.asset_links.contains(&(start..start + id.len())) {
+            return None;
+        }
+        let found = match expr {
+            Expression::Filename(dir) if !id.contains(['/', '\\']) => {
+                let names = super::asset_checks::file_names(self.db, self.project, dir.clone());
+                super::asset_checks::texture_exists(id, |name| {
+                    names.contains(&name.to_ascii_lowercase())
+                })
+            }
+            _ => super::asset_checks::texture_exists(&path, |name| {
+                self.project.has_file(self.db, name)
+            }),
+        };
+        if !found {
+            return Some(Missing {
+                span: start..start + id.len(),
+                id: path,
+                expected: Expected::File,
+            });
+        }
+        if self.mutations && isolated && !id.is_empty() {
+            self.record("file".into(), id, start, ReferenceFamily::FileName);
+        }
+        None
     }
 
     fn check_reference(
@@ -409,6 +479,9 @@ impl Checker<'_> {
                 None => {}
             }
             return None;
+        }
+        if !forms.is_empty() && is_file(expr) {
+            return self.check_file(expr, node, forms.len() == 1);
         }
         if !self.reference_key(expr) {
             return None;
@@ -610,6 +683,7 @@ impl Checker<'_> {
     pub(super) fn reference_arguments(&self, missing: Missing) -> Vec<Argument> {
         let id = &missing.id;
         match missing.expected {
+            Expected::File => vec![Argument::Id(missing.id)],
             Expected::Localization => self.localization.unwrap().arguments(id, true),
             Expected::Enum(name) => enum_arguments(&self.enums[&name], &name, id),
             Expected::Definition {

@@ -324,6 +324,9 @@ impl Insertion {
         let mut event_calls = Vec::new();
         let collect = fields.flow.is_some();
         let mut checker = Checker {
+            asset_links: Vec::new(),
+            db: inputs.db,
+            project: inputs.project,
             scope: if collect { Context::open() } else { self.scope },
             script: None,
             supplied_script: true,

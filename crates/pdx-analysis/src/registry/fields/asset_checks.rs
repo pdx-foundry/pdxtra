@@ -61,9 +61,33 @@ struct Source<'a> {
 
 struct Lookup<'a> {
     sources: Vec<Source<'a>>,
-    textures: HashSet<String>,
+    textures: &'a HashSet<String>,
     resolved: HashMap<String, HashMap<String, Outcome>>,
     cycles: HashSet<String>,
+}
+
+// filename[dir] searches by basename throughout the directory tree.
+#[salsa::tracked(returns(ref))]
+pub(super) fn file_names(db: &dyn Database, project: Project, dir: String) -> HashSet<String> {
+    let prefix = format!("{}/", dir.trim_end_matches('/'));
+    std::iter::once(project.inventory(db))
+        .chain(project.libraries(db).map(|f| &f.inventory))
+        .flat_map(|files| files.paths())
+        .filter(|path| {
+            path.get(..prefix.len())
+                .is_some_and(|p| p.eq_ignore_ascii_case(&prefix))
+        })
+        .filter_map(|path| path.rsplit('/').next())
+        .map(str::to_ascii_lowercase)
+        .collect()
+}
+
+pub(super) fn texture_exists(file: &str, exists: impl Fn(&str) -> bool) -> bool {
+    // Stellaris 4.6.2 tries DDS for TGA (macOS arm64, 0x10254c33c..0x10254c3d4).
+    exists(file)
+        || file.rsplit_once('.').is_some_and(|(stem, ext)| {
+            ext.eq_ignore_ascii_case("tga") && exists(&format!("{stem}.dds"))
+        })
 }
 
 pub(super) fn check(
@@ -91,20 +115,8 @@ pub(super) fn check(
             files: &facts.inventory,
         });
     }
-    // The mesh settings rules specify filename[gfx/models], across all inputs.
-    const MODELS: &str = "gfx/models/";
-    let textures = sources
-        .iter()
-        .flat_map(|s| s.files.paths())
-        .filter(|path| {
-            path.get(..MODELS.len())
-                .is_some_and(|p| p.eq_ignore_ascii_case(MODELS))
-        })
-        .filter_map(|path| path.rsplit('/').next())
-        .map(str::to_ascii_lowercase)
-        .collect();
     let mut lookup = Lookup {
-        textures,
+        textures: file_names(db, project, "gfx/models".into()),
         sources,
         resolved: HashMap::new(),
         cycles: HashSet::new(),
@@ -390,12 +402,7 @@ impl Lookup<'_> {
                         present(name)
                     }
                 };
-                // Stellaris 4.6.2 tries DDS for TGA (macOS arm64, 0x10254c33c..0x10254c3d4).
-                let found = values::deferred(file)
-                    || exists(file)
-                    || file.rsplit_once('.').is_some_and(|(stem, ext)| {
-                        ext.eq_ignore_ascii_case("tga") && exists(&format!("{stem}.dds"))
-                    });
+                let found = values::deferred(file) || texture_exists(file, exists);
                 (!found).then(|| (Code::MissingTexture, file.to_owned()))
             }
         }

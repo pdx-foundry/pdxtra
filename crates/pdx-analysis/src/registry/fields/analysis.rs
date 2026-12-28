@@ -528,10 +528,6 @@ fn check_bodies(
     });
 
     for (kind, ids) in &part.definitions.index {
-        if complete && kind == "sprite" {
-            // Check sprite links alongside their texture paths.
-            continue;
-        }
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
                 .then(|| {
@@ -609,6 +605,9 @@ fn check_bodies(
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
                 let checker = Checker {
+                    db,
+                    project,
+                    asset_links: Vec::new(),
                     scope: Default::default(),
                     script: script.as_mut(),
                     supplied_script: false,
@@ -630,11 +629,15 @@ fn check_bodies(
                     aliases: &tables.aliases,
                     out: Vec::new(),
                     mutations: !asset && sites.is_some(),
-                    sites: Some(if asset {
-                        &mut checked.asset_uses
+                    sites: if kind == "sprite" {
+                        None
                     } else {
-                        sites.as_deref_mut().unwrap_or(&mut checked.asset_uses)
-                    }),
+                        Some(if asset {
+                            &mut checked.asset_uses
+                        } else {
+                            sites.as_deref_mut().unwrap_or(&mut checked.asset_uses)
+                        })
+                    },
                     scopes: scopes.as_deref_mut(),
                     rules,
                     indexes: &indexes,
@@ -657,6 +660,10 @@ fn check_bodies(
                         .push(Arc::new(script.finish(kind, id, item, bodies)));
                 }
             }
+            if complete && kind == "sprite" {
+                // Sprite references are already checked along their asset chains.
+                diagnostics.retain(|d| d.code == crate::Code::MissingFile);
+            }
             push_group(&mut checked.diagnostics, kind, id, diagnostics);
             push_group(&mut checked.names, kind, id, names);
         }
@@ -666,7 +673,7 @@ fn check_bodies(
             sites.append(&mut checked.asset_uses);
         }
         for group in &mut checked.diagnostics {
-            group.entries.retain(|d| d.code == crate::Code::UnknownReference
+            group.entries.retain(|d| d.code == crate::Code::MissingFile || d.code == crate::Code::UnknownReference
                 && matches!(d.arguments.get(1), Some(crate::Argument::ExpectedKind(kind)) if asset_checks::is_kind(kind)));
         }
         return FileFields {

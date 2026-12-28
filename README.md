@@ -448,6 +448,7 @@ The `localization` family edits a resolved key in a script value. It leaves
 translation files unchanged. The `sprite-name` family edits a resolved sprite
 reference for each eligible sprite kind or subtype. The `sound-effect-name`
 and `entity-name` families edit references to sound effects and model entities.
+The `file-name` family edits a resolved file value and expects `missing-file`.
 Each family uses the same seed independently.
 A reference is skipped if its rule also accepts any text or an icon, if its
 call argument also declares the definition, or if the argument supplies several

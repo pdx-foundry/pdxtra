@@ -47,11 +47,11 @@ fn extracts_and_checks_typed_references_in_unused_assets() {
         .complete(true)
         .new(&db);
     let errors = diagnostics(&db, project);
-    assert_eq!(errors.len(), 10, "{errors:?}");
+    assert_eq!(errors.len(), 11, "{errors:?}");
     for (code, count) in [
         (pdx_analysis::Code::UnknownReference, 3),
         (pdx_analysis::Code::MissingTexture, 5),
-        (pdx_analysis::Code::MissingFile, 2),
+        (pdx_analysis::Code::MissingFile, 3),
     ] {
         assert_eq!(errors.iter().filter(|e| e.code == code).count(), count);
     }

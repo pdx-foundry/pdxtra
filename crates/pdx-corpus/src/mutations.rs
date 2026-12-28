@@ -505,6 +505,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         };
         let family = match reference {
             ReferenceFamily::ScriptedVariable => "scripted-variable",
+            ReferenceFamily::FileName => "file-name",
             ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
             ReferenceFamily::ScriptedName { .. } => "scripted-name",
@@ -581,7 +582,12 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     for (family, candidates) in families {
         let sites = select(candidates, seed);
         count += sites.len();
-        passed &= check(db, p, input.id, family, Code::UnknownReference, sites);
+        let code = if family == "file-name" {
+            Code::MissingFile
+        } else {
+            Code::UnknownReference
+        };
+        passed &= check(db, p, input.id, family, code, sites);
     }
     println!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",

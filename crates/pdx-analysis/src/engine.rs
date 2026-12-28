@@ -143,6 +143,10 @@ impl Project {
         *self.complete(db) || (self.vanilla(db).is_some() && !*self.missing_dependency(db))
     }
 
+    pub(crate) fn has_file(self, db: &dyn Database, path: &str) -> bool {
+        self.inventory(db).contains(path) || self.libraries(db).any(|f| f.inventory.contains(path))
+    }
+
     /// Search vanilla first, then each named dependency.
     pub fn libraries(self, db: &dyn Database) -> impl Iterator<Item = &Facts> + Clone {
         self.vanilla(db)
@@ -194,6 +198,8 @@ pub fn parse(db: &dyn Database, file: File) -> &Parse<'_> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReferenceFamily {
     Definition,
+    /// A literal file name resolved against the project or a library.
+    FileName,
     ComplexEnum,
     Localization,
     /// A successful value reader. Its ID and origin cover the name before any `@scope`.
