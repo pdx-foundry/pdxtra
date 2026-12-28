@@ -1281,3 +1281,37 @@ fn excessive_nested_escaping_stops_before_rendering() {
     );
     assert!(pdx_analysis::checked_mod(&db, p).is_none());
 }
+
+#[test]
+fn escape_budget_counts_defaults_at_each_use_before_rendering() {
+    let db = Database::default();
+    // After 18 layers, 62 escaped characters fit, including the two
+    // delimiters added when a bare word has a quoted default.
+    for (slashes, value, exceeds) in [
+        (40, r#""$LABEL$""#, false),
+        (40, r#""$LABEL$ $LABEL$""#, true),
+        (60, "$LABEL$", false),
+        (62, "$LABEL$", true),
+    ] {
+        let default = "\\".repeat(slashes);
+        let source = format!(
+            r#"run: scripted_effect = {{ $ACTION$ }}
+scripted_effect caller<country>(LABEL: string = "{default}") {{
+    {}log = {value}{}
+}}"#,
+            "run = { ACTION = { ".repeat(18),
+            " } }".repeat(18)
+        );
+        let p = project(&db, &[("src/mod.pdx", &source)]);
+        let errors = diagnostics(&db, p);
+        if exceeds {
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(errors[0].code, Code::NestingLimit);
+            assert_eq!(&source[errors[0].location.range.clone()], value);
+            assert!(pdx_analysis::checked_mod(&db, p).is_none());
+        } else {
+            assert!(errors.is_empty(), "{errors:?}");
+            assert!(pdx_analysis::checked_mod(&db, p).is_some());
+        }
+    }
+}

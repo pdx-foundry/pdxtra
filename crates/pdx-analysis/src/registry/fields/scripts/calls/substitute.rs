@@ -137,13 +137,12 @@ impl Call {
         }
     }
 
-    pub(super) fn matches_test(&self, key: &str, test: crate::RegionTest) -> bool {
-        match self.supplied(key) {
-            Some(Some(arg)) => arg
-                .enables_region()
-                .is_some_and(|v| test.supplied == Some(v)),
-            Some(None) => test.omitted,
-            None => false,
+    // A forwarded value can leave a branch possible without proving it active.
+    pub(super) fn test_result(&self, key: &str, test: crate::RegionTest) -> Option<bool> {
+        match self.supplied(key)? {
+            Some(_) if test.supplied.is_none() => Some(false),
+            Some(arg) => arg.enables_region().map(|v| test.supplied == Some(v)),
+            None => Some(test.omitted),
         }
     }
 
@@ -151,7 +150,8 @@ impl Call {
         &self,
         when: &std::collections::BTreeMap<String, crate::RegionTest>,
     ) -> bool {
-        when.iter().all(|(key, &test)| self.matches_test(key, test))
+        when.iter()
+            .all(|(key, &test)| self.test_result(key, test) == Some(true))
     }
 
     pub(super) fn substitute(&self, pattern: &NamePattern) -> Option<Name<'_>> {

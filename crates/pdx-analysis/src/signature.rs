@@ -1,4 +1,5 @@
 use crate::scope::{ArgumentScope, ScopeSlot, ScopeType};
+use pdxscript::script::syntax::{Function, Kind};
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -33,6 +34,63 @@ pub fn script_substitutions(
             return Some((start..end, name, default));
         }
     })
+}
+
+/// Written defaults applied to the substitutions in a function body.
+#[derive(Default)]
+pub struct ScriptDefaults(BTreeMap<String, String>);
+
+impl ScriptDefaults {
+    /// Keep the spelling of each default, including its quote delimiters.
+    pub fn from_function(function: &Function) -> Self {
+        Self(
+            function
+                .parameters()
+                .filter_map(|parameter| {
+                    Some((
+                        parameter.name()?.text().to_owned(),
+                        parameter.default_value()?.syntax().text().to_string(),
+                    ))
+                })
+                .collect(),
+        )
+    }
+
+    /// Visit the native spelling in pieces so analysis can measure the same
+    /// substitutions as the emitter without building the expanded token.
+    pub fn write_token(&self, kind: Kind, raw: &str, mut write: impl FnMut(&str)) {
+        if self.0.is_empty()
+            || !matches!(
+                kind,
+                Kind::Word | Kind::Quoted | Kind::NativeMath | Kind::RawText
+            )
+        {
+            write(raw);
+            return;
+        }
+        let mut start = 0;
+        let mut quote = false;
+        for (span, name, fallback) in script_substitutions(raw) {
+            let Some(value) = self.0.get(name).filter(|_| fallback.is_none()) else {
+                continue;
+            };
+            // Keep a quoted default inside the substitution's string. A bare
+            // word needs its own quotes when the default contains spaces.
+            if kind == Kind::Word && value.starts_with('"') && !quote {
+                write("\"");
+                quote = true;
+            }
+            let end = span.end - 1;
+            write(&raw[start..end]);
+            write("|");
+            write(scalar_contents(value));
+            start = end;
+        }
+        write(&raw[start..]);
+        if quote {
+            write("\"");
+        }
+    }
 }
 
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.

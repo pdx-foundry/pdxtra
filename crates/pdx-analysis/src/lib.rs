@@ -6,7 +6,7 @@ pub use registry::*;
 pub use signature::{
     ArgumentCheck, CallableScript, NameAlternative, NamePart, NamePattern, NameRole, NameScope,
     NameTemplate, ParameterChecks, ParameterType, RegionTest, Required, ScriptArgumentChecks,
-    ScriptInferenceCoverage, ScriptNameTemplates, ScriptParameter, ScriptSignature,
+    ScriptDefaults, ScriptInferenceCoverage, ScriptNameTemplates, ScriptParameter, ScriptSignature,
     ScriptSignatures, ScriptVerificationCoverage, scalar_contents, script_substitutions,
 };
 mod localization;

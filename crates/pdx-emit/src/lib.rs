@@ -5,7 +5,7 @@ use std::{
     path::PathBuf,
 };
 
-use pdx_analysis::{CheckedMod, Item, Location};
+use pdx_analysis::{CheckedMod, Item, Location, ScriptDefaults};
 use pdxscript::script::syntax::{Function as ScriptFunction, Kind, SyntaxNode};
 use rowan::WalkEvent;
 
@@ -123,7 +123,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &Hash
                         });
                     }
                     Block if is_script_block(item, &node, blocks) => {
-                        write_tokens(text, &node, item, blocks, &BTreeMap::new());
+                        write_tokens(text, &node, item, blocks, &ScriptDefaults::default());
                         text.push('\n');
                         walk.skip_subtree();
                     }
@@ -170,15 +170,7 @@ fn write_function(
     item: &Item,
     blocks: &HashSet<Location>,
 ) {
-    let defaults: BTreeMap<_, _> = function
-        .parameters()
-        .filter_map(|parameter| {
-            Some((
-                parameter.name()?.text().to_owned(),
-                parameter.default_value()?.syntax().text().to_string(),
-            ))
-        })
-        .collect();
+    let defaults = ScriptDefaults::from_function(function);
     write!(text, "{} = ", function.name().unwrap().text()).unwrap();
     let body = function.body().unwrap();
     write_tokens(text, body.syntax(), item, blocks, &defaults);
@@ -195,40 +187,38 @@ fn write_tokens(
     body: &SyntaxNode,
     item: &Item,
     blocks: &HashSet<Location>,
-    defaults: &BTreeMap<String, String>,
+    defaults: &ScriptDefaults,
 ) {
     let mut starts = Vec::new();
-    for token in body
-        .descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-    {
-        if token
-            .parent()
-            .is_some_and(|node| matches!(node.kind(), Kind::ScopeCast | Kind::RegistryMarker))
-        {
+    for element in body.descendants_with_tokens() {
+        // An unclosed block ends in a zero-width repair node at EOF.
+        let (kind, mut raw) = match &element {
+            rowan::NodeOrToken::Node(n) if n.kind() == Kind::MissingRBrace => (Kind::RBrace, "}"),
+            rowan::NodeOrToken::Node(_) => continue,
+            rowan::NodeOrToken::Token(token) => {
+                if token.kind() == Kind::Whitespace
+                    && token
+                        .next_token()
+                        .is_some_and(|next| matches!(next.kind(), Kind::As | Kind::Colon))
+                {
+                    continue;
+                }
+                (token.kind(), token.text())
+            }
+        };
+        let parent = element.parent().unwrap();
+        if matches!(parent.kind(), Kind::ScopeCast | Kind::RegistryMarker) {
             continue;
         }
-        if token.kind() == Kind::Whitespace
-            && token
-                .next_token()
-                .is_some_and(|next| matches!(next.kind(), Kind::As | Kind::Colon))
-        {
-            continue;
-        }
-        let script_brace = matches!(token.kind(), Kind::LBrace | Kind::RBrace)
-            && token
-                .parent()
-                .is_some_and(|node| is_script_block(item, &node, blocks));
-        if script_brace && token.kind() == Kind::RBrace {
+        let script_brace =
+            matches!(kind, Kind::LBrace | Kind::RBrace) && is_script_block(item, &parent, blocks);
+        if script_brace && kind == Kind::RBrace {
             let inner = text.split_off(starts.pop().unwrap());
             write_quoted(text, &inner);
             continue;
         }
         if let Some(&start) = starts.last() {
-            if matches!(
-                token.kind(),
-                Kind::Whitespace | Kind::Comment | Kind::Semicolon
-            ) {
+            if matches!(kind, Kind::Whitespace | Kind::Comment | Kind::Semicolon) {
                 continue;
             }
             if text.len() != start {
@@ -240,46 +230,11 @@ fn write_tokens(
             continue;
         }
         let normalized;
-        let mut raw = token.text();
-        if !starts.is_empty() && token.kind() == Kind::NativeMath && raw.contains(['\r', '\n']) {
+        if !starts.is_empty() && kind == Kind::NativeMath && raw.contains(['\r', '\n']) {
             normalized = raw.replace(['\r', '\n'], " ");
             raw = &normalized;
         }
-        write_token(text, token.kind(), raw, defaults);
-    }
-}
-
-fn write_token(text: &mut String, kind: Kind, raw: &str, defaults: &BTreeMap<String, String>) {
-    if defaults.is_empty()
-        || !matches!(
-            kind,
-            Kind::Word | Kind::Quoted | Kind::NativeMath | Kind::RawText
-        )
-    {
-        text.push_str(raw);
-        return;
-    }
-    let mut start = 0;
-    let mut quote = false;
-    for (span, name, fallback) in pdx_analysis::script_substitutions(raw) {
-        let Some(value) = defaults.get(name).filter(|_| fallback.is_none()) else {
-            continue;
-        };
-        // Keep a quoted default inside the substitution's string. A bare
-        // word needs its own quotes when the default contains spaces.
-        if kind == Kind::Word && value.starts_with('"') && !quote {
-            text.push('"');
-            quote = true;
-        }
-        let end = span.end - 1;
-        text.push_str(&raw[start..end]);
-        text.push('|');
-        text.push_str(pdx_analysis::scalar_contents(value));
-        start = end;
-    }
-    text.push_str(&raw[start..]);
-    if quote {
-        text.push('"');
+        defaults.write_token(kind, raw, |part| text.push_str(part));
     }
 }
 

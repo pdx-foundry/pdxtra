@@ -492,3 +492,70 @@ caller = {
         &[("scripted_effect", "caller")],
     );
 }
+
+#[test]
+fn a_forwarded_guard_can_select_script_or_a_number() {
+    golden(
+        r#"run: scripted_effect = { $ACTION$ }
+choose: scripted_effect = {
+    [[ON] $ACTION$ ]
+    [[!ON] add_resource = { energy = $ACTION$ } ]
+}
+scripted_effect caller<country>(ON: bool) {
+    choose = { ON = $ON$ ACTION = { run = { ACTION = { log = ok } } } }
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            r#"run = {
+    $ACTION$
+}
+choose = {
+    [[ON]
+        $ACTION$
+    ]
+    [[!ON]
+        add_resource = {
+            energy = $ACTION$
+        }
+    ]
+}
+caller = {
+    choose = { ON = $ON$ ACTION = "run = { ACTION = \"log = ok\" }" }
+}
+"#,
+        )],
+        &[("scripted_effect", "caller")],
+    );
+}
+
+#[test]
+fn missing_closing_braces_finish_script_arguments_and_their_callers() {
+    let db = Database::default();
+    for (caller, action, expected) in [
+        (
+            "caller: scripted_effect =",
+            "log = ok",
+            r#"ACTION = "log = ok""#,
+        ),
+        (
+            "scripted_effect caller<country>()",
+            "run = { ACTION = { log = ok",
+            r#"ACTION = "run = { ACTION = \"log = ok\" }""#,
+        ),
+    ] {
+        let source = format!(
+            "run: scripted_effect = {{ $ACTION$ }}\n{caller} {{ run = {{ ACTION = {{ {action}"
+        );
+        let p = project(&db, "src/mod.pdx", &source);
+        let errors = diagnostics(&db, p);
+        assert!(
+            !errors.is_empty() && errors.iter().all(|d| d.code == Code::UnclosedAtEof),
+            "{errors:?}"
+        );
+        let rendered = render(checked_mod(&db, p).unwrap());
+        let path = "common/scripted_effects/mod.txt";
+        let text = str::from_utf8(&rendered.files[Path::new(path)]).unwrap();
+        assert!(text.contains(expected), "{text}");
+        assert_eq!(diagnostics(&db, project(&db, path, text)), &[], "{text}");
+    }
+}

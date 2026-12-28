@@ -263,6 +263,27 @@ impl Inputs<'_> {
     }
 }
 
+// A forwarded guard can leave both a script and a scalar use possible.
+// Only use this fallback for rendering, never to diagnose an inactive site.
+fn deferred_category(
+    target: &CallableScript,
+    parameter: &str,
+    test: impl Fn(&str, crate::RegionTest) -> Option<bool>,
+) -> Option<&'static str> {
+    if let Some((category, _)) = target.signature.parameters.get(parameter)?.ty.script() {
+        return Some(category);
+    }
+    let checks = target.argument_checks?.get(parameter)?;
+    checks.iter().find_map(|check| {
+        let (category, _) = check.ty.script()?;
+        check
+            .when
+            .iter()
+            .all(|(key, &expected)| test(key, expected) != Some(false))
+            .then_some(category)
+    })
+}
+
 impl Call {
     pub(in crate::registry::fields) fn has_script_argument(&self) -> bool {
         self.arguments.iter().any(|arg| arg.script.is_some())
@@ -279,18 +300,19 @@ impl Call {
             let Some(script) = arg.script.as_ref() else {
                 continue;
             };
+            let test = |name: &str, expected: crate::RegionTest| {
+                if name == arg.name && script.enables_region() {
+                    Some(expected.supplied == Some(true))
+                } else {
+                    self.test_result(name, expected)
+                }
+            };
             let uses = self.insertions(
                 inputs,
                 &target,
                 &arg.name,
                 !arg.guard.is_empty(),
-                |name, expected| {
-                    if name == arg.name && script.enables_region() {
-                        expected.supplied == Some(true)
-                    } else {
-                        self.matches_test(name, expected)
-                    }
-                },
+                |name, expected| test(name, expected) == Some(true),
             );
             let site = (&self.origin, arg.name.as_str());
             match script {
@@ -300,12 +322,10 @@ impl Call {
                     }
                 }
                 Script::Block(parsed) => {
-                    // A conditional parameter can be script in one branch and
-                    // a number in another. Prefer the active insertion.
-                    let category = uses.first().map(|site| site.category).or_else(|| {
-                        let parameter = target.signature.parameters.get(&arg.name)?;
-                        Some(parameter.ty.script()?.0)
-                    });
+                    let category = uses
+                        .first()
+                        .map(|site| site.category)
+                        .or_else(|| deferred_category(&target, &arg.name, test));
                     let Some(category) = category else { continue };
                     fields.script_blocks.push(arg.value.source.clone());
                     if emit_only || uses.is_empty() {
