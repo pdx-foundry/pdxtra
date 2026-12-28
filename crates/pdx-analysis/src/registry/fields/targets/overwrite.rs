@@ -99,7 +99,7 @@ impl Warnings {
                 let mut arguments = vec![
                     Argument::Id(c.name.clone()),
                     Argument::ExpectedForm(join(&c.before)),
-                    Argument::ScopeType(join(&c.after)),
+                    c.site.scope_argument(join(&c.after)),
                 ];
                 if !c.providers.is_empty() {
                     arguments.push(Argument::Library(join(&c.providers)));

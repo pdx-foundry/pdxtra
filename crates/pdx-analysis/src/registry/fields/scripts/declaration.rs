@@ -256,6 +256,15 @@ impl Collector {
         }
     }
 
+    pub(in crate::registry::fields) fn declared_parameter_type(
+        &self,
+        key: &syntax::SyntaxNode,
+    ) -> Option<&ParameterType> {
+        let text = super::plain::text(key);
+        let name = scope::parameter_name(&text)?;
+        self.declaration.as_ref()?.parameters.get(name)?.ty.as_ref()
+    }
+
     pub(in crate::registry::fields) fn apply_scopes(&self, context: &mut Context) {
         if let Some(declaration) = &self.declaration {
             for (&slot, (ty, _)) in &declaration.scopes {

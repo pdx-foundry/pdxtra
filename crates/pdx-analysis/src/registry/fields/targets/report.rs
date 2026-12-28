@@ -132,7 +132,7 @@ impl Solution {
                 arguments: vec![
                     Argument::Id(name.clone()),
                     Argument::ExpectedForm(target.scope.clone()),
-                    Argument::ScopeType(found.iter().cloned().collect::<Vec<_>>().join(", ")),
+                    site.scope_argument(found.iter().cloned().collect::<Vec<_>>().join(", ")),
                 ],
                 scope_source: None,
                 related: vec![target.location.clone()],

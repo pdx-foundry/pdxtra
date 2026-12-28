@@ -76,6 +76,8 @@ diagnostic_codes! {
     UnknownArgument => "unknown-argument",
     DuplicateArgument => "duplicate-argument",
     InvalidArgument => "invalid-argument",
+    InvalidScopeCast => "invalid-scope-cast",
+    RedundantScopeCast => "redundant-scope-cast",
     ScopeMismatch => "scope-mismatch",
     EventScopeMismatch => "event-scope-mismatch",
     InvalidEventTarget => "invalid-event-target",
@@ -143,6 +145,8 @@ pub enum Argument {
     FieldName(String),
     ExpectedForm(String),
     ScopeType(String),
+    /// The found scope was asserted by the author at this use.
+    ScopeCast(String),
     /// Input slot constrained by a script signature, such as ROOT or PREV.
     ScopeSlot(String),
     /// Source of a signature supplied without a local body.

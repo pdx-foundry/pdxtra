@@ -354,7 +354,7 @@ scripted_trigger check_flag<country>(FLAG: country_flag = known) {
 #[test]
 fn written_effect_strips_scope_casts_and_quotes_string_defaults_once() {
     golden(
-        r#"scripted_effect record<from: country>(LABEL: string = "two words") {
+        r#"scripted_effect record<from: planet>(LABEL: string = "two words") {
     from as country = { log = "$LABEL$ / $LABEL$" }
     log = $LABEL$
 }"#,
@@ -558,4 +558,16 @@ fn missing_closing_braces_finish_script_arguments_and_their_callers() {
         assert!(text.contains(expected), "{text}");
         assert_eq!(diagnostics(&db, project(&db, path, text)), &[], "{text}");
     }
+}
+
+#[test]
+fn module_scope_cast_emits_a_plain_scope_link() {
+    golden(
+        "check_probe: scripted_trigger = { from as country = { is_nomadic = no } }",
+        &[(
+            "common/scripted_triggers/mod.txt",
+            "check_probe = {\n    from = {\n        is_nomadic = no\n    }\n}\n",
+        )],
+        &[("scripted_trigger", "check_probe")],
+    );
 }

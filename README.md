@@ -290,6 +290,27 @@ A `scopes` override supplies the named slot. An unknown type leaves only that
 slot unchecked. The build omits the declarations and keeps scope links such
 as the `from` block in the trigger.
 
+### Scope casts
+
+In a `.pdx` module, use `as` to assert the type of a scope for one block.
+For example, if the checker cannot infer the type of `from`, write the
+following in a trigger.
+
+```pdx
+from as country = {
+    is_nomadic = no
+}
+```
+
+The checker uses `country` for `THIS` inside the block. It trusts the
+assertion and leaves `FROM` unchanged. An unknown type or a cast on a
+non-scope key is an error. A cast that repeats the known type gives a
+warning. The generated script contains only `from = { is_nomadic = no }`.
+
+If you put a cast inside a parameter guard, balance the braces inside
+that guard. The compiler copies unbalanced guards verbatim and rejects
+casts in them.
+
 ### On-actions
 
 Add events to a game or dependency hook by writing its name directly in

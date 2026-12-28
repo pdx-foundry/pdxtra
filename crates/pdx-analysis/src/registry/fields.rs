@@ -800,6 +800,17 @@ impl<'r> Checker<'r> {
                 origin: self.item.origin_at(span.clone()),
             });
         }
+        let scope_key = matches!(
+            rule.key,
+            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
+        );
+        // A literal field such as star_class.planet wins over a link of the same name.
+        if !scope_key
+            && self.item.cast_name(entry).is_some()
+            && crate::scope::parse(&self.rules.scopes, name).is_some()
+        {
+            self.invalid_cast(span.clone());
+        }
         self.check_command_scope(rule, name, span);
         if !matches!(
             rule.value,
@@ -808,12 +819,8 @@ impl<'r> Checker<'r> {
             return None;
         }
         let outer = Box::new(self.scope.clone());
-        if matches!(
-            rule.key,
-            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
-        ) && let Some(steps) = crate::scope::parse(&self.rules.scopes, name)
-        {
-            self.push_expression(&steps, span.clone(), self.severity(rule, false));
+        if scope_key && let Some(steps) = crate::scope::parse(&self.rules.scopes, name) {
+            self.push_expression(entry, &steps, span.clone(), self.severity(rule, false));
         }
         let body = self.scoped_body(rule);
         if let Some(mut block) = self.entry_block(entry, body) {
@@ -870,7 +877,9 @@ impl<'r> Checker<'r> {
                 arguments: vec![
                     Argument::FieldName(name.into()),
                     Argument::ExpectedForm(expected.join(", ")),
-                    Argument::ScopeType(types.into_iter().collect::<Vec<_>>().join(", ")),
+                    found
+                        .origin
+                        .scope_argument(types.into_iter().collect::<Vec<_>>().join(", ")),
                 ],
                 source: found.source,
                 code: Code::ScopeMismatch,
@@ -881,6 +890,7 @@ impl<'r> Checker<'r> {
 
     fn push_expression(
         &mut self,
+        entry: &Entry,
         steps: &[crate::scope::Step<'_>],
         span: Span,
         severity: Severity,
@@ -907,6 +917,48 @@ impl<'r> Checker<'r> {
                 script.target_selector(span.start, name);
             }
         }
+        self.push_selector(entry, slot);
+    }
+
+    fn invalid_cast(&mut self, span: Span) {
+        self.out.push(Problem {
+            severity: Severity::Error,
+            details: Details::Scope {
+                span,
+                code: Code::InvalidScopeCast,
+                arguments: vec![],
+                source: None,
+                related: vec![],
+            },
+        });
+    }
+
+    fn push_selector(&mut self, entry: &Entry, mut slot: crate::scope::Slot) {
+        if let Some(name) = self.item.cast_name(entry)
+            && let Some(ty) = crate::scope::declared_type(&self.rules.scopes, name.text())
+        {
+            let asserted = crate::scope::ScopeType::single(&ty);
+            if let crate::scope::ScopeType::Types(types) = &slot.ty
+                && types.len() == 1
+                && self.rules.scopes.display_name(types.first().unwrap()) == ty
+            {
+                self.out.push(Problem {
+                    severity: Severity::Warning,
+                    details: Details::Scope {
+                        span: name.text_range().into(),
+                        code: Code::RedundantScopeCast,
+                        arguments: vec![Argument::ScopeType(ty)],
+                        source: slot.source,
+                        related: vec![],
+                    },
+                });
+            }
+            slot = crate::scope::Slot {
+                ty: asserted,
+                origin: crate::scope::SlotOrigin::Cast,
+                source: None,
+            };
+        }
         self.scope.push(slot);
     }
 
@@ -914,9 +966,11 @@ impl<'r> Checker<'r> {
         &mut self,
         category: &str,
         selector: Selector<'_>,
-        node: &SyntaxNode,
+        entry: &Entry,
         span: Span,
     ) -> Option<Frame<'r>> {
+        let block = entry.value().and_then(plain::block)?;
+        let node = block.syntax();
         let outer = self.scope.clone();
         let clause = self
             .aliases
@@ -932,7 +986,7 @@ impl<'r> Checker<'r> {
         let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
         match selector {
             Selector::Link(steps) | Selector::DynamicLink(steps) => {
-                self.push_expression(steps, span, severity);
+                self.push_expression(entry, steps, span, severity);
             }
             Selector::Parameter { key, or_arm } => {
                 let script = self.script.as_mut()?;
@@ -943,7 +997,20 @@ impl<'r> Checker<'r> {
                 if self.targets.is_none() {
                     self.flow.select(span.start, &plain::text(key), &self.scope);
                 }
-                self.scope.push(script.parameter(key, &self.scope, or_arm));
+                let mut slot = script.parameter(key, &self.scope, or_arm);
+                if self.item.cast_name(entry).is_some() {
+                    match script.declared_parameter_type(key) {
+                        Some(crate::ParameterType::Scope(ty)) => slot.ty = ty.clone(),
+                        Some(crate::ParameterType::Token | crate::ParameterType::Unknown)
+                        | None => {}
+                        Some(_) => {
+                            script.scope(scripts::Constraint::EndParameter);
+                            self.invalid_cast(span);
+                            return None;
+                        }
+                    }
+                }
+                self.push_selector(entry, slot);
             }
         }
         if let Some(clause) = clause {
@@ -956,13 +1023,13 @@ impl<'r> Checker<'r> {
                 return Some(Frame::Block(block));
             }
             let mut collection = self.block_names(node, vec![clause], false);
-            let resolved_target = matches!(selector, Selector::DynamicLink(_))
-                && matches!(self.scope.this.ty, crate::scope::ScopeType::Types(_));
-            if !matches!(selector, Selector::Link(_)) && !resolved_target {
+            collection.parameter = matches!(selector, Selector::Parameter { .. });
+            if !matches!(selector, Selector::Link(_))
+                && !matches!(self.scope.this.ty, crate::scope::ScopeType::Types(_))
+            {
                 // The selector has a known role in the signature, but its
                 // expansion is still speculative for event and name checks.
                 collection.setters_from = Some(self.names.len());
-                collection.parameter = matches!(selector, Selector::Parameter { .. });
             } else {
                 self.calls = collection.calls.take();
                 self.scopes = collection.scopes.take();
@@ -1228,7 +1295,18 @@ impl<'r> Checker<'r> {
         // Discard each rule's temporary results before trying another body.
         let check_link = collection.link_scope.is_some() && collection.setters_from.is_none();
         if !check_link {
-            self.out.truncate(collection.problem_start);
+            if collection.node.kind() == Kind::Region {
+                // A guard makes ordinary requirements conditional. Casts inside
+                // it still give a definite type whenever the guard runs.
+                let nested = self.out.split_off(collection.problem_start);
+                self.out.extend(nested.into_iter().filter(|problem| {
+                    matches!(&problem.details, Details::Scope { code, arguments, .. }
+                        if matches!(code, Code::InvalidScopeCast | Code::RedundantScopeCast)
+                            || matches!(arguments.last(), Some(Argument::ScopeCast(_))))
+                }));
+            } else {
+                self.out.truncate(collection.problem_start);
+            }
             // A computed key can be tried against several speculative bodies.
             // A region or a scope selector still has a known script category.
             if collection.link_scope.is_none()
@@ -1461,7 +1539,7 @@ impl<'r> Checker<'r> {
             return None;
         }
         if let Some((prefix, tail)) = name.split_once('$')
-            && let Some((parameter, suffix)) = tail.rsplit_once('$')
+            && let Some((_, suffix)) = tail.rsplit_once('$')
         {
             let operand = if self.script.is_some() && parent.script_category() == Some("effect") {
                 self.computed_operand(&entry)
@@ -1472,36 +1550,32 @@ impl<'r> Checker<'r> {
             // known. Its block still has independent ROOT and PREV slots.
             if (self.script.is_some() || self.supplied_script)
                 && let Some(category) = parent.script_category()
-                && let Some(block) = entry.value().and_then(plain::block)
+                && entry.value().and_then(plain::block).is_some()
             {
                 if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
                     if let Some(script) = &mut self.script {
                         script.target_names(key.syntax(), &steps);
                     }
-                    return self.scope_block(
-                        category,
-                        Selector::DynamicLink(&steps),
-                        block.syntax(),
-                        span,
-                    );
+                    return self.scope_block(category, Selector::DynamicLink(&steps), &entry, span);
                 }
                 // A substituted event command also has a block operand.
                 // Its id or on_action field distinguishes it from a selector.
-                if prefix.is_empty()
-                    && !matches!(operand, Some(targets::Operand::Fire(_)))
-                    && matches!(suffix, "" | "?")
-                    && !parameter.contains('$')
-                    && pdxscript::script::is_param_name(parameter.split('|').next().unwrap())
-                {
-                    return self.scope_block(
-                        category,
-                        Selector::Parameter {
-                            key: key.syntax(),
-                            or_arm: parent.union,
-                        },
-                        block.syntax(),
-                        span,
-                    );
+                if crate::scope::parameter_name(&name).is_some() {
+                    if !matches!(operand, Some(targets::Operand::Fire(_))) {
+                        return self.scope_block(
+                            category,
+                            Selector::Parameter {
+                                key: key.syntax(),
+                                or_arm: parent.union,
+                            },
+                            &entry,
+                            span,
+                        );
+                    }
+                    if self.item.cast_name(&entry).is_some() {
+                        self.invalid_cast(span);
+                        return None;
+                    }
                 }
             }
             if self.targets.is_none()
@@ -1551,8 +1625,7 @@ impl<'r> Checker<'r> {
 
         if let Some(category) = parent.script_category() {
             if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
-                let block = entry.value().and_then(plain::block)?;
-                return self.scope_block(category, Selector::Link(&steps), block.syntax(), span);
+                return self.scope_block(category, Selector::Link(&steps), &entry, span);
             } else {
                 let kind = if category == "trigger" {
                     "scripted_trigger"
