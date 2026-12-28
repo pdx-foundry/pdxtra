@@ -2949,6 +2949,18 @@
     },
     {
       "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 781,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/decisions/decision_transform_into_awesome.dds"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
       "line": 791,
       "code": "unknown-reference",
       "arguments": [
@@ -4139,6 +4151,18 @@
       "link": null
     },
     {
+      "path": "common/deposits/giga_hypersiphon_deposits.txt",
+      "line": 103,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/deposits/d_psionic_storm.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "common/deposits/giga_job_size_deposits.txt",
       "line": 673,
       "code": "unknown-reference",
@@ -4437,6 +4461,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/districts/giga_elysium.txt",
+      "line": 42,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/rulers/giga_ruler_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/districts/giga_elysium.txt",
@@ -5118,6 +5154,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-120"
+    },
+    {
+      "path": "common/districts/giga_planets.txt",
+      "line": 157,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/districts/district_arcology_religious.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/districts/giga_planets.txt",
@@ -6096,6 +6144,78 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 6,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_maintenance_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 19,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_clerk_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 32,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_clerk_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 200,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_city_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 226,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_city_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/buildings/elysium/parts/giga_elysium_host_jobs.txt",
+      "line": 252,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/planet/maintenance/giga_city_job_swap.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/inline_scripts/districts/frameworld/giga_frameworld_refinery.txt",
@@ -41050,6 +41170,18 @@
       "link": null
     },
     {
+      "path": "common/static_modifiers/blokkat_static_modifiers.txt",
+      "line": 319,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_diplo_weight_envoys_mult.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "common/static_modifiers/giga_corrona_static_modifiers.txt",
       "line": 335,
       "code": "unknown-reference",
@@ -50693,6 +50825,30 @@
       ],
       "class": "other-mod",
       "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "gfx/models/ships/katzen/kaiser_planet/kaiser_planet.asset",
+      "line": 104,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/frozen_01_normal.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/models/ships/katzen/kaiser_planet/kaiser_planet.asset",
+      "line": 105,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/frozen_01_specular.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "localisation/braz_por/ORPHANED_l_braz_por.yml",

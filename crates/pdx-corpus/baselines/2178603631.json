@@ -1050,6 +1050,102 @@
       "link": "https://linear.app/yeager-j/issue/PDX-110"
     },
     {
+      "path": "common/inline_scripts/pop_jobs/dark_energy_and_dark_matter.txt",
+      "line": 61,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_acot_sr_dark_energy.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/dark_energy_and_dark_matter.txt",
+      "line": 61,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_sr_dark_matter.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/complex_drone.txt",
+      "line": 16,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_acot_sr_stellarite.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/complex_drone.txt",
+      "line": 16,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_physics_research.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/complex_drone.txt",
+      "line": 16,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_rare_crystals.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/specialist.txt",
+      "line": 18,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_acot_sr_stellarite.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/specialist.txt",
+      "line": 18,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_physics_research.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/inline_scripts/pop_jobs/part/specialist.txt",
+      "line": 18,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_rare_crystals.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "common/inline_scripts/resources/convert_to_food.txt",
       "line": 7,
       "code": "unknown-reference",
@@ -1804,6 +1900,78 @@
     },
     {
       "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 211,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_acot_sr_dark_energy.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 230,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_acot_sr_dark_energy.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 249,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_sr_dark_matter.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 268,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_sr_dark_matter.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 950,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_aot_sr_runic_power.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
+      "line": 980,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/jobs/automodding_priority_aot_sr_runic_power.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/aot_special_jobs.txt",
       "line": 1421,
       "code": "duplicate-field",
       "arguments": [
@@ -1813,6 +1981,54 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/pop_jobs/z_aot_jobs.txt",
+      "line": 76,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/buildings/building_acot_ae_commercial_megaplex.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/z_aot_jobs.txt",
+      "line": 76,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/buildings/building_acot_ae_commercial_megaplex.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/z_aot_jobs.txt",
+      "line": 76,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/buildings/building_acot_dm_commercial_megaplex.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/pop_jobs/z_aot_jobs.txt",
+      "line": 76,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/buildings/building_acot_dm_commercial_megaplex.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/scripted_effects/aot_phanon_effects.txt",

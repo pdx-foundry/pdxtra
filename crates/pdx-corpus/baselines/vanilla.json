@@ -2333,6 +2333,18 @@
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
+      "line": 304,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/jobs/low_tech_laborer.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/economic_categories/01_job_categories.txt",
       "line": 386,
       "code": "duplicate-field",
       "arguments": [
@@ -2342,6 +2354,18 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/economic_categories/01_job_categories.txt",
+      "line": 577,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/jobs/job_neural_chip.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/economic_categories/01_job_categories.txt",
@@ -3767,6 +3791,18 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-110"
+    },
+    {
+      "path": "common/inline_scripts/traditions/tr_stage_3_tradition_swaps.txt",
+      "line": 50,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/traditions/tr_purity_imperfection_remediation_wilderness.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/inline_scripts/zones/shared_betharian_zone.txt",
@@ -12678,6 +12714,30 @@
     },
     {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
+      "line": 105,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_country_naval_cap_add.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
+      "line": 111,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_country_naval_cap_add.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
       "line": 116,
       "code": "unknown-reference",
       "arguments": [
@@ -12708,6 +12768,18 @@
     },
     {
       "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
+      "line": 518,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_planet_pops_organics_upkeep_mult.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
       "line": 557,
       "code": "unknown-reference",
       "arguments": [
@@ -12720,6 +12792,30 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
+      "line": 861,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_ship_shield_regen_mult.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "common/scripted_modifiers/00_scripted_modifiers.txt",
+      "line": 882,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/icons/modifiers/mod_country_naval_cap_add.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/scripted_modifiers/01_origin_civic_modifiers.txt",
@@ -14876,6 +14972,18 @@
       "link": null
     },
     {
+      "path": "common/static_modifiers/23_static_modifiers_biogenesis.txt",
+      "line": 1140,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "GFX_tradition_category_icon_tradition_cybernetics"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "common/static_modifiers/25_static_modifiers_nomads.txt",
       "line": 1349,
       "code": "unknown-reference",
@@ -15018,6 +15126,18 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "common/traditions/01_purity.txt",
+      "line": 198,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "common/inline_scripts/traditions/tr_purity_imperfection_remediation_wilderness.txt"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "common/traits/00_general_traits.txt",
@@ -25762,6 +25882,18 @@
       "link": "https://linear.app/yeager-j/issue/PDX-157"
     },
     {
+      "path": "gfx/models/planets/_planetary_entities.asset",
+      "line": 3327,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/planets/ringworld_tech_fadein.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "gfx/models/ships/juggernauts/biogenesis_01/biogenesis_01_juggernaut.gfx",
       "line": 31,
       "code": "missing-texture",
@@ -26121,6 +26253,78 @@
       "link": null
     },
     {
+      "path": "gfx/portraits/asset_selectors/new_human_female_clothes_01.txt",
+      "line": 46,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/portraits/human/new_human/human_female_hair_default_style.dds.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/portraits/asset_selectors/new_human_female_clothes_01.txt",
+      "line": 49,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/portraits/human/new_human/human_female_hair_default_style.dds.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/portraits/asset_selectors/paragon_backgrounds.txt",
+      "line": 2,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "default_background"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/portraits/asset_selectors/paragon_renown_clothes_01.txt",
+      "line": 4,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/portraits/paragon/paragon_01_renown_outfit_01.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/portraits/asset_selectors/paragon_renown_clothes_05.txt",
+      "line": 4,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/portraits/paragon/paragon_01_renown_outfit_05.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
+      "path": "gfx/portraits/asset_selectors/paragon_sharpbeak_placholder_clothes_01.txt",
+      "line": 4,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/models/portraits/paragon/sharpbeak_portrait_outfit.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
+    },
+    {
       "path": "gfx/portraits/portraits/11_portraits_humanoid_hp.txt",
       "line": 312,
       "code": "operator-less-entry",
@@ -26235,6 +26439,18 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "interface/core.gfx",
+      "line": 75,
+      "code": "missing-file",
+      "arguments": [
+        {
+          "id": "gfx/interface/buttons/standard_button_626_24_mask.dds"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-158"
     },
     {
       "path": "interface/core.gfx",
