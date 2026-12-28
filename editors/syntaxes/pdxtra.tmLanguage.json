@@ -7,7 +7,7 @@
     { "include": "#region" },
     { "include": "#declarations" },
     {
-      "match": "([\\w.:-]+)\\s+(as)\\s+(\\w+)(?=\\s*=)",
+      "match": "([\\w.:-]+)\\s+(as)\\s+(\\w+)(?=\\s*=\\s*\\{)",
       "captures": {
         "1": { "name": "variable.other.property.pdxtra" },
         "2": { "name": "keyword.operator.cast.pdxtra" },
@@ -22,7 +22,7 @@
     { "include": "#control" },
     { "include": "#macro-call" },
     {
-      "match": "(?<!:)(:)\\s+(\\w+)(?=\\s*[={])",
+      "match": "(?<=[^\\s:])(:)\\s+(\\w+)(?=\\s*[={])",
       "captures": {
         "1": { "name": "punctuation.separator.registry.pdxtra" },
         "2": { "name": "entity.name.type.pdxtra" }
@@ -31,7 +31,13 @@
     { "match": "\\{", "name": "punctuation.section.block.begin.pdxtra" },
     { "match": "\\}", "name": "punctuation.section.block.end.pdxtra" },
     { "include": "#comparison" },
-    { "match": "=", "name": "keyword.operator.assignment.pdxtra" },
+    {
+      "comment": "Consume a pending word before it can start a marker or cast, even across comments.",
+      "begin": "=",
+      "beginCaptures": { "0": { "name": "keyword.operator.assignment.pdxtra" } },
+      "end": "[\\w.:-]+:(?=\\s)|[\\w.:-]+(?=\\s+as\\s)|(?=[^\\s;#])",
+      "patterns": [{ "include": "#comment" }]
+    },
     { "include": "#values" }
   ],
   "repository": {
@@ -65,13 +71,18 @@
         { "include": "#variable" },
         { "include": "#math" },
         { "include": "#group" },
-        { "match": "@[\\w.]+", "name": "variable.other.scripted.pdxtra" },
-        { "match": "(?<![\\w.:])(?:yes|no)(?![\\w.:])", "name": "constant.language.boolean.pdxtra" },
-        { "match": "(?:(?<![\\w.:])|(?<=\\.\\.))[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?![\\w:]|\\.(?!\\.))", "name": "constant.numeric.pdxtra" }
+        { "match": "@[^\\s;{}\\[\\]#\"!=<>$,()]+", "name": "variable.other.scripted.pdxtra" },
+        {
+          "match": "(?:^|(?<=[\\s;{}\\]\"=<>]))(?:(yes|no)|([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)))(?=[\\s;{}\\[\\]#\"!=<>,)]|$)",
+          "captures": {
+            "1": { "name": "constant.language.boolean.pdxtra" },
+            "2": { "name": "constant.numeric.pdxtra" }
+          }
+        }
       ]
     },
     "parameter": {
-      "match": "\\$\\w+(?:\\|[^$\\n]*)?\\$",
+      "match": "\\$\\w+(?:\\|[^$\"\\]\\n]*)?\\$",
       "name": "variable.parameter.pdxtra"
     },
     "variable": {
@@ -102,12 +113,17 @@
       "patterns": [{ "include": "#expression" }]
     },
     "math": {
+      "comment": "Native math is verbatim up to the first ]. Only flat matches may run inside it.",
       "name": "meta.inline-math.pdxtra",
       "begin": "@\\\\?\\[",
       "beginCaptures": { "0": { "name": "punctuation.section.brackets.begin.pdxtra" } },
       "end": "\\]",
       "endCaptures": { "0": { "name": "punctuation.section.brackets.end.pdxtra" } },
-      "patterns": [{ "include": "#expression" }]
+      "patterns": [
+        { "include": "#parameter" },
+        { "match": "@[\\w.]+", "name": "variable.other.scripted.pdxtra" },
+        { "include": "#arithmetic" }
+      ]
     },
     "group": {
       "name": "meta.group.pdxtra",
@@ -117,16 +133,29 @@
       "endCaptures": { "0": { "name": "punctuation.section.group.end.pdxtra" } },
       "patterns": [{ "include": "#expression" }]
     },
+    "arithmetic": {
+      "patterns": [
+        { "match": "\\*\\*|[-+*/%]", "name": "keyword.operator.arithmetic.pdxtra" },
+        { "match": "(?:(?<![\\w.:])|(?<=\\.\\.))(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?![\\w:]|\\.(?!\\.))", "name": "constant.numeric.pdxtra" }
+      ]
+    },
     "expression": {
       "patterns": [
         { "include": "#comment" },
         { "include": "#comparison" },
         { "match": "==", "name": "keyword.operator.comparison.pdxtra" },
         { "match": "&&|\\|\\||!(?!\\{)", "name": "keyword.operator.logical.pdxtra" },
-        { "match": "\\*\\*|[-+*/%]", "name": "keyword.operator.arithmetic.pdxtra" },
+        { "include": "#arithmetic" },
         { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.pdxtra" },
         { "include": "#values" }
       ]
+    },
+    "default-block": {
+      "begin": "\\{",
+      "beginCaptures": { "0": { "name": "punctuation.section.block.begin.pdxtra" } },
+      "end": "\\}",
+      "endCaptures": { "0": { "name": "punctuation.section.block.end.pdxtra" } },
+      "patterns": [{ "include": "#default-block" }, { "include": "$self" }]
     },
     "declarations": {
       "patterns": [
@@ -152,7 +181,7 @@
               "begin": "=",
               "beginCaptures": { "0": { "name": "keyword.operator.assignment.pdxtra" } },
               "end": "(?=[,)])",
-              "patterns": [{ "include": "#comment" }, { "include": "#values" }]
+              "patterns": [{ "include": "#comment" }, { "include": "#default-block" }, { "include": "#values" }]
             }
           ]
         },

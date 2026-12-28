@@ -228,3 +228,45 @@ for (const file of ["echo.pdx", "mapped-event-options.pdx", "research-grants.pdx
     t.assert.snapshot(lines, { serializers: [(lines) => lines.map(formatLine).join("\n")] });
   });
 }
+
+test("a parameter default stops at the closing quote", () => {
+  checkScopes('text = "$RATE|label" next = "$NAME$"', {
+    next: "variable.other.property",
+    "$NAME$": "variable.parameter",
+  });
+});
+
+test("the first closing bracket ends native math", () => {
+  for (const source of ["@[ #text ]", "@[ (1 + 2 ]", "@\\[ $AMOUNT|3$ + @rate ]"]) {
+    checkScopes("x = " + source + "\nnext = yes", {
+      "]": "punctuation.section.brackets.end",
+      next: "variable.other.property",
+    });
+  }
+});
+
+test("a pending scalar cannot start a registry marker or a cast", () => {
+  for (const source of ["name = token: tier = 2", "name = # comment\ntoken: tier = 2"]) {
+    checkScopes(source, { "token:": "source", tier: "variable.other.property" });
+  }
+  checkScopes("from as country = yes", { country: "variable.other.property" });
+  checkScopes("name = from as country = {}", { country: "variable.other.property" });
+});
+
+test("a macro's default block contains native entries", () => {
+  checkScopes("macro grant($reward: entries<resource, float> = { energy = 10 nested = { flag = yes } }, $n: int) {}", {
+    energy: "variable.other.property",
+    flag: "variable.other.property",
+    yes: "constant.language.boolean",
+    "$n": "variable.parameter.function",
+  });
+});
+
+test("native scalar scopes cover whole words", () => {
+  checkScopes("a = no-one b = foo-123 c = @rate-one", {
+    "no-one": "source",
+    "foo-123": "source",
+    "@rate-one": "variable.other.scripted",
+  });
+  checkScopes("result = ($n-123)", { "-": "keyword.operator.arithmetic", "123": "constant.numeric" });
+});
