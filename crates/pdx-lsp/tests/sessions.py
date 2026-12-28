@@ -292,7 +292,8 @@ class SavedProject(unittest.TestCase):
         return changed
 
     def test_sync_before_failed_load(self):
-        self.game.write_text("not a directory")
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_bytes(b"{")
         events = session(self.env, [
             {"method": "initialize", "id": 1, "params": {
                 "rootUri": self.root.as_uri(),
@@ -302,7 +303,8 @@ class SavedProject(unittest.TestCase):
             {"method": "shutdown", "id": 2},
             {"method": "exit"},
         ])
-        self.assertTrue(any(e.get("method") == "window/showMessage" for e in events))
+        error, = [e["params"] for e in events if e.get("method") == "window/showMessage"]
+        self.assertIn("Invalid Stellaris settings", error["message"])
         patterns = [r["registerOptions"]["documentSelector"][0]["pattern"]
                     for e in events if e.get("method") == "client/registerCapability"
                     for r in e["params"]["registrations"] if r["method"] == "textDocument/didOpen"]
@@ -313,14 +315,14 @@ class SavedProject(unittest.TestCase):
         path = self.root / "localisation/test_l_english.yml"
         path.parent.mkdir()
         saved = 'l_english:\n key:0 "Text"'
-        path.write_text(saved)
+        path.write_bytes(saved.encode("utf-8"))
         self.start_live()
         uri = path.as_uri()
         overlay = saved[:-1]
         doc = dict(uri=uri, languageId="yaml", version=1, text=overlay)
         self.step("textDocument/didOpen", {"textDocument": doc}, (path, overlay))
         for bom in ("\ufeff", ""):
-            path.write_text(bom + saved)
+            path.write_bytes((bom + saved).encode("utf-8"))
             changed = self.step("workspace/didChangeWatchedFiles", {
                 "changes": [{"uri": uri, "type": 2}],
             }, (path, bom + overlay))
