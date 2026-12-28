@@ -49,6 +49,13 @@ pub(super) fn validate(
                     continue;
                 }
             }
+            Kind::RawRegion if contains_cast(&node) => (
+                node.text_range(),
+                Code::InvalidScopeCast,
+                vec![Argument::ExpectedForm(
+                    "a parameter guard with balanced braces".into(),
+                )],
+            ),
             Kind::Scalar if node.text() == "as" && non_block_cast(&node) => {
                 (node.text_range(), Code::InvalidScopeCast, vec![])
             }
@@ -69,6 +76,34 @@ pub(super) fn validate(
             related: vec![],
         });
     }
+}
+
+// Unbalanced guards are emitted verbatim. Reparse their contents separately
+// to distinguish a cast from a comment or quoted text that mentions one.
+fn contains_cast(region: &SyntaxNode) -> bool {
+    use pdxscript::script::{Mode, parse_syntax};
+    let mut pending = vec![region.clone()];
+    while let Some(node) = pending.pop() {
+        let Some(body) = node
+            .children_with_tokens()
+            .find(|t| t.kind() == Kind::RawText)
+            .and_then(|t| t.into_token())
+        else {
+            continue;
+        };
+        if !body.text().contains("as") {
+            continue;
+        }
+        let tree = parse_syntax(body.text(), Mode::Augmented);
+        for child in tree.syntax().descendants() {
+            match child.kind() {
+                Kind::ScopeCast => return true,
+                Kind::RawRegion => pending.push(child),
+                _ => {}
+            }
+        }
+    }
+    false
 }
 
 // With no opening brace the native grammar keeps two bare words and an

@@ -165,3 +165,45 @@ fn a_save_into_a_declared_target_names_the_cast() {
     assert_eq!(errors[0].code, Code::EventTargetScopeMismatch);
     assert!(message(&errors[0]).contains("country from a scope cast"));
 }
+
+#[test]
+fn aliases_of_the_same_scope_are_redundant() {
+    let errors = check("scripted_trigger probe<planet>() { solar_system as system = {} }");
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::RedundantScopeCast);
+}
+
+#[test]
+fn literal_data_and_boolean_parameters_are_not_scope_links() {
+    for source in [
+        "probe: star_class = { class = star arkship_picture = example
+            planet as country = { key = pc_barren }
+        }",
+        "scripted_effect probe(TARGET: bool) {
+            $TARGET$ as country = { set_country_flag = seen }
+        }",
+    ] {
+        let errors = check(source);
+        assert_eq!(errors.len(), 1, "{source}: {errors:?}");
+        assert_eq!(errors[0].code, Code::InvalidScopeCast);
+    }
+}
+
+#[test]
+fn guards_check_casts_only_when_their_braces_balance() {
+    let balanced = "scripted_trigger probe(ON?: bool) {
+        [[ON] from as country = { is_capital = yes } ]
+    }";
+    let errors = check(balanced);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+
+    let raw = "scripted_effect probe(ON?: bool) {
+        [[ON] from as planet = { set_planet_flag = seen } if = { limit = { always = yes } ]
+        [[ON] } ]
+    }";
+    let errors = check(raw);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidScopeCast);
+    assert_eq!(check(&raw.replace("from as planet =", "from =")), []);
+}

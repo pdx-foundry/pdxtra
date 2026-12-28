@@ -171,7 +171,10 @@ pub fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
-        InvalidScopeCast => "A scope cast requires a scope expression and a block.".into(),
+        InvalidScopeCast => match arguments {
+            [Argument::ExpectedForm(form)] => format!("A scope cast requires {form}."),
+            _ => "A scope cast requires a scope expression and a block.".into(),
+        },
         RedundantScopeCast => match arguments {
             [Argument::ScopeType(name)] => {
                 format!("This expression already resolves to {name}. Remove the scope cast.")

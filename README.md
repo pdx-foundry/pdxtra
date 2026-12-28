@@ -307,6 +307,10 @@ assertion and leaves `FROM` unchanged. An unknown type or a cast on a
 non-scope key is an error. A cast that repeats the known type gives a
 warning. The generated script contains only `from = { is_nomadic = no }`.
 
+If you put a cast inside a parameter guard, balance the braces inside
+that guard. The compiler copies unbalanced guards verbatim and rejects
+casts in them.
+
 ### On-actions
 
 Add events to a game or dependency hook by writing its name directly in

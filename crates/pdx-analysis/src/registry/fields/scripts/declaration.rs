@@ -256,16 +256,13 @@ impl Collector {
         }
     }
 
-    pub(in crate::registry::fields) fn declared_parameter_scope(
+    pub(in crate::registry::fields) fn declared_parameter_type(
         &self,
         key: &syntax::SyntaxNode,
-    ) -> Option<ScopeType> {
+    ) -> Option<&ParameterType> {
         let text = super::plain::text(key);
         let name = scope::parameter_name(&text)?;
-        match &self.declaration.as_ref()?.parameters.get(name)?.ty {
-            Some(ParameterType::Scope(ty)) => Some(ty.clone()),
-            _ => None,
-        }
+        self.declaration.as_ref()?.parameters.get(name)?.ty.as_ref()
     }
 
     pub(in crate::registry::fields) fn apply_scopes(&self, context: &mut Context) {

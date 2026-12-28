@@ -800,6 +800,17 @@ impl<'r> Checker<'r> {
                 origin: self.item.origin_at(span.clone()),
             });
         }
+        let scope_key = matches!(
+            rule.key,
+            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
+        );
+        // A literal field such as star_class.planet wins over a link of the same name.
+        if !scope_key
+            && self.item.cast_name(entry).is_some()
+            && crate::scope::parse(&self.rules.scopes, name).is_some()
+        {
+            self.invalid_cast(span.clone());
+        }
         self.check_command_scope(rule, name, span);
         if !matches!(
             rule.value,
@@ -808,11 +819,7 @@ impl<'r> Checker<'r> {
             return None;
         }
         let outer = Box::new(self.scope.clone());
-        if matches!(
-            rule.key,
-            Some(Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField)
-        ) && let Some(steps) = crate::scope::parse(&self.rules.scopes, name)
-        {
+        if scope_key && let Some(steps) = crate::scope::parse(&self.rules.scopes, name) {
             self.push_expression(entry, &steps, span.clone(), self.severity(rule, false));
         }
         let body = self.scoped_body(rule);
@@ -913,12 +920,28 @@ impl<'r> Checker<'r> {
         self.push_selector(entry, slot);
     }
 
+    fn invalid_cast(&mut self, span: Span) {
+        self.out.push(Problem {
+            severity: Severity::Error,
+            details: Details::Scope {
+                span,
+                code: Code::InvalidScopeCast,
+                arguments: vec![],
+                source: None,
+                related: vec![],
+            },
+        });
+    }
+
     fn push_selector(&mut self, entry: &Entry, mut slot: crate::scope::Slot) {
         if let Some(name) = self.item.cast_name(entry)
             && let Some(ty) = crate::scope::declared_type(&self.rules.scopes, name.text())
         {
             let asserted = crate::scope::ScopeType::single(&ty);
-            if slot.ty == asserted {
+            if let crate::scope::ScopeType::Types(types) = &slot.ty
+                && types.len() == 1
+                && self.rules.scopes.display_name(types.first().unwrap()) == ty
+            {
                 self.out.push(Problem {
                     severity: Severity::Warning,
                     details: Details::Scope {
@@ -975,10 +998,17 @@ impl<'r> Checker<'r> {
                     self.flow.select(span.start, &plain::text(key), &self.scope);
                 }
                 let mut slot = script.parameter(key, &self.scope, or_arm);
-                if self.item.cast_name(entry).is_some()
-                    && let Some(ty) = script.declared_parameter_scope(key)
-                {
-                    slot.ty = ty;
+                if self.item.cast_name(entry).is_some() {
+                    match script.declared_parameter_type(key) {
+                        Some(crate::ParameterType::Scope(ty)) => slot.ty = ty.clone(),
+                        Some(crate::ParameterType::Token | crate::ParameterType::Unknown)
+                        | None => {}
+                        Some(_) => {
+                            script.scope(scripts::Constraint::EndParameter);
+                            self.invalid_cast(span);
+                            return None;
+                        }
+                    }
                 }
                 self.push_selector(entry, slot);
             }
@@ -1265,7 +1295,18 @@ impl<'r> Checker<'r> {
         // Discard each rule's temporary results before trying another body.
         let check_link = collection.link_scope.is_some() && collection.setters_from.is_none();
         if !check_link {
-            self.out.truncate(collection.problem_start);
+            if collection.node.kind() == Kind::Region {
+                // A guard makes ordinary requirements conditional. Casts inside
+                // it still give a definite type whenever the guard runs.
+                let nested = self.out.split_off(collection.problem_start);
+                self.out.extend(nested.into_iter().filter(|problem| {
+                    matches!(&problem.details, Details::Scope { code, arguments, .. }
+                        if matches!(code, Code::InvalidScopeCast | Code::RedundantScopeCast)
+                            || matches!(arguments.last(), Some(Argument::ScopeCast(_))))
+                }));
+            } else {
+                self.out.truncate(collection.problem_start);
+            }
             // A computed key can be tried against several speculative bodies.
             // A region or a scope selector still has a known script category.
             if collection.link_scope.is_none()
@@ -1532,13 +1573,7 @@ impl<'r> Checker<'r> {
                         );
                     }
                     if self.item.cast_name(&entry).is_some() {
-                        self.report(
-                            span,
-                            Code::InvalidScopeCast,
-                            Severity::Error,
-                            vec![],
-                            vec![],
-                        );
+                        self.invalid_cast(span);
                         return None;
                     }
                 }
