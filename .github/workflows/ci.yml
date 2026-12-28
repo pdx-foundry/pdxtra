@@ -8,26 +8,43 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+
 jobs:
   check:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
-    runs-on: ${{ matrix.os }}
+        task: [lint, test]
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
       - name: Install stable Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.task }}
       - name: Check formatting
+        if: matrix.task == 'lint'
         run: cargo +stable fmt --all --check
       - name: Run Clippy
+        if: matrix.task == 'lint'
         run: cargo +stable clippy --workspace --all-targets --locked -- -D warnings
       - name: Run tests
+        if: matrix.task == 'test'
         run: cargo +stable test --workspace --locked
+      - name: Build CLI and language server with workspace features
+        if: matrix.task == 'test'
+        run: cargo +stable build --locked --workspace --bin pdx --bin pdx-lsp
       - name: Compare saved-project language server sessions with pdx check
-        run: |
-          cargo +stable build --locked -p pdx-cli -p pdx-lsp
-          python crates/pdx-lsp/tests/sessions.py
+        if: matrix.task == 'test'
+        run: python crates/pdx-lsp/tests/sessions.py
