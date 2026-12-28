@@ -2040,3 +2040,47 @@ fn declared_local_overwrite_reports_only_the_incompatible_save() {
     assert_eq!(errors[0].code, Code::EventTargetScopeMismatch);
     assert_eq!(errors[0].location.range.start, text.find("site }").unwrap());
 }
+
+#[test]
+fn only_a_definite_save_makes_a_declared_target_fallback_unreachable() {
+    let db = Database::default();
+    let declaration = "event_target = { name = home scope = country }";
+    for (first, reachable) in [
+        ("", true),
+        (
+            "if = { limit = { is_ai = yes } save_event_target_as = home }",
+            true,
+        ),
+        ("save_event_target_as = home", false),
+        (
+            "clear_global_event_target = home save_global_event_target_as = home",
+            false,
+        ),
+    ] {
+        let text = event(
+            "probe.1",
+            &format!(
+                "immediate = {{
+            {first}
+            if = {{
+                limit = {{ NOT = {{ exists = event_target:home }} }}
+                capital_scope = {{ save_event_target_as = home }}
+            }}
+        }}"
+            ),
+        );
+        let p = project(
+            &db,
+            &[
+                ("src/mod.pdx", declaration),
+                (ACTIONS, ROOT),
+                (EVENTS, &text),
+            ],
+        );
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), usize::from(reachable), "{first}: {errors:?}");
+        if reachable {
+            assert_eq!(errors[0].code, Code::EventTargetScopeMismatch);
+        }
+    }
+}
