@@ -363,7 +363,7 @@ fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
 }
 
 #[test]
-fn build_visits_nested_modules_at_their_declarations_under_the_entry_name() {
+fn build_groups_nested_modules_in_declaration_order_under_their_top_level_name() {
     let tech = |name: &str| TECHNOLOGY.replace("tech_resonance", name);
     let project = fixture(format!(
         "{}\nmodule = resonance\n{}",
@@ -394,14 +394,17 @@ fn build_visits_nested_modules_at_their_declarations_under_the_entry_name() {
         assert_eq!(diagnostics.as_array().unwrap().len(), 1);
         assert_eq!(diagnostics[0]["code"], "outside-build");
         let dir = root.join(stem).join("common/technology");
-        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
-        let output = fs::read_to_string(dir.join(format!("{stem}.txt"))).unwrap();
-        let keys = output
-            .lines()
-            .filter_map(|line| line.split_once(" = {"))
-            .filter(|(key, _)| !key.starts_with(' '))
-            .map(|(key, _)| key)
-            .collect::<Vec<_>>();
-        assert_eq!(keys, ["first", "tech_resonance", "middle", "after", "last"]);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
+        let keys = |name: &str| {
+            fs::read_to_string(dir.join(format!("{name}.txt")))
+                .unwrap()
+                .lines()
+                .filter_map(|line| line.split_once(" = {"))
+                .filter(|(key, _)| !key.starts_with(' '))
+                .map(|(key, _)| key.to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(keys(stem), ["first", "last"]);
+        assert_eq!(keys("resonance"), ["tech_resonance", "middle", "after"]);
     }
 }

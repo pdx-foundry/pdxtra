@@ -1,0 +1,11 @@
+namespace = resonance
+country_event = {
+    id = resonance.1
+    is_triggered_only = yes
+    hide_window = yes
+}
+country_event = {
+    id = resonance.2
+    is_triggered_only = yes
+    hide_window = yes
+}

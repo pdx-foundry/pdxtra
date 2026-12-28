@@ -197,10 +197,11 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
             &mut result,
             rules,
             path,
-            project.entry(db),
+            modules::output_name(db, project, file).as_deref(),
             tree.root(),
             map.as_ref(),
         );
+        variables.plan_locals(db, project, &mut result);
         if let Some(map) = &map {
             preserve_inline_calls(&mut result.output, path, original.root(), map);
         }
@@ -431,29 +432,63 @@ fn augmented_kind<'a>(
     Some(kind)
 }
 
-fn output_path(kind: &RegistryKind, entry: &Path) -> Option<PathBuf> {
-    let directory = kind.paths.first()?;
-    let filename = entry.file_name()?;
-    Some(Path::new(directory).join(filename).with_extension("txt"))
+fn output_path(kind: &RegistryKind, name: &str) -> Option<PathBuf> {
+    Some(Path::new(kind.paths.first()?).join(format!("{name}.txt")))
+}
+
+/// Return the generated path for a module's localization section (e.g. `l_english`).
+/// Returns `None` for unselected files, invalid names or language markers,
+/// or a filename longer than 255 bytes including the language suffix.
+pub fn localization_output_path(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    language: &str,
+) -> Option<PathBuf> {
+    let name = modules::output_name(db, project, file).as_ref()?;
+    let directory = language.strip_prefix("l_")?;
+    let filename = format!("{name}_{language}.yml");
+    if !pdx_localization::LANGUAGES.contains(&language) || filename.len() > 255 {
+        return None;
+    }
+    Some(Path::new("localisation").join(directory).join(filename))
 }
 
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
     path: &Path,
-    entry_path: &Path,
+    output_name: Option<&str>,
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
 ) {
-    let mut locals = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
-        if entry.as_ref().is_some_and(modules::is_declaration) {
-            continue;
-        }
-        if entry.as_ref().and_then(variables::declaration).is_some() {
-            locals.push(result.item(map, path, &node, Default::default()));
-            continue;
+        if let Some(entry) = &entry {
+            if modules::directive(entry, "module") {
+                continue;
+            }
+            if modules::directive(entry, "output_name") {
+                let range: std::ops::Range<usize> = node.text_range().into();
+                if map.is_some_and(|map| !map.origin(range.clone()).expansion.is_empty()) {
+                    result.diagnostics.push(Diagnostic {
+                        code: Code::NestedOutputName,
+                        severity: Severity::Error,
+                        location: Location {
+                            path: path.into(),
+                            range,
+                        },
+                        arguments: vec![],
+                        scope_source: None,
+                        related: vec![],
+                    });
+                }
+                continue;
+            }
+            if variables::declaration(entry).is_some() {
+                result.item(map, path, &node, Default::default());
+                continue;
+            }
         }
         let key = entry.as_ref().and_then(Entry::key);
         let spelling = key.as_ref().map(|k| plain::text(k.syntax()));
@@ -469,6 +504,24 @@ fn augmented(
             result.item(map, path, &node, Default::default());
             continue;
         };
+        if kind.name == "event_namespace"
+            && let Some(entry) = &entry
+            && let Some(value) = entry.value()
+            && (!entry.operator().is_some_and(|op| op.syntax().text() == "=")
+                || !matches!(value, pdxscript::script::syntax::Value::Scalar(_)))
+        {
+            result.diagnostics.push(Diagnostic {
+                code: Code::InvalidValue,
+                severity: Severity::Error,
+                location: Location {
+                    path: path.into(),
+                    range: node.text_range().into(),
+                },
+                arguments: vec![Argument::ExpectedForm("namespace = name".into())],
+                scope_source: None,
+                related: vec![],
+            });
+        }
         let block = entry.and_then(|e| e.value()).and_then(plain::block);
         let fields = || block.iter().flat_map(|b| b.entries());
         let item = result.item(
@@ -482,15 +535,8 @@ fn augmented(
         {
             result.insert(kind, id, item.clone());
         }
-        if let Some(destination) = output_path(kind, entry_path) {
+        if let Some(destination) = output_name.and_then(|name| output_path(kind, name)) {
             result.output.entry(destination).or_default().push(item);
-        }
-    }
-    // Each generated file needs its own copy of the source file's local declarations.
-    if !locals.is_empty() {
-        for items in result.output.values_mut() {
-            items.extend_from_slice(&locals);
-            items.sort_by_key(|item| item.offset);
         }
     }
 }

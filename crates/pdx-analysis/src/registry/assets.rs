@@ -140,7 +140,7 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
                 continue;
             }
 
-            let path = declaration_path(&rules.kinds[kind], file.path(db), project.entry(db));
+            let path = declaration_path(db, project, file, &rules.kinds[kind]);
             let declarations = assets.entry(kind.clone()).or_default();
             for (id, items) in ids {
                 declarations
@@ -157,11 +157,19 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
     assets
 }
 
-pub(super) fn declaration_path(kind: &RegistryKind, source: &Path, entry: &Path) -> String {
+pub(super) fn declaration_path(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    kind: &RegistryKind,
+) -> String {
+    let source = file.path(db);
     // Inline definitions belong to the calling file. For augmented
     // sources, use the generated game path, never the author's absolute path.
-    let path = if crate::engine::is_augmented(source) {
-        super::output_path(kind, entry).expect("asset kinds have a path")
+    let path = if crate::engine::is_augmented(source)
+        && let Some(name) = super::modules::output_name(db, project, file)
+    {
+        super::output_path(kind, name).expect("asset kinds have a path")
     } else {
         source.to_owned()
     };

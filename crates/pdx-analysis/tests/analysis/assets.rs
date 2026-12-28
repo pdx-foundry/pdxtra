@@ -159,7 +159,10 @@ fn relative_audio_uses_the_calling_or_generated_game_path() {
     ];
     let project = Project::new(&db, entry, files, pdx_rules::bundled());
     let local = facts(&db, project);
-    assert_eq!(local.assets["sound"]["generated"][0].path, "sound/mod.txt");
+    assert_eq!(
+        local.assets["sound"]["generated"][0].path,
+        "sound/audio.txt"
+    );
     assert_eq!(
         local.assets["sound"]["expanded"][0].path,
         "sound/gui/test.asset"

@@ -95,20 +95,21 @@ fn quoted(value: &str) -> Option<&str> {
     None
 }
 
-// Stellaris 4.6.1 language markers from localisation/languages.yml.
+/// Stellaris 4.6.1 language markers from localisation/languages.yml.
+pub const LANGUAGES: &[&str] = &[
+    "l_english",
+    "l_french",
+    "l_german",
+    "l_spanish",
+    "l_polish",
+    "l_braz_por",
+    "l_russian",
+    "l_simp_chinese",
+    "l_japanese",
+    "l_korean",
+];
+
 fn has_marker(filename: &str, language: &str) -> bool {
-    const LANGUAGES: &[&str] = &[
-        "l_english",
-        "l_french",
-        "l_german",
-        "l_spanish",
-        "l_polish",
-        "l_braz_por",
-        "l_russian",
-        "l_simp_chinese",
-        "l_japanese",
-        "l_korean",
-    ];
     LANGUAGES.contains(&language)
         && filename
             .match_indices(language)

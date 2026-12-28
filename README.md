@@ -213,9 +213,23 @@ tech_resonance: technology = {
 
 The entry looks for modules beside itself. Each module looks for children
 in a directory with its own name. The build visits each child before it
-continues with the next item in the parent. The example writes
-`common/technology/galaxy.txt`. Game IDs are shared across modules and
-hand-written files.
+continues with the next item in the parent. The entry writes its own events
+to `events/galaxy.txt`. Each top-level module names the files for its whole
+subtree. The example writes `common/technology/resonance.txt`.
+
+Set `output_name = zz_resonance` in `src/resonance.pdx` to write
+`common/technology/zz_resonance.txt` and `events/zz_resonance.txt` if the
+module also defines events. The entry can set its own name. Choose a unique
+file name without the extension, valid on Windows and macOS. Game IDs and
+localization keys stay the same.
+
+A `namespace = resonance` declaration goes before the events. An inline
+call that only declares namespaces moves there too. If the call also assigns
+variables or defines events, it stays in source order. Put such a call
+before the first event that needs its namespace.
+
+Scripted variables such as `@cost = 2000` stay local to their source file.
+The build includes the declarations in each generated file that needs them.
 
 A `.pdx` file under the entry directory that no declaration reaches gets
 an `outside-build` warning. The editor still shows syntax errors in that file.
@@ -251,8 +265,8 @@ code 2. Independent checks still run. Reduced checks skip dependency analysis.
 
 Files under `common/scripted_variables/` define global constants. An assignment
 such as `@cost = 2000` in another file overrides that name only in that file.
-Inline scripts use the caller's variables after parameter substitution. A
-top-level constant stays in each script file generated from its source.
+Inline scripts use the caller's variables after parameter substitution. The
+build copies each top-level constant to the script files that use it.
 If a child assigns the same name, the build restores the parent’s value when
 the parent resumes.
 

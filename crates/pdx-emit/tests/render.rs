@@ -31,13 +31,17 @@ fn tokens(node: SyntaxNode) -> Vec<(Kind, String)> {
 fn round_trip(source: &str) -> RenderedMod {
     let db = Database::default();
     let project = project(&db, source);
+    round_trip_project(&db, project)
+}
+
+fn round_trip_project(db: &Database, project: Project) -> RenderedMod {
     assert!(
-        diagnostics(&db, project).is_empty(),
+        diagnostics(db, project).is_empty(),
         "{:?}",
-        diagnostics(&db, project)
+        diagnostics(db, project)
     );
-    let rendered = render(checked_mod(&db, project).unwrap());
-    let plan = &definitions(&db, project).output;
+    let rendered = render(checked_mod(db, project).unwrap());
+    let plan = &definitions(db, project).output;
     assert_eq!(rendered.files.len(), plan.len());
     for (path, items) in plan {
         let text = str::from_utf8(&rendered.files[path]).unwrap();
@@ -131,12 +135,13 @@ fn a_child_cannot_change_its_parents_local_cost() {
     );
     let child = format!("@cost = 200\n{}", tech("child"));
     let files = vec![
-        File::new(&db, "src/mod.pdx".into(), parent.into()),
-        File::new(&db, "src/echo.pdx".into(), child.into()),
+        File::new(&db, "src/mod.pdx".into(), "module = story".into()),
+        File::new(&db, "src/story.pdx".into(), parent.into()),
+        File::new(&db, "src/story/echo.pdx".into(), child.into()),
     ];
     let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
     let rendered = render(checked_mod(&db, p).unwrap());
-    let output = str::from_utf8(&rendered.files[Path::new("common/technology/mod.txt")]).unwrap();
+    let output = str::from_utf8(&rendered.files[Path::new("common/technology/story.txt")]).unwrap();
     let declarations = output
         .lines()
         .filter(|line| line.starts_with('@') || line.ends_with(" = {") && !line.starts_with(' '))
@@ -172,20 +177,21 @@ fn module_costs(parent: &str, child: &str) -> String {
             "common/inline_scripts/local.txt".into(),
             "@cost = 200".into(),
         ),
+        File::new(&db, "src/mod.pdx".into(), "module = story".into()),
         File::new(
             &db,
-            "src/mod.pdx".into(),
+            "src/story.pdx".into(),
             format!("{parent}\nmodule = echo\n{}", tech("after")).into(),
         ),
         File::new(
             &db,
-            "src/echo.pdx".into(),
+            "src/story/echo.pdx".into(),
             format!("{child}\n{}", tech("child")).into(),
         ),
     ];
     let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
     let rendered = render(checked_mod(&db, p).unwrap());
-    String::from_utf8(rendered.files[Path::new("common/technology/mod.txt")].clone()).unwrap()
+    String::from_utf8(rendered.files[Path::new("common/technology/story.txt")].clone()).unwrap()
 }
 
 #[test]
@@ -206,4 +212,229 @@ fn restoring_a_parent_assignment_does_not_repeat_its_inline_call() {
     let text = module_costs("inline_script = local", "@cost = 300");
     assert_eq!(text.matches("inline_script = local").count(), 1);
     assert!(text.contains("@cost = 200\nafter = {"), "{text}");
+}
+
+#[test]
+fn module_names_change_paths_without_changing_game_ids() {
+    let db = Database::default();
+    for (entry, module, entry_name, module_name) in [
+        ("", "", "galaxy", "resonance"),
+        (
+            "output_name = start.v1",
+            "output_name = zz_resonance",
+            "start.v1",
+            "zz_resonance",
+        ),
+    ] {
+        let child = File::new(
+            &db,
+            "src/resonance/events.pdx".into(),
+            "country_event = { id = resonance.2 is_triggered_only = yes hide_window = yes }".into(),
+        );
+        let files = vec![
+            child,
+            File::new(&db, "src/resonance/technologies.pdx".into(),
+                "tech_resonance: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }".into()),
+            File::new(&db, "src/resonance.pdx".into(), format!(
+                "country_event = {{ id = resonance.1 is_triggered_only = yes hide_window = yes }}
+                 module = events
+                 module = technologies
+                 namespace = resonance
+                 {module}"
+            ).into()),
+            File::new(&db, "src/galaxy.pdx".into(), format!(
+                "module = resonance
+                 country_event = {{ id = galaxy.1 is_triggered_only = yes hide_window = yes }}
+                 {entry}"
+            ).into()),
+        ];
+        let p = Project::new(&db, "src/galaxy.pdx".into(), files, pdx_rules::bundled());
+        let rendered = round_trip_project(&db, p);
+        assert_eq!(rendered.files.len(), 3);
+        for (path, expected) in [
+            (
+                format!("events/{entry_name}.txt"),
+                include_bytes!("fixtures/galaxy.txt").as_slice(),
+            ),
+            (
+                format!("events/{module_name}.txt"),
+                include_bytes!("fixtures/resonance.txt").as_slice(),
+            ),
+            (
+                format!("common/technology/{module_name}.txt"),
+                include_bytes!("fixtures/mod.txt").as_slice(),
+            ),
+        ] {
+            assert_eq!(rendered.files[Path::new(&path)], expected, "{path}");
+        }
+        assert_eq!(
+            pdx_analysis::localization_output_path(&db, p, child, "l_english").unwrap(),
+            Path::new(&format!("localisation/english/{module_name}_l_english.yml"))
+        );
+    }
+}
+
+#[test]
+fn each_destination_gets_its_local_variables_and_their_dependencies() {
+    let db = Database::default();
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), "module = story".into()),
+        File::new(&db, "src/story.pdx".into(), "
+            @cost = 2000
+            @weight = @[ cost * 2 ]
+            @unused = 10
+            tech: technology = { area = physics tier = 1 category = { computing } cost = @cost weight = @weight }
+            country_event = { id = story.1 is_triggered_only = yes hide_window = yes immediate = { add_influence = @cost } }".into()),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = round_trip_project(&db, p);
+    let tech = &rendered.files[Path::new("common/technology/story.txt")];
+    let events = &rendered.files[Path::new("events/story.txt")];
+    assert!(tech.starts_with(b"@cost = 2000\n@weight = @[ cost * 2 ]\ntech = {"));
+    assert!(events.starts_with(b"@cost = 2000\ncountry_event = {"));
+}
+
+#[test]
+fn quoted_script_arguments_keep_the_callers_local_variables() {
+    let rendered = round_trip(
+        r#"
+        @good = yes
+        country_event = {
+            id = story.1 is_triggered_only = yes hide_window = yes
+            trigger = { check_it = { CONDITION = "is_ai = @good" } }
+        }"#,
+    );
+    assert!(rendered.files[Path::new("events/mod.txt")].starts_with(b"@good = yes\n"));
+}
+
+#[test]
+fn reassignments_keep_dependent_initializers_after_the_binding_they_read() {
+    let rendered = round_trip(
+        "
+        @cost = 1
+        first: scripted_effect = { add_influence = @cost }
+        @cost = 2
+        @copy = @cost
+        second: scripted_effect = { add_influence = @copy }
+    ",
+    );
+    let text =
+        str::from_utf8(&rendered.files[Path::new("common/scripted_effects/mod.txt")]).unwrap();
+    assert!(
+        text.contains("@cost = 2\n@copy = @cost\nsecond = {"),
+        "{text}"
+    );
+}
+
+#[test]
+fn an_inline_namespace_call_precedes_the_owning_modules_events() {
+    let db = Database::default();
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), "module = story".into()),
+        File::new(
+            &db,
+            "src/story.pdx".into(),
+            "country_event = { id = story.1 is_triggered_only = yes hide_window = yes }
+             inline_script = declare"
+                .into(),
+        ),
+        File::new(
+            &db,
+            "common/inline_scripts/declare.txt".into(),
+            "namespace = story".into(),
+        ),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = round_trip_project(&db, p);
+    assert!(
+        rendered.files[Path::new("events/story.txt")]
+            .starts_with(b"inline_script = declare\ncountry_event")
+    );
+}
+
+#[test]
+fn native_math_keeps_the_constructed_name_and_its_suffix() {
+    let rendered = round_trip(
+        "
+        @level = 2
+        @tier2 = 4
+        probe: scripted_effect = { add_influence = @[ tier@level ] }
+    ",
+    );
+    let text = &rendered.files[Path::new("common/scripted_effects/mod.txt")];
+    assert!(text.starts_with(b"@level = 2\n@tier2 = 4\nprobe = {"));
+}
+
+#[test]
+fn a_local_reassignment_stays_after_an_inline_call_that_writes_two_names() {
+    let db = Database::default();
+    let files = vec![
+        File::new(
+            &db,
+            "src/mod.pdx".into(),
+            "@a = 1
+             inline_script = assign
+             @b = 4
+             probe: scripted_effect = { add_influence = @b }"
+                .into(),
+        ),
+        File::new(
+            &db,
+            "common/inline_scripts/assign.txt".into(),
+            "@a = 2 @b = 3".into(),
+        ),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = round_trip_project(&db, p);
+    assert!(
+        rendered.files[Path::new("common/scripted_effects/mod.txt")]
+            .starts_with(b"@a = 1\ninline_script = assign\n@b = 4\n")
+    );
+}
+
+#[test]
+fn an_inline_namespace_with_other_effects_stays_between_its_consumers() {
+    let db = Database::default();
+    let source = "
+        @n = 1
+        country_event = { id = story.1 hide_window = yes is_triggered_only = yes immediate = { add_influence = @n } }
+        inline_script = declare
+        country_event = { id = story.2 hide_window = yes is_triggered_only = yes immediate = { add_influence = @n } }
+    ";
+    for script in [
+        "namespace = story\n@n = 2",
+        "@n = 2\nnamespace = story",
+        "namespace = story\ncountry_event = { id = story.3 hide_window = yes is_triggered_only = yes }",
+    ] {
+        let files = vec![
+            File::new(&db, "src/mod.pdx".into(), source.into()),
+            File::new(
+                &db,
+                "common/inline_scripts/declare.txt".into(),
+                script.into(),
+            ),
+        ];
+        let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+        let rendered = round_trip_project(&db, p);
+        let text = str::from_utf8(&rendered.files[Path::new("events/mod.txt")]).unwrap();
+        let sequence = text
+            .lines()
+            .map(str::trim)
+            .filter(|line| {
+                line.starts_with("@n =")
+                    || line.starts_with("id =")
+                    || line.starts_with("inline_script =")
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            sequence,
+            [
+                "@n = 1",
+                "id = story.1",
+                "inline_script = declare",
+                "id = story.2"
+            ],
+            "{script}"
+        );
+    }
 }
