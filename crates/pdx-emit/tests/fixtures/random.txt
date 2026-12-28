@@ -1,0 +1,7 @@
+star = {
+    class = sc_g
+}
+random_list = {
+    name = "planets"
+    star = 1
+}

@@ -14,8 +14,14 @@ use std::{
 pub(super) struct Modules {
     // Each child splits its parent's source into two runs in traversal order.
     runs: BTreeMap<PathBuf, BTreeMap<usize, usize>>,
-    names: BTreeMap<PathBuf, String>,
+    names: BTreeMap<PathBuf, OutputName>,
     pub(super) diagnostics: Vec<Diagnostic>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct OutputName {
+    pub stem: String,
+    pub site: Location,
 }
 
 impl Modules {
@@ -211,6 +217,7 @@ fn restore_global(
         let tree = pdxscript::script::parse_syntax(&text, pdxscript::script::Mode::Plain);
         let node = tree.root().items().next().unwrap();
         Arc::new(Item {
+            emission: None,
             origin: at.origin.clone(),
             subtypes: BTreeSet::new(),
             map: None,
@@ -285,9 +292,9 @@ fn declarations(db: &dyn Database, file: File) -> Declarations {
 
 // Check the component before joining it to any registry directory. Windows
 // reserves device names even with a suffix, e.g. COM1.backup.txt.
-fn portable_stem(name: &str) -> bool {
+pub(super) fn portable_stem(name: &str, suffix_len: usize) -> bool {
     if name.is_empty()
-        || name.len() + ".txt".len() > 255
+        || name.len() + suffix_len > 255
         || name.ends_with(['.', ' '])
         || name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|'])
         || name.chars().any(|c| c < ' ')
@@ -312,7 +319,7 @@ fn portable_stem(name: &str) -> bool {
 }
 
 #[salsa::tracked(returns(ref))]
-pub(super) fn output_name(db: &dyn Database, project: Project, file: File) -> Option<String> {
+pub(super) fn output_name(db: &dyn Database, project: Project, file: File) -> Option<OutputName> {
     tree(db, project).names.get(file.path(db)).cloned()
 }
 
@@ -374,8 +381,8 @@ impl Walk<'_> {
         &mut self,
         file: File,
         declaration: Option<&Location>,
-        inherited: Option<&str>,
-    ) -> Option<String> {
+        inherited: Option<&OutputName>,
+    ) -> Option<OutputName> {
         let outputs = &declarations(self.db, file).outputs;
         let report = |code, location: &Location, related| Diagnostic {
             code,
@@ -398,7 +405,7 @@ impl Walk<'_> {
                     .diagnostics
                     .push(report(Code::NestedOutputName, &first.location, vec![]));
             }
-            return inherited.map(str::to_owned);
+            return inherited.cloned();
         }
 
         let path = file.path(self.db);
@@ -417,7 +424,7 @@ impl Walk<'_> {
                 }),
             ),
         };
-        if !portable_stem(name) {
+        if !portable_stem(name, ".txt".len()) {
             self.tree
                 .diagnostics
                 .push(report(Code::InvalidOutputName, &site, vec![]));
@@ -431,9 +438,12 @@ impl Walk<'_> {
                 vec![first.clone()],
             ));
         } else {
-            self.owners.insert(key, site);
+            self.owners.insert(key, site.clone());
         }
-        Some(name.to_owned())
+        Some(OutputName {
+            stem: name.to_owned(),
+            site,
+        })
     }
 
     fn visit(
@@ -441,7 +451,7 @@ impl Walk<'_> {
         file: File,
         directory: &Path,
         declaration: Option<&Location>,
-        inherited: Option<&str>,
+        inherited: Option<&OutputName>,
     ) {
         let output = self.resolve_name(file, declaration, inherited);
         let mut runs = BTreeMap::from([(0, self.order)]);
@@ -499,12 +509,7 @@ impl Walk<'_> {
 
             self.ancestors.push(name);
             self.order += 1;
-            self.visit(
-                file,
-                &directory.join(name),
-                Some(location),
-                output.as_deref(),
-            );
+            self.visit(file, &directory.join(name), Some(location), output.as_ref());
             self.ancestors.pop();
             self.order += 1;
             runs.insert(location.range.end, self.order);

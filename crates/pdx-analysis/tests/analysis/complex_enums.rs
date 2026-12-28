@@ -5,7 +5,7 @@ use pdx_analysis::{
 use pdx_rules::Rules;
 
 const RULES: &str = r#"
-types = { type[test] = {} }
+types = { type[test] = { path = game/common/test } }
 enums = {
     complex_enum[policy_flag] = {
         path = "game/common/policies"

@@ -1,5 +1,4 @@
 use super::{Definitions, Path, RegistryKind, Rules, subtypes};
-use pdx_rules::Rule;
 use pdxscript::script::syntax::{Block, Entry, Root, SyntaxNode, Value};
 
 pub(super) fn block(value: Value) -> Option<Block> {
@@ -51,29 +50,21 @@ pub(super) fn id(
 }
 
 pub(super) fn definition_entries(kind: &RegistryKind, mut entries: Vec<Entry>) -> Vec<Entry> {
-    for skip in &kind.skip_root_key {
-        let levels = if skip.children().is_empty() {
-            std::slice::from_ref(skip)
-        } else {
-            skip.children()
-        };
-        for level in levels.iter().filter_map(Rule::literal_value) {
-            let mut nested = Vec::new();
-            for entry in entries {
-                if (level == "any"
-                    || entry.key().is_some_and(|k| {
-                        let key = text(k.syntax());
-                        // Mesh containers use both objectTypes and ObjectTypes.
-                        key == level
-                            || (kind.name == "model_mesh" && key.eq_ignore_ascii_case(level))
-                    }))
-                    && let Some(block) = entry.value().and_then(block)
-                {
-                    nested.extend(block.entries());
-                }
+    for level in kind.root_keys() {
+        let mut nested = Vec::new();
+        for entry in entries {
+            if (level == "any"
+                || entry.key().is_some_and(|k| {
+                    let key = text(k.syntax());
+                    // Mesh containers use both objectTypes and ObjectTypes.
+                    key == level || (kind.name == "model_mesh" && key.eq_ignore_ascii_case(level))
+                }))
+                && let Some(block) = entry.value().and_then(block)
+            {
+                nested.extend(block.entries());
             }
-            entries = nested;
         }
+        entries = nested;
     }
     entries
 }
@@ -104,6 +95,7 @@ pub(super) fn collect(
                     path,
                     root.syntax(),
                     subtypes::classify(rules, kind, &key, root.entries()),
+                    None,
                 );
                 result.insert(kind, id, item);
             }
@@ -122,6 +114,7 @@ pub(super) fn collect(
                     path,
                     entry.syntax(),
                     subtypes::classify(rules, kind, &key, block.entries()),
+                    None,
                 );
                 result.insert(kind, id, item);
             }

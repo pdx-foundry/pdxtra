@@ -59,6 +59,7 @@ diagnostic_codes! {
     InvalidOutputName => "invalid-output-name",
     OutsideBuild => "outside-build",
     MissingEntry => "missing-entry",
+    InvalidRegistryMarker => "invalid-registry-marker",
     MissingRegistryMarker => "missing-registry-marker",
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",

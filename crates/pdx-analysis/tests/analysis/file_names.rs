@@ -23,7 +23,9 @@ fn file_forms_check_literal_values_only_in_complete_projects() {
         ("icon[gfx]", "p", "gfx/p.dds"),
     ] {
         let mut db = Database::default();
-        let config = format!("types = {{ type[test] = {{}} }}\ntest = {{ x = {form} }}");
+        let config = format!(
+            "types = {{ type[test] = {{ path = game/common/test }} }}\ntest = {{ x = {form} }}"
+        );
         let rules = Rules::load(&[("test.cwt", &config)]).unwrap();
         let source = format!(r#"probe: test = {{ x = "{value}" }}"#);
         let file = File::new(&db, "mod.pdx".into(), source.clone().into());
@@ -100,7 +102,7 @@ fn alternatives_take_precedence_over_file_checks() {
     let db = Database::default();
     let rules: std::sync::Arc<Rules> = Rules::load(&[(
         "test.cwt",
-        "types = { type[test] = {} type[other] = {} }
+        "types = { type[test] = { path = game/common/test } type[other] = { path = game/common/other } }
         test = { x = icon[gfx] x = <other> y = filepath y = scalar }
         other = {}",
     )])
@@ -149,7 +151,7 @@ fn relative_audio_uses_the_generated_directory() {
     let file = File::new(
         &db,
         "src/mod.pdx".into(),
-        "music: music = { name = track file = track.ogg }".into(),
+        "track: music = { file = track.ogg }".into(),
     );
     let p = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled()).complete(true);
     let project = p.new(&db);

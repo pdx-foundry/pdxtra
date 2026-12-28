@@ -144,7 +144,7 @@ fn relative_audio_uses_the_calling_or_generated_game_path() {
         File::new(
             &db,
             entry.with_file_name("audio.pdx"),
-            "sound: sound = { name = generated file = test.wav }".into(),
+            "generated: sound = { file = test.wav }".into(),
         ),
         File::new(
             &db,
@@ -161,7 +161,7 @@ fn relative_audio_uses_the_calling_or_generated_game_path() {
     let local = facts(&db, project);
     assert_eq!(
         local.assets["sound"]["generated"][0].path,
-        "sound/audio.txt"
+        "sound/audio.asset"
     );
     assert_eq!(
         local.assets["sound"]["expanded"][0].path,

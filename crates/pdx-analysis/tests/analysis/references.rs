@@ -4,9 +4,9 @@ use pdx_rules::Rules;
 const RULES: &str = r#"
 types = {
     type[technology] = { path = "game/common/technology" subtype[rare] = { rare = yes } }
-    type[building] = {}
+    type[building] = { path = game/common/building }
     type[sprite] = { path = "game/interface" }
-    type[test] = {}
+    type[test] = { path = game/common/test }
 }
 test = {
     prerequisites = { <technology> }
@@ -157,9 +157,9 @@ fn named_swaps_and_case_insensitive_name_fields_supply_ids() {
         "test.cwt",
         r#"
     types = {
-        type[test] = {}
-        type[special_project] = { name_field = key }
-        type[tradition] = {}
+        type[test] = { path = game/common/test }
+        type[special_project] = { path = game/common/special_project name_field = key }
+        type[tradition] = { path = game/common/tradition }
         ## type_key_filter = tradition_swap
         type[swapped_tradition] = { base_type = tradition skip_root_key = any name_field = name }
     }
@@ -170,7 +170,7 @@ fn named_swaps_and_case_insensitive_name_fields_supply_ids() {
     let db = Database::default();
     let source = r#"
     probe: test = { project = alpha traditions = { base alt unrelated } }
-    special_project: special_project = { KEY = "alpha" }
+    alpha: special_project = { KEY = "alpha" }
     base: tradition = { tradition_swap = { name = alt } other = { name = unrelated } }
     "#;
     let file = File::new(&db, "mod.pdx".into(), source.into());
@@ -186,10 +186,10 @@ fn named_swaps_and_case_insensitive_name_fields_supply_ids() {
 fn mixed_alternatives_only_check_applicable_references() {
     let rules = Rules::load(&[("test.cwt",r#"
     types = {
-        type[test] = {}
-        type[technology] = {}
-        type[building] = {}
-        type[job] = {}
+        type[test] = { path = game/common/test }
+        type[technology] = { path = game/common/technology }
+        type[building] = { path = game/common/building }
+        type[job] = { path = game/common/job }
         ## type_key_filter = swap
         type[swapped_job] = { base_type = job skip_root_key = { any swappable_data } name_field = name }
     }
@@ -233,8 +233,8 @@ fn reference_severity_uses_field_overrides_and_kind_defaults() {
         "test.cwt",
         r#"
         types = {
-            type[test] = { severity = warning }
-            type[technology] = {}
+            type[test] = { path = game/common/test severity = warning }
+            type[technology] = { path = game/common/technology }
         }
         test = {
             target = <technology>
@@ -489,7 +489,7 @@ fn scope_keys_leave_unknown_words_to_the_reference_rule() {
     let db = Database::default();
     let rules = Rules::load(&[(
         "keys.cwt",
-        "types = { type[test] = {} type[species_class] = {} }
+        "types = { type[test] = { path = game/common/test } type[species_class] = {} }
         test = { scope_field = bool <species_class> = bool }",
     )])
     .unwrap();

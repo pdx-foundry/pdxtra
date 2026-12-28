@@ -206,7 +206,7 @@ fn both_negated_conditions_must_hold() {
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
         "
-        types = { type[test] = {
+        types = { type[test] = { path = game/common/test
             subtype[a] = { a = yes }
             subtype[b] = { b = yes }
         } }

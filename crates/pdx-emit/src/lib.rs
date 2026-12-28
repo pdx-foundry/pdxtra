@@ -1,4 +1,5 @@
 //! Render generated scripts and pass through the paths of files to copy.
+use std::fmt::Write;
 use std::{collections::BTreeMap, path::PathBuf};
 
 use pdx_analysis::{CheckedMod, Item};
@@ -15,11 +16,10 @@ pub struct RenderedMod {
 pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     let mut files = BTreeMap::new();
     for (path, items) in checked.output().generated {
-        let mut text = String::new();
-        for item in items {
-            write_item(&mut text, item);
-        }
-        files.insert(path.clone(), text.into_bytes());
+        files.insert(
+            path.clone(),
+            render_file(items.iter().map(AsRef::as_ref)).into_bytes(),
+        );
     }
     let copies = checked
         .output()
@@ -30,25 +30,69 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     RenderedMod { files, copies }
 }
 
+fn render_file<'a>(items: impl Iterator<Item = &'a Item>) -> String {
+    let mut text = String::new();
+    let mut indent = String::new();
+    let mut roots = &[][..];
+    for item in items {
+        let next = item
+            .emission
+            .as_ref()
+            .map_or(&[][..], |e| e.roots.as_slice());
+        switch_roots(&mut text, &mut indent, roots, next);
+        write_item(&mut text, &mut indent, item);
+        roots = next;
+    }
+    switch_roots(&mut text, &mut indent, roots, &[]);
+    text
+}
+
+// Keep common containers open without reordering declarations or variable bindings.
+fn switch_roots(text: &mut String, indent: &mut String, current: &[String], next: &[String]) {
+    let shared = current.iter().zip(next).take_while(|(a, b)| a == b).count();
+    for _ in &current[shared..] {
+        indent.truncate(indent.len() - 4);
+        writeln!(text, "{indent}}}").unwrap();
+    }
+    for root in &next[shared..] {
+        writeln!(text, "{indent}{root} = {{").unwrap();
+        indent.push_str("    ");
+    }
+}
+
 // Walk iteratively so deeply nested scripts do not consume the call stack.
-fn write_item(text: &mut String, item: &Item) {
+fn write_item(text: &mut String, indent: &mut String, item: &Item) {
     use Kind::*;
     use WalkEvent::{Enter, Leave};
 
-    let mut indent = String::new();
-    for event in item.syntax().preorder() {
+    let plan = item.emission.as_deref();
+    let body_only = plan.is_some_and(|p| p.body_only);
+    let root = item.syntax();
+    for event in root.preorder() {
         match event {
             Enter(node) => {
                 let parent = node.parent().map(|n| n.kind());
+                if node == root && body_only {
+                    continue;
+                }
+                if node.kind() == Entry && node == root {
+                    text.push_str(indent);
+                }
                 if matches!(parent, Some(Block | Region))
                     && !matches!(node.kind(), MissingRBrace | Error)
                 {
-                    text.push_str(&indent);
+                    text.push_str(indent);
                 }
                 match node.kind() {
                     Entry => {
+                        let replacement =
+                            plan.and_then(|p| p.key.as_ref()).filter(|_| node == root);
                         let entry = pdxscript::script::syntax::Entry::cast(node).unwrap();
-                        text.push_str(&entry.key().unwrap().syntax().text().to_string());
+                        if let Some(key) = replacement {
+                            text.push_str(key);
+                        } else {
+                            text.push_str(&entry.key().unwrap().syntax().text().to_string());
+                        }
                         text.push(' ');
                         let op = entry.operator();
                         text.push_str(op.as_ref().map_or("=", |op| op.syntax().text()));
@@ -63,9 +107,15 @@ fn write_item(text: &mut String, item: &Item) {
                         });
                     }
                     Block | Region => {
-                        text.push_str(node.first_token().unwrap().text());
-                        text.push('\n');
-                        indent.push_str("    ");
+                        let outer = node.parent().as_ref() == Some(&root);
+                        if !(outer && body_only) {
+                            text.push_str(node.first_token().unwrap().text());
+                            text.push('\n');
+                            indent.push_str("    ");
+                        }
+                        if outer && let Some(field) = plan.and_then(|p| p.name_entry()) {
+                            writeln!(text, "{indent}{}", field.syntax().text()).unwrap();
+                        }
                     }
                     RawRegion => {
                         // Unbalanced conditional bodies are opaque script text.
@@ -76,11 +126,17 @@ fn write_item(text: &mut String, item: &Item) {
                 }
             }
             Leave(node) if matches!(node.kind(), Block | Region) => {
+                if body_only && node.parent().as_ref() == Some(&root) {
+                    continue;
+                }
                 indent.truncate(indent.len() - 4);
-                text.push_str(&indent);
+                text.push_str(indent);
                 text.push_str(if node.kind() == Block { "}\n" } else { "]\n" });
             }
             _ => {}
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

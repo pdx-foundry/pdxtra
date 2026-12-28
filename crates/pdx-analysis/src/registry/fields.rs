@@ -1065,8 +1065,31 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn check_block(&mut self, root: Block<'r>) {
-        let mut stack = vec![Frame::Block(root)];
+    fn check_block(&mut self, mut root: Block<'r>) {
+        if let Some(name) = self
+            .item
+            .emission
+            .as_ref()
+            .and_then(|plan| plan.name_entry())
+        {
+            // Resolve all rule alternatives before mapping errors to the marker ID.
+            let start = self.out.len();
+            if let Some(frame) = self.check_entry(&mut root, name) {
+                self.check_frame(frame);
+            }
+            for problem in &mut self.out[start..] {
+                let span = match &mut problem.details {
+                    Details::Scope { span, .. } | Details::Field { span, .. } => span,
+                    Details::Reference(missing) => &mut missing.span,
+                };
+                *span = root.owner.clone();
+            }
+        }
+        self.check_frame(Frame::Block(root));
+    }
+
+    fn check_frame(&mut self, root: Frame<'r>) {
+        let mut stack = vec![root];
         while let Some(frame) = stack.last_mut() {
             let next = match frame {
                 Frame::Block(block) => self.next_child(block),
@@ -1212,6 +1235,12 @@ impl<'r> Checker<'r> {
         // For an empty definition, report unconditional requirements
         // first. A supplied field may change which subtype applies.
         if self.item.subtypes.is_empty()
+            && self
+                .item
+                .emission
+                .as_ref()
+                .and_then(|e| e.name_entry())
+                .is_none()
             && node.parent().is_some_and(|p| p.parent().is_none())
             && !node.children().any(|c| c.kind() == Kind::Entry)
             && children

@@ -1,4 +1,5 @@
 crates/pdx-emit/tests/fixtures/*.txt text eol=lf
+crates/pdx-emit/tests/fixtures/*.gfx text eol=lf
 crates/pdx-analysis/tests/fixtures/**/*.yml text eol=lf
 crates/pdx-analysis/tests/fixtures/**/*.gfx text eol=lf
 crates/pdx-analysis/tests/fixtures/**/*.asset text eol=lf
