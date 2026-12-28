@@ -173,7 +173,8 @@ struct Solver<'a> {
     graph: Graph<'a>,
     tables: &'a ScopeTables,
     rules: &'a pdx_rules::Rules,
-    in_event: bool,
+    // The execution that entered this chain of scripted calls.
+    root: usize,
     // Only saves need to keep a call path after their frame returns.
     calls: Vec<Site>,
     scopes: BTreeMap<ScopeType, Rc<ScopeType>>,
@@ -250,7 +251,7 @@ impl Solver<'_> {
     }
 
     fn execute(&mut self, root: usize, mut state: State, from: Vec<ScopeType>) {
-        self.in_event = matches!(self.graph.nodes[root].body.key, Key::Event(_));
+        self.root = root;
         let mut scope = Context::default();
         scope.from = from
             .into_iter()
@@ -342,7 +343,7 @@ impl Solver<'_> {
                         state.obscure();
                     }
                 }
-                Op::Fire(fire) => self.fire(fire, frame, &mut state),
+                Op::Fire(fire) => self.fire(fire, frame, &mut state, site),
                 Op::Immediate => state.window.immediate = true,
                 Op::Display => state.window.immediate = false,
                 Op::GuardedClear { name, trigger } => {
@@ -541,7 +542,7 @@ pub(in crate::registry::fields) fn solve<'a>(
         graph,
         tables: &project.rules(db).scopes,
         rules: project.rules(db),
-        in_event: false,
+        root: 0,
         calls: Vec::new(),
         scopes: BTreeMap::new(),
         inputs: (0..count).map(|_| BTreeMap::new()).collect(),

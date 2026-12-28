@@ -166,6 +166,8 @@ struct Problem {
 enum Details {
     Scope {
         span: Span,
+        code: Code,
+        related: Vec<crate::Location>,
         arguments: Vec<Argument>,
         source: Option<pdx_rules::RuleSource>,
     },
@@ -179,6 +181,7 @@ enum Details {
 }
 
 struct Checker<'a> {
+    contracts: &'a super::event_contracts::Contracts,
     db: &'a dyn salsa::Database,
     project: crate::Project,
     declaration_path: &'a str,
@@ -763,7 +766,7 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
-        if self.targets.is_none() {
+        if self.targets.is_none() || !self.contracts.bodies.is_empty() {
             // A selector or a parameter guard can suppress unconditional
             // FROM inference while still supplying a conditional fire.
             self.event_effect(entry, rule);
@@ -866,6 +869,8 @@ impl<'r> Checker<'r> {
                     Argument::ScopeType(types.into_iter().collect::<Vec<_>>().join(", ")),
                 ],
                 source: found.source,
+                code: Code::ScopeMismatch,
+                related: vec![],
             },
         });
     }
@@ -999,6 +1004,9 @@ impl<'r> Checker<'r> {
                 Default::default()
             };
             self.scope.from = from.to_vec();
+            if kind.name == "event" && self.item.emission.is_some() {
+                self.apply_event_contract();
+            }
             if let Some(source) = &kind.source {
                 self.scope.apply(
                     &self.rules.scopes,
@@ -1047,11 +1055,13 @@ impl<'r> Checker<'r> {
             let (span, code, arguments, mut related) = match details {
                 Details::Scope {
                     span,
+                    code,
                     arguments,
                     source,
+                    related,
                 } => {
                     scope_source = source;
-                    (span, Code::ScopeMismatch, arguments, Vec::new())
+                    (span, code, arguments, related)
                 }
                 Details::Field {
                     span,
@@ -1371,7 +1381,8 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
-            if let Some(entry) = Entry::cast(child)
+            if !self.item.is_event_scope_declaration(&child)
+                && let Some(entry) = Entry::cast(child)
                 && let Some(next) = self.check_entry(block, entry)
             {
                 return Some(next);

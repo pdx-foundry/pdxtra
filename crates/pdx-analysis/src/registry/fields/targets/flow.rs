@@ -305,8 +305,13 @@ impl Collector {
         self.marks.push(Mark { at, site, op });
     }
 
-    pub(in crate::registry::fields) fn fire(&mut self, node: &SyntaxNode, fire: Fire) {
-        self.record(node.text_range().start().into(), None, Op::Fire(fire));
+    pub(in crate::registry::fields) fn fire(
+        &mut self,
+        node: &SyntaxNode,
+        fire: Fire,
+        site: Option<Origin>,
+    ) {
+        self.record(node.text_range().start().into(), site, Op::Fire(fire));
     }
 
     pub(in crate::registry::fields) fn external(&mut self, node: &SyntaxNode, key: Key) {
@@ -459,10 +464,11 @@ fn strip_defaults(name: &mut String) {
 }
 
 impl Body {
-    pub(in crate::registry::fields) fn has_reads(&self) -> bool {
-        self.steps
-            .iter()
-            .any(|step| matches!(step.op, Op::Read { .. }))
+    pub(in crate::registry::fields) fn needs_resolved_inputs(&self) -> bool {
+        self.steps.iter().any(|step| {
+            matches!(step.op, Op::Read { .. })
+                || (step.site.is_some() && matches!(step.op, Op::Fire(_)))
+        })
     }
 
     pub(in crate::registry::fields) fn attach_quotes(

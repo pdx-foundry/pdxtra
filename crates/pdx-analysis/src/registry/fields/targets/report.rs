@@ -3,9 +3,12 @@
 use super::{
     flow::{Origins, Site},
     overwrite::Warnings,
-    state::{Globals, Read, State},
+    state::{Globals, Read, State, include},
 };
-use crate::{Diagnostic, File, Origin, scope::ScopeType};
+use crate::{
+    Diagnostic, File, Origin,
+    scope::{ScopeType, Slot, SlotOrigin},
+};
 use indexmap::IndexMap;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -19,6 +22,8 @@ struct Bindings {
     uses: HashMap<usize, BTreeMap<String, Read>>,
     arguments: HashMap<usize, BTreeMap<String, BTreeMap<String, Read>>>,
     unresolved: HashSet<usize>,
+    // Expanded fire site and zero-based FROM slot.
+    script_from: HashMap<(usize, usize), Slot>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -29,6 +34,15 @@ pub(in crate::registry::fields) struct Report {
 }
 
 impl Report {
+    pub(in crate::registry::fields) fn script_from(
+        &self,
+        site: &Origin,
+        index: usize,
+    ) -> Option<&Slot> {
+        let site = self.origins.0.get_index_of(site)?;
+        self.bindings.script_from.get(&(site, index))
+    }
+
     pub(in crate::registry::fields) fn declared(&self, name: &str) -> bool {
         self.globals.declared.contains_key(name)
     }
@@ -148,6 +162,26 @@ impl Solution {
                         .insert(ty.clone());
                 }
             }
+        }
+    }
+
+    pub(super) fn bind_script_from(&mut self, site: Site, from: &[ScopeType]) {
+        let slots = &mut self.bindings(site.file).script_from;
+        for (index, ty) in from.iter().enumerate() {
+            // Unknown inputs cannot disprove a mismatch from a known caller.
+            if !matches!(ty, ScopeType::Types(_)) {
+                continue;
+            }
+            slots
+                .entry((site.index, index))
+                .and_modify(|slot| {
+                    include(&mut slot.ty, ty);
+                })
+                .or_insert_with(|| Slot {
+                    ty: ty.clone(),
+                    origin: SlotOrigin::Inferred,
+                    source: None,
+                });
         }
     }
 

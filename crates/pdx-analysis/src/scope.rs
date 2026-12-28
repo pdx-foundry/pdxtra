@@ -82,6 +82,15 @@ pub(crate) fn target_name(step: &str) -> Option<&str> {
     (prefix.eq_ignore_ascii_case("event_target") && !name.is_empty()).then_some(name)
 }
 
+pub(crate) fn declared_type(tables: &ScopeTables, name: &str) -> Option<String> {
+    let ty = tables.display_name(name);
+    tables
+        .scopes
+        .iter()
+        .any(|s| s.name.eq_ignore_ascii_case(&ty))
+        .then_some(ty)
+}
+
 pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
     let original_len = text.len();
     let text = match text.split_once(':') {

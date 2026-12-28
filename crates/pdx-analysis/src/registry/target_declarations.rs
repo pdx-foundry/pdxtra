@@ -57,17 +57,11 @@ pub(super) fn parse(
                 name = Some((text, value.syntax().text_range().into()))
             }
             Some("scope") if scope.is_none() => {
-                let ty = rules.scopes.display_name(&text);
-                if !rules
-                    .scopes
-                    .scopes
-                    .iter()
-                    .any(|s| s.name.eq_ignore_ascii_case(&ty))
-                {
+                let Some(ty) = crate::scope::declared_type(&rules.scopes, &text) else {
                     let mut error = invalid("a known scope type");
                     error.location.range = value.syntax().text_range().into();
                     return Err(error);
-                }
+                };
                 scope = Some(ty);
             }
             _ => return Err(invalid(form)),

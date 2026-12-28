@@ -531,7 +531,11 @@ fn checked_fields(db: &dyn Database, project: Project, file: File, complete: boo
         .flat_map(|g| &g.entries)
         .any(|n| n.set == "event_target" && !n.write);
     if reads_target
-        || first.flow.bodies.iter().any(|body| body.has_reads())
+        || first
+            .flow
+            .bodies
+            .iter()
+            .any(|body| body.needs_resolved_inputs())
         || !file_event_scopes(db, project, file, complete).is_empty()
     {
         inferred_fields(db, project, file, complete)
@@ -610,6 +614,7 @@ fn check_bodies(
         ..Default::default()
     });
 
+    let contracts = crate::registry::event_contracts::contracts(db, project);
     let mut event_calls = Vec::new();
     for (kind, ids) in &part.definitions.index {
         let refine_with = |item: &Arc<Item>, unknown: bool| {
@@ -694,6 +699,7 @@ fn check_bodies(
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
                 let checker = Checker {
+                    contracts,
                     db,
                     project,
                     declaration_path: &declaration_path,

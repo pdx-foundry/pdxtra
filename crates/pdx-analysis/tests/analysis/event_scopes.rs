@@ -345,3 +345,383 @@ fn saved_target_facts_include_inferred_event_inputs() {
         pdx_analysis::scope::ScopeType::single("country")
     );
 }
+
+fn module(db: &Database, source: &str, mut files: Vec<File>) -> Project {
+    files.push(File::new(db, "src/mod.pdx".into(), source.into()));
+    Project::new(db, "src/mod.pdx".into(), files, pdx_rules::bundled())
+}
+
+#[test]
+fn a_bad_fire_reports_both_errors_and_does_not_change_the_body_scope() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = {
+            id = resonance.1 from = system is_triggered_only = yes hide_window = yes
+            trigger = { from = { is_inside_nebula = yes } }
+            immediate = { from = { set_star_flag = seen } }
+        }
+        country_event = {
+            id = resonance.2 is_triggered_only = yes hide_window = yes
+            immediate = { capital_scope = { ship_event = { id = resonance.1 } } }
+        }
+    "#;
+    let p = module(&db, source, vec![]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    let command = errors
+        .iter()
+        .find(|d| d.code == Code::ScopeMismatch)
+        .unwrap();
+    assert_eq!(&source[command.location.range.clone()], "ship_event");
+    let error = errors
+        .iter()
+        .find(|d| d.code == Code::EventScopeMismatch)
+        .unwrap();
+    assert_eq!(error.severity, Severity::Error);
+    assert_eq!(
+        error.location.range.start,
+        source.rfind("resonance.1").unwrap()
+    );
+    assert_eq!(error.related.len(), 1);
+    assert_eq!(&source[error.related[0].range.clone()], "from = system");
+    assert_eq!(
+        error.arguments,
+        [
+            Argument::Id("resonance.1".into()),
+            Argument::FieldName("FROM".into()),
+            Argument::ExpectedForm("system".into()),
+            Argument::ScopeType("country".into()),
+        ]
+    );
+}
+
+#[test]
+fn on_actions_check_each_id_and_unknown_slots_do_not_mask_other_slots() {
+    let db = Database::default();
+    let source = r#"
+        ship_event: event = { id = probe.1 from = system is_triggered_only = yes hide_window = yes }
+        ship_event = { id = probe.2 fromfrom = country is_triggered_only = yes hide_window = yes }
+    "#;
+    let list = r#"
+        on_entering_system = { events = { probe.1 probe.2 } }
+        on_survey_planet = { events = { probe.1 probe.2 } random_events = { 1 = probe.1 2 = 0 } }
+        custom = { events = { probe.1 probe.2 } }
+    "#;
+    let p = module(&db, source, vec![actions(&db, list)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.code, Code::EventScopeMismatch);
+        assert_eq!(&list[error.location.range.clone()], "probe.1");
+        assert!(error.location.range.start > list.find("on_survey_planet").unwrap());
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType("planet".into()))
+        );
+        assert_eq!(error.related[0].path.to_str(), Some("src/mod.pdx"));
+    }
+}
+
+#[test]
+fn sparse_contracts_use_overrides_and_keep_inferred_slots() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 fromfrom = country is_triggered_only = yes hide_window = yes
+            immediate = {
+                from = { set_ship_flag = seen }
+                fromfrom = { set_country_flag = seen }
+            }
+        }
+        ship_event = { id = probe.2 from = system fromfrom = country is_triggered_only = yes hide_window = yes }
+    "#;
+    let caller = r#"
+        ship_event = { id = probe.3 hide_window = yes is_triggered_only = yes
+            immediate = {
+                ship_event = { id = probe.1 scopes = { fromfrom = root } }
+                ship_event = { id = probe.2 scopes = { from = solar_system } }
+                ship_event = { id = probe.2 scopes = { from = from fromfrom = root } }
+            }
+        }
+    "#;
+    let p = module(&db, source, vec![events(&db, caller)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.code, Code::EventScopeMismatch);
+        assert_eq!(error.arguments[1], Argument::FieldName("FROMFROM".into()));
+        assert_eq!(error.arguments[3], Argument::ScopeType("ship".into()));
+    }
+}
+
+#[test]
+fn declared_slots_flow_to_other_events_even_without_a_visible_caller() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = country is_triggered_only = yes hide_window = yes
+            immediate = { ship_event = { id = probe.2 } ship_event = { id = probe.3 } }
+        }
+        ship_event = { id = probe.2 fromfrom = system is_triggered_only = yes hide_window = yes }
+        ship_event = { id = probe.3 is_triggered_only = yes hide_window = yes
+            immediate = { fromfrom = { set_star_flag = wrong } }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventScopeMismatch);
+    assert_eq!(errors[1].code, Code::ScopeMismatch);
+    for error in errors {
+        assert_eq!(
+            error.arguments.last(),
+            Some(&Argument::ScopeType("country".into()))
+        );
+    }
+}
+
+#[test]
+fn declarations_are_local_to_modules_and_are_not_exported_to_consumers() {
+    let db = Database::default();
+    let source =
+        "ship_event = { id = probe.1 from = system hide_window = yes is_triggered_only = yes }";
+    let plain = project(&db, vec![events(&db, source)]);
+    assert!(
+        diagnostics(&db, plain)
+            .iter()
+            .any(|d| d.code == Code::UnknownField)
+    );
+    let library = facts(&db, module(&db, source, vec![]));
+    let consumer = Project::builder(
+        "events/test.txt".into(),
+        vec![events(
+            &db,
+            r#"
+        ship_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { ship_event = { id = probe.1 } }
+        }
+    "#,
+        )],
+        pdx_rules::bundled(),
+    )
+    .dependencies(vec![("dep".into(), library.into())])
+    .new(&db);
+    assert!(diagnostics(&db, consumer).is_empty());
+}
+
+#[test]
+fn changing_a_contract_rechecks_inferred_inputs_in_another_file() {
+    let mut db = Database::default();
+    let caller = events(
+        &db,
+        r#"
+        ship_event = { id = probe.1 is_triggered_only = yes hide_window = yes
+            immediate = { ship_event = { id = probe.2 scopes = { from = from } } }
+        }
+    "#,
+    );
+    let declaration = File::new(&db, "src/mod.pdx".into(), "".into());
+    let p = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![
+            declaration,
+            caller,
+            actions(&db, "on_entering_system = { events = { probe.1 } }"),
+        ],
+        pdx_rules::bundled(),
+    );
+    for (fields, expected) in [
+        ("from = system", None),
+        ("from = planet", Some(Code::EventScopeMismatch)),
+        ("from = galactic_object", None),
+        ("from = system FROM = planet", Some(Code::DuplicateField)),
+        ("from = typo", Some(Code::InvalidValue)),
+        ("", None),
+    ] {
+        declaration.set_text(&mut db).to(format!(
+            "ship_event = {{ id = probe.2 {fields} hide_window = yes is_triggered_only = yes }}"
+        )
+        .into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(
+            errors.iter().map(|d| d.code).collect::<Vec<_>>(),
+            expected.into_iter().collect::<Vec<_>>(),
+            "{fields}: {errors:?}"
+        );
+    }
+}
+
+#[test]
+fn overrides_use_the_reaching_saved_target_type() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = system is_triggered_only = yes hide_window = yes }
+        ship_event = { id = probe.2 is_triggered_only = yes hide_window = yes
+            immediate = {
+                solar_system = { save_event_target_as = place }
+                save_event_target_as = vessel
+                ship_event = { id = probe.1 scopes = { from = event_target:place } }
+                ship_event = { id = probe.1 scopes = { from = event_target:vessel } }
+            }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventScopeMismatch);
+    assert_eq!(
+        errors[0].location.range.start,
+        source.rfind("probe.1").unwrap()
+    );
+}
+
+#[test]
+fn scripted_fires_use_the_calling_event_root_unless_overridden() {
+    let mut db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { send_probe = yes }
+        }
+        ship_event = { id = probe.2 from = country hide_window = yes is_triggered_only = yes }
+        ship_event = { id = probe.3 from = ship hide_window = yes is_triggered_only = yes }
+    "#;
+    let effect = File::new(&db, "common/scripted_effects/test.txt".into(), "".into());
+    let p = module(&db, source, vec![effect]);
+    for (id, overrides, rejected) in [
+        ("probe.2", "", None),
+        ("probe.3", "", Some("country")),
+        ("probe.2", "scopes = { from = this }", Some("ship")),
+        ("probe.3", "scopes = { from = this }", None),
+    ] {
+        effect.set_text(&mut db).to(format!(
+            "send_probe = {{ random_owned_ship = {{ ship_event = {{ id = {id} {overrides} }} }} }}"
+        )
+        .into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(
+            errors.len(),
+            usize::from(rejected.is_some()),
+            "{id} {overrides}: {errors:?}"
+        );
+        if let Some(ty) = rejected {
+            assert_eq!(errors[0].code, Code::EventScopeMismatch);
+            assert_eq!(
+                errors[0].arguments.last(),
+                Some(&Argument::ScopeType(ty.into()))
+            );
+        }
+    }
+}
+
+#[test]
+fn scripted_fires_resolve_caller_dependent_overrides_in_each_slot() {
+    let mut db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { send_probe = yes }
+        }
+        country_event = { id = probe.2 fromfrom = system hide_window = yes is_triggered_only = yes }
+        country_event = { id = probe.3 hide_window = yes is_triggered_only = yes
+            from = system fromfrom = system fromfromfrom = country fromfromfromfrom = ship
+        }
+    "#;
+    let effect = File::new(&db, "common/scripted_effects/test.txt".into(), "".into());
+    let p = module(&db, source, vec![effect]);
+    for (id, overrides, expected) in [
+        ("probe.2", "fromfrom = root", &["FROMFROM"][..]),
+        ("probe.2", "fromfrom = solar_system", &[]),
+        (
+            "probe.3",
+            "from = root fromfrom = from fromfromfrom = this fromfromfromfrom = root",
+            &["FROM", "FROMFROMFROMFROM"],
+        ),
+        (
+            "probe.3",
+            "from = solar_system fromfromfrom = root.solar_system",
+            &["FROMFROMFROM"],
+        ),
+    ] {
+        let script = format!(
+            "send_probe = {{ country_event = {{ id = {id} scopes = {{ {overrides} }} }} }}"
+        );
+        effect.set_text(&mut db).to(script.clone().into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), expected.len(), "{overrides}: {errors:?}");
+        for (error, slot) in errors.iter().zip(expected) {
+            assert_eq!(error.code, Code::EventScopeMismatch);
+            assert_eq!(error.arguments[1], Argument::FieldName((*slot).into()));
+            assert_eq!(&script[error.location.range.clone()], id);
+            assert_eq!(error.related[0].path.to_str(), Some("src/mod.pdx"));
+            let declaration = &source[error.related[0].range.clone()];
+            assert!(declaration.starts_with(&format!("{} = ", slot.to_ascii_lowercase())));
+        }
+    }
+}
+
+#[test]
+fn scripted_fires_shift_incoming_slots_and_merge_known_callers_by_depth() {
+    let db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 from = system fromfrom = ship hide_window = yes is_triggered_only = yes
+            immediate = { send_probe = yes }
+        }
+        country_event = { id = probe.2 from = country fromfromfrom = planet hide_window = yes is_triggered_only = yes
+            immediate = { send_probe = yes }
+        }
+        country_event = { id = probe.3 hide_window = yes is_triggered_only = yes
+            fromfrom = system fromfromfrom = ship fromfromfromfrom = country
+        }
+    "#;
+    let effect = File::new(
+        &db,
+        "common/scripted_effects/test.txt".into(),
+        "send_probe = { country_event = { id = probe.3 } }".into(),
+    );
+    let errors = diagnostics(&db, module(&db, source, vec![effect]));
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for (error, (slot, ty)) in errors
+        .iter()
+        .zip([("FROMFROM", "country"), ("FROMFROMFROMFROM", "planet")])
+    {
+        assert_eq!(error.code, Code::EventScopeMismatch);
+        assert_eq!(error.arguments[1], Argument::FieldName(slot.into()));
+        assert_eq!(error.arguments[3], Argument::ScopeType(ty.into()));
+    }
+}
+
+#[test]
+fn saved_target_overrides_must_accept_each_reaching_type() {
+    let db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 from = country is_triggered_only = yes hide_window = yes }
+        country_event = { id = probe.2 is_triggered_only = yes hide_window = yes
+            immediate = {
+                if = { limit = { is_ai = yes } capital_scope = { save_event_target_as = target } }
+                else = { save_event_target_as = target }
+                country_event = { id = probe.1 scopes = { from = event_target:target } }
+            }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventScopeMismatch);
+    assert_eq!(
+        errors[0].arguments.last(),
+        Some(&Argument::ScopeType("colony".into()))
+    );
+}
+
+#[test]
+fn duplicate_event_ids_keep_their_own_declarations_and_make_calls_ambiguous() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = system hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_star_flag = seen } }
+        }
+        ship_event = { id = probe.1 from = country hide_window = yes is_triggered_only = yes
+            immediate = { from = { set_country_flag = seen } }
+        }
+        ship_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { ship_event = { id = probe.1 } }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert!(errors.is_empty(), "{errors:?}");
+}

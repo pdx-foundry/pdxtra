@@ -78,8 +78,11 @@ impl Checker<'_> {
             return;
         };
         if name == "solar_system_initializer" && rule.literal_key() == Some("initializer") {
-            self.flow
-                .fire(node, Fire::new(Key::Initializer(self.target_id(node)), &[]));
+            self.flow.fire(
+                node,
+                Fire::new(Key::Initializer(self.target_id(node)), &[]),
+                None,
+            );
         }
         if matches!(
             name.as_str(),
