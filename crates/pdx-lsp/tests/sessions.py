@@ -56,6 +56,8 @@ def position(data, offset, encoding):
 
 
 class SavedProject(unittest.TestCase):
+    maxDiff = None
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -122,51 +124,61 @@ class SavedProject(unittest.TestCase):
             stdout=subprocess.PIPE,
             timeout=30,
         )
-        expected = json.loads(cli.stdout)["diagnostics"]
-        reports = [
-            e["params"]
+        report = json.loads(cli.stdout)
+        if "src/mod.pdx" in files:
+            self.assertIn(cli.returncode, (0, 1))
+            self.assertTrue(report["complete"])
+            self.assertEqual(report["reduced"], reduced)
+
+        def location(source):
+            path = self.root / source["path"]
+            data = path.read_bytes()
+            return {
+                "uri": path.as_uri(),
+                "range": {
+                    key: position(data, offset, encoding)
+                    for key, offset in source["range"].items()
+                },
+            }
+
+        # Each publication replaces the previous report for that URI, including
+        # the local results sent while the game and dependencies were loading.
+        reports = {
+            e["params"]["uri"]: e["params"]["diagnostics"]
             for e in events
             if e["method"] == "textDocument/publishDiagnostics"
+        }
+        self.assertCountEqual(reports, [(self.root / f).as_uri() for f in files])
+        expected = []
+        for d in report["diagnostics"]:
+            path = Path(d.get("path", ""))
+            # Plain files await the compiler results view. Their related
+            # locations on source diagnostics are already part of the protocol.
+            if path.suffix != ".pdx" and path != Path("pdx.toml"):
+                continue
+            expected.append({
+                **location(d),
+                "code": d["code"],
+                "message": d["message"],
+                "severity": {"error": 1, "warning": 2, "info": 3}[d["severity"]],
+                "arguments": d.get("arguments"),
+                "related": [location(loc) for loc in d["related"]],
+            })
+        actual = [
+            {
+                "uri": uri,
+                "range": d["range"],
+                "code": d["code"],
+                "message": d["message"],
+                "severity": d["severity"],
+                "arguments": d.get("data", {}).get("arguments"),
+                "related": [info["location"] for info in d.get("relatedInformation", [])],
+            }
+            for uri, diagnostics in reports.items()
+            for d in diagnostics
         ]
-        self.assertCountEqual(
-            [r["uri"] for r in reports], [(self.root / f).as_uri() for f in files]
-        )
-        by_file = {}
-        for file in files:
-            path = self.root / file
-            actual = next(
-                r["diagnostics"] for r in reports if r["uri"] == path.as_uri()
-            )
-            by_file[file] = actual
-            wanted = [d for d in expected if Path(d.get("path", "")) == Path(file)]
-            self.assertEqual(len(actual), len(wanted))
-            for item, diagnostic in zip(actual, wanted):
-                self.assertEqual(item["code"], diagnostic["code"])
-                self.assertEqual(item["message"], diagnostic["message"])
-                self.assertEqual(
-                    item["severity"],
-                    {"error": 1, "warning": 2, "info": 3}[diagnostic["severity"]],
-                )
-                self.assertEqual(
-                    item["range"],
-                    {
-                        key: position(path.read_bytes(), offset, encoding)
-                        for key, offset in diagnostic["range"].items()
-                    },
-                )
-                related = item.get("relatedInformation", [])
-                self.assertEqual(len(related), len(diagnostic["related"]))
-                for info, source in zip(related, diagnostic["related"]):
-                    other = self.root / source["path"]
-                    self.assertEqual(info["location"]["uri"], other.as_uri())
-                    self.assertEqual(
-                        info["location"]["range"],
-                        {
-                            key: position(other.read_bytes(), offset, encoding)
-                            for key, offset in source["range"].items()
-                        },
-                    )
-        return by_file
+        self.assertCountEqual(actual, expected)
+        return {file: reports[(self.root / file).as_uri()] for file in files}
 
     def start_live(self, encoding="utf-16", workspace=None):
         self.entry = self.root / "src/mod.pdx"
@@ -520,6 +532,78 @@ class SavedProject(unittest.TestCase):
     def test_manifest(self):
         (self.root / "pdx.toml").write_bytes(b'[rules]\nrevision = "bad"')
         self.assertTrue(self.check_session("utf-16", ["pdx.toml"])["pdx.toml"])
+
+    def test_saved_project_agreement(self):
+        def write(path, text):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text.encode())
+
+        store = self.root.parent / "store"
+        self.env["PDX_RULES_DIR"] = str(store)
+        pin = "a" * 40
+        write(store / pin / "config/test.cwt", """\
+types = { type[technology] = { path = "game/common/technology" } }
+technology = {
+    ## cardinality = 0..inf
+    requires = <technology>
+    ## cardinality = 0..1
+    enabled = bool
+    ## cardinality = 0..1
+    title = localisation
+}
+""")
+        # An absolute dependency path triggers a manifest warning in full mode.
+        partner = self.root.parent / "partner"
+        write(partner / "common/technology/partner.txt", "partner_tech = {}")
+        write(self.root / "pdx.toml", f"""\
+[rules]
+revision = "{pin}"
+[dependencies]
+partner = {{ path = "{partner.as_posix()}" }}
+""")
+        write(self.root / "common/technology/local.txt", "local_tech = {}")
+        script = self.root / "common/inline_scripts/fields.txt"
+        write(script, "enabled = maybe")
+        write(self.root / "localisation/test_l_english.yml",
+              '\ufeffl_english:\n title_key:0 "Échos 🌍"\n')
+        write(self.root / "src/mod.pdx", """\
+écho: tecnology = {}
+probe: technology = {
+    requires = partner_tech
+    requires = local_tech
+    requires = game_tech
+    requires = missing_tech
+    title = title_key
+    inline_script = fields
+}
+""")
+        for full in (False, True):
+            if full:
+                write(self.game / "launcher-settings.json", '{"version":"Test v4.6.2 (0abc)"}')
+                write(self.game / "common/technology/game.txt", "game_tech = {}")
+            for encoding in ("utf-16", "utf-8"):
+                with self.subTest(full=full, encoding=encoding):
+                    reports = self.check_session(encoding, ["pdx.toml", "src/mod.pdx"])
+                    source = reports["src/mod.pdx"]
+                    codes = ["unknown-kind", "invalid-value"]
+                    if full:
+                        codes.append("unknown-reference")
+                    self.assertCountEqual([d["code"] for d in source], codes)
+                    items = {d["code"]: d for d in source}
+                    typo = items["unknown-kind"]
+                    self.assertEqual(typo["severity"], 1)
+                    self.assertIn("Did you mean 'technology'?", typo["message"])
+                    self.assertIn({"SuggestedKind": "technology"}, typo["data"]["arguments"])
+                    related = items["invalid-value"]["relatedInformation"]
+                    self.assertEqual(related[0]["location"]["uri"], script.as_uri())
+                    if full:
+                        self.assertIn({"Id": "missing_tech"},
+                                      items["unknown-reference"]["data"]["arguments"])
+                        warning, = reports["pdx.toml"]
+                        self.assertEqual(warning["code"], "absolute-dependency-path")
+                        self.assertEqual(warning["severity"], 2)
+                    else:
+                        self.assertEqual(reports["pdx.toml"], [])
 
     def test_installed(self):
         (self.game / "common/technology").mkdir(parents=True)

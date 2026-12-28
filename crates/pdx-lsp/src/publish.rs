@@ -333,6 +333,7 @@ pub fn source_diagnostics(
                 Severity::Info => Level::Information,
             }),
             message: message(d).into(),
+            data: Some(json!({"arguments": d.arguments})),
             related_information: related_locations(workspace, d, &mut documents, encoding)?,
             ..Default::default()
         });

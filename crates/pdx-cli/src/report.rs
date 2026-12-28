@@ -110,7 +110,7 @@ impl Report {
             if let Some(source) = &d.scope_source {
                 related.push(json!({"path": source.file.as_ref(), "line": source.line, "message": "Scope supplied by this rule."}));
             }
-            self.diagnostics.push(json!({ "code": code, "severity": severity, "message": message, "path": path, "range": range, "related": related }));
+            self.diagnostics.push(json!({ "code": code, "severity": severity, "message": message, "path": path, "range": range, "arguments": d.arguments, "related": related }));
         } else {
             eprintln!("{path}:{range:?}: {severity}[{code}]: {message}");
             if let Some(source) = &d.scope_source {
