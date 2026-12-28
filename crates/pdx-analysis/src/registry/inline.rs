@@ -305,6 +305,18 @@ impl SourceMap {
         }
     }
 
+    /// Does any part of this expanded span come from an inline call?
+    pub(super) fn overlaps_call(&self, span: Range<usize>) -> bool {
+        let Self::Inline(map) = self else {
+            return false;
+        };
+        let calls = &map.root.calls;
+        let next = calls.partition_point(|call| call.output.end <= span.start);
+        calls
+            .get(next)
+            .is_some_and(|call| call.output.start < span.end)
+    }
+
     pub(super) fn original_span(&self, span: Range<usize>) -> Range<usize> {
         let Self::Inline(map) = self else {
             return span;

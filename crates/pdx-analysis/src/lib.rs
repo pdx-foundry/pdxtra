@@ -79,6 +79,7 @@ diagnostic_codes! {
     ConflictingAsset => "conflicting-asset",
     CircularSprite => "circular-sprite",
     ConflictingSprite => "conflicting-sprite",
+    FlagKindMismatch => "flag-kind-mismatch",
     UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",
     UnexpectedToken => "unexpected-token",

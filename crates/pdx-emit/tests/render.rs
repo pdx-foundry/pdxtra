@@ -438,3 +438,14 @@ fn an_inline_namespace_with_other_effects_stays_between_its_consumers() {
         );
     }
 }
+
+#[test]
+fn flag_declarations_emit_no_script() {
+    let declaration = "country_flag = echo_heard";
+    assert!(round_trip(declaration).files.is_empty());
+    let script = "listen: scripted_trigger = { has_country_flag = echo_heard }";
+    assert_eq!(
+        round_trip(&format!("{declaration}\n{script}")).files,
+        round_trip(script).files
+    );
+}

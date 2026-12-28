@@ -585,16 +585,22 @@ impl Checker<'_> {
                     }
                     self.names.push(super::names::Occurrence {
                         target: None,
+                        scoped_flag: super::names::scoped_flag(
+                            set,
+                            &alternatives,
+                            &self.scope.this.ty,
+                            &self.rules.scopes,
+                        ),
                         alternatives,
                         set: set.clone(),
                         name: name.into(),
                         write: matches!(expr, Expression::ValueSet(_)),
-                        severity: if super::names::can_stay_unset(set) {
+                        missing_severity: Some(if super::names::can_stay_unset(set) {
                             self.severity(rule, false).at_most_warning()
                         } else {
                             // Other names are errors even on warning-level aliases (PDX-85).
                             Severity::Error
-                        },
+                        }),
                         origin: self.item.origin_at(start..start + name.len()),
                     });
                 }

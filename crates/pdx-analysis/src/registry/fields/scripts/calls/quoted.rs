@@ -387,7 +387,7 @@ impl Insertion {
             source.attach_to_scopes(&mut fields.diagnostics[start..]);
         }
         if self.guarded {
-            names::keep_setters(&mut fields.names, names_start);
+            names::guard_reads(&mut fields.names, names_start);
         }
         for mut call in calls {
             call.guarded |= self.guarded;

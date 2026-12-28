@@ -120,8 +120,16 @@ pub struct Definitions {
     pub diagnostics: Vec<Diagnostic>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+struct FlagDeclaration {
+    name: String,
+    kind: String,
+    location: Location,
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileDefinitions {
+    flags: Vec<FlagDeclaration>,
     definitions: Definitions,
     variables: variables::FileVariables,
     sites: HashSet<Location>,
@@ -191,13 +199,14 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         ..Default::default()
     };
 
+    let mut flags = Vec::new();
     if !crate::engine::is_augmented(path) {
         for pattern in &rule_tables(db, project).borrow_dependent().patterns {
             pattern.collect(path, tree.root(), map.as_deref(), &mut result);
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
     } else {
-        augmented(
+        flags = augmented(
             &mut result,
             rules,
             path,
@@ -219,6 +228,7 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         }
     }
     FileDefinitions {
+        flags,
         definitions: result,
         variables,
         sites: expander.sites,
@@ -558,6 +568,46 @@ fn invalid_marker(path: &Path, range: std::ops::Range<usize>, expected: String) 
     }
 }
 
+fn flag_declaration(
+    entry: &Entry,
+    rules: &Rules,
+    path: &Path,
+    map: Option<&inline::SourceMap>,
+) -> Option<FlagDeclaration> {
+    let kind = entry.key()?.syntax().text().to_string();
+    if !kind.ends_with("_flag")
+        || !rules.value_set_names.contains(&kind)
+        || entry.marker().is_some()
+        || entry.operator()?.syntax().text() != "="
+    {
+        return None;
+    }
+    let pdxscript::script::syntax::Value::Scalar(value) = entry.value()? else {
+        return None;
+    };
+    if map.is_some_and(|map| map.overlaps_call(entry.syntax().text_range().into())) {
+        return None;
+    }
+    let range = value.syntax().text_range().into();
+    let location = Location {
+        path: path.into(),
+        range: match map {
+            Some(map) => map.original_span(range),
+            None => range,
+        },
+    };
+    let spelling = plain::text(value.syntax());
+    let name = spelling.split('@').next()?;
+    if name.is_empty() {
+        return None;
+    }
+    Some(FlagDeclaration {
+        kind,
+        name: name.into(),
+        location,
+    })
+}
+
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
@@ -565,7 +615,8 @@ fn augmented(
     output_name: Option<&modules::OutputName>,
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
-) {
+) -> Vec<FlagDeclaration> {
+    let mut flags = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
         if let Some(entry) = &entry {
@@ -587,6 +638,10 @@ fn augmented(
                         related: vec![],
                     });
                 }
+                continue;
+            }
+            if let Some(flag) = flag_declaration(entry, rules, path, map.map(Arc::as_ref)) {
+                flags.push(flag);
                 continue;
             }
             if variables::declaration(entry).is_some() {
@@ -691,6 +746,7 @@ fn augmented(
             });
         }
     }
+    flags
 }
 
 // Expansion determines the destination and the checks. Emit each original

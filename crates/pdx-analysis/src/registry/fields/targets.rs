@@ -292,7 +292,8 @@ impl Checker<'_> {
             alternatives: vec![],
             name: name.into(),
             write,
-            severity: Severity::Error,
+            scoped_flag: None,
+            missing_severity: Some(Severity::Error),
             origin: self.item.origin_at(span),
         });
     }

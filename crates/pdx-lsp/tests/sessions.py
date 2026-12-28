@@ -399,6 +399,31 @@ class SavedProject(unittest.TestCase):
         self.step("workspace/didChangeWatchedFiles", watch, (manifest, text))
         self.assertEqual(self.reports[entry.as_uri()], [])
 
+    def test_unsaved_flag_kind_changes_update_plain_files(self):
+        module = self.root / "src/mod.pdx"
+        saved = "country_flag = echo_heard"
+        module.write_text(saved)
+        reader = self.root / "common/scripted_triggers/listen.txt"
+        reader.parent.mkdir(parents=True)
+        reader.write_text("listen = { has_country_flag = echo_heard }")
+        self.start_live()
+        self.assertEqual(self.reports[reader.as_uri()], [])
+        doc = dict(uri=module.as_uri(), languageId="pdx", version=1, text=saved)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        draft = "\nplanet_flag = echo_heard"
+        changed = self.step("textDocument/didChange", {
+            "textDocument": {"uri": module.as_uri(), "version": 2},
+            "contentChanges": [{"text": draft}],
+        }, (module, draft))
+        error, = changed[reader.as_uri()]["diagnostics"]
+        self.assertEqual(error["code"], "flag-kind-mismatch")
+        self.assertEqual(error["severity"], 1)
+        related, = error["relatedInformation"]
+        self.assertEqual(related["location"]["uri"], module.as_uri())
+        self.assertEqual(related["location"]["range"]["start"], {"line": 1, "character": 14})
+        self.step("textDocument/didClose", {"textDocument": {"uri": module.as_uri()}})
+        self.assertEqual(self.reports[reader.as_uri()], [])
+
     def test_new_module_and_unsaved_declaration(self):
         self.start_live()
         module = self.root / "src/echo.pdx"
