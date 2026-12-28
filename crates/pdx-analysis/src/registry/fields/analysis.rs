@@ -1,4 +1,4 @@
-use super::{Checker, events, index, level, names, references::matches_subtype, scripts};
+use super::{Checker, events, index, level, names, references::matches_subtype, scripts, sprites};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
     registry::{Item, file_definitions, rule_tables, variables},
@@ -57,6 +57,7 @@ struct FileFields {
     scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
+    sprites: Vec<ResolvedReference>,
     variables: variables::Report,
     missing: BTreeMap<String, [usize; 3]>,
 }
@@ -479,9 +480,9 @@ fn check_bodies(
     mut scopes: Option<&mut Vec<ScopeSite>>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
-    // Full analysis loads assets for facts only. Reduced mode already
-    // checks the bodies selected by the project's rules.
-    if project.is_full(db) && crate::is_asset_path(file.path(db)) {
+    // Full analysis only checks sprite references in asset bodies.
+    let asset = project.is_full(db) && crate::is_asset_path(file.path(db));
+    if asset && (!complete || scopes.is_some()) {
         return FileFields::default();
     }
     let targets = inferred.and_then(|(_, targets)| targets);
@@ -491,7 +492,7 @@ fn check_bodies(
     let libraries = scripts::libraries(db, project);
     let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
-    let check = match (complete, sites.as_deref_mut()) {
+    let check = match (complete && !asset, sites.as_deref_mut()) {
         (false, _) => variables::Check::FormsOnly,
         (true, Some(sites)) => variables::Check::Mutations(sites),
         (true, None) => variables::Check::Diagnostics(&mut checked.variables),
@@ -523,7 +524,12 @@ fn check_bodies(
         origin: crate::scope::SlotOrigin::Incoming(i),
         ..Default::default()
     });
+
     for (kind, ids) in &part.definitions.index {
+        if complete && kind == "sprite" {
+            // Check parent and sheet links alongside their texture paths.
+            continue;
+        }
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
                 .then(|| {
@@ -621,7 +627,12 @@ fn check_bodies(
                     names: &mut names,
                     aliases: &tables.aliases,
                     out: Vec::new(),
-                    sites: sites.as_deref_mut(),
+                    mutations: !asset && sites.is_some(),
+                    sites: Some(if asset {
+                        &mut checked.sprites
+                    } else {
+                        sites.as_deref_mut().unwrap_or(&mut checked.sprites)
+                    }),
                     scopes: scopes.as_deref_mut(),
                     rules,
                     indexes: &indexes,
@@ -647,6 +658,20 @@ fn check_bodies(
             push_group(&mut checked.diagnostics, kind, id, diagnostics);
             push_group(&mut checked.names, kind, id, names);
         }
+    }
+    if asset {
+        if let Some(sites) = sites {
+            sites.append(&mut checked.sprites);
+        }
+        for group in &mut checked.diagnostics {
+            group.entries.retain(|d| d.code == crate::Code::UnknownReference
+                && matches!(d.arguments.get(1), Some(crate::Argument::ExpectedKind(kind)) if sprites::is_kind(kind)));
+        }
+        return FileFields {
+            diagnostics: checked.diagnostics,
+            sprites: checked.sprites,
+            ..Default::default()
+        };
     }
     checked
 }
@@ -835,10 +860,12 @@ pub(crate) fn diagnostics(
     let mut fields: Vec<&Group<Diagnostic>> = Vec::new();
     let mut reads = Vec::new();
     let mut call_reads = Vec::new();
+    let mut uses = Vec::new();
     for &file in project.files(db) {
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
+        uses.extend(&checked.sprites);
         if complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()) {
             let errors = file_reads(db, project, file);
             reads.extend(&errors.fields);
@@ -858,7 +885,12 @@ pub(crate) fn diagnostics(
     out.extend_from_slice(&target_solution(db, project).warnings);
     out.extend_from_slice(&script_inference(db, project).diagnostics);
     for &file in project.files(db) {
-        out.extend_from_slice(&verified_calls(db, project, file, complete).diagnostics);
+        let calls = verified_calls(db, project, file, complete);
+        out.extend_from_slice(&calls.diagnostics);
+        uses.extend(&calls.names.sprites);
+    }
+    if complete {
+        sprites::check(db, project, uses, out);
     }
 }
 

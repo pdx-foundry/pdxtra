@@ -18,6 +18,7 @@ use std::collections::BTreeSet;
 pub(in crate::registry::fields) struct Checks {
     values: Vec<ValueUse>,
     pub vanilla_calls: usize,
+    pub sprites: Vec<ResolvedReference>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -446,6 +447,13 @@ impl Check<'_, '_> {
         };
         if let Some(error) = missing {
             errors.push(error);
+        } else if self.sites.is_none() && crate::registry::fields::sprites::is_kind(kind) {
+            self.names.sprites.push(ResolvedReference {
+                family: ReferenceFamily::Definition,
+                expected: kind.into(),
+                id: id.clone(),
+                origin: name.at(self.call).clone(),
+            });
         } else if let Some(sites) = &mut self.sites
             && let Some(site) = name.site(kind, self.target)
         {

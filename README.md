@@ -41,8 +41,16 @@ files named by the rules. Under `interface`, `gfx`, `sound`, `music` and `fonts`
 they parse `.gfx`, `.asset`, `.gui` and rule-selected `.txt` files. The inventory
 records relative file paths without reading texture, mesh or audio contents.
 It preserves spelling for display. Lookup ignores ASCII case and accepts
-either slash. The checker reports syntax errors in asset scripts. It does
-not yet check asset references.
+either slash and repeated separators. Sprite definitions also come from
+`pdx_online_assets/interface`. A sprite texture ending in `.tga` can resolve
+to a `.dds` file at the same path.
+
+Full checks resolve sprite names and subtypes, including inherited textures
+and sprite sheets. They check every local sprite and follow library sprites
+only when used. A missing texture stops the build. The error points to the
+local path or shows the chain from a project use through library definitions.
+Circular inheritance is an error. If only some definitions work, the checker
+warns at the use because the result depends on load order.
 
 For other scripts, the checker resolves references, checks calls into vanilla and expands
 vanilla inline scripts. Mod scripts take precedence. Generated files keep
@@ -428,7 +436,9 @@ completed name and skips arguments shared with a setter.
 The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
 The `localization` family edits a resolved key in a script value. It leaves
-translation files unchanged. Each family uses the same seed independently.
+translation files unchanged. The `sprite-name` family edits a resolved sprite
+reference for each eligible sprite kind or subtype. Each family uses the same
+seed independently.
 A reference is skipped if its rule also accepts any text or an icon, if its
 call argument also declares the definition, or if the argument supplies several
 definition references. The sample then uses another site of the same kind.

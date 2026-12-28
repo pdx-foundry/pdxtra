@@ -12,6 +12,7 @@ pub(crate) use analysis::{
 mod events;
 mod names;
 mod references;
+mod sprites;
 mod targets;
 pub(crate) use references::{Index, index};
 pub use targets::{EventTargetCoverage, TargetFlowFacts};
@@ -205,6 +206,7 @@ struct Checker<'a> {
     default: Severity,
     out: Vec<Problem>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
+    mutations: bool,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 
@@ -465,6 +467,12 @@ impl<'r> Checker<'r> {
             return self
                 .check_form(&entry, forms[0], &forms, occurrence)
                 .map(Frame::Block);
+        }
+        if self.complete
+            && !self.mutations
+            && let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value()
+        {
+            self.optional_sprite(&forms, value.syntax());
         }
         Some(Frame::Alternatives(Box::new(Alternatives {
             entry,
@@ -961,7 +969,7 @@ impl<'r> Checker<'r> {
         {
             flows.push(std::sync::Arc::new(body));
         }
-        if self.sites.is_some() || self.scopes.is_some() {
+        if self.mutations || self.scopes.is_some() {
             return;
         }
         self.finish(out);

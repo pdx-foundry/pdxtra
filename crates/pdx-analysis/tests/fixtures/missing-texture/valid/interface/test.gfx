@@ -1,0 +1,3 @@
+spriteTypes = {
+    spriteType = { name = unused texturefile = "gfx/exists.dds" }
+}

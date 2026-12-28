@@ -153,6 +153,7 @@ fn adding_and_removing_a_texture_matches_fresh_facts() {
             "spriteTypes = { spriteType = { name = probe texturefile = gfx/probe.dds } }".into(),
         );
         Project::builder(ENTRY.into(), vec![file], pdx_rules::bundled())
+            .complete(true)
             .inventory(inventory)
             .new(db)
     };
@@ -170,6 +171,7 @@ fn adding_and_removing_a_texture_matches_fresh_facts() {
         assert_eq!(actual.inventory.contains("gfx/probe.dds"), present);
         assert_eq!(actual.assets["sprite"]["probe"][0].relationships.len(), 1);
         assert_eq!(actual, crate::facts(&fresh, baseline));
+        assert_eq!(diagnostics(&db, project).is_empty(), present);
         assert_eq!(diagnostics(&db, project), diagnostics(&fresh, baseline));
     }
 }

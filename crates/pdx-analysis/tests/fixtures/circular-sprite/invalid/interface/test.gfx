@@ -1,0 +1,4 @@
+spriteTypes = {
+    spriteType = { name = a parent = GFX_b }
+    spriteType = { name = GFX_b parent = a }
+}

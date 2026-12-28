@@ -80,7 +80,12 @@ pub(super) fn collect(
     map: Option<&super::Arc<super::inline::SourceMap>>,
 ) {
     let mut matched = super::variables::is_global_file(path);
-    for kind in rules.kinds.values().filter(|kind| kind.matches_path(path)) {
+    // The game GUI uses sprites from the bundled online interface too.
+    let online = path.strip_prefix("pdx_online_assets").ok();
+    for kind in rules.kinds.values().filter(|kind| {
+        kind.matches_path(path)
+            || (kind.name == "sprite" && online.is_some_and(|p| kind.matches_path(p)))
+    }) {
         matched = true;
         if kind.type_per_file {
             let Some(stem) = path.file_stem() else {

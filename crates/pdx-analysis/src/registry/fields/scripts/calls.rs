@@ -17,7 +17,7 @@ use crate::{
             analysis::Enums,
             index,
             references::{checks_kind, known},
-            targets,
+            sprites, targets,
             values::deferred,
         },
         inline,
@@ -76,7 +76,7 @@ impl Checker<'_> {
             });
             return;
         }
-        if self.sites.is_some() {
+        if self.mutations {
             return;
         }
         if self.targets.is_none() {
@@ -248,6 +248,7 @@ impl<'a> Inputs<'a> {
         let quoted = self.quoted_fields(calls);
         result.names.include_quoted(quoted.names);
         result.diagnostics = quoted.diagnostics;
+        result.names.sprites = quoted.sprites;
         for (call, insertion) in quoted.calls {
             let start = result.diagnostics.len();
             check(&call, &mut result, &mut Default::default());
@@ -288,7 +289,7 @@ impl Call {
                 .entry(self.target.kind.clone())
                 .or_default() += 1;
         }
-        self.check_arguments(inputs, target, &mut findings);
+        self.check_arguments(inputs, target, &mut findings, &mut result.names.sprites);
         if let Some(sources) = target.sources {
             for error in &mut findings {
                 error.arguments.push(Argument::Library(
@@ -360,7 +361,13 @@ impl Call {
         )
     }
 
-    fn check_arguments(&self, inputs: &Inputs, target: &CallableScript, out: &mut Vec<Diagnostic>) {
+    fn check_arguments(
+        &self,
+        inputs: &Inputs,
+        target: &CallableScript,
+        out: &mut Vec<Diagnostic>,
+        sprites: &mut Vec<crate::ResolvedReference>,
+    ) {
         use std::collections::btree_map::Entry;
         let mut supplied = BTreeMap::new();
         let mut first = BTreeMap::<_, &crate::Location>::new();
@@ -391,7 +398,7 @@ impl Call {
                 .unwrap_or_else(|| (!self.dynamic).then_some(false))
         };
         for arg in &self.arguments {
-            self.check_argument(inputs, target, arg, &enabled, out);
+            self.check_argument(inputs, target, arg, &enabled, out, sprites);
         }
         if self.dynamic {
             return;
@@ -410,6 +417,7 @@ impl Call {
         arg: &Supplied,
         enabled: &impl Fn(&String) -> Option<bool>,
         out: &mut Vec<Diagnostic>,
+        sprites: &mut Vec<crate::ResolvedReference>,
     ) {
         let parameters = &target.signature.parameters;
         let Some(parameter) = parameters.get(&arg.name) else {
@@ -430,36 +438,62 @@ impl Call {
         if parameter.ty == ParameterType::Unknown || parameter.ty.script().is_some() {
             return;
         }
-        let accepts = |ty: &ParameterType, context: &Context| {
-            inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name))
+        let mut check_type = |ty: &ParameterType, context: &Context| {
+            let accepted =
+                inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name));
+            if inputs.complete
+                && let ParameterType::Id(kind) = ty
+                && sprites::is_kind(kind)
+                && let Some(Resolved::Literal(id)) = &arg.scalar
+            {
+                if !accepted {
+                    return Err(diagnostic(
+                        &arg.value,
+                        Code::UnknownReference,
+                        vec![
+                            Argument::Id(id.clone()),
+                            Argument::ExpectedKind(kind.clone()),
+                        ],
+                    ));
+                }
+                sprites.push(crate::ResolvedReference {
+                    family: crate::ReferenceFamily::Definition,
+                    expected: kind.clone(),
+                    id: id.clone(),
+                    origin: arg.value.clone(),
+                });
+            }
+            if accepted {
+                return Ok(());
+            }
+            let mut invalid = self.argument_error(&arg.value, Code::InvalidArgument, &arg.name);
+            invalid
+                .arguments
+                .push(Argument::ExpectedKind(types::describe(ty)));
+            Err(invalid)
         };
-        let invalid_type = match target
+        let result = match target
             .argument_checks
             .and_then(|checks| checks.get(&arg.name))
         {
-            None => (!accepts(&parameter.ty, &self.scope)).then_some(&parameter.ty),
-            Some(checks) => checks.iter().find_map(|check| {
+            None => check_type(&parameter.ty, &self.scope),
+            Some(checks) => checks.iter().try_for_each(|check| {
                 if !check
                     .when
                     .iter()
                     .all(|(name, &on)| enabled(name) == Some(on))
                 {
-                    return None;
+                    return Ok(());
                 }
-                let valid = if check.ty.reads_scope() {
-                    accepts(&check.ty, &self.scope.at_use(&check.scope))
+                if check.ty.reads_scope() {
+                    check_type(&check.ty, &self.scope.at_use(&check.scope))
                 } else {
-                    accepts(&check.ty, &self.scope)
-                };
-                (!valid).then_some(&check.ty)
+                    check_type(&check.ty, &self.scope)
+                }
             }),
         };
-        if let Some(expected) = invalid_type {
-            let mut invalid = self.argument_error(&arg.value, Code::InvalidArgument, &arg.name);
-            invalid
-                .arguments
-                .push(Argument::ExpectedKind(types::describe(expected)));
-            out.push(invalid);
+        if let Err(error) = result {
+            out.push(error);
         }
     }
 }

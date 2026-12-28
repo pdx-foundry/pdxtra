@@ -92,7 +92,7 @@ fn keys_and_quoted_alias_templates_resolve_later_definitions_by_subtype() {
             .iter()
             .map(|d| &source[d.location.range.clone()])
             .collect::<Vec<_>>(),
-        ["missing", "other"]
+        ["missing", "other", "missing_sprite"]
     );
     assert_eq!(
         errors[1].arguments[1],
@@ -102,7 +102,7 @@ fn keys_and_quoted_alias_templates_resolve_later_definitions_by_subtype() {
 
 #[test]
 fn creating_renaming_and_restoring_a_target_matches_fresh_analysis() {
-    let source = "probe: test = { prerequisites = { target } keys = {} picture = ignored }";
+    let source = "probe: test = { prerequisites = { target } keys = {} picture = $PICTURE$ }";
     let mut db = Database::default();
     let (p, file) = project(&db, source, "", true);
     for (text, missing) in [

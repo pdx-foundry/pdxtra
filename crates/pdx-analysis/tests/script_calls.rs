@@ -266,15 +266,17 @@ fn unknown_scope_and_argument_types_in_facts_do_not_hide_known_errors() {
     let p = project(&db, &[(EVENTS, &caller)]);
     p.set_vanilla(&mut db).to(Some(vanilla.into()));
     let errors = diagnostics(&db, p);
-    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert_eq!(errors.len(), 3, "{errors:?}");
     assert_eq!(errors[0].code, Code::ScopeMismatch);
     assert!(
         errors[0]
             .arguments
             .contains(&Argument::ScopeSlot("ROOT".into()))
     );
-    assert_eq!(errors[1].code, Code::InvalidArgument);
-    assert_eq!(&caller[errors[1].location.range.clone()], "wrong");
+    assert_eq!(errors[1].code, Code::UnknownReference);
+    assert_eq!(&caller[errors[1].location.range.clone()], "GFX_probe");
+    assert_eq!(errors[2].code, Code::InvalidArgument);
+    assert_eq!(&caller[errors[2].location.range.clone()], "wrong");
     assert!(errors.iter().all(
         |d| d.related.is_empty() && d.arguments.contains(&Argument::Library("vanilla".into()))
     ));

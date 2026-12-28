@@ -1,21 +1,42 @@
 use std::fs;
 use std::path::Path;
 
-use pdx_analysis::{Code, Database, File, Project, diagnostics, syntax_diagnostics};
+use pdx_analysis::{Code, Database, File, FileInventory, Project, diagnostics, syntax_diagnostics};
 
-fn project_files(db: &Database, root: &Path, dir: &Path, files: &mut Vec<File>) {
+fn project_files(
+    db: &Database,
+    root: &Path,
+    dir: &Path,
+    files: &mut Vec<File>,
+    inventory: &mut FileInventory,
+) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            project_files(db, root, &path, files);
+            project_files(db, root, &path, files, inventory);
         } else if path != root.join("pdx.toml") {
+            let relative = path.strip_prefix(root).unwrap();
+            inventory.insert(relative);
+            if relative.extension().is_some_and(|ext| ext == "dds") {
+                continue;
+            }
             files.push(File::new(
                 db,
-                path.strip_prefix(root).unwrap().into(),
+                relative.into(),
                 fs::read_to_string(path).unwrap().into(),
             ));
         }
     }
+}
+
+fn fixture_facts(db: &Database, dir: &Path) -> std::sync::Arc<pdx_analysis::Facts> {
+    let mut files = Vec::new();
+    let mut inventory = FileInventory::default();
+    project_files(db, dir, dir, &mut files, &mut inventory);
+    let provider = Project::builder("src/mod.pdx".into(), files, pdx_rules::bundled())
+        .inventory(inventory)
+        .new(db);
+    pdx_analysis::facts(db, provider).into()
 }
 
 fn run_fixture(
@@ -31,9 +52,10 @@ fn run_fixture(
         base.with_extension("txt")
     };
     let db = Database::default();
+    let mut inventory = FileInventory::default();
     let files = if base.is_dir() {
         let mut files = vec![];
-        project_files(&db, &base, &base, &mut files);
+        project_files(&db, &base, &base, &mut files, &mut inventory);
         files
     } else if path.exists() {
         vec![File::new(
@@ -45,23 +67,16 @@ fn run_fixture(
         vec![]
     };
     let library = directory.join("library");
-    let vanilla = library.is_dir().then(|| {
-        let mut files = Vec::new();
-        project_files(&db, &library, &library, &mut files);
-        let library = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
-        pdx_analysis::facts(&db, library).into()
-    });
+    let vanilla = library.is_dir().then(|| fixture_facts(&db, &library));
     let mut dependencies = vec![];
     for name in ["alpha", "beta"] {
         let dir = directory.join(name);
         if dir.is_dir() {
-            let mut files = vec![];
-            project_files(&db, &dir, &dir, &mut files);
-            let provider = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
-            dependencies.push((name.into(), pdx_analysis::facts(&db, provider).into()));
+            dependencies.push((name.into(), fixture_facts(&db, &dir)));
         }
     }
     let project = Project::builder(path.clone(), files, pdx_rules::bundled())
+        .inventory(inventory)
         .conflicting_scripts(if directory.ends_with("conflicting-inline-script") {
             ["fields".to_string()].into()
         } else {
@@ -69,10 +84,17 @@ fn run_fixture(
         })
         .dependencies(dependencies)
         .vanilla(vanilla)
-        .complete(directory.ends_with("conflicting-localization"))
+        .complete(
+            directory.ends_with("conflicting-localization") || base.join("interface").is_dir(),
+        )
         .new(&db);
     let expected_path = match project.files(&db).as_slice() {
-        [file] if pdx_localization::is_localization(file.path(&db)) => file.path(&db).clone(),
+        [file]
+            if pdx_localization::is_localization(file.path(&db))
+                || file.path(&db).starts_with("interface") =>
+        {
+            file.path(&db).clone()
+        }
         _ => path,
     };
     (expected_path, diagnostics(&db, project).clone())
@@ -149,7 +171,7 @@ fn plain_project_matches_game_paths_and_preserves_nested_origins() {
     let db = Database::default();
     let root = Path::new("tests/projects/plain");
     let mut files = vec![];
-    project_files(&db, root, root, &mut files);
+    project_files(&db, root, root, &mut files, &mut FileInventory::default());
     let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
     assert!(
         diagnostics(&db, project).is_empty(),

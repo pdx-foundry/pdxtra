@@ -37,6 +37,7 @@ impl Checker<'_> {
             return text.is_none();
         };
         match expr {
+            expr if super::references::sprite_patterns(expr).is_some() => true,
             E::Template {
                 prefix,
                 reference,
