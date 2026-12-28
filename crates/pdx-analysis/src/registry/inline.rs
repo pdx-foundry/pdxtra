@@ -608,13 +608,13 @@ fn argument(value: Value, map: &TemplateMap) -> Argument {
     }
 }
 
-fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(String, Arguments)> {
+fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(Argument, Arguments)> {
     if entry.operator()?.syntax().text() != "=" {
         return None;
     }
     let mut args = Arguments::new();
     let path = match entry.value()? {
-        Value::Scalar(s) => plain::text(s.syntax()),
+        value @ Value::Scalar(_) => argument(value, map),
         Value::Block(block) => {
             for arg in block.entries() {
                 if arg.operator()?.syntax().text() != "=" {
@@ -629,11 +629,11 @@ fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(String, Arguments)> {
                 }
                 args.insert(name, argument(value, map));
             }
-            args.remove("script")?.text
+            args.remove("script")?
         }
         _ => return None,
     };
-    Some((path.replace('\\', "/"), args))
+    Some((path, args))
 }
 
 struct ResolvedScript {
@@ -738,11 +738,17 @@ impl<'a> Expander<'a> {
         }
     }
 
-    fn resolve(&mut self, entry: &Entry, template: &TemplateMap) -> Option<ResolvedScript> {
-        let Some((path, args)) = arguments(entry, template) else {
+    fn resolve(
+        &mut self,
+        entry: &Entry,
+        template: &TemplateMap,
+        callers: &[(Frame<'_>, Range<usize>)],
+    ) -> Option<ResolvedScript> {
+        let Some((script, args)) = arguments(entry, template) else {
             self.stats.invalid_call += 1;
             return None;
         };
+        let path = script.text.replace('\\', "/");
         if path.contains('$') {
             self.stats.missing_parameter += 1;
             return None;
@@ -786,6 +792,26 @@ impl<'a> Expander<'a> {
             self.stats.external_script += 1;
         } else {
             self.stats.missing_script += 1;
+            if self.project.checks_references(self.db) && !path.starts_with('@') {
+                let file = format!("common/inline_scripts/{path}.txt");
+                if !self.project.has_file(self.db, &file) {
+                    self.diagnostics.push(Diagnostic {
+                        code: Code::MissingFile,
+                        severity: Severity::Error,
+                        location: script.source.map_or_else(
+                            || template.original(entry.syntax().text_range().into()),
+                            |source| source.location,
+                        ),
+                        arguments: vec![crate::Argument::Id(file)],
+                        scope_source: None,
+                        related: callers
+                            .first()
+                            .map(|(root, span)| root.template.original(span.clone()))
+                            .into_iter()
+                            .collect(),
+                    });
+                }
+            }
         }
         None
     }
@@ -829,7 +855,7 @@ impl<'a> Expander<'a> {
             };
 
             let Some(ResolvedScript { source, body, args }) =
-                self.resolve(&entry, &current.template)
+                self.resolve(&entry, &current.template, &callers)
             else {
                 continue;
             };

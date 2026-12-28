@@ -157,7 +157,7 @@ fn renaming_a_nested_script_only_recollects_the_script_and_its_caller() {
     assert!(diagnostics(&db, project).is_empty());
     let initial = std::mem::take(&mut *log.lock().unwrap());
     assert_eq!(initial.len(), 4);
-    for (name, errors) in [("moved", 1), ("inner", 0)] {
+    for (name, errors) in [("moved", 2), ("inner", 0)] {
         script
             .set_path(&mut db)
             .to(format!("common/inline_scripts/{name}.txt").into());

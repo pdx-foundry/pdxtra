@@ -75,6 +75,7 @@ fn references(db: &Database, project: Project) -> Vec<Site> {
                 if matches!(
                     reference.family,
                     ReferenceFamily::Definition
+                        | ReferenceFamily::FileName
                         | ReferenceFamily::EventTarget
                         | ReferenceFamily::Value
                         | ReferenceFamily::ValueSetter
@@ -505,6 +506,7 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         };
         let family = match reference {
             ReferenceFamily::ScriptedVariable => "scripted-variable",
+            ReferenceFamily::FileName => "file-name",
             ReferenceFamily::Localization => "localization",
             ReferenceFamily::Value => "flag-reader",
             ReferenceFamily::ScriptedName { .. } => "scripted-name",
@@ -581,7 +583,12 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     for (family, candidates) in families {
         let sites = select(candidates, seed);
         count += sites.len();
-        passed &= check(db, p, input.id, family, Code::UnknownReference, sites);
+        let code = if family == "file-name" {
+            Code::MissingFile
+        } else {
+            Code::UnknownReference
+        };
+        passed &= check(db, p, input.id, family, code, sites);
     }
     println!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",
@@ -598,6 +605,20 @@ fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
         .any(|id| id.to_ascii_lowercase().ends_with(&suffix))
     {
         suffix.push('x');
+    }
+    suffix
+}
+
+fn file_suffix(db: &Database, p: Project) -> String {
+    let mut suffix = "_pdx_missing".to_owned();
+    for path in std::iter::once(p.inventory(db))
+        .chain(p.libraries(db).map(|f| &f.inventory))
+        .flat_map(|files| files.paths())
+    {
+        let path = path.to_ascii_lowercase();
+        while path.contains(&suffix) {
+            suffix.push('x');
+        }
     }
     suffix
 }
@@ -653,7 +674,13 @@ fn check(
         let id = &original[site.edit.range.clone()];
         let (delta, detail) = match &site.mutation {
             Mutation::Reference(_) => {
-                let suffix = suffix.get_or_init(|| reference_suffix(db, p));
+                let suffix = suffix.get_or_init(|| {
+                    if family == "file-name" {
+                        file_suffix(db, p)
+                    } else {
+                        reference_suffix(db, p)
+                    }
+                });
                 changed.insert_str(site.edit.range.end, suffix);
                 (suffix.len() as isize, String::new())
             }

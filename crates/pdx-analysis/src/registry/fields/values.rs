@@ -77,6 +77,7 @@ impl Checker<'_> {
             | E::LocalisationSynced
             | E::LocalisationInline
             | E::Filepath(_)
+            | E::Filename(_)
             | E::Icon(_)
             | E::Value(_)
             | E::ValueSet(_)
