@@ -53,26 +53,31 @@ impl Modules {
         if definitions.output.is_empty() {
             return;
         }
-        // The output contains the original call, but its expanded assignments
-        // determine which bindings it changes. One call can assign several names.
+        // The output preserves each call as a unit. Only move it before the
+        // events if every item it expands to is a namespace declaration.
         let mut namespaces = HashSet::new();
         let mut assignments = HashMap::new();
-        for item in &definitions.items {
-            let location = site(item);
+        for group in definitions.items.chunk_by(|a, b| site(a) == site(b)) {
+            let location = site(&group[0]);
             if !self.includes(&location.path) {
                 continue;
             }
-            let Some(entry) = Entry::cast(item.syntax()) else {
-                continue;
-            };
-            if directive(&entry, "namespace") {
+            if group.iter().all(|item| {
+                Entry::cast(item.syntax()).is_some_and(|entry| directive(&entry, "namespace"))
+            }) {
                 namespaces.insert(location);
-            } else if variables::declaration(&entry).is_some() {
-                let key = plain::text(entry.key().unwrap().syntax());
-                assignments
-                    .entry(location)
-                    .or_insert_with(Vec::new)
-                    .push((key[1..].to_owned(), item.clone()));
+                continue;
+            }
+            for item in group {
+                if let Some(entry) = Entry::cast(item.syntax())
+                    && variables::declaration(&entry).is_some()
+                {
+                    let key = plain::text(entry.key().unwrap().syntax());
+                    assignments
+                        .entry(location)
+                        .or_insert_with(Vec::new)
+                        .push((key[1..].to_owned(), item.clone()));
+                }
             }
         }
         for items in definitions.output.values_mut() {

@@ -391,3 +391,50 @@ fn a_local_reassignment_stays_after_an_inline_call_that_writes_two_names() {
             .starts_with(b"@a = 1\ninline_script = assign\n@b = 4\n")
     );
 }
+
+#[test]
+fn an_inline_namespace_with_other_effects_stays_between_its_consumers() {
+    let db = Database::default();
+    let source = "
+        @n = 1
+        country_event = { id = story.1 hide_window = yes is_triggered_only = yes immediate = { add_influence = @n } }
+        inline_script = declare
+        country_event = { id = story.2 hide_window = yes is_triggered_only = yes immediate = { add_influence = @n } }
+    ";
+    for script in [
+        "namespace = story\n@n = 2",
+        "@n = 2\nnamespace = story",
+        "namespace = story\ncountry_event = { id = story.3 hide_window = yes is_triggered_only = yes }",
+    ] {
+        let files = vec![
+            File::new(&db, "src/mod.pdx".into(), source.into()),
+            File::new(
+                &db,
+                "common/inline_scripts/declare.txt".into(),
+                script.into(),
+            ),
+        ];
+        let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+        let rendered = round_trip_project(&db, p);
+        let text = str::from_utf8(&rendered.files[Path::new("events/mod.txt")]).unwrap();
+        let sequence = text
+            .lines()
+            .map(str::trim)
+            .filter(|line| {
+                line.starts_with("@n =")
+                    || line.starts_with("id =")
+                    || line.starts_with("inline_script =")
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            sequence,
+            [
+                "@n = 1",
+                "id = story.1",
+                "inline_script = declare",
+                "id = story.2"
+            ],
+            "{script}"
+        );
+    }
+}
