@@ -19,6 +19,7 @@ mod modules;
 mod on_actions;
 mod output;
 mod plain;
+mod scope_casts;
 mod target_declarations;
 pub use output::Emission;
 mod subtypes;
@@ -211,6 +212,13 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
     } else {
+        scope_casts::validate(
+            &mut result.diagnostics,
+            path,
+            &rules.scopes,
+            &tree.syntax(),
+            map.as_deref(),
+        );
         (flags, targets) = augmented(
             &mut result,
             rules,

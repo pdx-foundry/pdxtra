@@ -366,7 +366,7 @@ impl Call {
                     Argument::FieldName(self.target.id.clone()),
                     Argument::ScopeSlot(name),
                     Argument::ExpectedForm(display(types)),
-                    Argument::ScopeType(display(rejected)),
+                    found.origin.scope_argument(display(rejected)),
                 ],
             );
             error.scope_source = found.source;

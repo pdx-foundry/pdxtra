@@ -566,7 +566,9 @@ fn mismatch(at: &Origin, name: &str, expected: &[String], found: scope::Slot) ->
         vec![
             Argument::FieldName(name.into()),
             Argument::ExpectedForm(expected.join(", ")),
-            Argument::ScopeType(types.into_iter().collect::<Vec<_>>().join(", ")),
+            found
+                .origin
+                .scope_argument(types.into_iter().collect::<Vec<_>>().join(", ")),
         ],
     );
     error.scope_source = found.source;

@@ -82,6 +82,13 @@ pub(crate) fn target_name(step: &str) -> Option<&str> {
     (prefix.eq_ignore_ascii_case("event_target") && !name.is_empty()).then_some(name)
 }
 
+/// A single parameter can select a scope, including a default or optional link.
+pub(crate) fn parameter_name(text: &str) -> Option<&str> {
+    let text = text.strip_suffix('?').unwrap_or(text);
+    let (span, name, _) = crate::script_substitutions(text).next()?;
+    (span == (0..text.len())).then_some(name)
+}
+
 pub(crate) fn declared_type(tables: &ScopeTables, name: &str) -> Option<String> {
     let ty = tables.display_name(name);
     tables
@@ -210,6 +217,17 @@ pub(crate) enum SlotOrigin {
     SavedInput(String),
     /// Every possible caller must satisfy the command or link.
     Inferred,
+    /// The author supplied THIS for one block, independently of its input.
+    Cast,
+}
+
+impl SlotOrigin {
+    pub(crate) fn scope_argument(&self, name: String) -> crate::Argument {
+        match self {
+            Self::Cast => crate::Argument::ScopeCast(name),
+            _ => crate::Argument::ScopeType(name),
+        }
+    }
 }
 
 impl Slot {

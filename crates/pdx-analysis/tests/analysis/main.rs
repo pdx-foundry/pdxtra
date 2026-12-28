@@ -15,6 +15,7 @@ mod pdx123_rules;
 mod pdx128_rules;
 mod pdx129_rules;
 mod references;
+mod scope_casts;
 mod script_arguments;
 mod script_calls;
 mod script_names;

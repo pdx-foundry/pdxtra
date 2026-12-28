@@ -141,7 +141,9 @@ impl Checker<'_> {
                         Argument::Id(id.into()),
                         Argument::FieldName("FROM".repeat(index + 1)),
                         Argument::ExpectedForm(required.scope.clone()),
-                        Argument::ScopeType(found.into_iter().collect::<Vec<_>>().join(", ")),
+                        actual
+                            .origin
+                            .scope_argument(found.into_iter().collect::<Vec<_>>().join(", ")),
                     ],
                     related: vec![required.location.clone()],
                 },

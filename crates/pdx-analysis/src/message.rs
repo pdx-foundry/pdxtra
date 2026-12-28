@@ -7,6 +7,11 @@ pub fn message(d: &Diagnostic) -> String {
         [args @ .., Argument::Library(name)] => (args, format!(" from {name}")),
         args => (args, String::new()),
     };
+    let cast = if matches!(arguments.last(), Some(Argument::ScopeCast(_))) {
+        " from a scope cast"
+    } else {
+        ""
+    };
     match d.code {
         LocalizationConflict => {
             "Different translations for the same key, language and layer.".into()
@@ -166,13 +171,20 @@ pub fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
+        InvalidScopeCast => "A scope cast requires a scope expression and a block.".into(),
+        RedundantScopeCast => match arguments {
+            [Argument::ScopeType(name)] => {
+                format!("This expression already resolves to {name}. Remove the scope cast.")
+            }
+            _ => "This scope cast has no effect.".into(),
+        },
         EventScopeMismatch => match arguments {
             [
                 Argument::Id(id),
                 Argument::FieldName(slot),
                 Argument::ExpectedForm(expected),
-                Argument::ScopeType(found),
-            ] => format!("Event '{id}' requires {expected} for {slot}, found {found}."),
+                Argument::ScopeType(found) | Argument::ScopeCast(found),
+            ] => format!("Event '{id}' requires {expected} for {slot}, found {found}{cast}."),
             _ => "The supplied scope differs from the event declaration.".into(),
         },
         InvalidEventTarget => match arguments {
@@ -186,17 +198,17 @@ pub fn message(d: &Diagnostic) -> String {
             [
                 Argument::Id(name),
                 Argument::ExpectedForm(expected),
-                Argument::ScopeType(found),
-            ] => format!("Event target '{name}' requires {expected}, found {found}."),
+                Argument::ScopeType(found) | Argument::ScopeCast(found),
+            ] => format!("Event target '{name}' requires {expected}, found {found}{cast}."),
             _ => "The saved scope differs from the declared event target type.".into(),
         },
         EventTargetOverwrite => match arguments {
             [
                 Argument::Id(name),
                 Argument::ExpectedForm(previous),
-                Argument::ScopeType(found),
+                Argument::ScopeType(found) | Argument::ScopeCast(found),
             ] => format!(
-                "Saving {found} as '{name}' can replace an incompatible {previous} target{source}."
+                "Saving {found}{cast} as '{name}' can replace an incompatible {previous} target{source}."
             ),
             _ => "This save can replace an incompatible event target.".into(),
         },
@@ -205,8 +217,8 @@ pub fn message(d: &Diagnostic) -> String {
                 Argument::FieldName(name),
                 Argument::ScopeSlot(slot),
                 Argument::ExpectedForm(expected),
-                Argument::ScopeType(found),
-            ] => format!("{name}{source} requires {expected} in {slot}, found {found}."),
+                Argument::ScopeType(found) | Argument::ScopeCast(found),
+            ] => format!("{name}{source} requires {expected} in {slot}, found {found}{cast}."),
             [
                 Argument::Id(id),
                 Argument::ExpectedKind(expected),
@@ -215,8 +227,8 @@ pub fn message(d: &Diagnostic) -> String {
             [
                 Argument::FieldName(name),
                 Argument::ExpectedForm(expected),
-                Argument::ScopeType(found),
-            ] => format!("Mismatched scope for {name}. Expected {expected}, found {found}."),
+                Argument::ScopeType(found) | Argument::ScopeCast(found),
+            ] => format!("Mismatched scope for {name}. Expected {expected}, found {found}{cast}."),
             _ => "Mismatched scope.".into(),
         },
         UnknownField => "Unknown field.".into(),

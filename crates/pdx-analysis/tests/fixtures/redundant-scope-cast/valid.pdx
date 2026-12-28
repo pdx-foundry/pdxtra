@@ -1,0 +1,1 @@
+scripted_trigger check_probe<country>() { this as planet = {} }

@@ -75,6 +75,18 @@ pub struct TargetFlowFacts {
 pub(super) struct Site {
     pub file: File,
     pub index: usize,
+    // An exported flow keeps the fixed type but drops its local diagnostic site.
+    from_cast: bool,
+}
+
+impl Site {
+    pub(super) fn scope_argument(self, name: String) -> crate::Argument {
+        if self.from_cast {
+            crate::Argument::ScopeCast(name)
+        } else {
+            crate::Argument::ScopeType(name)
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, Eq)]
@@ -335,6 +347,7 @@ pub(in crate::registry::fields) struct Collector {
 pub(in crate::registry::fields) struct Mark {
     at: usize,
     site: Option<Origin>,
+    from_cast: bool,
     op: Op,
 }
 
@@ -348,7 +361,12 @@ impl Collector {
     }
 
     fn record(&mut self, at: usize, site: Option<Origin>, op: Op) {
-        self.marks.push(Mark { at, site, op });
+        self.marks.push(Mark {
+            at,
+            site,
+            op,
+            from_cast: false,
+        });
     }
 
     pub(in crate::registry::fields) fn fire(
@@ -391,15 +409,16 @@ impl Collector {
         global: bool,
         slot: &Slot,
     ) {
-        self.record(
+        self.marks.push(Mark {
             at,
-            Some(site),
-            Op::Save {
+            site: Some(site),
+            from_cast: matches!(slot.origin, SlotOrigin::Cast),
+            op: Op::Save {
                 name: name.into(),
                 global,
                 scope: binding(slot),
             },
-        );
+        });
     }
 
     pub(in crate::registry::fields) fn select(
@@ -460,10 +479,17 @@ impl Collector {
             return None;
         }
         let mut points: BTreeMap<usize, Vec<Step>> = BTreeMap::new();
-        for Mark { at, site, op } in self.marks.drain(..) {
+        for Mark {
+            at,
+            site,
+            op,
+            from_cast,
+        } in self.marks.drain(..)
+        {
             let site = site.map(|origin| Site {
                 file: self.file,
                 index: Arc::make_mut(origins).0.insert_full(origin).0,
+                from_cast,
             });
             points.entry(at).or_default().push(Step { site, op });
         }
