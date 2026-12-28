@@ -7,13 +7,16 @@ use super::{
 };
 use crate::{
     Diagnostic, File, Origin,
-    scope::{ScopeType, Slot, SlotOrigin},
+    scope::{ScopeSlot, ScopeType, Slot, SlotOrigin},
 };
 use indexmap::IndexMap;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::Arc,
 };
+
+// Keep inputs from different substitutions of the same hook parameter apart.
+type FireScopes = BTreeMap<String, BTreeMap<ScopeSlot, Slot>>;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Bindings {
@@ -22,8 +25,7 @@ struct Bindings {
     uses: HashMap<usize, BTreeMap<String, Read>>,
     arguments: HashMap<usize, BTreeMap<String, BTreeMap<String, Read>>>,
     unresolved: HashSet<usize>,
-    // Expanded fire site and zero-based FROM slot.
-    script_from: HashMap<(usize, usize), Slot>,
+    script_fires: HashMap<usize, FireScopes>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -34,13 +36,9 @@ pub(in crate::registry::fields) struct Report {
 }
 
 impl Report {
-    pub(in crate::registry::fields) fn script_from(
-        &self,
-        site: &Origin,
-        index: usize,
-    ) -> Option<&Slot> {
+    pub(in crate::registry::fields) fn script_fires(&self, site: &Origin) -> Option<&FireScopes> {
         let site = self.origins.0.get_index_of(site)?;
-        self.bindings.script_from.get(&(site, index))
+        self.bindings.script_fires.get(&site)
     }
 
     pub(in crate::registry::fields) fn declared(&self, name: &str) -> bool {
@@ -165,15 +163,31 @@ impl Solution {
         }
     }
 
-    pub(super) fn bind_script_from(&mut self, site: Site, from: &[ScopeType]) {
-        let slots = &mut self.bindings(site.file).script_from;
-        for (index, ty) in from.iter().enumerate() {
+    pub(super) fn bind_script_slots(
+        &mut self,
+        site: Site,
+        name: &str,
+        from: &[ScopeType],
+        recipient: Option<&ScopeType>,
+    ) {
+        let slots = self
+            .bindings(site.file)
+            .script_fires
+            .entry(site.index)
+            .or_default()
+            .entry(name.to_owned())
+            .or_default();
+        let incoming = from
+            .iter()
+            .enumerate()
+            .map(|(i, ty)| (ScopeSlot::From(i + 1), ty));
+        for (slot, ty) in incoming.chain(recipient.map(|ty| (ScopeSlot::This, ty))) {
             // Unknown inputs cannot disprove a mismatch from a known caller.
             if !matches!(ty, ScopeType::Types(_)) {
                 continue;
             }
             slots
-                .entry((site.index, index))
+                .entry(slot)
                 .and_modify(|slot| {
                     include(&mut slot.ty, ty);
                 })

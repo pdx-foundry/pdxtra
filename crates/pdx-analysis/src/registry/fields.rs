@@ -18,6 +18,7 @@ pub(crate) use references::{Index, index};
 pub use targets::{EventTargetCoverage, TargetFlowFacts};
 mod scripts;
 mod values;
+pub(super) use values::scalar;
 
 use super::{Item, plain};
 use crate::{Argument, Code, Diagnostic, Severity};
@@ -766,7 +767,10 @@ impl<'r> Checker<'r> {
         name: &str,
         span: &Span,
     ) -> Option<Block<'r>> {
-        if self.targets.is_none() || !self.contracts.bodies.is_empty() {
+        if self.targets.is_none()
+            || !self.contracts.bodies.is_empty()
+            || !self.contracts.actions.is_empty()
+        {
             // A selector or a parameter guard can suppress unconditional
             // FROM inference while still supplying a conditional fire.
             self.event_effect(entry, rule);
@@ -992,7 +996,7 @@ impl<'r> Checker<'r> {
         }
         let node = self.item.syntax();
         if kind.name == "on_action" {
-            self.on_action(id, &node);
+            self.on_action(id);
         }
         for body in bodies {
             if !matches!(body.value, RuleValue::Block(_)) {

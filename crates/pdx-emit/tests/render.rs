@@ -472,3 +472,72 @@ fn event_scope_declarations_leave_native_scope_links_unchanged() {
         .replace("fromfrom = country", "");
     assert_eq!(result.files, round_trip(&native).files);
 }
+
+#[test]
+fn module_hooks_and_events_have_separate_native_files() {
+    let db = Database::default();
+    let p = project(
+        &db,
+        r#"
+        ship_event = { id = resonance.1 from = system is_triggered_only = yes hide_window = yes }
+        on_entering_system = { events = { resonance.1 } }
+        resonance_signal_found: on_action = {
+            events = { resonance.1 }
+            random_events = { 50 = resonance.1 150 = 0 }
+        }
+    "#,
+    );
+    assert_eq!(diagnostics(&db, p).as_slice(), &[]);
+    let result = render(checked_mod(&db, p).unwrap());
+    assert_eq!(result.files.len(), 2);
+    assert_eq!(
+        result.files[Path::new("common/on_actions/mod.txt")],
+        include_bytes!("fixtures/on_actions.txt")
+    );
+    assert_eq!(result.files[Path::new("events/mod.txt")], b"ship_event = {\n    id = resonance.1\n    is_triggered_only = yes\n    hide_window = yes\n}\n");
+}
+
+#[test]
+fn module_hooks_follow_child_declarations_and_stay_in_their_output_files() {
+    let db = Database::default();
+    let files = [
+        ("src/mod.pdx", "module = story module = other"),
+        (
+            "src/story.pdx",
+            "output_name = signal module = setup module = rewards",
+        ),
+        (
+            "src/story/rewards.pdx",
+            "on_entering_system = { random_events = { 20 = 0 } }",
+        ),
+        (
+            "src/story/setup.pdx",
+            "on_entering_system = { random_events = { 10 = 0 } }",
+        ),
+        (
+            "src/other.pdx",
+            "on_entering_system = { random_events = { 30 = 0 } }",
+        ),
+    ]
+    .map(|(path, text)| File::new(&db, path.into(), text.into()));
+    let p = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        files.into(),
+        pdx_rules::bundled(),
+    );
+    let result = round_trip_project(&db, p);
+    let hook = |weight| {
+        format!(
+            "on_entering_system = {{\n    random_events = {{\n        {weight} = 0\n    }}\n}}\n"
+        )
+    };
+    assert_eq!(
+        result.files[Path::new("common/on_actions/signal.txt")],
+        (hook(10) + &hook(20)).as_bytes()
+    );
+    assert_eq!(
+        result.files[Path::new("common/on_actions/other.txt")],
+        hook(30).as_bytes()
+    );
+}

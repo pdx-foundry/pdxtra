@@ -1,9 +1,9 @@
 //! Only scalar fields directly inside an event in a module declare FROM slots.
-use super::{Item, Origin, file_definitions, plain};
+use super::{Item, Origin, file_definitions, on_actions, plain};
 use crate::{Argument, Code, Diagnostic, Location, Project, Severity};
 use pdxscript::script::syntax::{Entry, SyntaxNode, Value};
 use salsa::Database;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 // Stellaris exposes FROM through FROMFROMFROMFROM in event effects.
 pub(super) const DEPTH: usize = 4;
@@ -55,7 +55,8 @@ type Slots = BTreeMap<usize, Requirement>;
 #[derive(Default, Debug, PartialEq, Eq)]
 pub(super) struct Contracts {
     pub bodies: HashMap<Origin, Slots>,
-    unique: BTreeMap<String, Origin>,
+    pub unique: BTreeMap<String, Origin>,
+    pub actions: BTreeMap<String, BTreeSet<String>>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -70,6 +71,8 @@ pub(super) fn contracts(db: &dyn Database, project: Project) -> Contracts {
     {
         return result;
     }
+    result.actions = on_actions::custom_events(db, project);
+    let attached: HashSet<_> = result.actions.values().flatten().cloned().collect();
     let mut seen = HashSet::new();
     for &file in project.files(db) {
         let definitions = &file_definitions(db, project, file).definitions;
@@ -84,7 +87,7 @@ pub(super) fn contracts(db: &dyn Database, project: Project) -> Contracts {
                 // A duplicate in plain script also makes this ID ambiguous.
                 if !seen.insert(id) {
                     result.unique.remove(id);
-                } else if result.bodies.contains_key(&item.origin) {
+                } else if result.bodies.contains_key(&item.origin) || attached.contains(id) {
                     result.unique.insert(id.clone(), item.origin.clone());
                 }
             }

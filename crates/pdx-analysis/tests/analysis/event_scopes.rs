@@ -725,3 +725,298 @@ fn duplicate_event_ids_keep_their_own_declarations_and_make_calls_ambiguous() {
     let errors = diagnostics(&db, module(&db, source, vec![]));
     assert!(errors.is_empty(), "{errors:?}");
 }
+
+#[test]
+fn module_hooks_check_native_lists_and_keep_unknown_keys_unmarked() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = planet fromfrom = ship is_triggered_only = yes hide_window = yes }
+        country_event = { id = probe.2 is_triggered_only = yes hide_window = yes }
+        on_entering_system = { events = { probe.1 probe.2 missing.1 } }
+        on_survey_planet = { random_events = { 10 = probe.1 20 = missing.2 30 = 0 } }
+        on_typo = { events = { probe.1 } }
+    "#;
+    let path = "src/mod.pdx";
+    let file = File::new(&db, path.into(), source.into());
+    let p = Project::builder(path.into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    let mut found = errors
+        .iter()
+        .map(|e| (&source[e.location.range.clone()], e.code))
+        .collect::<Vec<_>>();
+    found.sort_by_key(|(text, _)| *text);
+    assert_eq!(
+        found,
+        [
+            ("missing.1", Code::UnknownReference),
+            ("missing.2", Code::UnknownReference),
+            ("on_typo", Code::MissingRegistryMarker),
+            ("probe.1", Code::EventScopeMismatch),
+            ("probe.1", Code::EventScopeMismatch),
+            ("probe.2", Code::ScopeMismatch),
+        ],
+        "{errors:?}"
+    );
+    for error in errors.iter().filter(|e| e.code == Code::EventScopeMismatch) {
+        assert!(error.location.range.start < source.find("on_survey_planet").unwrap());
+    }
+}
+
+#[test]
+fn module_hooks_accept_names_exported_by_vanilla_and_dependencies() {
+    let db = Database::default();
+    let library = |text| facts(&db, project(&db, vec![actions(&db, text)])).into();
+    let file = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "base_hook = {} dep_hook = {}".into(),
+    );
+    let p = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .vanilla(Some(library("base_hook = {}")))
+        .dependencies(vec![("dep".into(), library("dep_hook = {}"))])
+        .new(&db);
+    assert_eq!(diagnostics(&db, p).as_slice(), &[]);
+}
+
+#[test]
+fn module_hooks_check_each_custom_recipient_and_override_at_the_call() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 from = system is_triggered_only = yes hide_window = yes }
+        ship_event = { id = probe.2 fromfrom = country is_triggered_only = yes hide_window = yes }
+        found: on_action = { events = { probe.1 } }
+        found: on_action = { random_events = { 50 = probe.2 150 = 0 } }
+    "#;
+    let caller = r#"
+        ship_event = { id = probe.3 is_triggered_only = yes hide_window = yes
+            immediate = {
+                fire_on_action = { on_action = found scopes = { from = solar_system fromfrom = owner } }
+                fire_on_action = { on_action = found scopes = { from = from fromfrom = root } }
+            }
+        }
+        planet_event = { id = probe.4 is_triggered_only = yes hide_window = yes
+            immediate = { fire_on_action = { on_action = found } }
+        }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![events(&db, caller)]));
+    assert_eq!(errors.len(), 4, "{errors:?}");
+    for error in errors {
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&caller[error.location.range.clone()], "found");
+        assert_eq!(error.related.len(), 1);
+        assert_eq!(error.related[0].path.to_str(), Some("src/mod.pdx"));
+        let related = &source[error.related[0].range.clone()];
+        if error.code == Code::ScopeMismatch {
+            assert!(related.contains("ship_event"), "{error:?}");
+        } else {
+            assert_eq!(error.code, Code::EventScopeMismatch);
+            assert!(related.starts_with("from"));
+        }
+        if related == "fromfrom = country" {
+            assert_eq!(
+                error.location.range.start,
+                caller.match_indices("found").nth(1).unwrap().0
+            );
+        } else {
+            assert_eq!(error.location.range.start, caller.rfind("found").unwrap());
+        }
+    }
+}
+
+#[test]
+fn module_hooks_resolve_scripted_recipients_even_without_from_declarations() {
+    let mut db = Database::default();
+    let source = r#"
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { capital_scope = { send_probe = yes } }
+        }
+        ship_event = { id = probe.2 hide_window = yes is_triggered_only = yes }
+        colony_event = { id = probe.3 hide_window = yes is_triggered_only = yes from = country fromfrom = ship }
+        found: on_action = { events = { probe.2 } }
+        surveyed: on_action = { events = { probe.3 } }
+    "#;
+    let effect = File::new(&db, "common/scripted_effects/test.txt".into(), "".into());
+    let p = module(&db, source, vec![effect]);
+    for (id, overrides, code) in [
+        ("found", "", Some(Code::ScopeMismatch)),
+        ("surveyed", "", None),
+        (
+            "surveyed",
+            "scopes = { fromfrom = this }",
+            Some(Code::EventScopeMismatch),
+        ),
+    ] {
+        let script =
+            format!("send_probe = {{ fire_on_action = {{ on_action = {id} {overrides} }} }}");
+        effect.set_text(&mut db).to(script.clone().into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), usize::from(code.is_some()), "{errors:?}");
+        if let Some(code) = code {
+            assert_eq!(errors[0].code, code);
+            assert_eq!(&script[errors[0].location.range.clone()], id);
+            assert_eq!(errors[0].related[0].path.to_str(), Some("src/mod.pdx"));
+        }
+    }
+}
+
+#[test]
+fn module_hooks_recheck_plain_contributions_and_resolve_variable_ids() {
+    let mut db = Database::default();
+    let source = r#"
+        found: on_action = {}
+        ship_event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        planet_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { fire_on_action = { on_action = found } }
+        }
+    "#;
+    let extra = actions(&db, "");
+    let p = module(&db, source, vec![extra]);
+    for (target, count) in [("probe.2", 0), ("probe.1", 1), ("probe.2", 0)] {
+        extra.set_text(&mut db).to(format!(
+            "@chosen = {target}\nfound = {{ random_events = {{ 5 = @chosen 15 = 0 }} }}"
+        )
+        .into());
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), count, "{errors:?}");
+        if let Some(error) = errors.first() {
+            assert_eq!(error.code, Code::ScopeMismatch);
+            assert_eq!(error.location.range.start, source.rfind("found").unwrap());
+            assert!(source[error.related[0].range.clone()].contains("ship_event"));
+        }
+    }
+}
+
+#[test]
+fn module_hooks_match_engine_templates_only_for_the_declared_subtype() {
+    let db = Database::default();
+    let mut library = pdx_analysis::Facts::default();
+    let sizes = library.ids.entry("ship_size".into()).or_default();
+    sizes.insert("outpost".into(), ["station".into()].into());
+    sizes.insert("other".into(), Default::default());
+    let source = r#"
+        ship_event = { id = probe.1 from = ship hide_window = yes is_triggered_only = yes }
+        on_building_outpost = { events = { probe.1 } }
+        on_building_other = {}
+    "#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let p = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .vanilla(Some(library.into()))
+        .new(&db);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for error in errors {
+        match error.code {
+            Code::MissingRegistryMarker => {
+                assert_eq!(&source[error.location.range.clone()], "on_building_other")
+            }
+            Code::EventScopeMismatch => {
+                assert_eq!(error.arguments[3], Argument::ScopeType("planet".into()))
+            }
+            _ => panic!("{error:?}"),
+        }
+    }
+}
+
+#[test]
+fn module_hooks_use_local_events_and_local_station_templates() {
+    let db = Database::default();
+    let library = facts(
+        &db,
+        project(
+            &db,
+            vec![events(
+                &db,
+                "country_event = { id = probe.1 hide_window = yes }",
+            )],
+        ),
+    );
+    let source = r#"
+        ship_event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        country_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { fire_on_action = { on_action = found } }
+        }
+        found: on_action = { events = { probe.1 } }
+        on_building_my_station = { events = { probe.2 } }
+    "#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let station = File::new(
+        &db,
+        "common/ship_sizes/test.txt".into(),
+        "my_station = { is_space_station = yes }".into(),
+    );
+    let p = Project::builder(
+        "src/mod.pdx".into(),
+        vec![file, station],
+        pdx_rules::bundled(),
+    )
+    .vanilla(Some(library.into()))
+    .new(&db);
+    let errors = diagnostics(&db, p)
+        .iter()
+        .filter(|e| e.location.path == file.path(&db).as_path())
+        .collect::<Vec<_>>();
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    assert!(
+        errors.iter().all(|error| error.code == Code::ScopeMismatch),
+        "{errors:?}"
+    );
+}
+
+#[test]
+fn module_hooks_forward_incoming_slots_to_the_next_call() {
+    let db = Database::default();
+    let source = r#"
+        first: on_action = { events = { probe.2 } }
+        second: on_action = { events = { probe.3 } }
+        country_event = { id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = { fire_on_action = { on_action = first } }
+        }
+        country_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { fire_on_action = { on_action = second scopes = { from = from } } }
+        }
+        country_event = { id = probe.3 hide_window = yes is_triggered_only = yes from = system }
+    "#;
+    let errors = diagnostics(&db, module(&db, source, vec![]));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::EventScopeMismatch);
+    assert_eq!(
+        errors[0].location.range.start,
+        source.rfind("second").unwrap()
+    );
+}
+
+#[test]
+fn module_hooks_resolve_script_parameters_per_hook() {
+    let db = Database::default();
+    let source = r#"
+        ship_event = { id = probe.1 hide_window = yes is_triggered_only = yes from = system }
+        planet_event = { id = probe.2 hide_window = yes is_triggered_only = yes from = planet
+            immediate = { notify = { HOOK = found } notify = { HOOK = landed } }
+        }
+        found: on_action = { events = { probe.1 } }
+        landed: on_action = { events = { probe.2 } }
+    "#;
+    for (command, args) in [
+        ("fire_on_action", ""),
+        ("$COMMAND$", "COMMAND = fire_on_action "),
+    ] {
+        let script = format!(
+            "notify = {{ {command} = {{ on_action = $HOOK$ scopes = {{ from = this }} }} }}"
+        );
+        let effect = File::new(
+            &db,
+            "common/scripted_effects/test.txt".into(),
+            script.clone().into(),
+        );
+        let source = source.replace("HOOK =", &format!("{args}HOOK ="));
+        let errors = diagnostics(&db, module(&db, &source, vec![effect]));
+        assert_eq!(errors.len(), 2, "{script}: {errors:?}");
+        for error in errors {
+            assert_eq!(error.arguments[0], Argument::Id("probe.1".into()));
+            assert_eq!(error.related.len(), 1);
+            assert_eq!(error.location.path, *effect.path(&db));
+        }
+    }
+}

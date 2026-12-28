@@ -3,16 +3,15 @@
 //! also carries the selected fire edges into consuming projects.
 use super::{
     Checker, Details, Problem, plain,
-    references::inner_id,
     targets::{Fire, Key, Operand},
 };
 use crate::{
     Argument, Code, Severity,
-    registry::variables::Resolved,
-    scope::{self, Context, ScopeType, Slot, SlotOrigin},
+    registry::{on_actions, variables::Resolved},
+    scope::{self, Context, ScopeSlot, ScopeType, Slot, SlotOrigin},
 };
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue};
-use pdxscript::script::syntax::{Entry, Kind, SyntaxNode, Value};
+use pdxscript::script::syntax::{Entry, SyntaxNode, Value};
 use std::collections::{BTreeMap, btree_map::Entry as MapEntry};
 
 pub(super) use crate::registry::event_contracts::DEPTH;
@@ -42,6 +41,52 @@ pub(super) fn fires_event(rules: &pdx_rules::Rules, rule: &Rule, spelling: &str)
     })
 }
 
+struct FireFields {
+    target: SyntaxNode,
+    overrides: Vec<Entry>,
+    delayed: bool,
+}
+
+impl FireFields {
+    fn parse(entry: &Entry, field_name: &str) -> Option<Self> {
+        let block = entry.value().and_then(plain::block)?;
+        let mut overrides = Vec::new();
+        let mut target = None;
+        let mut delay = None;
+        for field in block.entries() {
+            let Some(key) = field.key() else { continue };
+            match plain::text(key.syntax()).to_ascii_lowercase().as_str() {
+                name if name == field_name => {
+                    if let Some(Value::Scalar(id)) = field.value() {
+                        target = Some(id.syntax().clone());
+                    }
+                }
+                "scopes" => {
+                    if let Some(scopes) = field.value().and_then(plain::block) {
+                        overrides.extend(scopes.entries());
+                    }
+                }
+                // A random addition may be zero. Only a single positive,
+                // fixed base delay proves that this fire cannot interrupt.
+                "days" | "months" | "years" => {
+                    delay = Some(
+                        delay.is_none()
+                            && field.value().is_some_and(|v| {
+                                plain::text(v.syntax()).parse::<u32>().is_ok_and(|n| n > 0)
+                            }),
+                    );
+                }
+                _ => {}
+            }
+        }
+        Some(Self {
+            target: target?,
+            overrides,
+            delayed: delay == Some(true),
+        })
+    }
+}
+
 impl Checker<'_> {
     // Apply declarations on both passes. The first pass forwards fixed types
     // to downstream events, while undeclared slots keep their symbolic inputs.
@@ -65,18 +110,13 @@ impl Checker<'_> {
         id: &str,
         from: &[Slot],
         scripted_root: bool,
+        inputs: Option<&BTreeMap<ScopeSlot, Slot>>,
     ) {
         let Some(slots) = self.contracts.for_call(id) else {
             return;
         };
-        let script_site = self
-            .targets
-            .filter(|_| self.script.is_some() || self.supplied_script)
-            .map(|targets| (targets, self.item.origin_at(node.text_range().into())));
         for (&index, required) in slots {
-            let resolved = script_site
-                .as_ref()
-                .and_then(|(targets, site)| targets.script_from(site, index));
+            let resolved = inputs.and_then(|slots| slots.get(&ScopeSlot::From(index + 1)));
             // A detached script can still supply a fixed override. Its natural
             // FROM depends on the caller, even inside a known scope change.
             let slot = if index == 0 && scripted_root {
@@ -109,33 +149,33 @@ impl Checker<'_> {
         }
     }
 
-    fn action_rule(&self, id: &str) -> Option<&Rule> {
-        self.rules
-            .tables
-            .get("on_actions")?
-            .iter()
-            .find(|rule| match &rule.value {
-                RuleValue::Scalar(Expression::Template {
-                    prefix,
-                    reference,
-                    suffix,
-                }) => inner_id(id, prefix, suffix).is_some_and(|name| {
-                    matches!(reference.as_ref(), Expression::Kind {name: kind, subtype}
-                            if self.known(kind, subtype.as_deref(), name))
-                }),
-                _ => rule.literal_value() == Some(id),
-            })
-    }
-
-    pub(super) fn on_action(&mut self, id: &str, node: &SyntaxNode) {
-        let Some(body) = Entry::cast(node.clone())
-            .and_then(|e| e.value())
-            .and_then(plain::block)
-        else {
-            return;
-        };
+    pub(super) fn on_action(&mut self, id: &str) {
         let mut context = Context::default();
-        let action = self.action_rule(id);
+        let action = on_actions::rule(self.rules, id, |kind, subtype, name| {
+            self.known(kind, subtype, name)
+        });
+        if action.is_none()
+            && self.item.emission.is_some()
+            && !self.project.libraries(self.db).any(|lib| {
+                lib.ids
+                    .get("on_action")
+                    .is_some_and(|ids| ids.contains_key(id))
+            })
+            && let Some(entry) = Entry::cast(self.item.syntax())
+            && entry.marker().is_none()
+            && let Some(key) = entry.key()
+        {
+            self.out.push(Problem {
+                severity: Severity::Error,
+                details: Details::Field {
+                    span: key.syntax().text_range().into(),
+                    code: Code::MissingRegistryMarker,
+                    arguments: vec![],
+                    related: vec![],
+                },
+            });
+            return;
+        }
         let expected = action.and_then(|rule| {
             context.apply(&self.rules.scopes, &rule.options, rule.into(), true);
             rule.options.iter().find_map(|option| match option {
@@ -144,63 +184,54 @@ impl Checker<'_> {
             })
         });
         self.flow.engine_hook = action.is_some();
-        for field in body.entries() {
-            let Some(key) = field.key() else { continue };
-            let Some(list) = field.value().and_then(plain::block) else {
-                continue;
-            };
-            let key = plain::text(key.syntax());
-            if key.eq_ignore_ascii_case("events") {
-                for event in list
-                    .syntax()
-                    .children()
-                    .filter(|n| n.kind() == Kind::Scalar)
-                {
-                    self.listed_event(&event, expected.as_ref(), &context.from);
-                }
-            } else if key.eq_ignore_ascii_case("random_events") {
-                for entry in list.entries() {
-                    if let Some(Value::Scalar(event)) = entry.value() {
-                        self.listed_event(event.syntax(), expected.as_ref(), &context.from);
-                    }
-                }
-            }
+        let custom = action.is_none() && self.contracts.actions.contains_key(id);
+        if custom {
+            context.from = (0..DEPTH)
+                .map(|i| Slot {
+                    origin: SlotOrigin::Incoming(i),
+                    ..Slot::default()
+                })
+                .collect();
         }
+        on_actions::visit_events(self.item, self.variables, |event, id| {
+            self.listed_event(event, id, expected.as_ref(), &context.from, custom);
+        });
     }
 
     fn listed_event(
         &mut self,
         node: &SyntaxNode,
+        id: String,
         expected: Option<&(String, pdx_rules::RuleSource)>,
         from: &[Slot],
+        custom: bool,
     ) {
-        let Resolved::Literal(id) = self.scalar(node) else {
-            return;
-        };
-        if id == "0" {
-            return;
-        }
         if let Some(calls) = &mut self.calls {
             self.flow
                 .fire(node, Fire::new(Key::Event(id.clone()), from), None);
+            // A custom list forwards each call's scopes. Adding an unknown
+            // engine entrance here would erase those inputs during inference.
+            if custom {
+                return;
+            }
             calls.push(Call {
                 target: id.clone(),
                 caller: None,
                 from: from.to_vec(),
             });
         }
-        self.check_event_contract(node, &id, from, false);
+        self.check_event_contract(node, &id, from, false, None);
         if let Some((kind, source)) = expected {
-            self.check_event_kind(node, id, kind, source);
+            self.check_event_kind(node, &id, kind, Some(source));
         }
     }
 
     fn check_event_kind(
         &mut self,
         node: &SyntaxNode,
-        id: String,
+        id: &str,
         expected: &str,
-        source: &pdx_rules::RuleSource,
+        source: Option<&pdx_rules::RuleSource>,
     ) {
         let Some(events) = self.rules.kinds.get("event") else {
             return;
@@ -211,10 +242,18 @@ impl Checker<'_> {
             .and_then(|kind| kind.push_scope.as_deref())
             .unwrap_or(expected);
         let mut found = None;
-        for kind in self
-            .indexes
+        // Local events shadow imported ones, as in the target graph.
+        let indexes = if self.indexes[0]
+            .get("event")
+            .is_some_and(|ids| ids.contains_key(id))
+        {
+            &self.indexes[..1]
+        } else {
+            &self.indexes[1..]
+        };
+        for kind in indexes
             .iter()
-            .filter_map(|i| i.get("event")?.get(&id))
+            .filter_map(|i| i.get("event")?.get(id))
             .flatten()
         {
             let Some(event) = events
@@ -243,13 +282,20 @@ impl Checker<'_> {
                 details: Details::Scope {
                     span: node.text_range().into(),
                     arguments: vec![
-                        Argument::Id(id),
+                        Argument::Id(id.into()),
                         Argument::ExpectedKind(expected.into()),
                         Argument::ActualKind(found.clone()),
                     ],
-                    source: Some(source.clone()),
+                    source: source.cloned(),
                     code: Code::ScopeMismatch,
-                    related: vec![],
+                    related: self
+                        .contracts
+                        .unique
+                        .get(id)
+                        .filter(|_| source.is_none())
+                        .map(|origin| origin.source.clone())
+                        .into_iter()
+                        .collect(),
                 },
             });
         }
@@ -265,6 +311,10 @@ impl Checker<'_> {
         if category != "effect" {
             return;
         }
+        if spelling.eq_ignore_ascii_case("fire_on_action") {
+            self.fire_on_action(entry);
+            return;
+        }
         if !fires_event(self.rules, rule, spelling) {
             if self.targets.is_none() {
                 self.target_effect(entry, spelling);
@@ -276,13 +326,15 @@ impl Checker<'_> {
         };
         let mut site = None;
         if let Resolved::Literal(target) = self.scalar(&node) {
-            if self.targets.is_none()
-                && (self.script.is_some() || self.supplied_script)
+            if (self.script.is_some() || self.supplied_script)
                 && self.contracts.for_call(&target).is_some()
             {
                 site = Some(self.item.origin_at(node.text_range().into()));
             }
-            self.check_event_contract(&node, &target, &fire.from, fire.event_root);
+            let inputs = site
+                .as_ref()
+                .and_then(|site| self.targets?.script_fires(site)?.get(&target));
+            self.check_event_contract(&node, &target, &fire.from, fire.event_root, inputs);
             if let Some(calls) = &mut self.calls {
                 calls.push(Call {
                     target,
@@ -308,28 +360,96 @@ impl Checker<'_> {
         if spelling.eq_ignore_ascii_case("clear_global_event_targets") {
             self.flow
                 .clear(entry.syntax().text_range().start().into(), None);
-            return;
         }
-        if spelling.eq_ignore_ascii_case("fire_on_action")
-            && let Some(block) = entry.value().and_then(plain::block)
+    }
+
+    fn fire_on_action(&mut self, entry: &Entry) {
+        let Some(fields) = FireFields::parse(entry, "on_action") else {
+            return;
+        };
+        let node = fields.target.clone();
+        let (fire, origin) = self.action_fire(fields, &node, false);
+        if self.targets.is_none() {
+            self.flow.fire(&node, fire, origin);
+        }
+    }
+
+    fn action_fire(
+        &mut self,
+        fields: FireFields,
+        site: &SyntaxNode,
+        computed: bool,
+    ) -> (Fire, Option<crate::Origin>) {
+        let name = self.target_id(&fields.target);
+        let dynamic = computed || name.contains('$');
+        let mut fire = Fire::new(Key::Action(name.clone()), &[]);
+        if self.contracts.actions.is_empty()
+            || (!dynamic && !self.contracts.actions.contains_key(&name))
         {
-            for field in block.entries() {
-                if field
-                    .key()
-                    .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
-                    && let Some(Value::Scalar(value)) = field.value()
-                {
-                    let id = self.target_id(value.syntax());
-                    self.flow
-                        .fire(value.syntax(), Fire::new(Key::Action(id), &[]), None);
+            return (fire, None);
+        }
+        self.supply_scopes(&mut fire, DEPTH, fields.overrides);
+        let mut origin = None;
+        if self.script.is_some() || self.supplied_script {
+            origin = Some(self.item.origin_at(site.text_range().into()));
+            fire.bind_recipient(&self.scope.this);
+        }
+        let resolved = origin
+            .as_ref()
+            .and_then(|site| self.targets?.script_fires(site));
+        if dynamic {
+            // Only the solver knows which command and hook a parameter selected.
+            if let Some(hooks) = resolved {
+                for (hook, inputs) in hooks {
+                    self.check_action(&fields.target, hook, &fire, Some(inputs));
                 }
+            }
+        } else {
+            self.check_action(
+                &fields.target,
+                &name,
+                &fire,
+                resolved.and_then(|hooks| hooks.get(&name)),
+            );
+        }
+        (fire, origin)
+    }
+
+    fn check_action(
+        &mut self,
+        node: &SyntaxNode,
+        name: &str,
+        fire: &Fire,
+        inputs: Option<&BTreeMap<ScopeSlot, Slot>>,
+    ) {
+        let Some(events) = self.contracts.actions.get(name) else {
+            return;
+        };
+        let recipient = inputs
+            .and_then(|slots| slots.get(&ScopeSlot::This))
+            .unwrap_or(&self.scope.this)
+            .ty
+            .clone();
+        for id in events {
+            if let ScopeType::Types(types) = &recipient {
+                for ty in types {
+                    self.check_event_kind(node, id, ty, None);
+                }
+            }
+            self.check_event_contract(node, id, &fire.from, fire.event_root, inputs);
+            if let Some(calls) = &mut self.calls {
+                calls.push(Call {
+                    target: id.clone(),
+                    caller: self.caller.map(str::to_owned),
+                    from: fire.from.clone(),
+                });
             }
         }
     }
 
     // A parameter can supply the effect name. Record the possible transfer
     // and apply it only when the substituted command is a real event effect.
-    pub(super) fn computed_operand(&self, entry: &Entry) -> Option<Operand> {
+    pub(super) fn computed_operand(&mut self, entry: &Entry) -> Option<Operand> {
         if let Some(Value::Scalar(value)) = entry.value() {
             let value = self.target_id(value.syntax());
             crate::NamePattern::parse(&value)?;
@@ -339,24 +459,26 @@ impl Checker<'_> {
         if let Some((_, fire)) = self.event_fire(entry) {
             return Some(Operand::Fire(fire));
         }
-        let block = entry.value().and_then(plain::block)?;
-        for field in block.entries() {
-            if field
-                .key()
-                .is_some_and(|k| plain::text(k.syntax()).eq_ignore_ascii_case("on_action"))
-                && let Some(Value::Scalar(value)) = field.value()
-            {
-                return Some(Operand::Fire(Fire::new(
-                    Key::Action(self.target_id(value.syntax())),
-                    &[],
-                )));
-            }
-        }
-        None
+        let fields = FireFields::parse(entry, "on_action")?;
+        let (fire, _) = self.action_fire(fields, entry.key()?.syntax(), true);
+        Some(Operand::Fire(fire))
     }
 
     fn event_fire(&self, entry: &Entry) -> Option<(SyntaxNode, Fire)> {
-        let block = entry.value().and_then(plain::block)?;
+        let fields = FireFields::parse(entry, "id")?;
+        let id = self.target_id(&fields.target);
+        let depth = self
+            .contracts
+            .for_call(&id)
+            .and_then(|slots| slots.keys().next_back())
+            .map_or(0, |i| i + 1);
+        let mut fire = Fire::new(Key::Event(id), &[]);
+        fire.delayed = fields.delayed;
+        self.supply_scopes(&mut fire, depth, fields.overrides);
+        Some((fields.target, fire))
+    }
+
+    fn supply_scopes(&self, fire: &mut Fire, depth: usize, overrides: Vec<Entry>) {
         // Stellaris 4.6.2 script_documentation/scopes.log defines FROM
         // as the previous event's ROOT, even inside a scope change.
         let first = if self.caller.is_some() {
@@ -364,48 +486,14 @@ impl Checker<'_> {
         } else {
             &self.scope.this
         };
-        let mut overrides = Vec::new();
-        let mut target = None;
-        let mut delay = None;
-        for field in block.entries() {
-            let Some(key) = field.key() else { continue };
-            match plain::text(key.syntax()).to_ascii_lowercase().as_str() {
-                "id" => {
-                    if let Some(Value::Scalar(id)) = field.value() {
-                        target = Some(id.syntax().clone());
-                    }
-                }
-                "scopes" => {
-                    if let Some(scopes) = field.value().and_then(plain::block) {
-                        overrides.extend(scopes.entries());
-                    }
-                }
-                // A random addition may be zero. Only a single positive,
-                // fixed base delay proves that this fire cannot interrupt.
-                "days" | "months" | "years" => {
-                    delay = Some(
-                        delay.is_none()
-                            && field.value().is_some_and(|v| {
-                                plain::text(v.syntax()).parse::<u32>().is_ok_and(|n| n > 0)
-                            }),
-                    );
-                }
-                _ => {}
-            }
-        }
-        let node = target?;
-        let id = self.target_id(&node);
         let mut use_root = self.script.is_some() || self.supplied_script;
         let mut from = vec![first.clone()];
         from.extend(self.scope.from.iter().take(DEPTH - 1).cloned());
         // Open scripts inherit FROM slots lazily. Keep each required input
         // symbolic until the solver has the caller's scope stack.
-        if use_root && let Some(slots) = self.contracts.for_call(&id) {
-            for &index in slots.keys() {
-                if index >= from.len() {
-                    from.resize_with(index, Slot::default);
-                    from.push(self.scope.slot(scope::ScopeSlot::From(index)));
-                }
+        if use_root {
+            for index in from.len()..depth {
+                from.push(self.scope.slot(ScopeSlot::From(index)));
             }
         }
         for entry in overrides {
@@ -417,10 +505,8 @@ impl Checker<'_> {
             }
             self.override_from(&entry, &mut from);
         }
-        let mut fire = Fire::new(Key::Event(id), &from);
+        fire.from = from;
         fire.event_root = use_root;
-        fire.delayed = delay == Some(true);
-        Some((node, fire))
     }
 
     fn override_from(&self, entry: &Entry, from: &mut Vec<Slot>) {

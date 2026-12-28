@@ -209,15 +209,23 @@ pub(in crate::registry::fields) struct Fire {
     pub delayed: bool,
     // A script can be called from either an event or another context.
     pub event_root: bool,
+    // Only a local scripted hook call has a diagnostic site for THIS.
+    #[cfg_attr(feature = "vanilla-cache", serde(skip))]
+    pub(super) recipient: Option<Box<ScopeBinding>>,
 }
 
 impl Fire {
+    pub(in crate::registry::fields) fn bind_recipient(&mut self, slot: &Slot) {
+        self.recipient = Some(Box::new(binding(slot)));
+    }
+
     pub(in crate::registry::fields) fn new(key: Key, from: &[Slot]) -> Self {
         Self {
             key,
             from: from.to_vec(),
             delayed: false,
             event_root: false,
+            recipient: None,
         }
     }
 }
@@ -250,6 +258,7 @@ impl Op {
                 })
                 .max()
                 .unwrap_or_default()
+                .max(fire.recipient.as_deref().map_or(0, depth))
         };
         match self {
             Self::Call(call) => context(&call.scope).max(call.fire().map_or(0, fire_depth)),
@@ -468,6 +477,7 @@ impl Body {
         self.steps.iter().any(|step| {
             matches!(step.op, Op::Read { .. })
                 || (step.site.is_some() && matches!(step.op, Op::Fire(_)))
+                || matches!(&step.op, Op::Call(call) if call.fire().is_some_and(|f| f.recipient.is_some()))
         })
     }
 
@@ -519,6 +529,9 @@ impl Body {
         };
         for step in &mut self.steps {
             if let Some(fire) = step.op.fire_mut() {
+                if let Some(ScopeBinding::Selector(at)) = fire.recipient.as_deref_mut() {
+                    number(at);
+                }
                 for slot in &mut fire.from {
                     if let SlotOrigin::EventTarget(at)
                     | SlotOrigin::Open(ScriptInput::Parameter(at)) = &mut slot.origin
@@ -560,6 +573,7 @@ impl Body {
         for step in &mut body.steps {
             step.site = None;
             if let Some(fire) = step.op.fire_mut() {
+                fire.recipient = None;
                 if let Key::Event(name) | Key::Action(name) | Key::Initializer(name) = &mut fire.key
                 {
                     strip_defaults(name);
