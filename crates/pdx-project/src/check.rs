@@ -1,4 +1,4 @@
-use crate::{ConfigDiagnostic, Installation, load_root_with_output, select_rules};
+use crate::{ConfigDiagnostic, Installation, Vanilla, load_root_with_output};
 use pdx_analysis::{Database, Project};
 use std::{
     io,
@@ -39,46 +39,80 @@ pub fn load_check(
     output: Option<&Path>,
     mode: CheckMode,
     no_cache: bool,
-    mut report: impl FnMut(LoadEvent<'_>),
+    report: impl FnMut(LoadEvent<'_>),
 ) -> Result<Project, LoadError> {
-    let selection = select_rules(root).map_err(|errors| {
-        for error in errors {
-            report(LoadEvent::Config(error));
-        }
-        LoadError::Configuration
-    })?;
-    let installation = if matches!(mode, CheckMode::Reduced) {
-        report(LoadEvent::Reduced("Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.".into()));
-        None
-    } else {
-        let allow_missing = matches!(mode, CheckMode::Editor) || selection.has_dependencies();
-        match Installation::find() {
-            Ok(game) => Some(game),
-            Err(error) if error.kind() == io::ErrorKind::NotFound && allow_missing => {
-                report(LoadEvent::Reduced(format!(
-                    "{error} Skipped dependency analysis and reference checks."
-                )));
-                None
-            }
-            Err(error) => return Err(LoadError::Installation(error)),
-        }
-    };
-    if let Some((code, message)) = selection.version_warning(root, installation.as_ref()) {
-        report(LoadEvent::Warning(code, message));
-    }
-    let providers = if let Some(game) = installation {
-        let start = Instant::now();
-        let vanilla = if no_cache {
-            game.analyze(selection.rules.clone())
+    CheckLoader::default().load(db, root, output, mode, no_cache, report)
+}
+
+/// Retain game facts across editor configuration changes for the same rule revision.
+#[derive(Default)]
+pub struct CheckLoader {
+    vanilla: Option<(String, Vanilla)>,
+    pub manifest: Option<std::sync::Arc<str>>,
+    pub descriptor: Option<std::sync::Arc<str>>,
+}
+
+impl CheckLoader {
+    pub fn load(
+        &mut self,
+        db: &Database,
+        root: &Path,
+        output: Option<&Path>,
+        mode: CheckMode,
+        no_cache: bool,
+        mut report: impl FnMut(LoadEvent<'_>),
+    ) -> Result<Project, LoadError> {
+        let selection =
+            crate::rules::select_with_text(root, self.manifest.as_deref()).map_err(|errors| {
+                for error in errors {
+                    report(LoadEvent::Config(error));
+                }
+                LoadError::Configuration
+            })?;
+        let installation = if matches!(mode, CheckMode::Reduced) {
+            report(LoadEvent::Reduced("Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.".into()));
+            None
         } else {
-            game.load_vanilla(&selection, env!("CARGO_PKG_VERSION"))
+            let allow_missing = matches!(mode, CheckMode::Editor) || selection.has_dependencies();
+            match Installation::find() {
+                Ok(game) => Some(game),
+                Err(error) if error.kind() == io::ErrorKind::NotFound && allow_missing => {
+                    report(LoadEvent::Reduced(format!(
+                        "{error} Skipped dependency analysis and reference checks."
+                    )));
+                    None
+                }
+                Err(error) => return Err(LoadError::Installation(error)),
+            }
+        };
+        if let Some((code, message)) =
+            selection.warning_with_text(root, installation.as_ref(), self.descriptor.as_deref())
+        {
+            report(LoadEvent::Warning(code, message));
         }
-        .map_err(|error| LoadError::Analysis(format!("Cannot analyze Stellaris: {error}")))?;
-        report(LoadEvent::Game(&game, start.elapsed()));
-        Some(selection.providers(root, &game, vanilla, |d| report(LoadEvent::Config(d))))
-    } else {
-        None
-    };
-    load_root_with_output(db, root, selection.rules, output, providers)
-        .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
+        let providers = if let Some(game) = installation {
+            let start = Instant::now();
+            let vanilla = if no_cache {
+                game.analyze(selection.rules.clone())
+            } else {
+                match &self.vanilla {
+                    Some((revision, data)) if revision == &selection.revision => Ok(data.clone()),
+                    _ => game
+                        .load_vanilla(&selection, env!("CARGO_PKG_VERSION"))
+                        .inspect(|data| {
+                            if matches!(mode, CheckMode::Editor) {
+                                self.vanilla = Some((selection.revision.clone(), data.clone()));
+                            }
+                        }),
+                }
+            }
+            .map_err(|error| LoadError::Analysis(format!("Cannot analyze Stellaris: {error}")))?;
+            report(LoadEvent::Game(&game, start.elapsed()));
+            Some(selection.providers(root, &game, vanilla, |d| report(LoadEvent::Config(d))))
+        } else {
+            None
+        };
+        load_root_with_output(db, root, selection.rules, output, providers)
+            .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
+    }
 }

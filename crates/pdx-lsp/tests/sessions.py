@@ -85,6 +85,7 @@ class SavedProject(unittest.TestCase):
             init["result"]["capabilities"],
             {
                 "positionEncoding": encoding,
+                "textDocumentSync": {"openClose": True, "change": 2},
                 "experimental": {"pdxtraProtocolVersion": 1},
             },
         )
@@ -148,6 +149,209 @@ class SavedProject(unittest.TestCase):
                         },
                     )
         return by_file
+
+    def start_live(self, encoding="utf-16", workspace=None):
+        self.entry = self.root / "src/mod.pdx"
+        self.live = subprocess.Popen(
+            [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
+        )
+        self.addCleanup(self.stop_live, self.live)
+        self.registered = False
+        self.reports = {}
+        self.init = [
+            {"method": "initialize", "id": 1, "params": {
+                "rootUri": (workspace or self.root).as_uri(),
+                "capabilities": {
+                    "general": {"positionEncodings": [encoding]},
+                    "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True}},
+                },
+            }},
+            {"method": "initialized", "params": {}},
+        ]
+        for message in self.init:
+            self.send(message)
+        self.step()
+        self.assertTrue(self.registered)
+
+    def send(self, message):
+        data = json.dumps({"jsonrpc": "2.0", **message}).encode()
+        self.live.stdin.write(f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
+        self.live.stdin.flush()
+
+    def stop_live(self, process):
+        self.live = process
+        self.send({"method": "shutdown", "id": 2})
+        self.send({"method": "exit"})
+        self.live.communicate(timeout=10)
+        self.assertEqual(self.live.returncode, 0)
+
+    def step(self, method=None, params=None, overlay=None):
+        if method:
+            self.send({"method": method, "params": params})
+        # An unsupported request gives a response after all prior publications.
+        self.send({"method": "test/barrier", "id": 99})
+        changed = {}
+        while True:
+            header = self.live.stdout.readline()
+            length = int(header.decode().removeprefix("Content-Length: "))
+            self.assertEqual(self.live.stdout.readline(), b"\r\n")
+            event = json.loads(self.live.stdout.read(length))
+            if event.get("id") == 99:
+                break
+            if event.get("method") == "client/registerCapability":
+                self.registered = True
+                registration = event["params"]["registrations"][0]
+                self.glob = registration["registerOptions"]["watchers"][0]["globPattern"]
+                self.assertEqual(registration["method"], "workspace/didChangeWatchedFiles")
+                self.send({"id": event["id"], "result": None})
+            if event.get("method") == "textDocument/publishDiagnostics":
+                report = event["params"]
+                changed[report["uri"]] = report
+                self.reports[report["uri"]] = report["diagnostics"]
+            self.assertNotEqual(event.get("method"), "window/showMessage", event)
+
+        # Materialize the editor view only while the live process is idle.
+        if overlay:
+            path, text = overlay
+            saved = path.read_bytes()
+            path.write_bytes(text.encode())
+        try:
+            fresh = session(self.env, self.init + [
+                {"method": "shutdown", "id": 2}, {"method": "exit"}
+            ])
+        finally:
+            if overlay:
+                path.write_bytes(saved)
+        expected = {
+            e["params"]["uri"]: e["params"]["diagnostics"] for e in fresh
+            if e.get("method") == "textDocument/publishDiagnostics"
+        }
+        for uri in self.reports.keys() | expected.keys():
+            self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
+        return changed
+
+    def test_symlink_workspace(self):
+        alias = self.root.parent / "alias"
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(str(error))
+        self.root = alias
+        self.start_live(workspace=alias / "src")
+        uri = self.entry.as_uri()
+        self.assertIn(uri, self.reports)
+        self.assertEqual(self.glob, alias.as_posix() + "/**/*")
+        doc = {"uri": uri, "version": 1, "languageId": "pdx", "text": SOURCE}
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        reports = self.step("textDocument/didChange", {
+            "textDocument": {"uri": uri, "version": 2},
+            "contentChanges": [{"text": ""}],
+        }, (self.entry, ""))
+        self.assertEqual(reports[uri]["version"], 2)
+        self.assertEqual(reports[uri]["diagnostics"], [])
+
+    def test_symlink_to_source_directory(self):
+        alias = self.root.parent / "source"
+        try:
+            alias.symlink_to(self.root / "src", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(str(error))
+        self.start_live(workspace=alias)
+        uri = (alias / "mod.pdx").as_uri()
+        self.assertIn(uri, self.reports)
+        self.assertIn((self.root / "pdx.toml").as_uri(), self.reports)
+        doc = {"uri": uri, "version": 1, "languageId": "pdx", "text": ""}
+        reports = self.step("textDocument/didOpen", {"textDocument": doc}, (self.entry, ""))
+        self.assertEqual(reports[uri]["diagnostics"], [])
+
+    def test_literal_watch_path(self):
+        self.root = self.root.rename(self.root.parent / "[4.6] TestMod")
+        self.start_live()
+        self.assertTrue(self.glob.endswith("/[[]4.6[]] TestMod/**/*"), self.glob)
+
+    def test_incremental(self):
+        for encoding in ("utf-16", "utf-8"):
+            with self.subTest(encoding=encoding):
+                source = "tech_probe: technology = { area = society cost = 1 weight = 1 category = { biology } }"
+                source = "# é🚀\r\n" + source.replace("cost", "tier = 1 cost")
+                path = self.root / "src/mod.pdx"
+                path.write_bytes(source.encode())
+                self.start_live(encoding)
+                uri = path.as_uri()
+                doc = {"uri": uri, "version": 1, "languageId": "pdx", "text": source}
+                self.step("textDocument/didOpen", {"textDocument": doc})
+                start = position("# é🚀".encode(), len("# é🚀".encode()), encoding)
+                end = position(source.encode(), source.encode().index(b"cost"), encoding)
+                prefix = "\r\ntech_probe: technology = { area = society "
+                for version, tier in [(2, ""), (3, "tier = 1 "), (4, "")]:
+                    text = source.replace("tier = 1 ", tier)
+                    reports = self.step("textDocument/didChange", {
+                        "textDocument": {"uri": uri, "version": version},
+                        "contentChanges": [{"range": {"start": start, "end": end},
+                                            "text": prefix + tier}],
+                    }, (path, text))
+                    self.assertEqual(reports[uri]["version"], version)
+                    items = reports[uri]["diagnostics"]
+                    if tier:
+                        self.assertEqual(items, [])
+                    else:
+                        self.assertEqual(items[0]["code"], "missing-field")
+                        self.assertIn("tier", items[0]["message"])
+                    end = position(text.encode(), text.encode().index(b"cost"), encoding)
+                closed = self.step("textDocument/didClose", {"textDocument": {"uri": uri}})
+                self.assertEqual(closed[uri]["diagnostics"], [])
+                self.assertNotIn("version", closed[uri])
+
+    def test_watch_and_cross_file(self):
+        (self.game / "common/technology").mkdir(parents=True)
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        (self.root / "src/mod.pdx").write_text(
+            "tech_probe: technology = { area = physics tier = 1 category = { computing } "
+            "cost = 2000 weight = 10 prerequisites = { tech_target } }"
+        )
+        path = self.root / "common/technology/test.txt"
+        path.parent.mkdir(parents=True)
+        self.start_live()
+        def watch(file, kind, overlay=None):
+            return self.step("workspace/didChangeWatchedFiles", {
+                "changes": [{"uri": file.as_uri(), "type": kind}]
+            }, overlay)
+        good = "tech_target = {}"
+        bad = "tech_renamed = {}"
+        path.write_text(good)
+        watch(path, 1)
+        doc = {"uri": path.as_uri(), "version": 1, "languageId": "txt", "text": good}
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        reports = self.step("textDocument/didChange", {
+            "textDocument": {"uri": path.as_uri(), "version": 2},
+            "contentChanges": [{"text": bad}],
+        }, (path, bad))
+        self.assertIn("unknown-reference", [d["code"] for d in reports[self.entry.as_uri()]["diagnostics"]])
+        self.assertFalse(watch(path, 2, (path, bad)))
+        self.step("textDocument/didClose", {"textDocument": {"uri": path.as_uri()}})
+        for text in (bad, good):
+            path.write_text(text)
+            watch(path, 2)
+        path.unlink()
+        watch(path, 3)
+        manifest = self.root / "pdx.toml"
+        manifest.write_text('[rules]\nrevision = "' + "a" * 40 + '"')
+        self.assertTrue(watch(manifest, 2)[manifest.as_uri()]["diagnostics"])
+        manifest.write_text("")
+        watch(manifest, 2)
+
+    def test_open_manifest_and_outside_file(self):
+        self.start_live()
+        manifest = self.root / "pdx.toml"
+        doc = {"uri": (self.root.parent / "pdx.toml").as_uri(),
+               "version": 5, "languageId": "toml", "text": "[rules"}
+        self.assertFalse(self.step("textDocument/didOpen", {"textDocument": doc}))
+        doc["uri"] = manifest.as_uri()
+        reports = self.step("textDocument/didOpen", {"textDocument": doc},
+                            (manifest, doc["text"]))
+        self.assertEqual(reports[manifest.as_uri()]["version"], 5)
+        self.assertEqual(reports[self.entry.as_uri()]["diagnostics"], [])
+        self.step("textDocument/didClose", {"textDocument": {"uri": manifest.as_uri()}})
 
     def test_missing_installation(self):
         for encoding, column in [("utf-16", 11), ("utf-8", 12)]:

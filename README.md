@@ -22,8 +22,10 @@ GitHub Actions runs the checks on Windows. Run them locally on macOS.
 ## Run the language server
 
 Start `pdx-lsp` over standard input and output. After `initialized`, it checks
-the saved project in the first workspace folder (or `rootUri`) once. It publishes
-diagnostics for project `.pdx` files and `pdx.toml`. Restart it to read changes.
+the project in the first workspace folder (or `rootUri`). It publishes diagnostics
+for project `.pdx` files and `pdx.toml`. Open documents take precedence over disk
+until closed. Clients that support dynamic file watches also report project file
+changes on disk. Restart the server after a Stellaris update to refresh game data.
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.
 
 The initialization result reports `capabilities.experimental.pdxtraProtocolVersion`

@@ -214,4 +214,82 @@ mod rules;
 pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
 
 mod check;
-pub use check::{CheckMode, LoadError, LoadEvent, load_check};
+pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, load_check};
+
+/// Apply one local file change using the same path rules as initial discovery.
+/// The entry has an absolute path. Plain files have project-relative paths.
+pub fn update_file(
+    db: &mut Database,
+    project: Project,
+    relative: &Path,
+    overlay: Option<Arc<str>>,
+) -> io::Result<()> {
+    use pdx_analysis::Setter;
+    let entry = relative == Path::new("src/mod.pdx");
+    if !entry
+        && (relative.starts_with("src")
+            || relative.starts_with("out")
+            || relative.ancestors().skip(1).any(|dir| {
+                dir.file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with('.'))
+            }))
+    {
+        return Ok(());
+    }
+    let root = project.entry(db).parent().unwrap().parent().unwrap();
+    let absolute = root.join(relative);
+    let present = overlay.is_some() || absolute.try_exists()? && absolute.is_file();
+    let inputs = Inputs {
+        rules: project.rules(db),
+        full: project.vanilla(db).is_some(),
+    };
+    let reads = entry || inputs.reads(relative);
+    let text = if present && reads {
+        Some(match overlay {
+            Some(text) => text,
+            None => fs::read_to_string(&absolute)?.into(),
+        })
+    } else {
+        None
+    };
+    if !entry {
+        let inventory = project.inventory(db);
+        let exists = inventory.paths().any(|p| Path::new(p) == relative);
+        if exists != present {
+            let mut updated = FileInventory::default();
+            for path in inventory.paths().map(Path::new).filter(|p| *p != relative) {
+                updated.insert(path);
+            }
+            if present {
+                updated.insert(relative);
+            }
+            project.set_inventory(db).to(updated);
+        }
+    }
+    if !reads {
+        return Ok(());
+    }
+    let path = if entry { absolute } else { relative.to_owned() };
+    let files = project.files(db);
+    match (files.iter().position(|f| f.path(db) == &path), text) {
+        (Some(i), Some(text)) => {
+            let file = files[i];
+            if file.text(db) != &text {
+                file.set_text(db).to(text);
+            }
+        }
+        (None, Some(text)) => {
+            let mut files = files.clone();
+            let index = files.partition_point(|f| f.path(db).is_absolute() || f.path(db) < &path);
+            files.insert(index, File::new(db, path, text));
+            project.set_files(db).to(files);
+        }
+        (Some(i), None) => {
+            let mut files = files.clone();
+            files.remove(i);
+            project.set_files(db).to(files);
+        }
+        _ => {}
+    }
+    Ok(())
+}
