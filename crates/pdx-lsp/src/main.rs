@@ -26,9 +26,14 @@ fn workspace(params: &Value) -> Result<PathBuf> {
         .and_then(Value::as_str)
         .or_else(|| params["rootUri"].as_str());
     match uri {
-        Some(uri) => Uri::parse(uri)?
-            .to_file_path()
-            .map_err(|_| "Expected a local workspace folder".into()),
+        Some(uri) => {
+            let uri = Uri::parse(uri)?;
+            if uri.scheme() != "file" {
+                return Err("Expected a local workspace folder".into());
+            }
+            uri.to_file_path()
+                .map_err(|_| "Expected a local workspace folder".into())
+        }
         None => Ok(env::current_dir()?),
     }
 }
@@ -93,4 +98,9 @@ fn notify(connection: &Connection, method: &str, params: Value) -> Result<()> {
         .sender
         .send(Notification::new(method.into(), params).into())?;
     Ok(())
+}
+
+#[test]
+fn reject_non_file_workspace() {
+    assert!(workspace(&json!({"rootUri":"https://localhost/project"})).is_err());
 }

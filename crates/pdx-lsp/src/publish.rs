@@ -22,9 +22,12 @@ struct Document {
 
 impl Document {
     fn new(text: Arc<str>, encoding: Encoding) -> Self {
-        let lines = std::iter::once(0)
-            .chain(text.match_indices('\n').map(|(i, _)| i + 1))
-            .collect();
+        let mut lines = vec![0];
+        for (i, byte) in text.bytes().enumerate() {
+            if byte == b'\n' || (byte == b'\r' && text.as_bytes().get(i + 1) != Some(&b'\n')) {
+                lines.push(i + 1);
+            }
+        }
         Self {
             text,
             lines,
@@ -35,7 +38,7 @@ impl Document {
     fn position(&self, offset: usize) -> Position {
         let offset = self.text.floor_char_boundary(offset);
         let line = self.lines.partition_point(|&start| start <= offset) - 1;
-        let prefix = &self.text[self.lines[line]..offset];
+        let prefix = self.text[self.lines[line]..offset].trim_end_matches('\r');
         let column = match self.encoding {
             Encoding::Utf8 => prefix.len(),
             Encoding::Utf16 => prefix.encode_utf16().count(),
@@ -53,20 +56,22 @@ fn uri(path: &Path) -> Result<Uri> {
 }
 
 fn related_locations(
+    root: &Path,
     d: &pdx_analysis::Diagnostic,
     documents: &mut BTreeMap<PathBuf, Document>,
     encoding: Encoding,
 ) -> Result<Option<Vec<DiagnosticRelatedInformation>>> {
     let mut related = Vec::new();
     for loc in &d.related {
-        let doc = documents.entry(loc.path.clone()).or_insert_with(|| {
+        let path = root.join(&loc.path);
+        let doc = documents.entry(path.clone()).or_insert_with(|| {
             Document::new(
-                fs::read_to_string(&loc.path).unwrap_or_default().into(),
+                fs::read_to_string(&path).unwrap_or_default().into(),
                 encoding,
             )
         });
         related.push(DiagnosticRelatedInformation::new(
-            Location::new(uri(&loc.path)?, doc.range(&loc.range)),
+            Location::new(uri(&path)?, doc.range(&loc.range)),
             "Related location".into(),
         ));
     }
@@ -206,9 +211,20 @@ fn source_diagnostics(
                 Severity::Info => Level::Information,
             }),
             message: message(d).into(),
-            related_information: related_locations(d, &mut documents, encoding)?,
+            related_information: related_locations(root, d, &mut documents, encoding)?,
             ..Default::default()
         });
     }
     Ok(())
+}
+
+#[test]
+fn positions_handle_mixed_line_endings() {
+    for encoding in [Encoding::Utf8, Encoding::Utf16] {
+        let doc = Document::new("a\rb\r\nc\nd".into(), encoding);
+        assert_eq!(doc.position(2), Position::new(1, 0));
+        assert_eq!(doc.position(4), Position::new(1, 1));
+        assert_eq!(doc.position(5), Position::new(2, 0));
+        assert_eq!(doc.position(7), Position::new(3, 0));
+    }
 }

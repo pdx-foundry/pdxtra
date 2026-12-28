@@ -172,6 +172,18 @@ class SavedProject(unittest.TestCase):
         items = self.check_session("utf-16", ["pdx.toml", "src/mod.pdx"])["src/mod.pdx"]
         self.assertTrue(items[0]["relatedInformation"])
 
+    def test_inline_script(self):
+        script = self.root / "common/inline_scripts/fields.txt"
+        script.parent.mkdir(parents=True)
+        script.write_bytes(b"is_ai = maybe")
+        (self.root / "src/mod.pdx").write_bytes(
+            b"wrapper: scripted_trigger = { inline_script = fields }"
+        )
+        items = self.check_session("utf-16", ["pdx.toml", "src/mod.pdx"])["src/mod.pdx"]
+        self.assertEqual(
+            items[0]["relatedInformation"][0]["location"]["uri"], script.as_uri()
+        )
+
     def test_manifest(self):
         (self.root / "pdx.toml").write_bytes(b'[rules]\nrevision = "bad"')
         self.assertTrue(self.check_session("utf-16", ["pdx.toml"])["pdx.toml"])
