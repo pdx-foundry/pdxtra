@@ -154,12 +154,9 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         &serde_json::json!({"path":"events/sub/example.txt","line":2,"code":"stray-closing-brace","arguments":[],"class":null,"link":null})
     );
 
-    let compare = |data: &serde_json::Value, problem: Option<&str>| {
+    let compare = |mode: &mut Command, data: &serde_json::Value, problem: Option<&str>| {
         std::fs::write(&file, data.to_string()).unwrap();
-        let result = command("complete")
-            .env("PDX_BASELINE_DIR", &dir)
-            .output()
-            .unwrap();
+        let result = mode.env("PDX_BASELINE_DIR", &dir).output().unwrap();
         assert_eq!(result.status.success(), problem.is_none(), "{result:?}");
         let errors = String::from_utf8(result.stderr).unwrap();
         assert_eq!(
@@ -172,25 +169,16 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
         }
         String::from_utf8(result.stdout).unwrap()
     };
-    let mut read_only = command("complete");
-    read_only
-        .env("PDX_BASELINE_DIR", &dir)
-        .arg("--baseline-only");
-    let result = read_only.output().unwrap();
-    assert!(!result.status.success());
-    assert!(
-        String::from_utf8(result.stderr)
-            .unwrap()
-            .contains("unclassified")
-    );
 
-    compare(&baseline, Some("unclassified"));
+    let mut full = command("complete");
+    let mut read_only = command("complete");
+    read_only.arg("--baseline-only");
+    compare(&mut read_only, &baseline, Some("unclassified"));
+    compare(&mut full, &baseline, Some("unclassified"));
     baseline["rows"][0]["class"] = "input-defect".into();
-    let full = compare(&baseline, None);
-    assert_eq!(full.matches(" | seed 81 | ").count(), 5);
-    let result = read_only.output().unwrap();
-    assert!(result.status.success(), "{result:?}");
-    let report = String::from_utf8(result.stdout).unwrap();
+    let report = compare(&mut full, &baseline, None);
+    assert_eq!(report.matches(" | seed 81 | ").count(), 5);
+    let report = compare(&mut read_only, &baseline, None);
     assert_eq!(report.matches("Rows ").count(), 5);
     assert!(!report.contains("Mutation"));
     assert_eq!(
@@ -199,58 +187,37 @@ Ancient Cache of Technologies (read-only dependency) | Workshop 1419304439 | man
     );
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);
-    compare(&baseline, None);
 
     let mut changed = baseline.clone();
     changed["rows"] = serde_json::json!([]);
-    compare(&changed, Some("unexpected"));
+    compare(&mut read_only, &changed, Some("unexpected"));
     changed["providers"][0] = "Stellaris changed".into();
-    compare(&changed, Some("1121692237: inputs changed"));
+    compare(&mut read_only, &changed, Some("1121692237: inputs changed"));
     changed["providers"] = baseline["providers"].clone();
     changed["identity"] = baseline["identity"]
         .as_str()
         .unwrap()
         .replace("10000000000000000001", "123")
         .into();
-    compare(&changed, Some("1121692237: inputs changed"));
+    compare(&mut read_only, &changed, Some("1121692237: inputs changed"));
 
     let mut changed = baseline.clone();
     changed["rows"]
         .as_array_mut()
         .unwrap()
         .push(baseline["rows"][0].clone());
-    compare(&changed, Some("missing "));
+    compare(&mut read_only, &changed, Some("missing "));
     baseline["rows"][0].as_object_mut().unwrap().remove("class");
-    compare(&baseline, Some("unclassified"));
-    for (class, problem) in [
-        ("tool-defect", "missing Linear issue"),
-        ("rule-defect", "missing config pull request"),
-        ("other-mod", "missing Workshop page or Linear issue"),
-    ] {
-        baseline["rows"][0]["class"] = class.into();
-        compare(&baseline, Some(problem));
-    }
+    compare(&mut read_only, &baseline, Some("unclassified"));
     baseline["rows"][0]["class"] = "unresolved".into();
-    compare(&baseline, Some("missing Linear issue"));
-    baseline["rows"][0]["link"] = "https://github.com/example/rules/pull/1".into();
-    compare(&baseline, Some("missing Linear issue"));
-    baseline["rows"][0]["link"] = "https://linear.app/example/issue/".into();
-    compare(&baseline, Some("missing Linear issue"));
+    compare(&mut read_only, &baseline, Some("missing Linear issue"));
     baseline["rows"][0]["link"] = "https://linear.app/example/issue/PDX-1".into();
-    let report = compare(&baseline, None);
+    let report = compare(&mut read_only, &baseline, None);
     assert!(report.contains("Rows 1121692237 | input-defect 0 | rule-defect 0 | tool-defect 0 | other-mod 0 | unresolved 1 | unclassified 0"));
     baseline["rows"][0]["class"] = "other-mod".into();
-    compare(&baseline, None);
-    let workshop = "https://steamcommunity.com/sharedfiles/filedetails/?id=";
-    for (id, problem) in [
-        ("", Some("missing Workshop page or Linear issue")),
-        ("12x", Some("missing Workshop page or Linear issue")),
-        ("1419304439", None),
-    ] {
-        baseline["rows"][0]["link"] = format!("{workshop}{id}").into();
-        compare(&baseline, problem);
-    }
-    let report = compare(&baseline, None);
+    baseline["rows"][0]["link"] =
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439".into();
+    let report = compare(&mut read_only, &baseline, None);
     assert!(report.contains("other-mod 1 | unresolved 0"));
     assert!(cmd.output().unwrap().status.success());
     assert_eq!(read(), baseline);

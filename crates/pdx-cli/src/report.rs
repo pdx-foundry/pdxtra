@@ -138,3 +138,6 @@ impl Report {
         ExitCode::from(status)
     }
 }
+
+#[cfg(test)]
+mod tests;

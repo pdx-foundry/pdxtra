@@ -158,6 +158,7 @@ class SavedProject(unittest.TestCase):
         self.addCleanup(self.stop_live, self.live)
         self.registered = False
         self.reports = {}
+        self.fresh_reports = {}
         self.init = [
             {"method": "initialize", "id": 1, "params": {
                 "rootUri": (workspace or self.root).as_uri(),
@@ -184,6 +185,25 @@ class SavedProject(unittest.TestCase):
         self.send({"method": "exit"})
         self.live.communicate(timeout=10)
         self.assertEqual(self.live.returncode, 0)
+
+    def reference_reports(self):
+        # Undo, reopen and watch events often revisit the same saved files.
+        # Each live session has its own workspace, encoding and game fixture.
+        files = tuple(
+            (str(path), path.read_bytes())
+            for root in (self.root, self.game)
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        )
+        if files not in self.fresh_reports:
+            fresh = session(self.env, self.init + [
+                {"method": "shutdown", "id": 2}, {"method": "exit"}
+            ])
+            self.fresh_reports[files] = {
+                e["params"]["uri"]: e["params"]["diagnostics"] for e in fresh
+                if e.get("method") == "textDocument/publishDiagnostics"
+            }
+        return self.fresh_reports[files]
 
     def step(self, method=None, params=None, overlay=None):
         if method:
@@ -216,16 +236,10 @@ class SavedProject(unittest.TestCase):
             saved = path.read_bytes()
             path.write_bytes(text.encode())
         try:
-            fresh = session(self.env, self.init + [
-                {"method": "shutdown", "id": 2}, {"method": "exit"}
-            ])
+            expected = self.reference_reports()
         finally:
             if overlay:
                 path.write_bytes(saved)
-        expected = {
-            e["params"]["uri"]: e["params"]["diagnostics"] for e in fresh
-            if e.get("method") == "textDocument/publishDiagnostics"
-        }
         for uri in self.reports.keys() | expected.keys():
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed

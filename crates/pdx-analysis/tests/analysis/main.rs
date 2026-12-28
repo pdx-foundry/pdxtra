@@ -1,0 +1,27 @@
+// One test binary shares the parsed bundled rules across all modules.
+mod assets;
+mod boundary;
+mod complex_enums;
+mod definitions;
+mod event_scopes;
+mod event_targets;
+mod fields;
+mod file_names;
+mod fixtures;
+mod incremental;
+mod inline;
+mod localization;
+mod pdx123_rules;
+mod pdx128_rules;
+mod pdx129_rules;
+mod references;
+mod script_arguments;
+mod script_calls;
+mod script_names;
+mod scripted_variables;
+mod signature_scopes;
+mod signatures;
+mod sounds_and_meshes;
+mod sprites;
+mod stellaris_rules;
+mod value_sets;

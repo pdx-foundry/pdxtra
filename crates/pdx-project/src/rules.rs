@@ -352,3 +352,27 @@ fn compatibility(
         ),
     ))
 }
+
+#[test]
+fn compares_installed_version_and_accepts_patch_differences() {
+    let game = crate::Installation {
+        root: PathBuf::new(),
+        label: "Test v4.6.2 (0abc)".into(),
+        version: "4.6.2".into(),
+        checksum: "0abc".into(),
+    };
+    for (target, warn) in [
+        ("4.6.0", false),
+        ("v4.6.*", false),
+        ("4.5.*", true),
+        ("5.6.2", true),
+    ] {
+        let descriptor = format!("supported_version = \"{target}\"");
+        let warning = compatibility(Some((4, 6, 2)), Some(&game), &descriptor);
+        assert_eq!(warning.is_some(), warn, "{target}");
+        if let Some((code, message)) = warning {
+            assert_eq!(code, "game-version");
+            assert!(message.contains("4.6.2"));
+        }
+    }
+}

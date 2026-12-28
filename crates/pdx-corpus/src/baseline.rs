@@ -80,6 +80,27 @@ fn is_workshop_page(link: &str) -> bool {
         .is_some_and(|id| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
 }
 
+fn review_problem(class: Option<&Defect>, link: Option<&str>) -> Option<&'static str> {
+    match class {
+        None => Some("unclassified"),
+        Some(Defect::Tool | Defect::Unresolved) if !link.is_some_and(is_linear_issue) => {
+            Some("missing Linear issue")
+        }
+        Some(Defect::OtherMod)
+            if !link.is_some_and(|s| is_workshop_page(s) || is_linear_issue(s)) =>
+        {
+            Some("missing Workshop page or Linear issue")
+        }
+        Some(Defect::Rule)
+            if !link
+                .is_some_and(|s| s.starts_with("https://github.com/") && s.contains("/pull/")) =>
+        {
+            Some("missing config pull request")
+        }
+        _ => None,
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Scan {
     report: Report,
@@ -477,27 +498,7 @@ pub fn check(
         let review = expected.get_mut(&key).and_then(Vec::pop);
         let problem = match &review {
             None => Some("unexpected"),
-            Some((None, _)) => Some("unclassified"),
-            Some((Some(Defect::Tool | Defect::Unresolved), link))
-                if !link.as_deref().is_some_and(is_linear_issue) =>
-            {
-                Some("missing Linear issue")
-            }
-            Some((Some(Defect::OtherMod), link))
-                if !link
-                    .as_deref()
-                    .is_some_and(|s| is_workshop_page(s) || is_linear_issue(s)) =>
-            {
-                Some("missing Workshop page or Linear issue")
-            }
-            Some((Some(Defect::Rule), link))
-                if !link.as_deref().is_some_and(|s| {
-                    s.starts_with("https://github.com/") && s.contains("/pull/")
-                }) =>
-            {
-                Some("missing config pull request")
-            }
-            _ => None,
+            Some((class, link)) => review_problem(class.as_ref(), link.as_deref()),
         };
         if !write && let Some(problem) = problem {
             scan.report.error(format!(
@@ -551,6 +552,45 @@ pub fn check(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classifications_require_the_right_kind_of_link() {
+        let issue = "https://linear.app/example/issue/PDX-1";
+        let pull = "https://github.com/example/rules/pull/1";
+        let workshop = "https://steamcommunity.com/sharedfiles/filedetails/?id=";
+        let missing_issue = Some("missing Linear issue");
+        let missing_page = Some("missing Workshop page or Linear issue");
+        let missing_pull = Some("missing config pull request");
+
+        for (class, link, expected) in [
+            ("input-defect", None, None),
+            ("tool-defect", None, missing_issue),
+            ("tool-defect", Some(issue), None),
+            ("rule-defect", None, missing_pull),
+            ("rule-defect", Some(issue), missing_pull),
+            ("rule-defect", Some(pull), None),
+            ("unresolved", None, missing_issue),
+            ("unresolved", Some(pull), missing_issue),
+            (
+                "unresolved",
+                Some("https://linear.app/example/issue/"),
+                missing_issue,
+            ),
+            ("unresolved", Some(issue), None),
+            ("other-mod", None, missing_page),
+            ("other-mod", Some(issue), None),
+            ("other-mod", Some(workshop), missing_page),
+            ("other-mod", Some(&format!("{workshop}12x")), missing_page),
+            ("other-mod", Some(&format!("{workshop}1419304439")), None),
+        ] {
+            let defect: Defect = serde_json::from_value(class.into()).unwrap();
+            assert_eq!(
+                review_problem(Some(&defect), link),
+                expected,
+                "{class} {link:?}"
+            );
+        }
+    }
 
     #[test]
     fn coverage_uses_all_three_outcomes_as_the_denominator() {

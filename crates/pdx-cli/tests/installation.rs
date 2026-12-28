@@ -317,7 +317,7 @@ fn missing_game_is_a_configuration_error_unless_reduced_is_explicit() {
 }
 
 #[test]
-fn compares_installed_version_and_accepts_patch_differences() {
+fn warns_when_the_installed_game_differs_from_the_supported_version() {
     let dir = fixture();
     let root = dir.path();
     write(
@@ -325,33 +325,23 @@ fn compares_installed_version_and_accepts_patch_differences() {
         EVENT,
         &PROBE.replace("sciense", "science"),
     );
-    for (target, count) in [("4.6.0", 0), ("v4.6.*", 0), ("4.5.*", 1), ("5.6.2", 1)] {
-        write(
-            root,
-            "mod/descriptor.mod",
-            &format!("supported_version = \"{target}\""),
-        );
-        let report = run(root, &["check"], 0);
-        let diagnostics = report["diagnostics"].as_array().unwrap();
-        assert_eq!(diagnostics.len(), count, "{report}");
-        if count == 1 {
-            assert_eq!(diagnostics[0]["severity"], "warning");
-            assert!(
-                diagnostics[0]["message"]
-                    .as_str()
-                    .unwrap()
-                    .contains("4.6.2")
-            );
-        }
-    }
     write(root, "mod/descriptor.mod", "supported_version = \"4.6.*\"");
+    assert_eq!(
+        run(root, &["check"], 0)["diagnostics"],
+        serde_json::json!([])
+    );
     write(
         root,
         "game/launcher-settings.json",
         r#"{"version":"v4.7.0 (abcd)"}"#,
     );
+    let report = run(root, &["check"], 0);
+    let diagnostics = report["diagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1, "{report}");
+    assert_eq!(diagnostics[0]["code"], "game-version");
+    assert_eq!(diagnostics[0]["severity"], "warning");
     assert!(
-        run(root, &["check"], 0)["diagnostics"][0]["message"]
+        diagnostics[0]["message"]
             .as_str()
             .unwrap()
             .contains("4.7.0")
@@ -703,31 +693,6 @@ fn workshop_item_in_a_second_steam_library() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["diagnostics"], serde_json::json!([]));
-}
-
-#[test]
-fn invalid_dependency_sources_are_configuration_errors() {
-    let dir = fixture();
-    let root = dir.path();
-    for spec in [
-        "path = 'a', workshop = '1'",
-        "",
-        "library = 'future'",
-        "workshop = '../mod'",
-    ] {
-        write(
-            root,
-            "mod/pdx.toml",
-            &format!("[dependencies]\nx = {{ {spec} }}"),
-        );
-        let report = run(root, &["check"], 2);
-        let d = &report["diagnostics"][0];
-        assert_eq!(d["code"], "invalid-dependency");
-        assert_eq!(d["severity"], "error");
-        if spec.contains("library") {
-            assert!(d["message"].as_str().unwrap().contains("deferred"));
-        }
-    }
 }
 
 #[test]
