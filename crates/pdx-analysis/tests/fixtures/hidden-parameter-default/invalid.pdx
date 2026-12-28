@@ -1,0 +1,3 @@
+scripted_effect grant<country>(ENERGY: float = 10) {
+    [[ENERGY] add_resource = { energy = $ENERGY$ } ]
+}

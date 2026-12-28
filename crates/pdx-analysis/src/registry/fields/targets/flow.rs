@@ -242,6 +242,43 @@ impl Op {
         }
     }
 
+    // Adding local defaults and stripping them for export must cover
+    // exactly the same names, including computed commands and fire sites.
+    fn visit_names(&mut self, mut visit: impl FnMut(&mut String)) {
+        if let Some(fire) = self.fire_mut() {
+            if let Key::Event(name) | Key::Action(name) | Key::Initializer(name) = &mut fire.key {
+                visit(name);
+            }
+            for slot in &mut fire.from {
+                if let SlotOrigin::SavedInput(name) = &mut slot.origin {
+                    visit(name);
+                }
+            }
+        }
+        match self {
+            Op::Select {
+                parameter: name, ..
+            }
+            | Op::Read { name, .. }
+            | Op::Save { name, .. }
+            | Op::Owner(name)
+            | Op::Absent { name, .. }
+            | Op::ClearGlobal(Some(name))
+            | Op::External(
+                Key::Event(name) | Key::Action(name) | Key::Effect(name) | Key::Trigger(name),
+            ) => visit(name),
+            _ => {}
+        }
+        if let Op::Call(call) = self {
+            if let Key::Effect(name) | Key::Trigger(name) = &mut call.key {
+                visit(name);
+            }
+            if let Some(Operand::Name(name)) = &mut call.operand {
+                visit(name);
+            }
+        }
+    }
+
     pub(super) fn previous_depth(&self) -> usize {
         let depth = |binding: &ScopeBinding| match binding {
             ScopeBinding::Caller(ScopeSlot::Prev(i)) => *i,
@@ -568,44 +605,45 @@ impl Body {
         }
     }
 
+    pub(in crate::registry::fields) fn apply_defaults(&mut self, script: &scripts::Collector) {
+        for step in &mut self.steps {
+            step.op.visit_names(|text| {
+                if !text.contains('$') {
+                    return;
+                }
+                let edits: Vec<_> = crate::script_substitutions(text)
+                    .filter_map(|(span, name, fallback)| {
+                        if fallback.is_some() {
+                            return None;
+                        }
+                        Some((span.end - 1, script.default_for(name)?))
+                    })
+                    .collect();
+                for (at, default) in edits.into_iter().rev() {
+                    text.insert_str(at, default);
+                    text.insert(at, '|');
+                }
+            });
+            if let Op::Call(call) = &mut step.op {
+                for pattern in call.arguments.values_mut() {
+                    script.apply_defaults(pattern);
+                }
+            }
+        }
+    }
+
     pub(super) fn export(&self, parameters: &BTreeMap<Key, BTreeSet<String>>) -> Self {
         let mut body = self.clone();
         for step in &mut body.steps {
             step.site = None;
             if let Some(fire) = step.op.fire_mut() {
                 fire.recipient = None;
-                if let Key::Event(name) | Key::Action(name) | Key::Initializer(name) = &mut fire.key
-                {
-                    strip_defaults(name);
-                }
                 for slot in &mut fire.from {
                     slot.source = None;
-                    if let SlotOrigin::SavedInput(name) = &mut slot.origin {
-                        strip_defaults(name);
-                    }
                 }
             }
-            match &mut step.op {
-                Op::Select {
-                    parameter: name, ..
-                }
-                | Op::Read { name, .. }
-                | Op::Save { name, .. }
-                | Op::Owner(name)
-                | Op::Absent { name, .. }
-                | Op::ClearGlobal(Some(name))
-                | Op::External(
-                    Key::Event(name) | Key::Action(name) | Key::Effect(name) | Key::Trigger(name),
-                ) => strip_defaults(name),
-                _ => {}
-            }
+            step.op.visit_names(strip_defaults);
             if let Op::Call(call) = &mut step.op {
-                if let Key::Effect(name) | Key::Trigger(name) = &mut call.key {
-                    strip_defaults(name);
-                }
-                if let Some(Operand::Name(name)) = &mut call.operand {
-                    strip_defaults(name);
-                }
                 for body in call.quoted.values_mut() {
                     *body = Arc::new(body.export(parameters));
                 }

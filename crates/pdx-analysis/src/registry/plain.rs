@@ -23,7 +23,7 @@ pub(super) fn matches_key(kind: &RegistryKind, key: &str) -> bool {
 }
 
 pub(super) fn text(node: &SyntaxNode) -> String {
-    node.text().to_string().trim_matches('"').to_owned()
+    crate::scalar_contents(&node.text().to_string()).to_owned()
 }
 
 pub(super) fn id(

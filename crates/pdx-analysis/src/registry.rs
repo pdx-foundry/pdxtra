@@ -6,7 +6,7 @@ use std::{
 };
 
 use pdx_rules::{Operator, RegistryKind, Rules};
-use pdxscript::script::syntax::{Entry, SyntaxNode};
+use pdxscript::script::syntax::{Entry, Function, SyntaxNode};
 use salsa::Database;
 mod assets;
 pub use assets::*;
@@ -500,9 +500,11 @@ fn augmented_kind<'a>(
         path: path.into(),
         range: node.text_range().into(),
     };
-    let kind = if let Some(marker) = entry.and_then(Entry::marker) {
-        // The parser already reports a colon without a name.
-        let name = marker.name()?;
+    let marker = entry
+        .and_then(Entry::marker)
+        .and_then(|m| m.name())
+        .or_else(|| Function::cast(node.clone())?.keyword());
+    let kind = if let Some(name) = marker {
         let base = name.text().split('.').next().unwrap();
         let Some(kind) = kinds.get(base) else {
             let nearest = kinds
@@ -527,6 +529,8 @@ fn augmented_kind<'a>(
             return None;
         };
         kind
+    } else if entry.and_then(Entry::marker).is_some() {
+        return None; // The parser reports a colon without a name.
     } else if let Some(kind) = spelling.and_then(|key| native_kind(rules, key)) {
         kind
     } else if let Some(kind) = kinds.get("on_action")
@@ -679,8 +683,12 @@ fn augmented(
                 continue;
             }
         }
-        let key = entry.as_ref().and_then(Entry::key);
-        let spelling = key.as_ref().map(|k| plain::text(k.syntax()));
+        let function = Function::cast(node.clone());
+        let spelling = entry
+            .as_ref()
+            .and_then(Entry::key)
+            .map(|k| plain::text(k.syntax()))
+            .or_else(|| Some(function.as_ref()?.name()?.text().to_owned()));
         let kind = augmented_kind(
             rules,
             libraries,
@@ -690,11 +698,12 @@ fn augmented(
             spelling.as_deref(),
             &mut result.diagnostics,
         );
-        let (Some(kind), Some(key), Some(entry)) = (kind, spelling, entry) else {
+        let (Some(kind), Some(key)) = (kind, spelling) else {
             result.item(map, path, &node, Default::default(), None);
             continue;
         };
-        if kind.name == "event_namespace"
+        if let Some(entry) = &entry
+            && kind.name == "event_namespace"
             && entry.marker().is_none()
             && let Some(value) = entry.value()
             && (!entry.operator().is_some_and(|op| op.syntax().text() == "=")
@@ -712,8 +721,15 @@ fn augmented(
                 related: vec![],
             });
         }
-        let block = entry.value().and_then(plain::block);
-        let marker = entry.marker().and_then(|m| m.name());
+        let block = entry
+            .as_ref()
+            .and_then(Entry::value)
+            .and_then(plain::block)
+            .or_else(|| function.as_ref()?.body());
+        let marker = entry
+            .and_then(|e| e.marker())
+            .and_then(|m| m.name())
+            .or_else(|| function?.keyword());
         let plan = if let (Some(map), Some(name)) = (map, &marker)
             && !map.origin(name.text_range().into()).expansion.is_empty()
         {

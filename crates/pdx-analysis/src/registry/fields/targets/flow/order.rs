@@ -31,6 +31,7 @@ fn key(node: &SyntaxNode) -> String {
 fn body(node: &SyntaxNode) -> Option<SyntaxNode> {
     match node.kind() {
         Kind::Block | Kind::Region => Some(node.clone()),
+        Kind::Function => node.children().find(|child| child.kind() == Kind::Block),
         _ => Entry::cast(node.clone())?
             .value()
             .and_then(plain::block)

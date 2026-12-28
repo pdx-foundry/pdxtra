@@ -2084,3 +2084,22 @@ fn only_a_definite_save_makes_a_declared_target_fallback_unreachable() {
         }
     }
 }
+
+#[test]
+fn written_defaults_supply_local_event_target_names() {
+    let db = Database::default();
+    let effects = "scripted_effect mark_home<colony>(TARGET: token = my_home) { save_event_target_as = $TARGET$ }";
+    let text = event(
+        "probe.1",
+        "immediate = {
+            capital_scope = { mark_home = {} }
+            event_target:my_home = { set_country_flag = wrong }
+        }",
+    );
+    let p = project(
+        &db,
+        &[(ACTIONS, ROOT), (EVENTS, &text), ("src/mod.pdx", effects)],
+    );
+    mismatch(diagnostics(&db, p), &text, "set_country_flag", "colony");
+    assert!(!format!("{:?}", facts(&db, p).target_flow).contains("|my_home"));
+}

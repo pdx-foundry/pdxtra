@@ -3,7 +3,7 @@ use std::fmt::Write;
 use std::{collections::BTreeMap, path::PathBuf};
 
 use pdx_analysis::{CheckedMod, Item};
-use pdxscript::script::syntax::Kind;
+use pdxscript::script::syntax::{Function as ScriptFunction, Kind};
 use rowan::WalkEvent;
 
 pub struct RenderedMod {
@@ -68,6 +68,10 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
     let plan = item.emission.as_deref();
     let body_only = plan.is_some_and(|p| p.body_only);
     let root = item.syntax();
+    if let Some(function) = ScriptFunction::cast(root.clone()) {
+        write_function(text, &function);
+        return;
+    }
     let mut walk = root.preorder();
     while let Some(event) = walk.next() {
         match event {
@@ -141,6 +145,74 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
             _ => {}
         }
     }
+}
+
+// Remove augmented metadata while keeping the layout of native regions
+// whose braces need not balance independently.
+fn write_function(text: &mut String, function: &ScriptFunction) {
+    let defaults: BTreeMap<_, _> = function
+        .parameters()
+        .filter_map(|parameter| {
+            Some((
+                parameter.name()?.text().to_owned(),
+                parameter.default_value()?.syntax().text().to_string(),
+            ))
+        })
+        .collect();
+    write!(text, "{} = ", function.name().unwrap().text()).unwrap();
+    let body = function.body().unwrap();
+    for token in body
+        .syntax()
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+    {
+        if token
+            .parent()
+            .is_some_and(|node| matches!(node.kind(), Kind::ScopeCast | Kind::RegistryMarker))
+        {
+            continue;
+        }
+        if token.kind() == Kind::Whitespace
+            && token
+                .next_token()
+                .is_some_and(|next| matches!(next.kind(), Kind::As | Kind::Colon))
+        {
+            continue;
+        }
+        let raw = token.text();
+        if defaults.is_empty()
+            || !matches!(
+                token.kind(),
+                Kind::Word | Kind::Quoted | Kind::NativeMath | Kind::RawText
+            )
+        {
+            text.push_str(raw);
+            continue;
+        }
+        let mut start = 0;
+        let mut quote = false;
+        for (span, name, fallback) in pdx_analysis::script_substitutions(raw) {
+            let Some(value) = defaults.get(name).filter(|_| fallback.is_none()) else {
+                continue;
+            };
+            // Keep a quoted default inside the substitution's string. A bare
+            // word needs its own quotes when the default contains spaces.
+            if token.kind() == Kind::Word && value.starts_with('"') && !quote {
+                text.push('"');
+                quote = true;
+            }
+            let end = span.end - 1;
+            text.push_str(&raw[start..end]);
+            text.push('|');
+            text.push_str(pdx_analysis::scalar_contents(value));
+            start = end;
+        }
+        text.push_str(&raw[start..]);
+        if quote {
+            text.push('"');
+        }
+    }
+    text.push('\n');
 }
 
 #[cfg(test)]

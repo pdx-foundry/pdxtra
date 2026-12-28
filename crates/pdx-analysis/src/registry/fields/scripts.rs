@@ -2,6 +2,7 @@
 //! calls refer to definitions by name so a body edit need not recheck its callers.
 mod branches;
 mod calls;
+mod declaration;
 mod forward;
 mod infer;
 mod library;
@@ -36,12 +37,27 @@ pub(super) struct Key {
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Body {
     key: Key,
+    declaration: Option<Box<declaration::Declaration>>,
     constraints: Vec<Constraint>,
     // The source of each constraint that can restrict an incoming slot.
     sites: BTreeMap<usize, crate::Location>,
     parameters: BTreeMap<String, parameters::Parameter>,
     names: Vec<(crate::NameTemplate, crate::Location)>,
     forwards: Vec<forward::Forward>,
+}
+
+impl Body {
+    fn written(&self, name: &str) -> Option<&declaration::Parameter> {
+        self.declaration.as_ref()?.parameters.get(name)
+    }
+
+    pub(super) fn has_defaults(&self) -> bool {
+        self.declaration.as_ref().is_some_and(|d| {
+            d.parameters
+                .values()
+                .any(|p| p.default.is_some() || !p.native_defaults.is_empty())
+        })
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -90,6 +106,7 @@ pub(super) enum Observation {
 #[derive(Default)]
 pub(super) struct Collector {
     pub observations: Vec<Observation>,
+    declaration: Option<Box<declaration::Declaration>>,
     selectors: BTreeMap<usize, (Vec<crate::NamePart>, ArgumentScope)>,
 }
 
@@ -177,7 +194,7 @@ impl Collector {
             _ => None,
         };
         self.hint(key, Hint::Scope(at, outer.argument_scope()));
-        if let Some(selector) = crate::NamePattern::parse(plain::text(key).trim_end_matches('?')) {
+        if let Some(selector) = self.pattern(plain::text(key).trim_end_matches('?')) {
             self.selectors
                 .insert(at, (selector.parts, templates::selector_context(outer)));
         }
@@ -302,6 +319,14 @@ impl Collector {
         }
     }
 
+    fn bindings(&self, entry: &Entry) -> std::sync::Arc<parameters::Bindings> {
+        std::sync::Arc::new(parameters::Bindings::in_region(
+            entry,
+            &BTreeMap::new(),
+            self.declaration.as_deref(),
+        ))
+    }
+
     pub fn call(&mut self, kind: &str, id: &str, entry: &Entry, scope: &Context) {
         let target = Key {
             kind: kind.into(),
@@ -315,9 +340,7 @@ impl Collector {
                     target: target.clone(),
                     name,
                     scope: self.name_scope(scope),
-                    bindings: bindings
-                        .get_or_init(|| std::sync::Arc::new(parameters::Bindings::of(entry)))
-                        .clone(),
+                    bindings: bindings.get_or_init(|| self.bindings(entry)).clone(),
                 },
             );
         });
@@ -331,7 +354,7 @@ impl Collector {
         {
             let bindings = bindings
                 .into_inner()
-                .unwrap_or_else(|| std::sync::Arc::new(parameters::Bindings::of(entry)));
+                .unwrap_or_else(|| self.bindings(entry));
             let command = crate::NamePattern {
                 parts: vec![crate::NamePart::Literal(id.into())],
                 when,
@@ -345,7 +368,7 @@ impl Collector {
         );
     }
 
-    pub fn finish(self, kind: &str, id: &str, item: &Item, rules: &[Rule]) -> Body {
+    pub fn finish(mut self, kind: &str, id: &str, item: &Item, rules: &[Rule]) -> Body {
         let mut constraints = Vec::new();
         let mut sites = BTreeMap::new();
         let mut hints = BTreeMap::new();
@@ -368,9 +391,11 @@ impl Collector {
                 Observation::Forward(call) => forwards.push(call),
             }
         }
-        let body = Entry::cast(item.syntax())
+        let node = item.syntax();
+        let body = Entry::cast(node.clone())
             .and_then(|e| e.value())
-            .and_then(plain::block);
+            .and_then(plain::block)
+            .or_else(|| pdxscript::script::syntax::Function::cast(node)?.body());
         if body.is_none()
             || !rules
                 .iter()
@@ -391,8 +416,9 @@ impl Collector {
             names,
             forwards,
             parameters: body.map_or_else(BTreeMap::new, |b| {
-                parameters::collect(item, b.syntax(), hints)
+                parameters::collect(item, b.syntax(), hints, self.declaration.as_deref_mut())
             }),
+            declaration: self.declaration,
         }
     }
 }

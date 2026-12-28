@@ -321,3 +321,71 @@ fn a_leading_inline_variable_does_not_hide_the_sprite_container() {
     );
     assert!(checked_mod(&db, p).is_none());
 }
+
+#[test]
+fn written_signatures_emit_native_scripts() {
+    golden(
+        r#"scripted_effect grant_resources<country>(ENERGY: float = 100, MINERALS?: float) {
+    add_resource = { energy = $ENERGY$ }
+    [[MINERALS] add_resource = { minerals = $MINERALS$ } ]
+}
+scripted_trigger check_flag<country>(FLAG: country_flag = known) {
+    has_country_flag = prefix_$FLAG$
+    has_country_flag = $FLAG|known$
+    has_country_flag = $FLAG$
+}"#,
+        &[
+            (
+                "common/scripted_effects/mod.txt",
+                include_str!("fixtures/grant_resources.txt"),
+            ),
+            (
+                "common/scripted_triggers/mod.txt",
+                include_str!("fixtures/check_flag.txt"),
+            ),
+        ],
+        &[
+            ("scripted_effect", "grant_resources"),
+            ("scripted_trigger", "check_flag"),
+        ],
+    );
+}
+
+#[test]
+fn written_effect_strips_scope_casts_and_quotes_string_defaults_once() {
+    golden(
+        r#"scripted_effect record<from: country>(LABEL: string = "two words") {
+    from as country = { log = "$LABEL$ / $LABEL$" }
+    log = $LABEL$
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            concat!(
+                "record = {\n",
+                "    from = { log = \"$LABEL|two words$ / $LABEL|two words$\" }\n",
+                "    log = \"$LABEL|two words$\"\n",
+                "}\n",
+            ),
+        )],
+        &[("scripted_effect", "record")],
+    );
+}
+
+#[test]
+fn an_escaped_final_quote_belongs_to_the_default() {
+    golden(
+        r#"scripted_effect record<country>(LABEL: string = "say \"hi\"") {
+    log = "$LABEL$"
+    log = $LABEL$
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            r#"record = {
+    log = "$LABEL|say \"hi\"$"
+    log = "$LABEL|say \"hi\"$"
+}
+"#,
+        )],
+        &[("scripted_effect", "record")],
+    );
+}

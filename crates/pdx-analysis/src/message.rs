@@ -91,6 +91,26 @@ pub fn message(d: &Diagnostic) -> String {
         },
         DuplicateField => "Field specified more than once.".into(),
         ForbiddenField => "This field is not allowed here.".into(),
+        UndeclaredParameter
+        | UnusedParameter
+        | UnsafeOptionalParameter
+        | ConflictingParameterDefault
+        | HiddenParameterDefault => {
+            let [Argument::Id(name)] = arguments else {
+                unreachable!()
+            };
+            match d.code {
+                UndeclaredParameter => format!("Declare parameter '{name}' in the signature."),
+                UnusedParameter => format!("The body does not use parameter '{name}'."),
+                UnsafeOptionalParameter => {
+                    format!("Guard this use of optional parameter '{name}' or supply a default.")
+                }
+                ConflictingParameterDefault => {
+                    format!("The default for '{name}' differs from the signature.")
+                }
+                _ => format!("This presence test can hide the default for '{name}'."),
+            }
+        }
         ParameterConflict => match &d.arguments[..] {
             [
                 Argument::Id(name),

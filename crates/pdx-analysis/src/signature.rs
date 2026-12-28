@@ -3,8 +3,66 @@ use crate::scope::{ArgumentScope, ScopeSlot, ScopeType};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Remove the delimiters of one quoted scalar, retaining all escapes.
+pub fn scalar_contents(raw: &str) -> &str {
+    raw.strip_prefix('"')
+        .and_then(|s| s.strip_suffix('"'))
+        .unwrap_or(raw)
+}
+
+/// Yield the byte span, name and optional native default of each substitution
+/// in one script token. Ignore unmatched dollar signs and invalid names.
+pub fn script_substitutions(
+    text: &str,
+) -> impl Iterator<Item = (std::ops::Range<usize>, &str, Option<&str>)> {
+    let mut rest = text;
+    std::iter::from_fn(move || {
+        loop {
+            let (_, tail) = rest.split_once('$')?;
+            let (parameter, suffix) = tail.split_once('$')?;
+            let (name, default) = parameter
+                .split_once('|')
+                .map_or((parameter, None), |(name, value)| (name, Some(value)));
+            if !pdxscript::script::is_param_name(name) {
+                rest = tail;
+                continue;
+            }
+            let start = text.len() - tail.len() - 1;
+            let end = text.len() - suffix.len();
+            rest = suffix;
+            return Some((start..end, name, default));
+        }
+    })
+}
+
 /// Local script signatures by registry kind (scripted_trigger or scripted_effect), then ID.
 pub type ScriptSignatures = BTreeMap<String, BTreeMap<String, ScriptSignature>>;
+
+/// The argument states that select a conditional region. An omitted argument
+/// can select a different branch from an explicit `no` after forwarding.
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RegionTest {
+    /// The required truth of a supplied argument, or None if it must be absent.
+    pub supplied: Option<bool>,
+    /// Whether the region runs when the caller omits the argument.
+    pub omitted: bool,
+}
+
+impl RegionTest {
+    pub(crate) fn direct(positive: bool) -> Self {
+        Self {
+            supplied: Some(positive),
+            omitted: !positive,
+        }
+    }
+
+    pub(crate) fn intersect(self, other: Self) -> Option<Self> {
+        let supplied = self.supplied.filter(|&v| other.supplied == Some(v));
+        let omitted = self.omitted && other.omitted;
+        (supplied.is_some() || omitted).then_some(Self { supplied, omitted })
+    }
+}
 
 /// A typed substitution whose guard or scope changes how an argument is
 /// checked. No source locations, default values or script text are exported.
@@ -12,7 +70,7 @@ pub type ScriptSignatures = BTreeMap<String, BTreeMap<String, ScriptSignature>>;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ArgumentCheck {
     /// Required region tests by argument name. An empty map means always.
-    pub when: BTreeMap<String, bool>,
+    pub when: BTreeMap<String, RegionTest>,
     /// How to evaluate a relative selector at this use. Sort shallower
     /// contexts first so failures prefer a use closer to the caller.
     pub scope: ArgumentScope,
@@ -52,9 +110,8 @@ pub struct NameTemplate {
 pub struct NamePattern {
     /// Name fragments in substitution order.
     pub parts: Vec<NamePart>,
-    /// A false test matches an omitted argument or an explicit `no`. A test
-    /// with an unknown result defers this name until an outer call resolves it.
-    pub when: BTreeMap<String, bool>,
+    /// Tests that must hold before this name can be resolved.
+    pub when: BTreeMap<String, RegionTest>,
     /// A use reached through a computed call only applies when the command
     /// fragments select this script. No argument block needs to be retained.
     pub commands: BTreeMap<Vec<NamePart>, String>,

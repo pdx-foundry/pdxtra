@@ -1,9 +1,9 @@
 //! Substitutions can occur outside matched fields. Read every body token and
 //! use the rule walk's type hints only for whole-token substitutions.
-use super::{Hint, Item, plain};
-use crate::{NamePart, NamePattern, Origin, ParameterType, Required};
+use super::{Hint, Item, declaration::Declaration, plain};
+use crate::{Code, NamePart, NamePattern, Origin, ParameterType, RegionTest, Required};
 use pdxscript::script::{
-    ItemKind, is_param_name, region_items,
+    ItemKind, region_items,
     syntax::{Entry, Kind, SyntaxNode, Value},
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -32,6 +32,7 @@ struct Sites {
 
 struct Reader<'a> {
     item: &'a Item,
+    declaration: Option<&'a mut Declaration>,
     hints: BTreeMap<usize, Hint>,
     sites: BTreeMap<String, Sites>,
     guard: Guard,
@@ -41,9 +42,11 @@ pub(super) fn collect(
     item: &Item,
     block: &SyntaxNode,
     hints: BTreeMap<usize, Hint>,
+    declaration: Option<&mut Declaration>,
 ) -> BTreeMap<String, Parameter> {
     let mut reader = Reader {
         item,
+        declaration,
         hints,
         sites: BTreeMap::new(),
         guard: Vec::new(),
@@ -57,7 +60,7 @@ pub(super) fn collect(
         match token.kind() {
             Kind::RegionOpen => {
                 let (name, enabled) = region_test(text);
-                reader.enter(name, enabled);
+                reader.enter(name, enabled, at);
             }
             Kind::RegionEnd => {
                 reader.guard.pop();
@@ -69,6 +72,24 @@ pub(super) fn collect(
             }
             _ => {}
         }
+    }
+    if let Some(declaration) = reader.declaration {
+        for (name, parameter) in &declaration.parameters {
+            if !reader.sites.contains_key(name) {
+                declaration.diagnostics.push(crate::Diagnostic {
+                    code: Code::UnusedParameter,
+                    severity: crate::Severity::Warning,
+                    location: parameter.location.clone(),
+                    arguments: vec![crate::Argument::Id(name.clone())],
+                    related: vec![],
+                    scope_source: None,
+                });
+                reader.sites.insert(name.clone(), Sites::default());
+            }
+        }
+        reader
+            .sites
+            .retain(|name, _| declaration.parameters.contains_key(name));
     }
     reader
         .sites
@@ -95,7 +116,7 @@ fn region_test(text: &str) -> (&str, bool) {
 
 // Use the tests themselves rather than the position of a region. Two
 // separate regions with the same condition are active together.
-pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, RegionTest>> {
     tests(
         entry
             .ancestors()
@@ -104,18 +125,19 @@ pub(super) fn argument_guard(entry: &SyntaxNode) -> Option<BTreeMap<String, bool
     )
 }
 
-pub(super) fn body_guard(node: &SyntaxNode) -> Option<BTreeMap<String, bool>> {
+pub(super) fn body_guard(node: &SyntaxNode) -> Option<BTreeMap<String, RegionTest>> {
     tests(node.ancestors().filter(|n| n.kind() == Kind::Region))
 }
 
-fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, bool>> {
+fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, RegionTest>> {
     let mut tests = BTreeMap::new();
     for region in regions {
         let token = region.first_token()?;
         if token.kind() != Kind::RegionOpen {
             return None;
         }
-        let (name, enabled) = region_test(token.text());
+        let (name, positive) = region_test(token.text());
+        let enabled = RegionTest::direct(positive);
         if tests
             .insert(name.to_string(), enabled)
             .is_some_and(|earlier| earlier != enabled)
@@ -131,15 +153,34 @@ fn tests(regions: impl Iterator<Item = SyntaxNode>) -> Option<BTreeMap<String, b
 #[derive(Debug, PartialEq, Eq)]
 enum Binding {
     Literal(bool),
-    Forwarded(String),
+    Forwarded {
+        input: String,
+        fallback: Option<bool>,
+    },
     Unknown,
+}
+
+impl Binding {
+    fn from_pattern(pattern: &NamePattern) -> Self {
+        if !pattern.when.is_empty() {
+            return Self::Unknown;
+        }
+        match &pattern.parts[..] {
+            [NamePart::Literal(value)] => Self::Literal(!value.eq_ignore_ascii_case("no")),
+            [NamePart::Parameter { name, fallback }] => Self::Forwarded {
+                input: name.clone(),
+                fallback: fallback.as_ref().map(|v| !v.eq_ignore_ascii_case("no")),
+            },
+            _ => Self::Unknown,
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Bindings {
     values: BTreeMap<String, Binding>,
     pub(super) patterns: BTreeMap<String, NamePattern>,
-    pub(super) regions: BTreeSet<BTreeMap<String, bool>>,
+    pub(super) regions: BTreeSet<BTreeMap<String, RegionTest>>,
     dynamic: bool,
 }
 
@@ -147,25 +188,7 @@ impl Bindings {
     pub(super) fn from_names(patterns: &BTreeMap<String, NamePattern>) -> Self {
         let values = patterns
             .iter()
-            .map(|(name, pattern)| {
-                let binding = if pattern.when.is_empty() {
-                    match &pattern.parts[..] {
-                        [NamePart::Literal(value)] => {
-                            Binding::Literal(!value.eq_ignore_ascii_case("no"))
-                        }
-                        [
-                            NamePart::Parameter {
-                                name,
-                                fallback: None,
-                            },
-                        ] => Binding::Forwarded(name.clone()),
-                        _ => Binding::Unknown,
-                    }
-                } else {
-                    Binding::Unknown
-                };
-                (name.clone(), binding)
-            })
+            .map(|(name, pattern)| (name.clone(), Binding::from_pattern(pattern)))
             .collect();
         Self {
             values,
@@ -179,7 +202,7 @@ impl Bindings {
     pub(super) fn tests(&self) -> impl Iterator<Item = (&String, NamePattern)> {
         self.values.iter().filter_map(|(name, binding)| {
             let part = match binding {
-                Binding::Forwarded(name) => NamePart::Parameter {
+                Binding::Forwarded { input: name, .. } => NamePart::Parameter {
                     name: name.clone(),
                     fallback: None,
                 },
@@ -200,10 +223,14 @@ impl Bindings {
     }
 
     pub fn of(entry: &Entry) -> Self {
-        Self::in_region(entry, &BTreeMap::new())
+        Self::in_region(entry, &BTreeMap::new(), None)
     }
 
-    pub(super) fn in_region(entry: &Entry, tests: &BTreeMap<String, bool>) -> Self {
+    pub(super) fn in_region(
+        entry: &Entry,
+        tests: &BTreeMap<String, RegionTest>,
+        declaration: Option<&Declaration>,
+    ) -> Self {
         let mut bindings = Self::default();
         let Some(block) = entry.value().and_then(plain::block) else {
             return bindings;
@@ -235,16 +262,14 @@ impl Bindings {
             let value = if let Some(Value::Scalar(value)) = entry.value() {
                 let text = plain::text(value.syntax());
                 if let Some(mut pattern) = NamePattern::parse(&text) {
+                    if let Some(declaration) = declaration {
+                        declaration.apply_defaults(&mut pattern);
+                    }
                     pattern.when = guard.clone();
+                    let binding = Binding::from_pattern(&pattern);
                     bindings.patterns.insert(name.clone(), pattern);
-                }
-                if !guard.is_empty() {
-                    Binding::Unknown
-                } else if let Some(param) = text.strip_prefix('$').and_then(|t| t.strip_suffix('$'))
-                    && is_param_name(param)
-                {
-                    Binding::Forwarded(param.to_string())
-                } else if super::super::values::deferred(&text) {
+                    binding
+                } else if !guard.is_empty() || super::super::values::deferred(&text) {
                     Binding::Unknown
                 } else {
                     Binding::Literal(!text.eq_ignore_ascii_case("no"))
@@ -278,21 +303,28 @@ impl Bindings {
 
     pub fn translate(
         &self,
-        inner: &BTreeMap<String, bool>,
-        mut outer: BTreeMap<String, bool>,
-    ) -> Option<BTreeMap<String, bool>> {
+        inner: &BTreeMap<String, RegionTest>,
+        mut outer: BTreeMap<String, RegionTest>,
+    ) -> Option<BTreeMap<String, RegionTest>> {
         for (name, &expected) in inner {
             match self.values.get(name) {
-                Some(Binding::Forwarded(input)) => {
-                    if outer
-                        .insert(input.clone(), expected)
-                        .is_some_and(|prior| prior != expected)
-                    {
-                        return None;
+                Some(Binding::Forwarded { input, fallback }) => {
+                    // A fallback supplies a value to the inner call only on
+                    // omission. An explicit no always passes through unchanged.
+                    let mut test = expected;
+                    if let Some(value) = fallback {
+                        test.omitted = expected.supplied == Some(*value);
+                        if !test.omitted && test.supplied.is_none() {
+                            return None;
+                        }
                     }
+                    if let Some(prior) = outer.get(input) {
+                        test = test.intersect(*prior)?;
+                    }
+                    outer.insert(input.clone(), test);
                 }
-                Some(Binding::Literal(value)) if *value == expected => {}
-                None if !self.dynamic && !expected => {}
+                Some(Binding::Literal(value)) if expected.supplied == Some(*value) => {}
+                None if !self.dynamic && expected.omitted => {}
                 _ => return None,
             }
         }
@@ -301,7 +333,18 @@ impl Bindings {
 }
 
 impl Reader<'_> {
-    fn enter(&mut self, name: &str, present: bool) {
+    fn enter(&mut self, name: &str, present: bool, at: usize) {
+        if let Some(declaration) = &mut self.declaration {
+            let start = at + 2 + usize::from(!present);
+            let origin = self.item.origin_at(start..start + name.len());
+            match declaration.parameters.get(name) {
+                None => declaration.report(name, Code::UndeclaredParameter, origin),
+                Some(p) if present && p.default.is_some() => {
+                    declaration.report(name, Code::HiddenParameterDefault, origin)
+                }
+                _ => {}
+            }
+        }
         self.sites.entry(name.into()).or_default();
         self.guard.push((name.into(), present));
     }
@@ -325,7 +368,7 @@ impl Reader<'_> {
                     text: body,
                 } = item.kind
                 {
-                    self.enter(&name, !negated);
+                    self.enter(&name, !negated, at + span.start);
                     let open = span.end - 1 - body.len();
                     work.push((at + open, &text[open..span.end - 1], self.guard.clone()));
                     self.guard.pop();
@@ -344,21 +387,9 @@ impl Reader<'_> {
             .unwrap_or(raw);
         let quoted = text.len() != raw.len();
         let base = at + usize::from(quoted);
-        let mut rest = text;
-        while let Some((_, tail)) = rest.split_once('$') {
-            let Some((parameter, suffix)) = tail.split_once('$') else {
-                break;
-            };
-            let (name, default) = parameter
-                .split_once('|')
-                .map_or((parameter, false), |(name, _)| (name, true));
-            if !is_param_name(name) {
-                rest = tail;
-                continue;
-            }
-            let start = text.len() - tail.len() - 1;
-            let end = text.len() - suffix.len();
-            rest = suffix;
+        for (span, name, default) in crate::script_substitutions(text) {
+            let start = span.start;
+            let end = span.end;
             let range = base + start..base + end;
             let absolute = self.item.offset + range.start..self.item.offset + range.end;
             if self
@@ -369,13 +400,28 @@ impl Reader<'_> {
             {
                 continue;
             }
+            if let Some(declaration) = &mut self.declaration {
+                declaration.substitution(name, default, self.item, range.clone());
+            }
             let sites = self.sites.entry(name.into()).or_default();
             let Some(mut guard) = reachable(&self.guard) else {
                 continue;
             };
             // When testing whether this argument may be missing, its own
             // positive guard is false and its own negative guard is true.
-            if !default && !guard.iter().any(|(n, present)| n == name && *present) {
+            if default.is_none() && !guard.iter().any(|(n, present)| n == name && *present) {
+                if let Some(declaration) = &mut self.declaration
+                    && declaration
+                        .parameters
+                        .get(name)
+                        .is_some_and(|p| p.optional && p.default.is_none())
+                {
+                    declaration.report(
+                        name,
+                        Code::UnsafeOptionalParameter,
+                        self.item.origin_at(range.clone()),
+                    );
+                }
                 sites
                     .required
                     .push(guard.iter().filter(|(n, _)| n != name).cloned().collect());
@@ -388,7 +434,7 @@ impl Reader<'_> {
             // A trailing '?' makes a scope link optional. It is not a
             // fragment of the name supplied for the whole selector.
             let optional_scope =
-                suffix == "?" && matches!(self.hints.get(&at), Some(Hint::Scope(..)));
+                &text[end..] == "?" && matches!(self.hints.get(&at), Some(Hint::Scope(..)));
             let hint = if math {
                 Hint::Value(ParameterType::Float)
             } else if start != 0 || (end != text.len() && !optional_scope) {

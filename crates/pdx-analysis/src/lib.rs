@@ -5,9 +5,9 @@ mod signature;
 pub use registry::*;
 pub use signature::{
     ArgumentCheck, CallableScript, NameAlternative, NamePart, NamePattern, NameRole, NameScope,
-    NameTemplate, ParameterChecks, ParameterType, Required, ScriptArgumentChecks,
+    NameTemplate, ParameterChecks, ParameterType, RegionTest, Required, ScriptArgumentChecks,
     ScriptInferenceCoverage, ScriptNameTemplates, ScriptParameter, ScriptSignature,
-    ScriptSignatures, ScriptVerificationCoverage,
+    ScriptSignatures, ScriptVerificationCoverage, scalar_contents, script_substitutions,
 };
 mod localization;
 mod suggestions;
@@ -64,6 +64,11 @@ diagnostic_codes! {
     MissingField => "missing-field",
     DuplicateField => "duplicate-field",
     ForbiddenField => "forbidden-field",
+    UndeclaredParameter => "undeclared-parameter",
+    UnusedParameter => "unused-parameter",
+    UnsafeOptionalParameter => "unsafe-optional-parameter",
+    ConflictingParameterDefault => "conflicting-parameter-default",
+    HiddenParameterDefault => "hidden-parameter-default",
     ParameterConflict => "parameter-conflict",
     ConflictingInlineScript => "conflicting-inline-script",
     ConflictingSignatures => "conflicting-signatures",

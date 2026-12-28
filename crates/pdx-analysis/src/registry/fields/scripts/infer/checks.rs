@@ -138,11 +138,30 @@ pub(super) fn collect<'a>(
         {
             continue;
         }
+        let (index, name) = source.parameter;
+        let mut check = source.check.clone();
+        if let Some(ty) = bodies[index].written(name).and_then(|p| p.ty.as_ref()) {
+            // Written types apply even where a use supplied only a token hint.
+            // Keep the site for relative selectors and script insertions.
+            if ty.reads_scope() {
+                if !check.ty.reads_scope() {
+                    check.scope = match &source.site.hint {
+                        Hint::Scope(_, scope) | Hint::Operand(_, scope) => scope.clone(),
+                        Hint::Forward { scope, .. } => scope.context.clone(),
+                        _ => ArgumentScope::default(),
+                    };
+                }
+                check.ty = ty.clone();
+                check.when.clear();
+            } else if ty.script().is_none() {
+                continue;
+            }
+        }
+        record_insertion(source.parameter, &check, &source.site.origin.source);
         by_parameter
             .entry(source.parameter)
             .or_insert_with(BTreeSet::new)
-            .insert(source.check.clone());
-        record_insertion(source.parameter, &source.check, &source.site.origin.source);
+            .insert(check);
     }
     if !edges.is_empty() {
         propagate(&mut by_parameter, edges, types, &mut record_insertion);

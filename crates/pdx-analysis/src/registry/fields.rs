@@ -995,6 +995,10 @@ impl<'r> Checker<'r> {
             });
         }
         let node = self.item.syntax();
+        let function = pdxscript::script::syntax::Function::cast(node.clone());
+        if let Some(function) = &function {
+            self.declare_script(function);
+        }
         if kind.name == "on_action" {
             self.on_action(id);
         }
@@ -1028,9 +1032,15 @@ impl<'r> Checker<'r> {
             }
             self.scope
                 .apply(&self.rules.scopes, &body.options, body.into(), true);
-            let root = match Entry::cast(node.clone()) {
-                Some(entry) => self.entry_block(&entry, body),
-                None => Some(self.block(&node, body, 0..0)),
+            let root = if let Some(function) = &function {
+                if let Some(script) = &self.script {
+                    script.apply_scopes(&mut self.scope);
+                }
+                function.body().map(|b| self.block(b.syntax(), body, 0..0))
+            } else if let Some(entry) = Entry::cast(node.clone()) {
+                self.entry_block(&entry, body)
+            } else {
+                Some(self.block(&node, body, 0..0))
             };
             if let Some(root) = root {
                 self.check_block(root);
@@ -1039,12 +1049,17 @@ impl<'r> Checker<'r> {
         self.collect_targets();
         if self.targets.is_none()
             && self.calls.is_some()
-            && let Some(body) = self.flow.finish(
+            && let Some(mut body) = self.flow.finish(
                 targets::Key::new(&kind.name, id),
                 self.item,
                 &mut flow.origins,
             )
         {
+            if function.is_some()
+                && let Some(script) = &self.script
+            {
+                body.apply_defaults(script);
+            }
             flow.bodies.push(std::sync::Arc::new(body));
         }
         if self.mutations || self.scopes.is_some() {
@@ -1366,6 +1381,9 @@ impl<'r> Checker<'r> {
                         }
                     }
                 } else {
+                    if block.script_category().is_some() && child.text().contains_char('$') {
+                        self.check_insertion(&child);
+                    }
                     if let Some(script) = &mut self.script {
                         script.bare(self.rules, &child, block, &self.scope);
                         if self.targets.is_none()
@@ -1389,6 +1407,9 @@ impl<'r> Checker<'r> {
                 && let Some(entry) = Entry::cast(child)
                 && let Some(next) = self.check_entry(block, entry)
             {
+                if matches!(&next, Frame::Block(child) if child.outer_scope.is_some()) {
+                    block.branches.narrow(self);
+                }
                 return Some(next);
             }
         }

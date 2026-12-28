@@ -422,7 +422,32 @@ effect requires a country in `THIS` and a technology ID in `TECH`.
 probe_grant_tech = { give_technology = { tech = $TECH$ message = no } }
 ```
 
-A default makes a parameter optional at that use.
+In a `.pdx` module you can write the signature instead.
+
+```pdx
+scripted_effect grant_resources<country>(ENERGY: float = 100, MINERALS?: float) {
+    add_resource = { energy = $ENERGY$ }
+    [[MINERALS] add_resource = { minerals = $MINERALS$ } ]
+}
+```
+
+Call it with `grant_resources = { ENERGY = 50 }` or `grant_resources = {}`.
+The compiler writes the definition to `common/scripted_effects/` and inserts
+`$ENERGY|100$` at each use without a native default. A signature default
+allows omission. A question mark allows omission without supplying a value,
+so guard the use or give it a native fallback. All other listed parameters
+are required, even if the body supplies a fallback. A presence test checks
+the argument the caller supplied. A default does not activate the test.
+
+Use `scripted_trigger` for a trigger. The first unnamed scope specifies
+`THIS`. For example, `<country | planet, from: system>` accepts either a
+country or a planet and requires a system in `FROM`. The checker infers
+omitted scopes and parameter types. List every parameter, including names
+used only in presence tests. A parameter type can be `int`, `float`, `bool`,
+a game kind such as `technology` or `country_flag`, `scope<planet>`, `token`,
+`string`, `text`, `localization_key`, `trigger<planet>` or `effect<planet>`.
+
+In a native or marked definition, a default makes a parameter optional at that use.
 Inside `[[ENERGY] ... ]`, a use of `$AMOUNT$` requires `AMOUNT` when
 the caller supplies `ENERGY` with a value other than `no`. Omitting it or
 setting it to `no` selects `[[!ENERGY] ... ]`. If `$ENERGY$` appears only
