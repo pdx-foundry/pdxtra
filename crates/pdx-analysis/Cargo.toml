@@ -9,6 +9,7 @@ publish = false
 vanilla-cache = ["dep:serde", "pdx-localization/vanilla-cache"]
 
 [dependencies]
+indexmap = "2"
 pdx-localization = { path = "../pdx-localization" }
 pdxscript.workspace = true
 pdx-rules = { path = "../pdx-rules" }

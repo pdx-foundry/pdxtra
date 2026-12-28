@@ -7,8 +7,9 @@ use super::{
     window::Writes,
 };
 use crate::{Facts, NamePart};
+use indexmap::IndexMap;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     sync::Arc,
 };
 
@@ -20,11 +21,10 @@ pub(super) struct Node<'a> {
 #[derive(Default)]
 pub(super) struct Graph<'a> {
     pub nodes: Vec<Node<'a>>,
-    pub by_id: BTreeMap<Key, Vec<usize>>,
+    pub by_id: IndexMap<&'a Key, Vec<usize>>,
     pub roots: Vec<(usize, bool)>,
     pub relevant: Vec<bool>,
     pub writes: Vec<Writes>,
-    pub incoming: BTreeSet<Key>,
     pub initializers: BTreeMap<String, BTreeSet<String>>,
     pub quotes: BTreeMap<(usize, usize), BTreeMap<String, usize>>,
 }
@@ -56,9 +56,9 @@ impl<'a> Graph<'a> {
     ) -> Self {
         let mut graph = Self::default();
         let mut unknown = BTreeSet::new();
-        let mut declared = BTreeSet::new();
+        let mut declared = HashSet::new();
         for body in local {
-            declared.insert(body.key.clone());
+            declared.insert(&body.key);
             graph.add(body, None);
         }
         for (name, library) in libraries {
@@ -101,6 +101,9 @@ impl<'a> Graph<'a> {
             owner += 1;
         }
 
+        // Lookup is frequent. Preserve name order for computed calls.
+        graph.by_id.sort_unstable_keys();
+        let mut incoming = HashSet::new();
         let len = graph.nodes.len();
         let mut callers = vec![Vec::new(); len];
         let mut callees = vec![Vec::new(); len];
@@ -167,9 +170,9 @@ impl<'a> Graph<'a> {
                     if let Key::Event(name) | Key::Action(name) = key
                         && (name.contains('$') || name.starts_with('@'))
                     {
-                        for (target, ids) in &graph.by_id {
+                        for (&target, ids) in &graph.by_id {
                             if key.possible_target(target) {
-                                graph.incoming.insert(target.clone());
+                                incoming.insert(target);
                                 for &id in ids {
                                     callers[id].push(i);
                                     callees[i].push(id);
@@ -177,7 +180,7 @@ impl<'a> Graph<'a> {
                             }
                         }
                     }
-                    graph.incoming.insert(key.clone());
+                    incoming.insert(key);
                     if let Some(ids) = graph.by_id.get(key) {
                         for &id in ids {
                             callers[id].push(i);
@@ -210,7 +213,7 @@ impl<'a> Graph<'a> {
             if relevant[i]
                 && (unknown.contains(key)
                     || ambiguous
-                    || (!key.script() && !graph.incoming.contains(key)))
+                    || (!key.script() && !incoming.contains(key)))
             {
                 graph.roots.push((
                     i,
@@ -259,7 +262,7 @@ impl<'a> Graph<'a> {
     fn add(&mut self, body: &'a Body, provider: Option<&'a str>) {
         let index = self.nodes.len();
         if !matches!(body.key, Key::Callback | Key::Quote) {
-            self.by_id.entry(body.key.clone()).or_default().push(index);
+            self.by_id.entry(&body.key).or_default().push(index);
         }
         self.nodes.push(Node { body, provider });
     }

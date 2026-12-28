@@ -7,8 +7,71 @@ use crate::{
 };
 use pdx_rules::{Expression, RuleValue};
 use salsa::Database;
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    thread,
+};
+
+/// Check a large, cold project using the available cores. The ordinary
+/// diagnostics query still assembles and orders the complete result.
+pub fn parallel_diagnostics(db: &crate::Database, project: Project) -> &[Diagnostic] {
+    let files = project.files(db);
+    let workers = thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(8);
+    if workers < 2 || files.len() < 32 || !project.checks_references(db) {
+        return crate::diagnostics(db, project);
+    }
+
+    // Finish the inputs of each project-wide query before its consumers.
+    // Database clones share memoized queries for this read-only revision.
+    enum Pass {
+        Definitions,
+        Fields,
+        Calls,
+    }
+    for pass in [Pass::Definitions, Pass::Fields, Pass::Calls] {
+        let next = AtomicUsize::new(0);
+        let visit = |db: &dyn Database| {
+            while let Some(&file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+                match pass {
+                    Pass::Definitions => {
+                        file_definitions(db, project, file);
+                        if pdx_localization::is_localization(file.path(db)) {
+                            crate::engine::localization_diagnostics(db, file);
+                        }
+                    }
+                    Pass::Fields => {
+                        file_fields(db, project, file, true);
+                    }
+                    Pass::Calls => {
+                        verified_calls(db, project, file, true);
+                    }
+                }
+            }
+        };
+        thread::scope(|scope| {
+            for _ in 1..workers {
+                let db = db.clone();
+                if thread::Builder::new()
+                    .spawn_scoped(scope, move || visit(&db))
+                    .is_err()
+                {
+                    break;
+                }
+            }
+            if matches!(pass, Pass::Definitions) {
+                crate::localization::report(db, project);
+            }
+            visit(db);
+        });
+    }
+    crate::diagnostics(db, project)
+}
 
 pub(super) type Enums = BTreeMap<String, BTreeMap<String, String>>;
 
@@ -52,9 +115,9 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
-    flows: Vec<Arc<super::targets::Body>>,
+    flow: super::targets::FileFlow,
     saves: crate::SavedTargets,
-    calls: Vec<events::Call>,
+    calls: Arc<[events::Call]>,
     script_calls: Vec<scripts::Call>,
     scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
@@ -101,8 +164,11 @@ fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
 }
 
 /// Inferred signatures for unambiguous local scripted trigger and effect IDs.
-pub fn script_signatures(db: &dyn Database, project: Project) -> &crate::ScriptSignatures {
-    &script_inference(db, project).signatures
+// A change to the location of supporting evidence alone must not invalidate
+// the field pass in every file that reads an event target.
+#[salsa::tracked(returns(ref))]
+pub fn script_signatures(db: &dyn Database, project: Project) -> crate::ScriptSignatures {
+    script_inference(db, project).signatures.clone()
 }
 
 pub(crate) fn script_argument_checks(
@@ -226,13 +292,23 @@ pub fn script_verification_coverage(
 }
 
 #[salsa::tracked(returns(ref))]
+fn event_calls(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    complete: bool,
+) -> Arc<[events::Call]> {
+    file_fields(db, project, file, complete).calls.clone()
+}
+
+#[salsa::tracked(returns(ref))]
 fn event_scopes(db: &dyn Database, project: Project, complete: bool) -> events::Chains {
     events::infer(
         &project.rules(db).scopes,
         project
             .files(db)
             .iter()
-            .flat_map(|&file| &file_fields(db, project, file, complete).calls),
+            .flat_map(|&file| event_calls(db, project, file, complete).iter()),
     )
 }
 
@@ -321,9 +397,9 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
 }
 
 #[salsa::tracked(returns(ref))]
-fn file_flow(db: &dyn Database, project: Project, file: File) -> Vec<Arc<super::targets::Body>> {
+fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets::FileFlow {
     let fields = file_fields(db, project, file, true);
-    let mut bodies = fields.flows.clone();
+    let mut flow = fields.flow.clone();
     if fields
         .script_calls
         .iter()
@@ -338,9 +414,15 @@ fn file_flow(db: &dyn Database, project: Project, file: File) -> Vec<Arc<super::
             enum_index(db, project, true),
             &Default::default(),
         )
-        .attach_quoted_flows(&fields.script_calls, &mut bodies);
+        .attach_quoted_flows(&fields.script_calls, &mut flow);
     }
-    bodies
+    flow
+}
+
+// The solver depends on operations and site identity, not byte positions.
+#[salsa::tracked(returns(ref))]
+fn flow_bodies(db: &dyn Database, project: Project, file: File) -> Vec<Arc<super::targets::Body>> {
+    file_flow(db, project, file).bodies.clone()
 }
 
 fn bodies(
@@ -350,7 +432,7 @@ fn bodies(
     project
         .files(db)
         .iter()
-        .flat_map(move |&file| file_flow(db, project, file))
+        .flat_map(move |&file| flow_bodies(db, project, file))
 }
 
 pub(crate) fn exported_targets(db: &dyn Database, project: Project) -> crate::SavedTargets {
@@ -390,8 +472,9 @@ fn target_solution(db: &dyn Database, project: Project) -> super::targets::Solut
 
 // A changed target in an unrelated chain should not recheck this file.
 #[salsa::tracked(returns(ref))]
-fn file_targets(db: &dyn Database, project: Project, file: File) -> Arc<super::targets::Types> {
-    target_solution(db, project).file(file.path(db))
+fn file_targets(db: &dyn Database, project: Project, file: File) -> super::targets::Types {
+    let flow = file_flow(db, project, file);
+    target_solution(db, project).file(file, flow.origins.clone())
 }
 
 /// Classify each checked target read once, even when a loop or a second
@@ -448,7 +531,7 @@ fn checked_fields(db: &dyn Database, project: Project, file: File, complete: boo
         .flat_map(|g| &g.entries)
         .any(|n| n.set == "event_target" && !n.write);
     if reads_target
-        || first.flows.iter().any(|body| body.has_reads())
+        || first.flow.bodies.iter().any(|body| body.has_reads())
         || !file_event_scopes(db, project, file, complete).is_empty()
     {
         inferred_fields(db, project, file, complete)
@@ -527,6 +610,7 @@ fn check_bodies(
         ..Default::default()
     });
 
+    let mut event_calls = Vec::new();
     for (kind, ids) in &part.definitions.index {
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
@@ -600,7 +684,7 @@ fn check_bodies(
                     } else {
                         &[]
                     };
-                    (from, Some(&mut checked.calls))
+                    (from, Some(&mut event_calls))
                 }
             };
             let mut diagnostics = Vec::new();
@@ -626,7 +710,7 @@ fn check_bodies(
                     signatures,
                     libraries,
                     saves: &mut checked.saves,
-                    flow: Default::default(),
+                    flow: super::targets::Collector::new(file),
                     targets,
                     literal_values: Default::default(),
                     target_calls: Default::default(),
@@ -657,7 +741,7 @@ fn check_bodies(
                     id,
                     from,
                     bodies,
-                    &mut checked.flows,
+                    &mut checked.flow,
                     &mut diagnostics,
                 );
                 if collect_script && let Some(script) = script {
@@ -688,6 +772,7 @@ fn check_bodies(
             ..Default::default()
         };
     }
+    checked.calls = event_calls.into();
     checked
 }
 
@@ -866,6 +951,50 @@ fn file_reads(db: &dyn Database, project: Project, file: File) -> FileReads {
     }
 }
 
+// Asset resolution reads names and kinds. When a problem is published,
+// use the same list and index to retrieve its current source location.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum AssetUses {
+    Fields(File),
+    Calls(File),
+}
+
+impl AssetUses {
+    pub(super) fn references(self, db: &dyn Database, project: Project) -> &[ResolvedReference] {
+        match self {
+            Self::Fields(file) => &checked_fields(db, project, file, true).asset_uses,
+            Self::Calls(file) => &verified_calls(db, project, file, true).names.asset_uses,
+        }
+    }
+}
+
+#[salsa::tracked(returns(ref))]
+fn file_asset_uses(
+    db: &dyn Database,
+    project: Project,
+    source: AssetUses,
+) -> Vec<asset_checks::Use> {
+    source
+        .references(db, project)
+        .iter()
+        .enumerate()
+        .map(|(index, site)| asset_checks::Use::new(source, index, site))
+        .collect()
+}
+
+#[salsa::tracked(returns(ref))]
+fn asset_diagnostics(db: &dyn Database, project: Project) -> Vec<asset_checks::Problem> {
+    // Field diagnostics precede script arguments, including in later files.
+    let files = project.files(db).iter().copied();
+    let uses = files
+        .clone()
+        .map(AssetUses::Fields)
+        .chain(files.map(AssetUses::Calls))
+        .flat_map(|source| file_asset_uses(db, project, source))
+        .collect();
+    asset_checks::check(db, project, uses)
+}
+
 pub(crate) fn diagnostics(
     db: &dyn Database,
     project: Project,
@@ -875,12 +1004,10 @@ pub(crate) fn diagnostics(
     let mut fields: Vec<&Group<Diagnostic>> = Vec::new();
     let mut reads = Vec::new();
     let mut call_reads = Vec::new();
-    let mut uses = Vec::new();
     for &file in project.files(db) {
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
-        uses.extend(&checked.asset_uses);
         if complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()) {
             let errors = file_reads(db, project, file);
             reads.extend(&errors.fields);
@@ -897,15 +1024,18 @@ pub(crate) fn diagnostics(
         }
     }
     out.extend(call_reads.into_iter().cloned());
-    out.extend_from_slice(&target_solution(db, project).warnings);
+    out.extend(target_solution(db, project).warnings(|file| &file_flow(db, project, file).origins));
     out.extend_from_slice(&script_inference(db, project).diagnostics);
     for &file in project.files(db) {
         let calls = verified_calls(db, project, file, complete);
         out.extend_from_slice(&calls.diagnostics);
-        uses.extend(&calls.names.asset_uses);
     }
     if complete {
-        asset_checks::check(db, project, uses, out);
+        out.extend(
+            asset_diagnostics(db, project)
+                .iter()
+                .map(|problem| problem.diagnostic(db, project)),
+        );
     }
 }
 

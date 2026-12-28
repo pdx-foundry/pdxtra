@@ -1,15 +1,15 @@
 //! Apply transfers at call, fire and save sites. Script calls can return
 //! updated state. Event fires enqueue a new execution with a snapshot.
 use super::super::{
-    flow::{Fire, Invocation, Key, Op, Operand},
+    flow::{Fire, Invocation, Key, Op, Operand, Site},
     state::{Conditions, Save, State},
 };
-use super::{Args, Frame, Solver, canonical, events, resolve};
+use super::{Args, Frame, Solver, events, resolve};
 use crate::{
-    NamePart, Origin,
+    NamePart,
     scope::{ScopeBinding, ScopeSlot},
 };
-use std::{collections::BTreeSet, sync::Arc};
+use std::{collections::BTreeSet, rc::Rc};
 
 impl Solver<'_> {
     // A computed ID or effect name can add an entrance alongside an
@@ -100,7 +100,7 @@ impl Solver<'_> {
         &mut self,
         frame: &Frame,
         state: &mut State,
-        site: Option<&Origin>,
+        site: Option<Site>,
         call: &Invocation,
         active: &BTreeSet<usize>,
     ) -> Option<Frame> {
@@ -206,7 +206,7 @@ impl Solver<'_> {
             state,
             frame.context(&call.scope),
             frame.arguments(call),
-            site.or(frame.input.witness.as_ref()).cloned(),
+            site.or(frame.input.witness),
         );
         next.inherit(frame, &call.scope);
         // Two arguments may spell the same name and be read on opposite
@@ -219,7 +219,7 @@ impl Solver<'_> {
                 [NamePart::Parameter { name, .. }] => frame.input.sources.get(name).cloned(),
                 _ => None,
             }
-            .or_else(|| site.map(|site| (site.clone(), name.clone())));
+            .or_else(|| site.map(|site| (site, name.clone())));
             if let Some(source) = source {
                 next.input.sources.insert(name.clone(), source);
             }
@@ -232,7 +232,7 @@ impl Solver<'_> {
         &mut self,
         state: &mut State,
         frame: &Frame,
-        site: Option<&Origin>,
+        site: Option<Site>,
         pattern: &str,
         global: bool,
         binding: &ScopeBinding,
@@ -248,7 +248,7 @@ impl Solver<'_> {
             }
             return;
         };
-        let ty = canonical(self.tables, frame.binding(binding));
+        let ty = self.saved_scope(frame.binding(binding));
         let provider = self.graph.nodes[frame.id].provider;
         if global {
             state.window.write(&name, &ty, provider == Some("vanilla"));
@@ -273,9 +273,9 @@ impl Solver<'_> {
         let input =
             (!matches!(binding, ScopeBinding::Fixed(_))).then(|| (frame.id, binding.clone()));
         let conditions = Conditions::at_save(&ty, frame.conditions(binding), &frame.active_arms());
-        let save = Arc::new(Save {
+        let save = Rc::new(Save {
             scope: ty,
-            site: site.cloned(),
+            site,
             calls: self.calls.clone(),
             input,
             provider: provider.map(str::to_owned),

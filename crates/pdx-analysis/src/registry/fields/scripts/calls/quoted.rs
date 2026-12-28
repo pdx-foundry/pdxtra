@@ -39,7 +39,12 @@ pub(super) struct Fields {
     pub(super) asset_uses: Vec<crate::ResolvedReference>,
     pub(super) diagnostics: Vec<Diagnostic>,
     saves: SavedTargets,
-    flow: Option<Vec<(Origin, String, targets::Body)>>,
+    flow: Option<QuotedFlow>,
+}
+
+struct QuotedFlow {
+    origins: Arc<targets::Origins>,
+    bodies: Vec<(Origin, String, targets::Body)>,
 }
 
 struct Insertion {
@@ -176,14 +181,19 @@ impl Inputs<'_> {
     pub(in crate::registry::fields) fn attach_quoted_flows(
         &self,
         calls: &[Call],
-        bodies: &mut [Arc<targets::Body>],
+        flow: &mut targets::FileFlow,
     ) {
         let mut fields = Fields {
-            flow: Some(Vec::new()),
+            flow: Some(QuotedFlow {
+                origins: std::mem::take(&mut flow.origins),
+                bodies: Vec::new(),
+            }),
             ..Default::default()
         };
         self.walk_quoted(calls, &mut fields);
-        targets::Body::attach_quotes(bodies, fields.flow.as_mut().unwrap());
+        let mut quoted = fields.flow.unwrap();
+        flow.origins = quoted.origins;
+        targets::Body::attach_quotes(flow, &mut quoted.bodies);
     }
 
     pub(super) fn quoted_fields(&self, calls: &[Call]) -> Fields {
@@ -341,7 +351,7 @@ impl Insertion {
             libraries: inputs.libraries,
             saves: &mut fields.saves,
             targets: (!collect).then_some(inputs.targets),
-            flow: Default::default(),
+            flow: targets::Collector::new(inputs.file),
             literal_values: Default::default(),
             target_calls: Default::default(),
             save_scopes: Default::default(),
@@ -362,9 +372,13 @@ impl Insertion {
         checker.check_block(root);
         checker.collect_targets();
         if let Some(quoted) = &mut fields.flow
-            && let Some(body) = std::mem::take(&mut checker.flow).finish(targets::Key::Quote, item)
+            && let Some(body) = checker
+                .flow
+                .finish(targets::Key::Quote, item, &mut quoted.origins)
         {
-            quoted.push((site.clone(), parameter.to_string(), body));
+            quoted
+                .bodies
+                .push((site.clone(), parameter.to_string(), body));
         }
         let start = fields.diagnostics.len();
         checker.finish(&mut fields.diagnostics);

@@ -1,13 +1,13 @@
 //! Scope inputs and parameter substitutions in one invocation. Selectors
 //! capture the binding at entry, even if a nested command replaces it.
 use super::super::{
-    flow::Invocation,
+    flow::{Invocation, Site},
     report::Solution,
     state::{Arm, Conditions, Globals, Read, State},
 };
 use super::{Args, Frame, Input, Solver, Uses, resolve, substitute};
 use crate::{
-    NamePart, NamePattern, Origin,
+    NamePart, NamePattern,
     scope::{
         self, ArgumentScope, Context, ScopeBinding, ScopeSlot, ScopeType, ScriptInput, Slot,
         SlotOrigin,
@@ -22,7 +22,7 @@ impl Frame {
         state: &State,
         scope: Context,
         args: Args,
-        witness: Option<Origin>,
+        witness: Option<Site>,
     ) -> Self {
         Self {
             id,
@@ -81,11 +81,15 @@ impl Frame {
         }
     }
 
-    pub(super) fn binding(&self, binding: &ScopeBinding) -> ScopeType {
+    pub(super) fn binding<'a>(&'a self, binding: &'a ScopeBinding) -> &'a ScopeType {
         match binding {
-            ScopeBinding::Caller(slot) => self.input.scope.slot(*slot).ty,
-            ScopeBinding::Fixed(ty) => ty.clone(),
-            ScopeBinding::Selector(at) => self.selectors.get(at).cloned().unwrap_or_default(),
+            ScopeBinding::Caller(slot) => self
+                .input
+                .scope
+                .slot_ref(*slot)
+                .map_or(&ScopeType::Unknown, |s| &s.ty),
+            ScopeBinding::Fixed(ty) => ty,
+            ScopeBinding::Selector(at) => self.selectors.get(at).unwrap_or(&ScopeType::Unknown),
         }
     }
 
@@ -98,7 +102,7 @@ impl Frame {
             let mut changes = changes.clone();
             for value in changes.slots.values_mut() {
                 if let ScopeBinding::Selector(_) = value {
-                    *value = ScopeBinding::Fixed(self.binding(value));
+                    *value = ScopeBinding::Fixed(self.binding(value).clone());
                 }
             }
             self.input.scope.at_use(&changes)
@@ -168,11 +172,11 @@ impl Frame {
         &mut self,
         state: &State,
         result: &mut Solution,
-        site: Option<&Origin>,
+        site: Option<Site>,
         name: &str,
         selector: usize,
     ) {
-        let concrete = resolve(name, &self.input.args).map(|s| s.into_owned());
+        let concrete = resolve(name, &self.input.args);
         let read = concrete.as_ref().map_or(Read::Uncertain, |id| {
             state.read(&result.globals, id, site.is_some() || name.contains('$'))
         });
@@ -192,7 +196,7 @@ impl Frame {
         }
         if name.contains('$') {
             if let Some(id) = concrete {
-                self.uses.add(id, read);
+                self.uses.add(id.into_owned(), read);
             }
         } else if !self.input.quotes.is_empty() {
             self.uses.add(name.to_owned(), read);

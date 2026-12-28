@@ -1,4 +1,4 @@
-use super::Input;
+use super::{Input, Report};
 use pdx_analysis::{
     CallableScript, Required, ScopeOperand, ScopeSite, ScriptSignature, callable_scripts,
     scope::{self, ScopeSlot, ScopeType},
@@ -12,6 +12,8 @@ use std::{
     collections::{BTreeMap, HashMap, HashSet},
     ops::Range,
     path::PathBuf,
+    sync::{Arc, mpsc},
+    thread,
     time::Instant,
 };
 
@@ -496,9 +498,7 @@ fn project(db: &Database, files: Vec<File>) -> Project {
         .new(db)
 }
 
-pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bool {
-    let start = Instant::now();
-    // Seed each family separately so that adding one preserves the other samples.
+fn select_references(db: &Database, p: Project, seed: u64) -> Vec<(&'static str, Vec<Site>)> {
     let mut families = BTreeMap::new();
     for site in references(db, p) {
         let Mutation::Reference(reference) = &site.mutation else {
@@ -529,10 +529,21 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         };
         families.entry(family).or_insert_with(Vec::new).push(site);
     }
-    let mut count = 0;
+    // Release the unselected references before collecting scopes or building
+    // a second engine. Each family still starts from the original seed.
+    families
+        .into_iter()
+        .map(|(family, sites)| (family, select(sites, seed)))
+        .collect()
+}
+
+pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project, report: Report) -> bool {
+    let start = Instant::now();
+    let mut checks = Checks::new(db, p, input.id, report);
+    let families = select_references(checks.db, p, seed);
     let mut passed = true;
     let scope_start = Instant::now();
-    let (sites, coverage) = scopes(db, p, seed);
+    let (sites, coverage) = scopes(checks.db, p, seed);
     for Coverage {
         category,
         known,
@@ -540,7 +551,10 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
     } in coverage
     {
         if !sites.iter().any(|site| site.kind == category) {
-            println!("Scope {} {category} | no eligible mutation", input.id);
+            checks.report.line(format!(
+                "Scope {} {category} | no eligible mutation",
+                input.id
+            ));
             passed = false;
         }
         let subject = if category == "value" {
@@ -548,62 +562,40 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
         } else {
             "THIS"
         };
-        println!(
+        checks.report.line(format!(
             "Scope {} {category} | known {subject} {known}/{total} ({:.2}%)",
             input.id,
             100.0 * known as f64 / total.max(1) as f64
-        );
+        ));
     }
-    count += sites.len();
     let (scripts, ordinary): (Vec<_>, Vec<_>) = sites
         .into_iter()
         .partition(|s| s.kind.starts_with("scripted_"));
     let (values, keys) = ordinary.into_iter().partition(|s| s.kind == "value");
-    passed &= check(db, p, input.id, "scope", Code::ScopeMismatch, keys);
-    passed &= check(db, p, input.id, "scope-value", Code::ScopeMismatch, values);
-    println!(
-        "Scope mutations {} | {:.3}s",
-        input.id,
-        scope_start.elapsed().as_secs_f64()
-    );
-    let script_start = Instant::now();
-    passed &= check(
-        db,
-        p,
-        input.id,
-        "scripted-scope",
-        Code::ScopeMismatch,
-        scripts,
-    );
-    println!(
-        "Scripted scope mutations {} | {:.3}s",
-        input.id,
-        script_start.elapsed().as_secs_f64()
-    );
-    for (family, candidates) in families {
-        let sites = select(candidates, seed);
-        count += sites.len();
-        let code = if family == "file-name" {
-            Code::MissingFile
-        } else {
-            Code::UnknownReference
-        };
-        passed &= check(db, p, input.id, family, code, sites);
-    }
-    println!(
+    let selected = [
+        ("scope", keys),
+        ("scope-value", values),
+        ("scripted-scope", scripts),
+    ]
+    .into_iter()
+    .chain(families)
+    .collect::<Vec<_>>();
+    let count: usize = selected.iter().map(|(_, sites)| sites.len()).sum();
+    passed &= checks.run(scope_start, &selected);
+    checks.report.line(format!(
         "Mutations {} | {count} | seed {seed} | {:.3}s",
         input.id,
         start.elapsed().as_secs_f64()
-    );
+    ));
     passed
 }
 
 fn unused_suffix<'a>(ids: impl Iterator<Item = &'a String> + Clone) -> String {
     let mut suffix = "_pdx_missing".to_owned();
-    while ids
-        .clone()
-        .any(|id| id.to_ascii_lowercase().ends_with(&suffix))
-    {
+    while ids.clone().any(|id| {
+        id.as_bytes()[id.len().saturating_sub(suffix.len())..]
+            .eq_ignore_ascii_case(suffix.as_bytes())
+    }) {
         suffix.push('x');
     }
     suffix
@@ -649,84 +641,257 @@ fn reference_suffix(db: &Database, p: Project) -> String {
     )
 }
 
-fn check(
-    db: &mut Database,
-    p: Project,
-    input: &str,
-    family: &str,
-    code: Code,
-    sites: Vec<Site>,
-) -> bool {
-    if sites.is_empty() {
-        return true;
+struct Checks<'a> {
+    db: &'a mut Database,
+    project: Project,
+    input: &'a str,
+    report: Report,
+    before: Vec<Diagnostic>,
+    reference_suffix: String,
+    file_suffix: String,
+}
+
+// Keep restoration tied to the lifetime of the edit, including unwinding
+// from a failed query. The fresh checker owns independent file contents.
+struct Edit<'a> {
+    db: &'a mut Database,
+    file: File,
+    original: Arc<str>,
+}
+
+impl<'a> Edit<'a> {
+    fn apply(db: &'a mut Database, file: File, text: Arc<str>) -> Self {
+        let original = file.set_text(db).to(text);
+        Self { db, file, original }
     }
-    let before = diagnostics(db, p).clone();
-    let mut passed = true;
-    let suffix = std::cell::OnceCell::new();
-    for (i, site) in sites.into_iter().enumerate() {
-        let file = *p
-            .files(db)
-            .iter()
-            .find(|f| f.path(db) == &site.edit.path)
-            .unwrap();
-        let original = file.text(db).clone();
-        let mut changed = original.to_string();
-        let id = &original[site.edit.range.clone()];
-        let (delta, detail) = match &site.mutation {
-            Mutation::Reference(_) => {
-                let suffix = suffix.get_or_init(|| {
-                    if family == "file-name" {
-                        file_suffix(db, p)
-                    } else {
-                        reference_suffix(db, p)
-                    }
-                });
-                changed.insert_str(site.edit.range.end, suffix);
-                (suffix.len() as isize, String::new())
-            }
-            Mutation::Scope(name) => {
-                changed.replace_range(site.edit.range.clone(), name);
-                (
-                    name.len() as isize - id.len() as isize,
-                    format!(" {id} -> {name}"),
-                )
-            }
-        };
-        file.set_text(db).to(changed.into());
-        let after = diagnostics(db, p);
-        let mut result = assess(&before, after, &site, delta, code);
-        if i == 0 {
-            let fresh = Database::default();
-            let files = p
-                .files(db)
-                .iter()
-                .map(|f| File::new(&fresh, f.path(db).clone(), f.text(db).clone()))
-                .collect();
-            let rebuilt = Project::builder(p.entry(db).clone(), files, p.rules(db).clone())
-                .inventory(p.inventory(db).clone())
-                .complete(*p.complete(db))
-                .vanilla(p.vanilla(db).clone())
-                .dependencies(p.dependencies(db).clone())
-                .new(&fresh);
-            if diagnostics(&fresh, rebuilt) != after {
-                result = "fresh engine disagrees";
-            }
+}
+
+impl Drop for Edit<'_> {
+    fn drop(&mut self) {
+        self.file.set_text(self.db).to(self.original.clone());
+    }
+}
+
+impl<'a> Checks<'a> {
+    fn new(db: &'a mut Database, project: Project, input: &'a str, report: Report) -> Self {
+        // Every edit is undone. Capture the unmodified input once, before
+        // any family can leave an edited revision in the query cache.
+        let before = diagnostics(db, project).to_vec();
+        let reference_suffix = reference_suffix(db, project);
+        let file_suffix = file_suffix(db, project);
+        Self {
+            db,
+            project,
+            input,
+            report,
+            before,
+            reference_suffix,
+            file_suffix,
         }
-        file.set_text(db).to(original.clone());
+    }
+
+    fn run(&mut self, scope_start: Instant, families: &[(&str, Vec<Site>)]) -> bool {
+        let first: Vec<_> = families
+            .iter()
+            .filter_map(|(_, sites)| sites.first())
+            .map(|site| self.change(site))
+            .collect();
+        // Copy just the unedited inputs once. Build one fresh database at a
+        // time, even when there are many single-edit families.
+        let fresh = fresh_checker(self.db, self.project);
+
+        thread::scope(|scope| {
+            let (send_fresh, verification) = mpsc::sync_channel(4);
+            let verifier = scope.spawn(move || {
+                for (file, text) in first {
+                    let start = Instant::now();
+                    let rebuilt = fresh(file, text);
+                    if send_fresh.send((start, rebuilt)).is_err() {
+                        break;
+                    }
+                }
+            });
+
+            let input = self.input;
+            let report = self.report.clone();
+            let (send, receive) = mpsc::channel();
+            let editor = scope.spawn(move || {
+                for (family, sites) in families {
+                    for (i, site) in sites.iter().enumerate() {
+                        let start = Instant::now();
+                        let outcome = self.edit(family, site, i == 0);
+                        if send.send((start, outcome)).is_err() {
+                            return;
+                        }
+                    }
+                }
+            });
+
+            // Closing both receivers before joining also releases a worker
+            // waiting to send when the other check failed.
+            let result =
+                report_outcomes(input, &report, scope_start, families, receive, verification);
+            match (editor.join(), verifier.join()) {
+                (Ok(()), Ok(())) => result.unwrap_or(false),
+                (Err(error), _) | (_, Err(error)) => std::panic::resume_unwind(error),
+            }
+        })
+    }
+
+    fn change(&self, site: &Site) -> (File, Arc<str>) {
+        let file = *self
+            .project
+            .files(self.db)
+            .iter()
+            .find(|f| f.path(self.db) == &site.edit.path)
+            .unwrap();
+        let mut changed = file.text(self.db).to_string();
+        match &site.mutation {
+            Mutation::Reference(ReferenceFamily::FileName) => {
+                changed.insert_str(site.edit.range.end, &self.file_suffix)
+            }
+            Mutation::Reference(_) => {
+                changed.insert_str(site.edit.range.end, &self.reference_suffix)
+            }
+            Mutation::Scope(name) => changed.replace_range(site.edit.range.clone(), name),
+        }
+        (file, changed.into())
+    }
+
+    fn edit(&mut self, family: &str, site: &Site, first: bool) -> Outcome {
+        let (file, changed) = self.change(site);
+        let changed_len = changed.len();
+        let edit = Edit::apply(self.db, file, changed);
+        let original = &edit.original;
+        let id = &original[site.edit.range.clone()];
+        let (code, detail) = match &site.mutation {
+            Mutation::Reference(ReferenceFamily::FileName) => (Code::MissingFile, String::new()),
+            Mutation::Reference(_) => (Code::UnknownReference, String::new()),
+            Mutation::Scope(name) => (Code::ScopeMismatch, format!(" {id} -> {name}")),
+        };
+        let delta = changed_len as isize - original.len() as isize;
+        let after = diagnostics(edit.db, self.project);
+        let result = assess(&self.before, after, site, delta, code);
+        let expected = first.then(|| after.to_vec());
+
         let line = 1 + original[..site.edit.range.start].matches('\n').count();
         let path = site.edit.path.to_string_lossy().replace('\\', "/");
-        let row = format!(
-            "{input} {path}:{line} byte {} {family} {}{detail} | {result}",
-            site.edit.range.start, site.kind
+        let label = format!(
+            "{} {path}:{line} byte {} {family} {}{detail}",
+            self.input, site.edit.range.start, site.kind
         );
-        if let Some(ticket) = known_failure(id, &row) {
-            println!("Mutation {row} (known failure {ticket})");
-        } else {
-            println!("Mutation {row}");
-            passed &= result == "pass";
+        Outcome {
+            label,
+            id: id.to_owned(),
+            result,
+            expected,
         }
     }
-    passed
+}
+
+struct Outcome {
+    label: String,
+    id: String,
+    result: &'static str,
+    expected: Option<Vec<Diagnostic>>,
+}
+
+impl Outcome {
+    fn report(self, report: &Report, fresh: Option<Vec<Diagnostic>>) -> bool {
+        let result = if self.expected == fresh {
+            self.result
+        } else {
+            "fresh engine disagrees"
+        };
+        let row = format!("{} | {result}", self.label);
+        if let Some(ticket) = known_failure(&self.id, &row) {
+            report.line(format!("Mutation {row} (known failure {ticket})"));
+            true
+        } else {
+            report.line(format!("Mutation {row}"));
+            result == "pass"
+        }
+    }
+}
+
+// Report in seed order without making either worker wait for a group to end.
+// The scripted checks can start before the preceding group's last result.
+fn report_outcomes(
+    input: &str,
+    report: &Report,
+    scope_start: Instant,
+    families: &[(&str, Vec<Site>)],
+    edits: mpsc::Receiver<(Instant, Outcome)>,
+    fresh: mpsc::Receiver<(Instant, Vec<Diagnostic>)>,
+) -> Result<bool, mpsc::RecvError> {
+    let mut passed = true;
+    for (family, sites) in families {
+        let mut first = None;
+        for (i, _) in sites.iter().enumerate() {
+            let (start, outcome) = edits.recv()?;
+            let rebuilt = if i == 0 {
+                let (rebuild_start, diagnostics) = fresh.recv()?;
+                first = Some(start.min(rebuild_start));
+                Some(diagnostics)
+            } else {
+                None
+            };
+            passed &= outcome.report(report, rebuilt);
+        }
+        let (group, elapsed) = match *family {
+            "scope-value" => ("Scope", scope_start.elapsed()),
+            "scripted-scope" => (
+                "Scripted scope",
+                first.map(|t| t.elapsed()).unwrap_or_default(),
+            ),
+            _ => continue,
+        };
+        report.line(format!(
+            "{group} mutations {input} | {:.3}s",
+            elapsed.as_secs_f64()
+        ));
+    }
+    Ok(passed)
+}
+
+// File text, rules and library facts are immutable. The returned checker
+// owns those inputs so the editable database can move on to the next site.
+// No query results from that database or a previous rebuild are shared.
+fn fresh_checker(db: &Database, p: Project) -> impl Fn(File, Arc<str>) -> Vec<Diagnostic> + use<> {
+    let files: Vec<_> = p
+        .files(db)
+        .iter()
+        .map(|&file| (file, file.path(db).clone(), file.text(db).clone()))
+        .collect();
+    let entry = p.entry(db).clone();
+    let rules = p.rules(db).clone();
+    let inventory = p.inventory(db).clone();
+    let complete = *p.complete(db);
+    let vanilla = p.vanilla(db).clone();
+    let dependencies = p.dependencies(db).clone();
+    let external_scripts = p.external_scripts(db).clone();
+    let conflicting_scripts = p.conflicting_scripts(db).clone();
+    let missing_dependency = *p.missing_dependency(db);
+    move |edited, changed| {
+        let db = Database::default();
+        let files = files
+            .iter()
+            .map(|(file, path, original)| {
+                let text = if *file == edited { &changed } else { original };
+                File::new(&db, path.clone(), text.clone())
+            })
+            .collect();
+        let project = Project::builder(entry.clone(), files, rules.clone())
+            .inventory(inventory.clone())
+            .complete(complete)
+            .vanilla(vanilla.clone())
+            .dependencies(dependencies.clone())
+            .external_scripts(external_scripts.clone())
+            .conflicting_scripts(conflicting_scripts.clone())
+            .missing_dependency(missing_dependency)
+            .new(&db);
+        pdx_analysis::parallel_diagnostics(&db, project).to_vec()
+    }
 }
 
 // Match the original spelling, physical site, family, kind and exact failure.
@@ -805,9 +970,97 @@ mod tests {
     use pdx_analysis::resolved_references;
     const PATH: &str = "common/technology/probe.txt";
 
+    impl Checks<'_> {
+        fn check(&mut self, families: &[(&str, Vec<Site>)]) -> bool {
+            self.run(Instant::now(), families)
+        }
+    }
+
+    fn checks(db: &mut Database, p: Project) -> Checks<'_> {
+        Checks::new(db, p, "test", Report::default())
+    }
+
     fn fixture(db: &Database, ids: &str) -> Project {
         let text = format!("tech_a = {{}}\ntech_b = {{ prerequisites = {{ {ids} }} }}");
         project(db, vec![File::new(db, PATH.into(), text.into())])
+    }
+
+    #[test]
+    fn unwinding_from_a_check_restores_the_original_file() {
+        let mut db = Database::default();
+        let p = fixture(&db, "tech_a");
+        let file = p.files(&db)[0];
+        let original = file.text(&db).clone();
+        let before = diagnostics(&db, p).to_vec();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let edit = Edit::apply(&mut db, file, "tech_b =".into());
+            diagnostics(edit.db, p);
+            panic!("failed after analysis");
+        }));
+        assert!(result.is_err());
+        assert_eq!(file.text(&db), &original);
+        assert_eq!(diagnostics(&db, p), &before);
+    }
+
+    #[test]
+    fn a_failed_worker_preserves_the_original_panic() {
+        let mut db = Database::default();
+        let p = fixture(&db, "tech_a");
+        let valid = references(&db, p).pop().unwrap();
+        let mut invalid = valid.clone();
+        invalid.edit.range = 0..usize::MAX;
+        let mut checks = checks(&mut db, p);
+        let mut failure = |sites| {
+            let error = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                checks.check(&[("reference", sites)])
+            }))
+            .unwrap_err();
+            if let Some(message) = error.downcast_ref::<&str>() {
+                message.to_string()
+            } else {
+                *error.downcast::<String>().unwrap()
+            }
+        };
+        // First sites are prepared on the calling thread. Later edits run
+        // on a worker and must surface the same cause for an invalid range.
+        let direct = failure(vec![invalid.clone()]);
+        assert_eq!(failure(vec![valid, invalid]), direct);
+    }
+
+    #[test]
+    fn families_share_the_unchanged_input_even_when_the_first_edit_fails() {
+        let mut db = Database::default();
+        let source = "tech_a = {} tech_b = { prerequisites = { tech_a } }
+            tech_a_PDX_MISSING = {} tech_b_pdx_missingx = {}";
+        let file = File::new(&db, PATH.into(), source.into());
+        let p = project(&db, vec![file]);
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 1);
+        let mut misplaced = sites[0].clone();
+        misplaced.report.range = 0..6;
+        let mut checks = checks(&mut db, p);
+        assert_eq!(checks.reference_suffix, "_pdx_missingxx");
+        assert!(!checks.check(&[
+            ("first", vec![misplaced]),
+            ("empty", vec![]),
+            ("second", sites.clone()),
+        ]));
+        assert!(checks.check(&[("second", sites)]));
+        assert_eq!(file.text(&db).as_ref(), source);
+    }
+
+    #[test]
+    fn only_the_first_edit_requires_a_matching_fresh_report() {
+        let mut db = Database::default();
+        let p = fixture(&db, "tech_a tech_a");
+        let sites = references(&db, p);
+        assert_eq!(sites.len(), 2);
+        let mut checks = checks(&mut db, p);
+        let first = checks.edit("reference", &sites[0], true);
+        let second = checks.edit("reference", &sites[1], false);
+        assert_eq!(first.result, "pass");
+        assert!(!first.report(&Report::default(), Some(Vec::new())));
+        assert!(second.report(&Report::default(), None));
     }
 
     #[test]
@@ -825,14 +1078,7 @@ mod tests {
         assert_eq!(sites.len(), 1);
         assert_eq!(&sites[0].edit.path, script.path(&db));
         assert_eq!(&sites[0].report.path, caller.path(&db));
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scope",
-            Code::ScopeMismatch,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("scope", sites)]));
     }
 
     #[test]
@@ -881,14 +1127,7 @@ mod tests {
         let (sites, _) = scopes(&db, p, 81);
         assert_eq!(sites.len(), 1);
         assert_eq!(sites[0].mutation, Mutation::Scope("anywhere".into()));
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scope-value",
-            Code::ScopeMismatch,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("scope-value", sites)]));
     }
 
     #[test]
@@ -948,24 +1187,10 @@ mod tests {
         );
         assert!(matches!(&sites[0].mutation,Mutation::Scope(name) if name=="land" || name=="sea"));
         assert_eq!(sites[1].mutation, Mutation::Scope("planet_only".into()));
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scope",
-            Code::ScopeMismatch,
-            sites.clone()
-        ));
+        assert!(checks(&mut db, p).check(&[("scope", sites.clone())]));
         assert_eq!(&**file.text(&db), source);
         p.set_rules(&mut db).to(rules(false));
-        assert!(!check(
-            &mut db,
-            p,
-            "test",
-            "scope",
-            Code::ScopeMismatch,
-            sites
-        ));
+        assert!(!checks(&mut db, p).check(&[("scope", sites)]));
     }
 
     #[test]
@@ -1199,14 +1424,7 @@ mod tests {
         );
         assert_eq!(sites[0].edit.range.start, source.rfind("probe").unwrap());
         assert_eq!(&source[sites[0].edit.range.clone()], "probe");
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "event-target",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("event-target", sites)]));
     }
 
     #[test]
@@ -1223,14 +1441,7 @@ mod tests {
         );
         assert_eq!(sites[0].edit.range.start, source.rfind("foo_").unwrap());
         assert_eq!(&source[sites[0].edit.range.clone()], "foo_");
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "flag-reader",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("flag-reader", sites)]));
     }
 
     #[test]
@@ -1270,14 +1481,7 @@ mod tests {
         );
         assert_eq!(sites[3].edit.range.start, source.rfind("level").unwrap());
         assert_eq!(sites[3].report.path, *files[2].path(&db));
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scripted-variable",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("scripted-variable", sites)]));
         assert_eq!(files[0].text(&db).as_ref(), source);
     }
 
@@ -1385,14 +1589,7 @@ mod tests {
         definitions.set_text(&mut db).to(same_checks.into());
         let sites = sample(&db);
         assert_eq!(sites.len(), 1);
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scripted-scope",
-            Code::ScopeMismatch,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("scripted-scope", sites)]));
     }
 
     #[test]
@@ -1426,28 +1623,14 @@ mod tests {
         assert_eq!(sites.len(), 2);
         assert_eq!(sites[0].mutation, Mutation::Scope("at_sea".into()));
         assert_eq!(sites[1].mutation, Mutation::Scope("mark_ship".into()));
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scripted-scope",
-            Code::ScopeMismatch,
-            sites.clone()
-        ));
+        assert!(checks(&mut db, p).check(&[("scripted-scope", sites.clone())]));
         assert_eq!(file.text(&db).as_ref(), caller);
 
         definitions
             .set_text(&mut db)
             .to(body.replace("ship_flag", "country_flag").into());
         assert!(sample(&db).is_empty());
-        assert!(!check(
-            &mut db,
-            p,
-            "test",
-            "scripted-scope",
-            Code::ScopeMismatch,
-            sites
-        ));
+        assert!(!checks(&mut db, p).check(&[("scripted-scope", sites)]));
         assert_eq!(file.text(&db).as_ref(), caller);
     }
 
@@ -1462,14 +1645,7 @@ mod tests {
         assert_eq!(sites.len(), 2);
         assert_eq!(sites[0].kind, "scripted_effect");
         assert_eq!(sites[1].kind, "scripted_trigger");
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "scripted-call",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("scripted-call", sites)]));
         assert_eq!(file.text(&db).as_ref(), source);
     }
 
@@ -1519,14 +1695,7 @@ mod tests {
         let sites = references(&db, p);
         assert_eq!(sites.len(), 1);
         p.set_complete(&mut db).to(false);
-        assert!(!check(
-            &mut db,
-            p,
-            "test",
-            "reference",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(!checks(&mut db, p).check(&[("reference", sites)]));
     }
 
     #[test]
@@ -1541,14 +1710,7 @@ mod tests {
         assert_eq!(sites.len(), 2);
         assert_eq!(sites[0].edit.path, script.path(&db).clone());
         assert_eq!(sites[1].edit.path, file.path(&db).clone());
-        assert!(check(
-            &mut db,
-            p,
-            "test",
-            "reference",
-            Code::UnknownReference,
-            sites
-        ));
+        assert!(checks(&mut db, p).check(&[("reference", sites)]));
         assert_eq!(&**file.text(&db), caller);
         assert_eq!(&**script.text(&db), body);
     }

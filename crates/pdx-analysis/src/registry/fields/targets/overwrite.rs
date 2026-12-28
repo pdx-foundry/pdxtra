@@ -1,25 +1,27 @@
 //! Group incompatible pairs by the save that can replace them. A script
 //! invoked twice may need two call locations to distinguish the writes.
-use super::state::Save;
-use crate::{Argument, Code, Diagnostic, Location, Origin, Severity, scope::ScopeType};
+use super::{flow::Site, state::Save};
+use crate::{Argument, Code, Diagnostic, Origin, Severity, scope::ScopeType};
 use pdx_rules::ScopeTables;
 use std::collections::BTreeSet;
 
-#[derive(Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Warnings(Vec<Conflict>);
 
+#[derive(Debug, PartialEq, Eq)]
 struct Conflict {
-    site: Origin,
+    site: Site,
     name: String,
     before: BTreeSet<String>,
     after: BTreeSet<String>,
     providers: BTreeSet<String>,
-    earlier: Vec<Location>,
+    earlier: Vec<Site>,
 }
 
 impl Warnings {
     pub fn observe(&mut self, tables: &ScopeTables, name: &str, prior: &Save, next: &Save) {
-        let (ScopeType::Types(before), ScopeType::Types(after)) = (&prior.scope, &next.scope)
+        let (ScopeType::Types(before), ScopeType::Types(after)) =
+            (prior.scope.as_ref(), next.scope.as_ref())
         else {
             return;
         };
@@ -34,10 +36,10 @@ impl Warnings {
         }
         // Repeated invocations can share the save *and* several inner
         // wrappers. Use the closest pair of distinct visible locations.
-        fn sites(save: &Save) -> impl Iterator<Item = &Origin> {
+        fn sites(save: &Save) -> impl Iterator<Item = Site> + '_ {
             save.site
-                .iter()
-                .chain(save.calls.iter().rev().map(AsRef::as_ref))
+                .into_iter()
+                .chain(save.calls.iter().rev().copied())
         }
         let Some((earlier, site)) = sites(prior).zip(sites(next)).find(|(a, b)| a != b) else {
             return;
@@ -54,15 +56,11 @@ impl Warnings {
         if old.peek().is_none() {
             return;
         }
-        let conflict = match self
-            .0
-            .iter_mut()
-            .find(|c| &c.site == site && c.name == name)
-        {
+        let conflict = match self.0.iter_mut().find(|c| c.site == site && c.name == name) {
             Some(conflict) => conflict,
             None => {
                 self.0.push(Conflict {
-                    site: site.clone(),
+                    site,
                     name: name.into(),
                     before: BTreeSet::new(),
                     after: BTreeSet::new(),
@@ -79,43 +77,56 @@ impl Warnings {
                 .filter(|b| before.iter().any(|a| incompatible(a, b)))
                 .cloned(),
         );
-        if !conflict.earlier.contains(&earlier.source) {
-            conflict.earlier.push(earlier.source.clone());
+        if !conflict.earlier.contains(&earlier) {
+            conflict.earlier.push(earlier);
         }
         if let Some(provider) = &prior.provider {
             conflict.providers.insert(provider.clone());
         }
     }
 
-    pub fn finish(self) -> Vec<Diagnostic> {
-        let join = |names: BTreeSet<String>| names.into_iter().collect::<Vec<_>>().join(", ");
+    pub fn diagnostics<'a>(&self, origin: impl Fn(Site) -> &'a Origin) -> Vec<Diagnostic> {
+        let join = |names: &BTreeSet<String>| {
+            names
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
         self.0
-            .into_iter()
-            .map(|mut c| {
+            .iter()
+            .map(|c| {
                 let mut arguments = vec![
-                    Argument::Id(c.name),
-                    Argument::ExpectedForm(join(c.before)),
-                    Argument::ScopeType(join(c.after)),
+                    Argument::Id(c.name.clone()),
+                    Argument::ExpectedForm(join(&c.before)),
+                    Argument::ScopeType(join(&c.after)),
                 ];
                 if !c.providers.is_empty() {
-                    arguments.push(Argument::Library(join(c.providers)));
+                    arguments.push(Argument::Library(join(&c.providers)));
                 }
-                c.earlier.sort_by(|a, b| {
+                let mut related: Vec<_> = c
+                    .earlier
+                    .iter()
+                    .map(|&s| origin(s).source.clone())
+                    .collect();
+                related.sort_by(|a, b| {
                     (&a.path, a.range.start, a.range.end).cmp(&(
                         &b.path,
                         b.range.start,
                         b.range.end,
                     ))
                 });
+                related.dedup();
+                let site = origin(c.site);
                 let mut warning = Diagnostic {
                     code: Code::EventTargetOverwrite,
                     severity: Severity::Warning,
-                    location: c.site.source.clone(),
+                    location: site.source.clone(),
                     arguments,
                     scope_source: None,
-                    related: c.earlier,
+                    related,
                 };
-                crate::registry::inline::locate(&mut warning, c.site);
+                crate::registry::inline::locate(&mut warning, site.clone());
                 warning
             })
             .collect()

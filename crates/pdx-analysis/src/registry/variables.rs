@@ -548,12 +548,7 @@ fn missing<'a>(
         Argument::Id(name.into()),
         Argument::ExpectedKind(KIND.into()),
     ];
-    if let Some((_, suggestion)) = candidates
-        .filter(|id| id.len().abs_diff(name.len()) <= 2)
-        .map(|id| (strsim::levenshtein(name, id), id))
-        .filter(|(distance, _)| *distance <= 2)
-        .min()
-    {
+    if let Some(suggestion) = crate::suggestions::nearest(name, candidates) {
         arguments.push(Argument::SuggestedId(suggestion.clone()));
     }
     let mut diagnostic = Diagnostic {

@@ -1,9 +1,9 @@
 mod analysis;
 pub use analysis::{
     ScopeOperand, ScopeSite, callable_scripts, event_target_coverage, known_event_from_count,
-    missing_localization_counts, scope_sites, script_inference_coverage, script_signatures,
-    script_verification_coverage, value_sets, vanilla_scripted_variable_uses, vanilla_target_uses,
-    vanilla_template_calls,
+    missing_localization_counts, parallel_diagnostics, scope_sites, script_inference_coverage,
+    script_signatures, script_verification_coverage, value_sets, vanilla_scripted_variable_uses,
+    vanilla_target_uses, vanilla_template_calls,
 };
 pub(crate) use analysis::{
     diagnostics, exported_targets, mutation_sites, script_argument_checks, script_name_templates,
@@ -955,7 +955,7 @@ impl<'r> Checker<'r> {
         id: &str,
         from: &[crate::scope::Slot],
         bodies: &'r [Rule],
-        flows: &mut Vec<std::sync::Arc<targets::Body>>,
+        flow: &mut targets::FileFlow,
         out: &mut Vec<Diagnostic>,
     ) {
         // Asset chains own these spans, including format fallbacks and load-order warnings.
@@ -1011,10 +1011,13 @@ impl<'r> Checker<'r> {
         self.collect_targets();
         if self.targets.is_none()
             && self.calls.is_some()
-            && let Some(body) =
-                std::mem::take(&mut self.flow).finish(targets::Key::new(&kind.name, id), self.item)
+            && let Some(body) = self.flow.finish(
+                targets::Key::new(&kind.name, id),
+                self.item,
+                &mut flow.origins,
+            )
         {
-            flows.push(std::sync::Arc::new(body));
+            flow.bodies.push(std::sync::Arc::new(body));
         }
         if self.mutations || self.scopes.is_some() {
             return;

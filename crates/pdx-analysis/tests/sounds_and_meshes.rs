@@ -24,6 +24,49 @@ fn library(db: &Database, files: Vec<File>, paths: &[&str]) -> Arc<Facts> {
 }
 
 #[test]
+fn moving_sound_uses_keeps_direct_and_script_argument_locations_separate() {
+    let mut db = Database::default();
+    let sound = file(
+        &db,
+        "sound/probe.asset",
+        "soundeffect = { name = alert sounds = { sound = missing } }",
+    );
+    let effect = file(
+        &db,
+        "common/scripted_effects/probe.txt",
+        "notify = { play_sound = $CLIP$ }",
+    );
+    let source = "country_event = { id = test.1 hide_window = yes is_triggered_only = yes
+        immediate = { notify = { CLIP = alert } play_sound = alert }
+    }";
+    let event = file(&db, "events/probe.txt", source);
+    let p = Project::builder(
+        "src/mod.pdx".into(),
+        vec![effect, event],
+        pdx_rules::bundled(),
+    )
+    .vanilla(Some(library(&db, vec![sound], &[])))
+    .new(&db);
+    let check = |db: &Database, text: &str| {
+        let errors = diagnostics(db, p);
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        assert!(
+            errors
+                .iter()
+                .all(|error| error.code == Code::UnknownReference)
+        );
+        assert_eq!(errors[0].location.range.start, text.rfind("alert").unwrap());
+        assert_eq!(errors[1].location.range.start, text.find("alert").unwrap());
+    };
+    check(&db, source);
+    let shifted = source
+        .replace("CLIP =", "CLIP =    ")
+        .replace("play_sound =", "play_sound =  ");
+    event.set_text(&mut db).to(shifted.clone().into());
+    check(&db, &shifted);
+}
+
+#[test]
 fn each_choice_is_required_and_a_local_audio_error_stays_on_the_file() {
     let mut db = Database::default();
     let effect = file(

@@ -287,16 +287,19 @@ impl Context {
     }
 
     pub fn slot(&self, slot: ScopeSlot) -> Slot {
+        self.slot_ref(slot)
+            .cloned()
+            .unwrap_or_else(|| Slot::inherited(slot, self.script_pushes))
+    }
+
+    pub fn slot_ref(&self, slot: ScopeSlot) -> Option<&Slot> {
         let (chain, depth) = match slot {
-            ScopeSlot::This => return self.this.clone(),
-            ScopeSlot::Root => return self.root.clone(),
+            ScopeSlot::This => return Some(&self.this),
+            ScopeSlot::Root => return Some(&self.root),
             ScopeSlot::From(n) => (&self.from, n),
             ScopeSlot::Prev(n) => (&self.prev, n),
         };
-        if let Some(value) = depth.checked_sub(1).and_then(|i| chain.get(i)) {
-            return value.clone();
-        }
-        Slot::inherited(slot, self.script_pushes)
+        chain.get(depth.checked_sub(1)?)
     }
 
     pub fn push(&mut self, slot: Slot) {

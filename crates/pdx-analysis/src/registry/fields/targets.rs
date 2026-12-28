@@ -13,7 +13,7 @@ mod state;
 mod window;
 
 pub use flow::TargetFlowFacts;
-pub(super) use flow::{Body, Collector, Fire, Key, Mark, Operand};
+pub(super) use flow::{Body, Collector, FileFlow, Fire, Key, Mark, Operand, Origins};
 pub(super) use report::{Report as Types, Solution};
 pub(super) use solve::solve;
 pub(super) use state::Read;

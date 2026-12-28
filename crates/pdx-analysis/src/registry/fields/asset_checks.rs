@@ -1,7 +1,7 @@
-use super::{index, references, values};
+use super::{analysis::AssetUses, index, references, values};
 use crate::{
-    Argument, AssetReference, Code, Diagnostic, ExpansionFrame, FileInventory, Origin, Project,
-    ResolvedReference, Severity, asset_definitions,
+    Argument, AssetReference, Code, Diagnostic, ExpansionFrame, FileInventory, Location, Origin,
+    Project, ResolvedReference, Severity, asset_definitions,
     registry::{assets, file_definitions},
 };
 use salsa::Database;
@@ -14,6 +14,25 @@ pub(super) fn is_kind(kind: &str) -> bool {
     )
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Use {
+    source: AssetUses,
+    index: usize,
+    expected: String,
+    id: String,
+}
+
+impl Use {
+    pub(super) fn new(source: AssetUses, index: usize, site: &ResolvedReference) -> Self {
+        Self {
+            source,
+            index,
+            expected: site.expected.clone(),
+            id: site.id.clone(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct Key<'a> {
     kind: &'a str,
@@ -21,7 +40,7 @@ struct Key<'a> {
 }
 
 impl<'a> Key<'a> {
-    fn site(site: &'a ResolvedReference) -> (Self, Option<&'a str>) {
+    fn site(site: &'a Use) -> (Self, Option<&'a str>) {
         let (kind, subtype) = site
             .expected
             .split_once('.')
@@ -90,12 +109,8 @@ pub(super) fn texture_exists(file: &str, exists: impl Fn(&str) -> bool) -> bool 
         })
 }
 
-pub(super) fn check(
-    db: &dyn Database,
-    project: Project,
-    uses: Vec<&ResolvedReference>,
-    out: &mut Vec<Diagnostic>,
-) {
+pub(super) fn check(db: &dyn Database, project: Project, uses: Vec<&Use>) -> Vec<Problem> {
+    let mut out = Vec::new();
     let mut sources = vec![Source {
         name: None,
         assets: asset_definitions(db, project),
@@ -121,17 +136,10 @@ pub(super) fn check(
         resolved: HashMap::new(),
         cycles: HashSet::new(),
     };
-    let start = out.len();
     let mut disputed = Vec::new();
-    for &file in project.files(db) {
+    for &file in assets::asset_files(db, project) {
         let definitions = &file_definitions(db, project, file).definitions;
-        for kind in [
-            "sprite",
-            "sound_effect",
-            "sound",
-            "model_entity",
-            "model_mesh",
-        ] {
+        for kind in assets::LINKED_KINDS {
             let Some(ids) = definitions.index.get(kind) else {
                 continue;
             };
@@ -141,20 +149,20 @@ pub(super) fn check(
                 let first = out.len();
                 for item in items {
                     assets::visit_references(kind, item, |reference, span| {
-                        let origin = item.origin_at(span);
+                        let site = Site::Declaration(item.origin_at(span));
                         match Link::new(&reference, &path) {
                             Link::Definition(target) => {
-                                lookup.check_use(target, None, Some(name), &origin, out)
+                                lookup.check_use(target, None, Some(name), &site, &mut out)
                             }
                             Link::File(file) => {
                                 if let Some((code, missing)) = lookup.missing(file) {
-                                    report(out, &origin, code, vec![Argument::Id(missing)]);
+                                    report(&mut out, &site, code, vec![Argument::Id(missing)]);
                                 }
                             }
                         }
                     });
                 }
-                if out[first..].iter().any(|d| d.severity == Severity::Error)
+                if out[first..].iter().any(|d| d.severity() == Severity::Error)
                     && lookup.has_working_alternative(key, &uses)
                 {
                     disputed.extend(out.drain(first..).map(|d| (key, d)));
@@ -164,48 +172,92 @@ pub(super) fn check(
     }
     for site in uses {
         let (key, subtype) = Key::site(site);
-        lookup.check_use(key, subtype, None, &site.origin, out);
+        lookup.check_use(
+            key,
+            subtype,
+            None,
+            &Site::Use(site.source, site.index),
+            &mut out,
+        );
     }
     // Warn at each affected use, or at the local path for an unused asset.
     let end = out.len();
     for (key, mut problem) in disputed {
+        let Site::Declaration(origin) = &problem.site else {
+            unreachable!()
+        };
         let mut used = false;
-        for warning in &mut out[start..end] {
+        for warning in &mut out[..end] {
             if warning.code == key.conflict()
                 && matches!(warning.arguments.first(), Some(Argument::Id(name)) if name == key.name)
                 && (key.kind == "sprite"
                     || matches!(warning.arguments.get(1), Some(Argument::ExpectedKind(kind)) if kind == key.kind))
             {
-                warning.related.push(problem.location.clone());
+                warning.related.push(origin.source.clone());
                 used = true;
             }
         }
         if !used {
             problem.code = key.conflict();
-            problem.severity = Severity::Warning;
             problem.arguments.insert(0, Argument::Id(key.name.into()));
             problem.arguments = key.conflict_arguments(problem.arguments);
             out.push(problem);
         }
     }
+    out
 }
 
-fn report(out: &mut Vec<Diagnostic>, origin: &Origin, code: Code, arguments: Vec<Argument>) {
-    let mut related = Vec::new();
-    if let Some(ExpansionFrame::Call(call)) = origin.expansion.first() {
-        related.push(call.clone());
-    }
-    out.push(Diagnostic {
-        code,
-        severity: if matches!(code, Code::ConflictingSprite | Code::ConflictingAsset) {
+// An ordinary edit can move every later use in its file without changing
+// a single asset link. Attach their current locations only when reporting.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Site {
+    Declaration(Origin),
+    Use(AssetUses, usize),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Problem {
+    site: Site,
+    code: Code,
+    arguments: Vec<Argument>,
+    related: Vec<Location>,
+}
+
+impl Problem {
+    fn severity(&self) -> Severity {
+        if matches!(self.code, Code::ConflictingSprite | Code::ConflictingAsset) {
             Severity::Warning
         } else {
             Severity::Error
-        },
-        location: origin.source.clone(),
+        }
+    }
+
+    pub(super) fn diagnostic(&self, db: &dyn Database, project: Project) -> Diagnostic {
+        let origin = match &self.site {
+            Site::Declaration(origin) => origin,
+            Site::Use(source, index) => &source.references(db, project)[*index].origin,
+        };
+        let mut related = self.related.clone();
+        if let Some(ExpansionFrame::Call(call)) = origin.expansion.first() {
+            related.insert(0, call.clone());
+        }
+        Diagnostic {
+            code: self.code,
+            severity: self.severity(),
+            location: origin.source.clone(),
+            arguments: self.arguments.clone(),
+            related,
+            scope_source: None,
+        }
+    }
+}
+
+fn report(out: &mut Vec<Problem>, site: &Site, code: Code, arguments: Vec<Argument>) {
+    out.push(Problem {
+        site: site.clone(),
+        code,
         arguments,
-        related,
-        scope_source: None,
+        related: Vec::new(),
     });
 }
 
@@ -408,7 +460,7 @@ impl Lookup<'_> {
         }
     }
 
-    fn has_working_alternative(&mut self, key: Key, uses: &[&ResolvedReference]) -> bool {
+    fn has_working_alternative(&mut self, key: Key, uses: &[&Use]) -> bool {
         let shared = self.sources.iter().skip(1).any(|s| {
             s.assets
                 .get(key.kind)
@@ -428,8 +480,8 @@ impl Lookup<'_> {
         key: Key,
         subtype: Option<&str>,
         owner: Option<&str>,
-        at: &Origin,
-        out: &mut Vec<Diagnostic>,
+        at: &Site,
+        out: &mut Vec<Problem>,
     ) {
         let result = self.resolve(key, subtype);
         for mut failure in result.failures {
