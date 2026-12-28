@@ -247,6 +247,43 @@ fn generated_fields_select_subtypes_and_report_bad_values_at_the_id() {
 }
 
 #[test]
+fn generated_ids_check_the_same_reference_alternatives_as_explicit_fields() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        "
+        types = {
+            type[technology] = { path = game/common/technology }
+            type[building] = { path = game/common/buildings }
+            type[choice] = { path = game/common/choices name_field = name }
+        }
+        choice = { name = <technology> name = <building> }
+        ",
+    )])
+    .unwrap();
+    let rules = std::sync::Arc::new(rules);
+    for field in ["name = missing", ""] {
+        let source = format!(
+            "laser: technology = {{}}
+            lab: building = {{}}
+            laser: choice = {{}}
+            lab: choice = {{}}
+            missing: choice = {{ {field} }}"
+        );
+        let file = File::new(&db, "src/mod.pdx".into(), source.clone().into());
+        let p = Project::builder("src/mod.pdx".into(), vec![file], rules.clone())
+            .complete(true)
+            .new(&db);
+        let errors = diagnostics(&db, p);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].code, Code::UnknownReference);
+        let start = source.rfind("missing").unwrap();
+        assert_eq!(errors[0].location.range, start..start + "missing".len());
+        assert!(checked_mod(&db, p).is_none());
+    }
+}
+
+#[test]
 fn a_leading_inline_variable_does_not_hide_the_sprite_container() {
     let mut db = Database::default();
     let call = File::new(&db, "src/mod.pdx".into(), "inline_script = declare".into());

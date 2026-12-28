@@ -1072,9 +1072,11 @@ impl<'r> Checker<'r> {
             .as_ref()
             .and_then(|plan| plan.name_entry())
         {
-            // The synthesized scalar has no children. Its only source is the marker ID.
+            // Resolve all rule alternatives before mapping errors to the marker ID.
             let start = self.out.len();
-            self.check_entry(&mut root, name);
+            if let Some(frame) = self.check_entry(&mut root, name) {
+                self.check_frame(frame);
+            }
             for problem in &mut self.out[start..] {
                 let span = match &mut problem.details {
                     Details::Scope { span, .. } | Details::Field { span, .. } => span,
@@ -1083,7 +1085,11 @@ impl<'r> Checker<'r> {
                 *span = root.owner.clone();
             }
         }
-        let mut stack = vec![Frame::Block(root)];
+        self.check_frame(Frame::Block(root));
+    }
+
+    fn check_frame(&mut self, root: Frame<'r>) {
+        let mut stack = vec![root];
         while let Some(frame) = stack.last_mut() {
             let next = match frame {
                 Frame::Block(block) => self.next_child(block),
