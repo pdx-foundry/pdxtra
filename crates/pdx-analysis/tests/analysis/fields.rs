@@ -63,7 +63,7 @@ fn runtime_fields_only_suppress_local_minima() {
 }
 
 fn custom(body: &str, fields: &str) -> Vec<Diagnostic> {
-    let rules = Rules::load(&[("test.cwt",&format!("types = {{ type[test] = {{}} }}\nenums = {{ enum[x] = {{ known }} }}\ntest = {{\n{body}\n}}"))]).unwrap();
+    let rules = Rules::load(&[("test.cwt",&format!("types = {{ type[test] = {{ path = game/common/test }} }}\nenums = {{ enum[x] = {{ known }} }}\ntest = {{\n{body}\n}}"))]).unwrap();
     check(
         "mod.pdx",
         &format!("a: test = {{ {fields} }}"),
@@ -150,7 +150,7 @@ fn nested_alternatives_keep_only_the_winning_names_and_references() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} type[planet] = {} type[country] = {} }
+        types = { type[test] = { path = game/common/test } type[planet] = { path = planets } type[country] = { path = countries } }
         test = {
             choice = { save = value_set[rejected] ref = <planet> child = { x = int } }
             choice = { save = value_set[kept] ref = <country> child = { y = int } }
@@ -204,8 +204,8 @@ fn primitive_computed_keys_require_valid_shapes() {
 #[test]
 fn field_severity_overrides_type_default() {
     for kind in [
-        "## severity = warning\ntype[test] = {}",
-        "type[test] = { severity = warning }",
+        "## severity = warning\ntype[test] = { path = game/common/test }",
+        "type[test] = { path = game/common/test severity = warning }",
     ] {
         let rules = Rules::load(&[("test.cwt",&format!("types = {{\n{kind}\n}}\ntest = {{ x = int nested = {{ y = int }}\n## severity = error\nz = int }}"))]).unwrap();
         let errors = check(
@@ -230,7 +230,7 @@ fn competing_computed_keys_use_known_membership() {
     let rules = Arc::new(
         Rules::load(&[(
             "test.cwt",
-            "types = { type[test] = {} }
+            "types = { type[test] = { path = game/common/test } }
         enums = { enum[left] = { a } enum[right] = { b } }
         test = { enum[left] = int enum[right] = int required = int }",
         )])
@@ -357,7 +357,7 @@ fn value_and_operator_severity_controls_emission() {
         ("## severity = error", Severity::Error),
     ] {
         let config = format!(
-            "types = {{ type[test] = {{ severity = warning }} }}
+            "types = {{ type[test] = {{ path = game/common/test severity = warning }} }}
 test = {{
     {annotation}
     x = int
@@ -499,7 +499,7 @@ fn nested_effect_and_inline_script_require_fields_at_the_call() {
 }
 
 fn aliases(config: &str, source: &str) -> Vec<Diagnostic> {
-    let config = format!("types = {{ type[test] = {{}} }}\n{config}");
+    let config = format!("types = {{ type[test] = {{ path = game/common/test }} }}\n{config}");
     let rules = Rules::load(&[("test.cwt", &config)]).unwrap();
     check(
         "mod.pdx",
@@ -675,7 +675,7 @@ fn inline_scripts_can_select_a_subtype_in_either_order() {
 fn a_field_with_no_allowed_use_is_forbidden_even_when_repeated() {
     let rules: Arc<Rules> = Rules::load(&[(
         "test.cwt",
-        "types = { type[test] = {} }
+        "types = { type[test] = { path = game/common/test } }
         test = {
             ## severity = info
             ## cardinality = 0..0
@@ -746,7 +746,7 @@ fn replacements_keep_unmentioned_slots_and_expand_scope_groups() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { path = game/common/test } }
         scope_groups = { places = { planet system } }
         alias[trigger:scope_field] = { alias_name[trigger] = alias_match_left[trigger] }
         ## scopes = country
@@ -784,7 +784,7 @@ fn pushes_advance_prev_independently_of_from() {
         r#"
         types = {
             ## push_scope = country
-            type[test] = {}
+            type[test] = { path = game/common/test }
         }
         single_alias[effect_clause] = { alias_name[effect] = alias_match_left[effect] }
         ## scopes = country
@@ -844,7 +844,7 @@ fn scope_alias_layers_apply_in_order() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { path = game/common/test } }
         single_alias[trigger_clause] = { alias_name[trigger] = alias_match_left[trigger] }
         ## push_scope = planet
         single_alias[places] = single_alias_right[trigger_clause]
@@ -872,7 +872,7 @@ fn scope_initial_root_and_severity_follow_rules() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = { severity = warning } }
+        types = { type[test] = { path = game/common/test severity = warning } }
         single_alias[trigger_clause] = { alias_name[trigger] = alias_match_left[trigger] }
         ## scopes = planet
         alias[trigger:planet_only] = bool
@@ -941,7 +941,7 @@ fn scope_values_accept_subscopes_and_other_valid_forms() {
     let rules = Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = { severity = warning } }
+        types = { type[test] = { path = game/common/test severity = warning } }
         scopes = { ship = { is_subscope_of = carrier } carrier = {} }
         links = { owner = { input_scopes = ship output_scope = country } }
         ## push_scope = ship

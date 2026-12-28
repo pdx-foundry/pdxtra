@@ -303,6 +303,18 @@ pub(crate) fn registry_kind(mut node: Rule) -> Option<RegistryKind> {
 }
 
 impl RegistryKind {
+    /// Outer to inner containers around the definitions in a plain file.
+    pub fn root_keys(&self) -> impl Iterator<Item = &str> {
+        self.skip_root_key.iter().flat_map(|skip| {
+            let levels = if skip.children().is_empty() {
+                std::slice::from_ref(skip)
+            } else {
+                skip.children()
+            };
+            levels.iter().filter_map(Rule::literal_value)
+        })
+    }
+
     /// Whether a project-relative plain file can define items of this kind.
     pub fn matches_path(&self, path: &std::path::Path) -> bool {
         let Some(dir) = path.parent() else {

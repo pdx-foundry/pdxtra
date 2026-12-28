@@ -121,7 +121,7 @@ pub fn message(d: &Diagnostic) -> String {
             }
         }
         InvalidOperator => "Expected '='.".into(),
-        InvalidValue => {
+        InvalidRegistryMarker | InvalidValue => {
             let forms = d
                 .arguments
                 .iter()

@@ -1106,7 +1106,7 @@ mod tests {
         let rules = pdx_rules::Rules::load(&[(
             "test.cwt",
             r#"
-            types = { type[test] = {} }
+            types = { type[test] = { path = game/common/test } }
             scopes = { country = {} ship = {} planet = {} }
             links = {
                 owner = { input_scopes = ship output_scope = country }
@@ -1134,7 +1134,7 @@ mod tests {
     fn seeded_scope_edits_require_the_checker_and_restore_the_source() {
         fn rules(check_scopes: bool) -> std::sync::Arc<pdx_rules::Rules> {
             let source = r#"
-                types = { type[test] = {} }
+                types = { type[test] = { path = game/common/test } }
                 ## scopes = country
                 alias[trigger:unique] = int
                 ## scopes = country

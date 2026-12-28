@@ -170,7 +170,7 @@ fn edited_rules_under_the_same_pin_do_not_reuse_old_ids() {
     );
     fs::remove_file(root.join("mod").join(EVENT)).unwrap();
     let config = format!("store/{pin}/config/test.cwt");
-    let rules = "types = { type[technology] = { path = game/common/technology } type[test] = {} }
+    let rules = "types = { type[technology] = { path = game/common/technology } type[test] = { path = game/common/test } }
         test = { needs = <technology> }";
     write(root, &config, rules);
     run(root, &["check"], 0);

@@ -184,7 +184,7 @@ pub(super) fn declaration_path(
     let path = if crate::engine::is_augmented(source)
         && let Some(name) = super::modules::output_name(db, project, file)
     {
-        super::output_path(kind, name).expect("asset kinds have a path")
+        super::output::destination(kind, &name.stem).unwrap_or_else(|| source.to_owned())
     } else {
         source.to_owned()
     };

@@ -28,11 +28,17 @@ impl Item {
         let node = self.syntax();
         let fields = match Entry::cast(node.clone()) {
             Some(entry) => fields(
-                entry
-                    .value()
-                    .and_then(plain::block)
-                    .iter()
-                    .flat_map(|block| block.entries()),
+                self.emission
+                    .as_ref()
+                    .and_then(|e| e.name_entry())
+                    .into_iter()
+                    .chain(
+                        entry
+                            .value()
+                            .and_then(plain::block)
+                            .iter()
+                            .flat_map(|block| block.entries()),
+                    ),
             ),
             None => fields(node.children().filter_map(Entry::cast)),
         };

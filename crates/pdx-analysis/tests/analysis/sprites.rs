@@ -191,7 +191,7 @@ fn subtypes_snippets_and_gui_pairs_check_the_selected_sprite_at_the_original_val
         "probe.cwt",
         r#"
         types = {
-            type[test] = {}
+            type[test] = { path = game/common/test }
             type[sprite] = { path = "game/interface" subtype[normal] = {} subtype[progressbar] = {} }
         }
         test = {
@@ -257,7 +257,7 @@ fn subtype_excludes_broken_declarations_of_the_same_name_in_one_library() {
         "probe.cwt",
         r#"
         types = {
-            type[test] = {}
+            type[test] = { path = game/common/test }
             type[sprite] = { path = "game/interface" subtype[progressbar] = {} }
         }
         test = { picture = <sprite.progressbar> }
@@ -389,7 +389,7 @@ fn a_missing_generated_name_does_not_hide_a_broken_texture_on_another() {
     let rules = pdx_rules::Rules::load(&[(
         "probe.cwt",
         r#"
-        types = { type[test] = {} type[sprite] = { path = "game/interface" } }
+        types = { type[test] = { path = game/common/test } type[sprite] = { path = "game/interface" } }
         test = { icons = <sprite>|$_locked,$_unlocked }
     "#,
     )])
@@ -440,4 +440,43 @@ fn a_working_library_alternative_keeps_a_broken_local_sprite_from_blocking_the_b
     assert_eq!(errors[0].code, Code::ConflictingSprite);
     assert_eq!(&errors[0].location.path, gui.path(&db));
     assert_eq!(&errors[0].related[0].path, file.path(&db));
+}
+
+#[test]
+fn marked_sprites_have_the_same_asset_checks_as_plain_sprites() {
+    let mut db = Database::default();
+    let source = r#"GFX_picture: sprite = { texturefile = "gfx/picture.dds" }"#;
+    let marked = File::new(&db, "src/pictures.pdx".into(), source.into());
+    let native = sprites(
+        &db,
+        r#"spriteType = { name = GFX_picture texturefile = "gfx/picture.dds" }"#,
+    );
+    let project = Project::builder(
+        "src/pictures.pdx".into(),
+        vec![marked],
+        pdx_rules::bundled(),
+    )
+    .complete(true)
+    .new(&db);
+    let assets = facts(&db, project).assets;
+    for file in [marked, native] {
+        project.set_files(&mut db).to(vec![file]);
+        project.set_inventory(&mut db).to(FileInventory::default());
+        assert_eq!(facts(&db, project).assets, assets);
+        let errors = diagnostics(&db, project);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        let error = &errors[0];
+        assert_eq!(error.code, Code::MissingTexture);
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&error.location.path, file.path(&db));
+        assert_eq!(
+            &file.text(&db)[error.location.range.clone()],
+            "gfx/picture.dds"
+        );
+
+        let mut files = FileInventory::default();
+        files.insert("gfx/picture.dds".as_ref());
+        project.set_inventory(&mut db).to(files);
+        assert!(diagnostics(&db, project).is_empty());
+    }
 }

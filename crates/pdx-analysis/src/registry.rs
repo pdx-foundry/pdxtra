@@ -15,7 +15,9 @@ pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
 mod modules;
+mod output;
 mod plain;
+pub use output::Emission;
 mod subtypes;
 pub(crate) mod variables;
 pub use variables::{VariableForm, scripted_variable_names};
@@ -67,6 +69,8 @@ pub enum ExpansionFrame {
 pub struct Item {
     pub origin: Origin,
     pub subtypes: BTreeSet<String>,
+    /// Changes needed to write this declaration as native script.
+    pub emission: Option<Arc<Emission>>,
     map: Option<Arc<inline::SourceMap>>,
     offset: usize,
     // Share the immutable subtree with the parse, including incomplete fields.
@@ -197,18 +201,21 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
             &mut result,
             rules,
             path,
-            modules::output_name(db, project, file).as_deref(),
+            modules::output_name(db, project, file).as_ref(),
             tree.root(),
             map.as_ref(),
         );
         variables.plan_locals(db, project, &mut result);
         if let Some(map) = &map {
-            preserve_inline_calls(&mut result.output, path, original.root(), map);
+            preserve_inline_calls(&mut result, path, original.root(), map);
         }
     }
     if let Some(map) = map {
         for diagnostic in &mut result.diagnostics {
-            inline::locate(diagnostic, map.origin(diagnostic.location.range.clone()));
+            // File names already point at the original ID or the owning module.
+            if diagnostic.code != Code::InvalidOutputName {
+                inline::locate(diagnostic, map.origin(diagnostic.location.range.clone()));
+            }
         }
     }
     FileDefinitions {
@@ -270,11 +277,30 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
     let mut diagnostics = Vec::new();
     let mut expansion_errors = Vec::new();
     let mut checked_paths = BTreeSet::new();
+    let mut file_owners = BTreeMap::new();
     for &file in project.files(db) {
         let part = file_definitions(db, project, file);
         diagnostics.extend_from_slice(&part.definitions.diagnostics);
         expansion_errors.extend_from_slice(&part.expansion_errors);
         for (path, items) in &part.definitions.output {
+            for item in items
+                .iter()
+                .filter(|item| item.emission.as_ref().is_some_and(|e| e.body_only))
+            {
+                let first = file_owners
+                    .entry(output_path_key(path))
+                    .or_insert(&item.origin.source);
+                if **first != item.origin.source {
+                    diagnostics.push(Diagnostic {
+                        code: Code::ConflictingOutputName,
+                        severity: Severity::Error,
+                        location: item.origin.source.clone(),
+                        arguments: vec![],
+                        scope_source: None,
+                        related: vec![(*first).clone()],
+                    });
+                }
+            }
             if !checked_paths.insert(path) {
                 continue;
             }
@@ -387,8 +413,10 @@ impl Definitions {
         path: &Path,
         node: &SyntaxNode,
         subtypes: BTreeSet<String>,
+        emission: Option<Arc<Emission>>,
     ) -> Arc<Item> {
         let item = Arc::new(Item {
+            emission,
             subtypes,
             map: map.cloned(),
             offset: node.text_range().start().into(),
@@ -452,10 +480,11 @@ fn augmented_kind<'a>(
     let kind = if let Some(marker) = entry.and_then(Entry::marker) {
         // The parser already reports a colon without a name.
         let name = marker.name()?;
-        let Some(kind) = kinds.get(name.text()) else {
+        let base = name.text().split('.').next().unwrap();
+        let Some(kind) = kinds.get(base) else {
             let nearest = kinds
                 .keys()
-                .min_by_key(|candidate| strsim::levenshtein(name.text(), candidate));
+                .min_by_key(|candidate| strsim::levenshtein(base, candidate));
             diagnostics.push(Diagnostic {
                 code: Code::UnknownKind,
                 severity: Severity::Error,
@@ -497,10 +526,6 @@ fn augmented_kind<'a>(
     Some(kind)
 }
 
-fn output_path(kind: &RegistryKind, name: &str) -> Option<PathBuf> {
-    Some(Path::new(kind.paths.first()?).join(format!("{name}.txt")))
-}
-
 /// Return the generated path for a module's localization section (e.g. `l_english`).
 /// Returns `None` for unselected files, invalid names or language markers,
 /// or a filename longer than 255 bytes including the language suffix.
@@ -510,7 +535,7 @@ pub fn localization_output_path(
     file: File,
     language: &str,
 ) -> Option<PathBuf> {
-    let name = modules::output_name(db, project, file).as_ref()?;
+    let name = &modules::output_name(db, project, file).as_ref()?.stem;
     let directory = language.strip_prefix("l_")?;
     let filename = format!("{name}_{language}.yml");
     if !pdx_localization::LANGUAGES.contains(&language) || filename.len() > 255 {
@@ -519,11 +544,25 @@ pub fn localization_output_path(
     Some(Path::new("localisation").join(directory).join(filename))
 }
 
+fn invalid_marker(path: &Path, range: std::ops::Range<usize>, expected: String) -> Diagnostic {
+    Diagnostic {
+        code: Code::InvalidRegistryMarker,
+        severity: Severity::Error,
+        location: Location {
+            path: path.into(),
+            range,
+        },
+        arguments: vec![Argument::ExpectedForm(expected)],
+        scope_source: None,
+        related: vec![],
+    }
+}
+
 fn augmented(
     result: &mut Definitions,
     rules: &Rules,
     path: &Path,
-    output_name: Option<&str>,
+    output_name: Option<&modules::OutputName>,
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
 ) {
@@ -551,7 +590,7 @@ fn augmented(
                 continue;
             }
             if variables::declaration(entry).is_some() {
-                result.item(map, path, &node, Default::default());
+                result.item(map, path, &node, Default::default(), None);
                 continue;
             }
         }
@@ -565,12 +604,12 @@ fn augmented(
             spelling.as_deref(),
             &mut result.diagnostics,
         );
-        let (Some(kind), Some(key)) = (kind, spelling) else {
-            result.item(map, path, &node, Default::default());
+        let (Some(kind), Some(key), Some(entry)) = (kind, spelling, entry) else {
+            result.item(map, path, &node, Default::default(), None);
             continue;
         };
         if kind.name == "event_namespace"
-            && let Some(entry) = &entry
+            && entry.marker().is_none()
             && let Some(value) = entry.value()
             && (!entry.operator().is_some_and(|op| op.syntax().text() == "=")
                 || !matches!(value, pdxscript::script::syntax::Value::Scalar(_)))
@@ -587,21 +626,69 @@ fn augmented(
                 related: vec![],
             });
         }
-        let block = entry.and_then(|e| e.value()).and_then(plain::block);
-        let fields = || block.iter().flat_map(|b| b.entries());
-        let item = result.item(
-            map,
-            path,
-            &node,
-            subtypes::classify(rules, kind, &key, fields()),
-        );
-        if kind.base_type.is_none()
-            && let Some(id) = plain::id(kind, &key, fields())
+        let block = entry.value().and_then(plain::block);
+        let marker = entry.marker().and_then(|m| m.name());
+        let plan = if let (Some(map), Some(name)) = (map, &marker)
+            && !map.origin(name.text_range().into()).expansion.is_empty()
         {
+            // A preserved call expands to plain script in the game. Its template
+            // cannot carry an augmented marker or receive a rewritten key.
+            Err("a registry marker directly in the module".into())
+        } else {
+            output::plan(
+                kind,
+                &key,
+                marker.as_ref().map(|m| m.text()),
+                block.as_ref(),
+            )
+        };
+        let plan = match plan {
+            Ok(plan) => plan,
+            Err(expected) => {
+                result.diagnostics.push(invalid_marker(
+                    path,
+                    marker.map_or(node.text_range(), |m| m.text_range()).into(),
+                    expected,
+                ));
+                result.item(map, path, &node, Default::default(), None);
+                continue;
+            }
+        };
+        let native_key = plan.key.as_deref().unwrap_or(&key);
+        let fields = || {
+            plan.name_entry()
+                .into_iter()
+                .chain(block.iter().flat_map(|b| b.entries()))
+        };
+        let subtypes = subtypes::classify(rules, kind, native_key, fields());
+        let id = plain::id(kind, native_key, fields());
+        let item = result.item(map, path, &node, subtypes, Some(Arc::new(plan)));
+        if let Some(id) = id {
             result.insert(kind, id, item.clone());
         }
-        if let Some(destination) = output_name.and_then(|name| output_path(kind, name)) {
+        let Some(output_name) = output_name else {
+            continue;
+        };
+        let stem = if kind.type_per_file {
+            &key
+        } else {
+            &output_name.stem
+        };
+        if let Some(destination) = output::destination(kind, stem) {
             result.output.entry(destination).or_default().push(item);
+        } else {
+            result.diagnostics.push(Diagnostic {
+                code: Code::InvalidOutputName,
+                severity: Severity::Error,
+                location: if kind.type_per_file {
+                    item.origin_at(0..key.len()).source
+                } else {
+                    output_name.site.clone()
+                },
+                arguments: vec![],
+                scope_source: None,
+                related: vec![],
+            });
         }
     }
 }
@@ -609,7 +696,7 @@ fn augmented(
 // Expansion determines the destination and the checks. Emit each original
 // declaration or top-level call once per destination, without copying its body.
 fn preserve_inline_calls(
-    output: &mut GeneratedFiles,
+    result: &mut Definitions,
     path: &Path,
     root: pdxscript::script::syntax::Root,
     map: &inline::SourceMap,
@@ -618,12 +705,24 @@ fn preserve_inline_calls(
         .items()
         .map(|node| (node.text_range().start().into(), node))
         .collect();
-    for items in output.values_mut() {
+    for items in result.output.values_mut() {
         for item in std::mem::take(items) {
             let end = item.offset + usize::from(item.syntax.text_len());
             for (&offset, node) in originals.range(map.original_span(item.offset..end)) {
                 // One call can close a declaration and open the next one.
-                if items.last().is_some_and(|last| last.offset == offset) {
+                if let Some(last) = items.last_mut().filter(|last| last.offset == offset) {
+                    // A leading variable has no layout. Use the first definition.
+                    match (&last.emission, &item.emission) {
+                        (None, Some(plan)) => Arc::make_mut(last).emission = Some(plan.clone()),
+                        (Some(first), Some(next)) if first.roots != next.roots => {
+                            result.diagnostics.push(invalid_marker(
+                                path,
+                                item.offset..end,
+                                "one enclosing block sequence per inline call".into(),
+                            ));
+                        }
+                        _ => {}
+                    }
                     continue;
                 }
                 items.push(Arc::new(Item {
@@ -634,6 +733,7 @@ fn preserve_inline_calls(
                         },
                         expansion: vec![],
                     },
+                    emission: item.emission.clone(),
                     subtypes: item.subtypes.clone(),
                     map: None,
                     offset,

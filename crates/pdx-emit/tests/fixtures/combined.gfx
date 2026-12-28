@@ -1,0 +1,19 @@
+spriteTypes = {
+    spriteType = {
+        name = "GFX_a"
+        texturefile = "a.dds"
+    }
+    frameAnimatedSpriteType = {
+        name = "GFX_b"
+        animation_rate_fps = 5
+    }
+}
+bitmapfonts = {
+    textcolors = {
+        red = {
+            255
+            0
+            0
+        }
+    }
+}

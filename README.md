@@ -253,6 +253,31 @@ A `.pdx` file under the entry directory that no declaration reaches gets
 an `outside-build` warning. The editor still shows syntax errors in that file.
 Its definitions stay out of the index and the build.
 
+### Marked definitions
+
+The marker selects the registry kind. The rules give the first output
+directory, the extension (default `.txt`), and any enclosing blocks. For
+example, these definitions share a `spriteTypes` block in
+`interface/<output name>.gfx`.
+
+```pdx
+GFX_probe_icon: sprite = { texturefile = "gfx/interface/icons/probe.dds" }
+GFX_pulse: sprite.framed_animated_sprite = {
+    texturefile = "gfx/interface/icons/pulse.dds"
+    animation_rate_fps = 5
+}
+```
+
+The first sprite uses the first key in rule order, `spriteType`. The second
+selects `frameAnimatedSpriteType`. The compiler writes each ID into `name`.
+If you supply that field, its value must match the ID. Keep the native
+form for events, such as `country_event = { id = probe.1 ... }`.
+
+A fixed file name overrides the module name. For example, alerts go to
+`common/alerts.txt`. When one definition owns a file, its ID names the
+file and its fields go directly in the file. A nested swap belongs inside
+its parent. Kinds without an output directory cannot use a marker.
+
 ### Compiler dependencies
 
 Declare installed mods in `pdx.toml` to check references and expand inline scripts.

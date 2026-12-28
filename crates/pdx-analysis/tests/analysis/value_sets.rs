@@ -81,7 +81,7 @@ fn libraries_supply_names_without_reexporting_them() {
 fn variables_are_checked_but_saved_targets_are_deferred() {
     let db = Database::default();
     let rules=pdx_rules::Rules::load(&[("test.cwt",r#"
-    types = { type[test] = {} }
+    types = { type[test] = { path = game/common/test } }
     test = { writes = { { write = value_set[variable] } } reads = { value[variable] } local = value[event_target] global = value[global_event_target] }
     "#)]).unwrap();
     let file = File::new(
@@ -122,7 +122,7 @@ fn keyed_and_bare_readers_try_each_set_before_reporting_the_first() {
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { path = game/common/test } }
         test = {
             read = value[first]
             read = value[second]
@@ -209,7 +209,7 @@ fn unset_flags_and_variables_give_at_most_a_warning() {
     let db = Database::default();
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
-        "types = { type[test] = {} }
+        "types = { type[test] = { path = game/common/test } }
         test = {
             flag = value[country_flag]
             variable = value[variable]
@@ -266,7 +266,7 @@ fn rules_can_predefine_names_and_name_patterns() {
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} type[metal] = {} }
+        types = { type[test] = { path = game/common/test } type[metal] = { path = game/common/metal } }
         values = {
             value[variable] = { local_tier local_spent_<metal> }
             value[country_flag] = { released }
@@ -321,7 +321,7 @@ fn a_setter_writes_every_set_of_its_field() {
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { path = game/common/test } }
         test = {
             save = value_set[first]
             save = value_set[second]
@@ -505,7 +505,7 @@ fn only_scope_fields_dereference_target_spellings() {
     let db = Database::default();
     let rules = pdx_rules::Rules::load(&[(
         "test.cwt",
-        "types = { type[test] = {} } test = { label = scalar target = scope[any] }",
+        "types = { type[test] = { path = game/common/test } } test = { label = scalar target = scope[any] }",
     )])
     .unwrap();
     let source = r#"x: test = { label = "event_target:missing" target = "event_target:missing" }"#;

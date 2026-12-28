@@ -124,6 +124,7 @@ impl Text {
         );
         let tree = parse_syntax(&text, Mode::Plain);
         let item = Item {
+            emission: None,
             origin: origin.clone(),
             map: Some(map.into()),
             offset: 0,

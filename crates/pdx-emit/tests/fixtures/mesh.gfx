@@ -1,0 +1,6 @@
+objectTypes = {
+    pdxmesh = {
+        name = "probe"
+        file = "gfx/models/probe.mesh"
+    }
+}

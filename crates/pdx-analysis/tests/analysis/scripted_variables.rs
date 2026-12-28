@@ -426,7 +426,7 @@ fn alternatives_do_not_duplicate_missing_names_or_treat_them_as_other_references
     let rules = Rules::load(&[(
         "rules.cwt",
         r#"
-        types = { type[test] = {} }
+        types = { type[test] = { path = game/common/test } }
         enums = { enum[area] = { physics society } }
         test = { a = int a = bool b = enum[area] c = int c = float d = <test> }
     "#,
