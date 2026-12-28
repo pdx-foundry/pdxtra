@@ -42,8 +42,8 @@ project file list and adds colors only to files that open as Plain Text.
 Open the project root. The extension checks the first local workspace folder
 with a root `pdx.toml`, a root `descriptor.mod` or a `.pdx` file anywhere
 inside it. To leave plain game files to another extension, turn off
-`pdxtra.plainGameFiles` in Settings. As with `pdx check`, the augmented source entry for
-project diagnostics is `src/mod.pdx`. The status bar
+`pdxtra.plainGameFiles` in Settings. As with `pdx check`, the default entry
+for project diagnostics is `src/mod.pdx`. The status bar
 shows the server version, progress, and the game version or the reason for
 reduced checks. See [editor tests](editors/README.md) for test instructions.
 
@@ -159,7 +159,7 @@ A warning identifies the skipped checks. Reduced runs read plain files in
 directories named by the selected rules, asset scripts, `.txt` files in
 `common/scripted_variables/` and `common/inline_scripts/`, and localization.
 Reduced runs retain field checks for rule-matched assets.
-Both modes read `src/mod.pdx` if present. Plain file discovery skips `src/`,
+Both modes use the same [module tree](#modules). Plain file discovery skips `src/`,
 `out/`, the build destination and directories whose names start with a dot.
 If neither an entry nor a plain game file exists, the command reports
 `missing-entry` and exits with code 1.
@@ -181,6 +181,45 @@ covers loading or deriving the vanilla inputs for this run. Reduced
 reports set `game` to `null` and `reduced` to `true`. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
+
+### Modules
+
+The default entry is `src/mod.pdx`. To change it, set a project-relative path
+in `pdx.toml`. Keep sources outside `out/` and hidden directories.
+
+```toml
+[project]
+entry = "src/galaxy.pdx"
+```
+
+Declare each module where its content belongs in the build order.
+
+```pdx
+# src/galaxy.pdx
+module = resonance
+
+# src/resonance.pdx
+module = technologies
+
+# src/resonance/technologies.pdx
+tech_resonance: technology = {
+    area = physics
+    tier = 2
+    category = { particles }
+    cost = 2000
+    weight = 10
+}
+```
+
+The entry looks for modules beside itself. Each module looks for children
+in a directory with its own name. The build visits each child before it
+continues with the next item in the parent. The example writes
+`common/technology/galaxy.txt`. Game IDs are shared across modules and
+hand-written files.
+
+A `.pdx` file under the entry directory that no declaration reaches gets
+an `outside-build` warning. The editor still shows syntax errors in that file.
+Its definitions stay out of the index and the build.
 
 ### Compiler dependencies
 
@@ -213,7 +252,9 @@ code 2. Independent checks still run. Reduced checks skip dependency analysis.
 Files under `common/scripted_variables/` define global constants. An assignment
 such as `@cost = 2000` in another file overrides that name only in that file.
 Inline scripts use the caller's variables after parameter substitution. A
-top-level constant in `src/mod.pdx` stays in each generated script file.
+top-level constant stays in each script file generated from its source.
+If a child assigns the same name, the build restores the parent’s value when
+the parent resumes.
 
 The checker applies field rules to resolved values, including numeric ranges.
 Inline math such as `@[ cost * 2 ]` accepts `+`, `-`, `*`, `/`, `%`, parentheses
@@ -235,7 +276,7 @@ counts missing vanilla keys for all three options by kind.
 ### Scripted triggers and effects
 
 The checker infers a script signature from each native body, including
-definitions with a registry marker in `src/mod.pdx`. For example, this
+definitions with a registry marker in a `.pdx` file. For example, this
 effect requires a country in `THIS` and a technology ID in `TECH`.
 
 ```pdx

@@ -655,7 +655,11 @@ fn check_bodies(
             }
         }
         let declaration_path = if crate::is_asset_kind(&rules.kinds[kind]) {
-            crate::registry::assets::declaration_path(&rules.kinds[kind], file.path(db))
+            crate::registry::assets::declaration_path(
+                &rules.kinds[kind],
+                file.path(db),
+                project.entry(db),
+            )
         } else {
             file.path(db).to_string_lossy().into_owned()
         };

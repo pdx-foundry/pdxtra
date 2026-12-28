@@ -140,9 +140,10 @@ fn relative_audio_uses_the_calling_or_generated_game_path() {
     let db = Database::default();
     let entry = std::env::temp_dir().join("src/mod.pdx");
     let files = vec![
+        File::new(&db, entry.clone(), "module = audio".into()),
         File::new(
             &db,
-            entry.clone(),
+            entry.with_file_name("audio.pdx"),
             "sound: sound = { name = generated file = test.wav }".into(),
         ),
         File::new(

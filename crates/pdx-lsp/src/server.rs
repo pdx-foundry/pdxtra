@@ -267,7 +267,13 @@ impl<'a> Server<'a> {
             for path in &self.pending {
                 let text = self.session.text(path);
                 let count = project.files(&model.db).len();
-                if let Err(error) = pdx_project::update_file(&mut model.db, project, path, text) {
+                if let Err(error) = pdx_project::update_file(
+                    &mut model.db,
+                    project,
+                    &self.session.workspace.root,
+                    path,
+                    text,
+                ) {
                     errors.push(format!("{}: {error}", path.display()));
                 }
                 membership_changed |= project.files(&model.db).len() != count;

@@ -3,7 +3,7 @@ use pdx_project::{discover, load};
 use std::{fs, io::ErrorKind};
 
 #[test]
-fn nearest_marker_wins_and_only_entry_is_loaded() {
+fn nearest_marker_wins_and_drafts_are_loaded_without_blocking_the_build() {
     let temp = tempfile::tempdir().unwrap();
     let outer = temp.path().canonicalize().unwrap();
     let root = outer.join("mod");
@@ -14,12 +14,14 @@ fn nearest_marker_wins_and_only_entry_is_loaded() {
     fs::write(root.join("descriptor.mod"), "").unwrap();
     assert_eq!(discover(&start).unwrap(), root);
     fs::write(root.join("src/mod.pdx"), "tech_x: = {}").unwrap();
-    fs::write(start.join("ignored.pdx"), "cost =").unwrap();
+    fs::write(start.join("draft.pdx"), "cost =").unwrap();
     let db = Database::default();
     let project = load(&db, &start, pdx_rules::bundled()).unwrap();
-    assert_eq!(project.files(&db).len(), 1);
+    assert_eq!(project.files(&db).len(), 2);
     let errors = diagnostics(&db, project);
-    assert_eq!(errors.len(), 1);
+    assert_eq!(errors.len(), 2);
+    assert_eq!(errors[1].code, Code::OutsideBuild);
+    assert_eq!(errors[1].location.path, start.join("draft.pdx"));
     assert_eq!(errors[0].code, Code::MissingName);
     assert_eq!(errors[0].location.path, root.join("src/mod.pdx"));
 }
@@ -219,4 +221,115 @@ fn inventory_includes_binary_and_unmatched_files_but_only_scripts_are_read() {
             "sound/test.wav",
         ]
     );
+}
+
+#[test]
+fn configured_entry_limits_discovery_to_its_directory() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir_all(root.join("features/story")).unwrap();
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nentry = \"features/story/start.pdx\"",
+    )
+    .unwrap();
+    fs::write(root.join("features/other.pdx"), "cost =").unwrap();
+    fs::write(root.join("features/story/start.pdx"), "module = events").unwrap();
+    fs::write(root.join("features/story/events.pdx"), "").unwrap();
+    let db = Database::default();
+    let project = load(&db, &root, pdx_rules::bundled()).unwrap();
+    assert_eq!(project.entry(&db), &root.join("features/story/start.pdx"));
+    assert_eq!(project.files(&db).len(), 2);
+    assert!(diagnostics(&db, project).is_empty());
+}
+
+#[test]
+fn entry_must_be_a_project_relative_source_path() {
+    let temp = tempfile::tempdir().unwrap();
+    for entry in [
+        "42",
+        "\"../other.pdx\"",
+        "\"/other.pdx\"",
+        "\"src/mod.txt\"",
+        "\"out/start.pdx\"",
+        "\".story/start.pdx\"",
+    ] {
+        let text = format!("[project]\nentry = {entry}");
+        fs::write(temp.path().join("pdx.toml"), &text).unwrap();
+        let errors = pdx_project::select_rules(temp.path()).err().unwrap();
+        assert_eq!(errors[0].code, "invalid-project");
+        assert_eq!(&text[errors[0].range.clone()], entry);
+    }
+}
+
+#[test]
+fn a_draft_does_not_require_an_entry_in_a_plain_mod() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::create_dir(root.join("events")).unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    fs::write(root.join("events/plain.txt"), "").unwrap();
+    fs::write(root.join("src/draft.pdx"), "broken =").unwrap();
+    let db = Database::default();
+    let project = load(&db, &root, pdx_rules::bundled()).unwrap();
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, Code::OutsideBuild);
+    assert!(pdx_analysis::checked_mod(&db, project).is_some());
+
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nentry = \"src/galaxy.pdx\"",
+    )
+    .unwrap();
+    let project = load(&db, &root, pdx_rules::bundled()).unwrap();
+    assert_eq!(diagnostics(&db, project)[0].code, Code::MissingEntry);
+}
+
+#[test]
+fn unreadable_sources_only_block_the_build_when_declared() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    fs::write(root.join("src/mod.pdx"), "").unwrap();
+    fs::write(root.join("src/draft.pdx"), [0xff]).unwrap();
+    let mut db = Database::default();
+    let project = load(&db, &root, pdx_rules::bundled()).unwrap();
+    assert_eq!(diagnostics(&db, project)[0].code, Code::OutsideBuild);
+    assert!(pdx_analysis::checked_mod(&db, project).is_some());
+    let update = |db: &mut Database, path: &str| {
+        pdx_project::update_file(db, project, &root, path.as_ref(), None).unwrap();
+        let fresh = load(db, &root, pdx_rules::bundled()).unwrap();
+        assert_eq!(diagnostics(db, project), diagnostics(db, fresh));
+    };
+    fs::write(root.join("src/mod.pdx"), "module = draft").unwrap();
+    update(&mut db, "src/mod.pdx");
+    assert_eq!(diagnostics(&db, project)[0].code, Code::MissingModule);
+    assert!(pdx_analysis::checked_mod(&db, project).is_none());
+    fs::write(root.join("src/draft.pdx"), "").unwrap();
+    update(&mut db, "src/draft.pdx");
+    assert!(diagnostics(&db, project).is_empty());
+    fs::write(root.join("src/draft.pdx"), [0xff]).unwrap();
+    update(&mut db, "src/draft.pdx");
+    assert_eq!(diagnostics(&db, project)[0].code, Code::MissingModule);
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinked_module_files_match_on_load_and_update() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    fs::write(root.join("src/mod.pdx"), "module = echo").unwrap();
+    let mut db = Database::default();
+    let live = load(&db, &root, pdx_rules::bundled()).unwrap();
+    fs::write(root.join("source"), "").unwrap();
+    std::os::unix::fs::symlink(root.join("source"), root.join("src/echo.pdx")).unwrap();
+    pdx_project::update_file(&mut db, live, &root, "src/echo.pdx".as_ref(), None).unwrap();
+    let fresh = load(&db, &root, pdx_rules::bundled()).unwrap();
+    assert!(diagnostics(&db, fresh).is_empty());
+    assert_eq!(diagnostics(&db, live), diagnostics(&db, fresh));
 }

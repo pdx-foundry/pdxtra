@@ -1,4 +1,4 @@
-use crate::{ConfigDiagnostic, Installation, Vanilla, load_root_with_output};
+use crate::{ConfigDiagnostic, Installation, Vanilla, load_sources};
 use pdx_analysis::{Database, Project};
 use std::{
     io,
@@ -67,8 +67,15 @@ impl PreparedCheck {
 
     /// Build the editor's local snapshot without waiting for providers.
     pub fn local(&self, db: &Database, root: &Path) -> Result<Project, LoadError> {
-        crate::load_root(db, root, self.selection.rules.clone())
-            .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
+        load_sources(
+            db,
+            root,
+            self.selection.rules.clone(),
+            None,
+            None,
+            self.selection.entry.as_deref(),
+        )
+        .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
     }
 }
 
@@ -165,7 +172,14 @@ impl CheckLoader {
         } else {
             None
         };
-        load_root_with_output(db, root, selection.rules, output, providers)
-            .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
+        load_sources(
+            db,
+            root,
+            selection.rules,
+            output,
+            providers,
+            selection.entry.as_deref(),
+        )
+        .map_err(|error| LoadError::Analysis(format!("{}: {error}", root.display())))
     }
 }

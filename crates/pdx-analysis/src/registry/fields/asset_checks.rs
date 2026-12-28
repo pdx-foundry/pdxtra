@@ -143,7 +143,11 @@ pub(super) fn check(db: &dyn Database, project: Project, uses: Vec<&Use>) -> Vec
             let Some(ids) = definitions.index.get(kind) else {
                 continue;
             };
-            let path = assets::declaration_path(&project.rules(db).kinds[kind], file.path(db));
+            let path = assets::declaration_path(
+                &project.rules(db).kinds[kind],
+                file.path(db),
+                project.entry(db),
+            );
             for (name, items) in ids {
                 let key = Key { kind, name };
                 let first = out.len();

@@ -115,3 +115,41 @@ fn native_variables_stay_in_each_generated_file() {
         assert_eq!(text.matches("@n").count(), 2);
     }
 }
+
+#[test]
+fn a_child_cannot_change_its_parents_local_cost() {
+    let db = Database::default();
+    let tech = |id| {
+        format!(
+            "{id}: technology = {{ area = physics tier = 1 category = {{ computing }} cost = @cost weight = 10 }}"
+        )
+    };
+    let parent = format!(
+        "@cost = 100\n{}\nmodule = echo\n{}",
+        tech("before"),
+        tech("after")
+    );
+    let child = format!("@cost = 200\n{}", tech("child"));
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), parent.into()),
+        File::new(&db, "src/echo.pdx".into(), child.into()),
+    ];
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let rendered = render(checked_mod(&db, p).unwrap());
+    let output = str::from_utf8(&rendered.files[Path::new("common/technology/mod.txt")]).unwrap();
+    let declarations = output
+        .lines()
+        .filter(|line| line.starts_with('@') || line.ends_with(" = {") && !line.starts_with(' '))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        declarations,
+        [
+            "@cost = 100",
+            "before = {",
+            "@cost = 200",
+            "child = {",
+            "@cost = 100",
+            "after = {"
+        ]
+    );
+}

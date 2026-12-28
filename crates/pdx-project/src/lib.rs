@@ -44,7 +44,7 @@ pub fn load(db: &Database, start: &Path, rules: Arc<Rules>) -> io::Result<Projec
     load_root(db, &discover(start)?, rules)
 }
 
-/// Load the entry and plain files at an already discovered project root.
+/// Load the augmented and plain files at an already discovered project root.
 pub fn load_root(db: &Database, root: &Path, rules: Arc<Rules>) -> io::Result<Project> {
     load_root_with_output(db, root, rules, None, None)
 }
@@ -59,12 +59,26 @@ pub fn load_root_with_output(
     output: Option<&Path>,
     providers: Option<Providers>,
 ) -> io::Result<Project> {
-    let entry = root.join("src").join("mod.pdx");
-    let mut files = match fs::read_to_string(&entry) {
-        Ok(text) => vec![File::new(db, entry.clone(), text.into())],
-        Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
-        Err(error) => return Err(error),
-    };
+    load_sources(
+        db,
+        root,
+        rules,
+        output,
+        providers,
+        rules::entry_path(root)?.as_deref(),
+    )
+}
+
+fn load_sources(
+    db: &Database,
+    root: &Path,
+    rules: Arc<Rules>,
+    output: Option<&Path>,
+    providers: Option<Providers>,
+    configured: Option<&Path>,
+) -> io::Result<Project> {
+    let root = std::path::absolute(root)?;
+    let entry = configured.unwrap_or(Path::new("src/mod.pdx"));
     let output = match output.map(fs::canonicalize).transpose() {
         Ok(path) => path,
         Err(error) if error.kind() == ErrorKind::NotFound => None,
@@ -73,10 +87,13 @@ pub fn load_root_with_output(
     let paths = Inputs {
         rules: &rules,
         full: providers.is_some(),
+        source: entry.parent(),
     }
-    .paths(root, output.as_deref())?;
-    files.extend(plain_files(db, root, paths.scripts)?);
-    let mut builder = Project::builder(entry, files, rules).inventory(paths.inventory);
+    .paths(&root, output.as_deref())?;
+    let files = read_files(db, &root, entry, paths.scripts)?;
+    let mut builder = Project::builder(root.join(entry), files, rules)
+        .require_entry(configured.is_some())
+        .inventory(paths.inventory);
     if let Some(Providers {
         vanilla,
         dependencies,
@@ -98,6 +115,7 @@ pub fn load_root_with_output(
 struct Inputs<'a> {
     rules: &'a Rules,
     full: bool,
+    source: Option<&'a Path>,
 }
 
 /// One directory walk supplies both file existence and the subset to parse.
@@ -115,14 +133,19 @@ pub fn project_paths(
     rules: &Rules,
     output: Option<&Path>,
 ) -> io::Result<ProjectPaths> {
-    Inputs { rules, full: true }.paths(root, output)
+    Inputs {
+        rules,
+        full: true,
+        source: None,
+    }
+    .paths(root, output)
 }
 
 impl Inputs<'_> {
     fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<ProjectPaths> {
         let mut paths = ProjectPaths::default();
-        collect_plain(root, Path::new(""), self, output, &mut paths)?;
-        paths.scripts.sort();
+        collect_files(root, Path::new(""), self, output, &mut paths)?;
+        paths.scripts.sort_by(|a, b| file_order(a, b));
         Ok(paths)
     }
 
@@ -133,6 +156,11 @@ impl Inputs<'_> {
         } else {
             &["common/inline_scripts", "common/scripted_variables"]
         }
+    }
+
+    fn augmented(self, path: &Path) -> bool {
+        self.source.is_some_and(|dir| path.starts_with(dir))
+            && path.extension().is_some_and(|ext| ext == "pdx")
     }
 
     fn reads(self, path: &Path) -> bool {
@@ -165,21 +193,50 @@ impl Inputs<'_> {
     }
 }
 
-fn plain_files(db: &Database, root: &Path, paths: Vec<PathBuf>) -> io::Result<Vec<File>> {
+// Augmented sources precede plain files in both initial and incremental loads.
+fn file_order(a: &Path, b: &Path) -> std::cmp::Ordering {
+    let plain = |path: &Path| path.extension().is_none_or(|ext| ext != "pdx");
+    (plain(a), a).cmp(&(plain(b), b))
+}
+
+fn read_files(
+    db: &Database,
+    root: &Path,
+    entry: &Path,
+    paths: Vec<PathBuf>,
+) -> io::Result<Vec<File>> {
     let mut files = Vec::with_capacity(paths.len());
-    for path in paths {
-        let text = String::from_utf8(fs::read(root.join(&path))?).map_err(|error| {
-            io::Error::new(
-                ErrorKind::InvalidData,
-                format!("{}: {}", path.display(), error.utf8_error()),
-            )
-        })?;
-        files.push(File::new(db, path, text.into()));
+    for relative in paths {
+        let absolute = root.join(&relative);
+        let augmented = relative.extension().is_some_and(|ext| ext == "pdx");
+        match fs::read_to_string(&absolute) {
+            Ok(text) => {
+                let path = if augmented { absolute } else { relative };
+                files.push(File::new(db, path, text.into()));
+            }
+            Err(_) if augmented && relative != entry => {
+                // A draft must not prevent an unrelated source from building.
+                files.push(File::builder(absolute, "".into()).unreadable(true).new(db));
+            }
+            Err(error) => {
+                return Err(io::Error::new(
+                    error.kind(),
+                    format!("{}: {error}", relative.display()),
+                ));
+            }
+        }
     }
     Ok(files)
 }
 
-fn collect_plain(
+fn excluded_dir(dir: &Path) -> bool {
+    dir == Path::new("out")
+        || dir
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with('.'))
+}
+
+fn collect_files(
     root: &Path,
     dir: &Path,
     inputs: Inputs<'_>,
@@ -192,15 +249,21 @@ fn collect_plain(
         let path = dir.join(&name);
         let ty = entry.file_type()?;
         if ty.is_dir() {
-            if name.to_string_lossy().starts_with('.')
-                || path == Path::new("src")
-                || path == Path::new("out")
+            if excluded_dir(&path)
+                || (path == Path::new("src") && inputs.source.is_none())
                 || output.is_some_and(|out| entry.path() == out)
             {
                 continue;
             }
-            collect_plain(root, &path, inputs, output, paths)?;
+            collect_files(root, &path, inputs, output, paths)?;
+        } else if inputs.augmented(&path)
+            && (ty.is_file() || (ty.is_symlink() && entry.path().is_file()))
+        {
+            paths.scripts.push(path);
         } else if ty.is_file() {
+            if path.starts_with("src") {
+                continue;
+            }
             paths.inventory.insert(&path);
             if inputs.reads(&path) {
                 paths.scripts.push(path);
@@ -217,28 +280,27 @@ mod check;
 pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check};
 
 /// Apply one local file change using the same path rules as initial discovery.
-/// The entry has an absolute path. Plain files have project-relative paths.
+/// Augmented files have absolute paths. Plain files have project-relative paths.
 /// A failed disk read removes stale text from analysis and returns the error.
 pub fn update_file(
     db: &mut Database,
     project: Project,
+    root: &Path,
     relative: &Path,
     overlay: Option<Arc<str>>,
 ) -> io::Result<()> {
     use pdx_analysis::Setter;
-    let entry = relative == Path::new("src/mod.pdx");
-    if !entry
-        && (relative.starts_with("src")
-            || relative.starts_with("out")
-            || relative.ancestors().skip(1).any(|dir| {
-                dir.file_name()
-                    .is_some_and(|n| n.to_string_lossy().starts_with('.'))
-            }))
+    let absolute = root.join(relative);
+    let inputs = Inputs {
+        rules: project.rules(db),
+        full: project.vanilla(db).is_some(),
+        source: project.entry(db).parent(),
+    };
+    let augmented = inputs.augmented(&absolute);
+    if (!augmented && relative.starts_with("src")) || relative.ancestors().skip(1).any(excluded_dir)
     {
         return Ok(());
     }
-    let root = project.entry(db).parent().unwrap().parent().unwrap();
-    let absolute = root.join(relative);
     let present = if overlay.is_some() {
         Ok(true)
     } else {
@@ -248,12 +310,8 @@ pub fn update_file(
             Err(error) => Err(error),
         }
     };
-    let inputs = Inputs {
-        rules: project.rules(db),
-        full: project.vanilla(db).is_some(),
-    };
-    let reads = entry || inputs.reads(relative);
-    if !entry && let Ok(present) = present {
+    let reads = augmented || inputs.reads(relative);
+    if !augmented && let Ok(present) = present {
         let inventory = project.inventory(db);
         let exists = inventory.paths().any(|p| Path::new(p) == relative);
         if exists != present {
@@ -276,23 +334,34 @@ pub fn update_file(
         (None, Ok(true)) => fs::read_to_string(&absolute).map(|text| Some(text.into())),
         (None, Err(error)) => Err(error),
     };
-    let path = if entry { absolute } else { relative.to_owned() };
-    let (text, result) = match text {
-        Ok(text) => (text, Ok(())),
-        Err(error) => (None, Err(error)),
+    let path = if augmented {
+        absolute
+    } else {
+        relative.to_owned()
+    };
+    let (text, unreadable, result) = match text {
+        Ok(text) => (text, false, Ok(())),
+        Err(_) if augmented && path != *project.entry(db) => (Some("".into()), true, Ok(())),
+        Err(error) => (None, false, Err(error)),
     };
     let files = project.files(db);
     match (files.iter().position(|f| f.path(db) == &path), text) {
         (Some(i), Some(text)) => {
             let file = files[i];
+            if *file.unreadable(db) != unreadable {
+                file.set_unreadable(db).to(unreadable);
+            }
             if file.text(db) != &text {
                 file.set_text(db).to(text);
             }
         }
         (None, Some(text)) => {
             let mut files = files.clone();
-            let index = files.partition_point(|f| f.path(db).is_absolute() || f.path(db) < &path);
-            files.insert(index, File::new(db, path, text));
+            let index = files.partition_point(|f| file_order(f.path(db), &path).is_lt());
+            files.insert(
+                index,
+                File::builder(path, text).unreadable(unreadable).new(db),
+            );
             project.set_files(db).to(files);
         }
         (Some(i), None) => {

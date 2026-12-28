@@ -361,3 +361,47 @@ fn mixed_project_reports_both_sources_and_emits_only_generated_files() {
         GOLDEN
     );
 }
+
+#[test]
+fn build_visits_nested_modules_at_their_declarations_under_the_entry_name() {
+    let tech = |name: &str| TECHNOLOGY.replace("tech_resonance", name);
+    let project = fixture(format!(
+        "{}\nmodule = resonance\n{}",
+        tech("first"),
+        tech("last")
+    ));
+    let root = project.path();
+    let src = root.join("src");
+    fs::create_dir(src.join("resonance")).unwrap();
+    fs::write(
+        src.join("resonance.pdx"),
+        format!("module = technologies\n{}\nmodule = events", tech("middle")),
+    )
+    .unwrap();
+    fs::write(src.join("resonance/technologies.pdx"), TECHNOLOGY).unwrap();
+    fs::write(src.join("resonance/events.pdx"), tech("after")).unwrap();
+    fs::write(src.join("draft.pdx"), "hidden: technology = {}\ncost =").unwrap();
+    for stem in ["mod", "galaxy"] {
+        if stem == "galaxy" {
+            fs::rename(src.join("mod.pdx"), src.join("galaxy.pdx")).unwrap();
+            fs::write(
+                root.join("pdx.toml"),
+                "[project]\nentry = \"src/galaxy.pdx\"",
+            )
+            .unwrap();
+        }
+        let diagnostics = run(root, &["build", "--out", stem], 0);
+        assert_eq!(diagnostics.as_array().unwrap().len(), 1);
+        assert_eq!(diagnostics[0]["code"], "outside-build");
+        let dir = root.join(stem).join("common/technology");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        let output = fs::read_to_string(dir.join(format!("{stem}.txt"))).unwrap();
+        let keys = output
+            .lines()
+            .filter_map(|line| line.split_once(" = {"))
+            .filter(|(key, _)| !key.starts_with(' '))
+            .map(|(key, _)| key)
+            .collect::<Vec<_>>();
+        assert_eq!(keys, ["first", "tech_resonance", "middle", "after", "last"]);
+    }
+}

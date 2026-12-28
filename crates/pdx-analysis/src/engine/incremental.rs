@@ -175,3 +175,39 @@ fn adding_and_removing_a_texture_matches_fresh_facts() {
         assert_eq!(diagnostics(&db, project), diagnostics(&fresh, baseline));
     }
 }
+
+#[test]
+fn declaring_creating_and_removing_a_module_matches_fresh_analysis() {
+    let mut db = Database::default();
+    let (incremental, entry) = project(&db, "");
+    let path = "src/resonance.pdx";
+    let declaration = "module = resonance";
+    for (text, present, expected) in [
+        (declaration, false, Some(crate::Code::MissingModule)),
+        (declaration, true, None),
+        ("", true, Some(crate::Code::OutsideBuild)),
+    ] {
+        entry.set_text(&mut db).to(text.into());
+        if present && incremental.files(&db).len() == 1 {
+            let module = File::new(&db, path.into(), RESONANCE.into());
+            incremental.set_files(&mut db).to(vec![entry, module]);
+        }
+        let mut fresh = Database::default();
+        let (baseline, root) = project(&fresh, text);
+        if present {
+            let module = File::new(&fresh, path.into(), RESONANCE.into());
+            baseline.set_files(&mut fresh).to(vec![root, module]);
+        }
+        let errors = diagnostics(&db, incremental);
+        assert_eq!(errors, diagnostics(&fresh, baseline));
+        assert_eq!(
+            errors.iter().map(|d| d.code).collect::<Vec<_>>(),
+            expected.into_iter().collect::<Vec<_>>()
+        );
+        let items = definitions(&db, incremental);
+        assert_eq!(items, definitions(&fresh, baseline));
+        assert_eq!(items.output.is_empty(), expected.is_some());
+        assert_eq!(items.index.is_empty(), expected.is_some());
+        assert_eq!(checked_mod(&db, incremental).is_some(), present);
+    }
+}
