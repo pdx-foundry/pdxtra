@@ -15,9 +15,9 @@ use crate::{
         fields::{
             Index,
             analysis::Enums,
-            index,
+            asset_checks, index,
             references::{checks_kind, known},
-            sprites, targets,
+            targets,
             values::deferred,
         },
         inline,
@@ -248,7 +248,7 @@ impl<'a> Inputs<'a> {
         let quoted = self.quoted_fields(calls);
         result.names.include_quoted(quoted.names);
         result.diagnostics = quoted.diagnostics;
-        result.names.sprites = quoted.sprites;
+        result.names.asset_uses = quoted.asset_uses;
         for (call, insertion) in quoted.calls {
             let start = result.diagnostics.len();
             check(&call, &mut result, &mut Default::default());
@@ -289,7 +289,7 @@ impl Call {
                 .entry(self.target.kind.clone())
                 .or_default() += 1;
         }
-        self.check_arguments(inputs, target, &mut findings, &mut result.names.sprites);
+        self.check_arguments(inputs, target, &mut findings, &mut result.names.asset_uses);
         if let Some(sources) = target.sources {
             for error in &mut findings {
                 error.arguments.push(Argument::Library(
@@ -366,7 +366,7 @@ impl Call {
         inputs: &Inputs,
         target: &CallableScript,
         out: &mut Vec<Diagnostic>,
-        sprites: &mut Vec<crate::ResolvedReference>,
+        asset_uses: &mut Vec<crate::ResolvedReference>,
     ) {
         use std::collections::btree_map::Entry;
         let mut supplied = BTreeMap::new();
@@ -398,7 +398,7 @@ impl Call {
                 .unwrap_or_else(|| (!self.dynamic).then_some(false))
         };
         for arg in &self.arguments {
-            self.check_argument(inputs, target, arg, &enabled, out, sprites);
+            self.check_argument(inputs, target, arg, &enabled, out, asset_uses);
         }
         if self.dynamic {
             return;
@@ -417,7 +417,7 @@ impl Call {
         arg: &Supplied,
         enabled: &impl Fn(&String) -> Option<bool>,
         out: &mut Vec<Diagnostic>,
-        sprites: &mut Vec<crate::ResolvedReference>,
+        asset_uses: &mut Vec<crate::ResolvedReference>,
     ) {
         let parameters = &target.signature.parameters;
         let Some(parameter) = parameters.get(&arg.name) else {
@@ -443,7 +443,7 @@ impl Call {
                 inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name));
             if inputs.complete
                 && let ParameterType::Id(kind) = ty
-                && sprites::is_kind(kind)
+                && asset_checks::is_kind(kind)
                 && let Some(Resolved::Literal(id)) = &arg.scalar
             {
                 if !accepted {
@@ -456,7 +456,7 @@ impl Call {
                         ],
                     ));
                 }
-                sprites.push(crate::ResolvedReference {
+                asset_uses.push(crate::ResolvedReference {
                     family: crate::ReferenceFamily::Definition,
                     expected: kind.clone(),
                     id: id.clone(),

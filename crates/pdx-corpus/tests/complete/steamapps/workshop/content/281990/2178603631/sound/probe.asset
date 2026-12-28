@@ -1,0 +1,2 @@
+soundeffect = { name = alert sounds = { sound = clip } }
+sound = { name = clip file = "clip.wav" }

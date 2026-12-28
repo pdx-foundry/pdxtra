@@ -1,4 +1,6 @@
-use super::{Checker, events, index, level, names, references::matches_subtype, scripts, sprites};
+use super::{
+    Checker, asset_checks, events, index, level, names, references::matches_subtype, scripts,
+};
 use crate::{
     Diagnostic, File, Project, ResolvedReference, Severity,
     registry::{Item, file_definitions, rule_tables, variables},
@@ -57,7 +59,7 @@ struct FileFields {
     scripts: Vec<Arc<scripts::Body>>,
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
-    sprites: Vec<ResolvedReference>,
+    asset_uses: Vec<ResolvedReference>,
     variables: variables::Report,
     missing: BTreeMap<String, [usize; 3]>,
 }
@@ -480,7 +482,7 @@ fn check_bodies(
     mut scopes: Option<&mut Vec<ScopeSite>>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
-    // Full analysis only checks sprite references in asset bodies.
+    // Full analysis only checks supported asset references in asset bodies.
     let asset = project.is_full(db) && crate::is_asset_path(file.path(db));
     if asset && (!complete || scopes.is_some()) {
         return FileFields::default();
@@ -527,7 +529,7 @@ fn check_bodies(
 
     for (kind, ids) in &part.definitions.index {
         if complete && kind == "sprite" {
-            // Check parent and sheet links alongside their texture paths.
+            // Check sprite links alongside their texture paths.
             continue;
         }
         let refine_with = |item: &Arc<Item>, unknown: bool| {
@@ -629,9 +631,9 @@ fn check_bodies(
                     out: Vec::new(),
                     mutations: !asset && sites.is_some(),
                     sites: Some(if asset {
-                        &mut checked.sprites
+                        &mut checked.asset_uses
                     } else {
-                        sites.as_deref_mut().unwrap_or(&mut checked.sprites)
+                        sites.as_deref_mut().unwrap_or(&mut checked.asset_uses)
                     }),
                     scopes: scopes.as_deref_mut(),
                     rules,
@@ -661,15 +663,15 @@ fn check_bodies(
     }
     if asset {
         if let Some(sites) = sites {
-            sites.append(&mut checked.sprites);
+            sites.append(&mut checked.asset_uses);
         }
         for group in &mut checked.diagnostics {
             group.entries.retain(|d| d.code == crate::Code::UnknownReference
-                && matches!(d.arguments.get(1), Some(crate::Argument::ExpectedKind(kind)) if sprites::is_kind(kind)));
+                && matches!(d.arguments.get(1), Some(crate::Argument::ExpectedKind(kind)) if asset_checks::is_kind(kind)));
         }
         return FileFields {
             diagnostics: checked.diagnostics,
-            sprites: checked.sprites,
+            asset_uses: checked.asset_uses,
             ..Default::default()
         };
     }
@@ -865,7 +867,7 @@ pub(crate) fn diagnostics(
         let checked = checked_fields(db, project, file, complete);
         out.extend_from_slice(&checked.variables.diagnostics);
         fields.extend(&checked.diagnostics);
-        uses.extend(&checked.sprites);
+        uses.extend(&checked.asset_uses);
         if complete && (!checked.names.is_empty() || !checked.script_calls.is_empty()) {
             let errors = file_reads(db, project, file);
             reads.extend(&errors.fields);
@@ -887,10 +889,10 @@ pub(crate) fn diagnostics(
     for &file in project.files(db) {
         let calls = verified_calls(db, project, file, complete);
         out.extend_from_slice(&calls.diagnostics);
-        uses.extend(&calls.names.sprites);
+        uses.extend(&calls.names.asset_uses);
     }
     if complete {
-        sprites::check(db, project, uses, out);
+        asset_checks::check(db, project, uses, out);
     }
 }
 

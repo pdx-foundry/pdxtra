@@ -9,10 +9,10 @@ pub(crate) use analysis::{
     diagnostics, exported_targets, mutation_sites, script_argument_checks, script_name_templates,
     target_flow,
 };
+mod asset_checks;
 mod events;
 mod names;
 mod references;
-mod sprites;
 mod targets;
 pub(crate) use references::{Index, index};
 pub use targets::{EventTargetCoverage, TargetFlowFacts};
@@ -472,7 +472,7 @@ impl<'r> Checker<'r> {
             && !self.mutations
             && let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value()
         {
-            self.optional_sprite(&forms, value.syntax());
+            self.optional_asset(&forms, value.syntax());
         }
         Some(Frame::Alternatives(Box::new(Alternatives {
             entry,

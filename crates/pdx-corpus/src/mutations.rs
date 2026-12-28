@@ -518,6 +518,8 @@ pub(super) fn run(input: &Input, seed: u64, db: &mut Database, p: Project) -> bo
             ReferenceFamily::Definition if site.kind.split('.').next() == Some("sprite") => {
                 "sprite-name"
             }
+            ReferenceFamily::Definition if site.kind == "sound_effect" => "sound-effect-name",
+            ReferenceFamily::Definition if site.kind == "model_entity" => "entity-name",
             ReferenceFamily::Definition => "reference",
             ReferenceFamily::ValueSetter
             | ReferenceFamily::ScriptedSetter { .. }

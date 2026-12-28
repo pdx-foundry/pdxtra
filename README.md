@@ -45,12 +45,21 @@ either slash and repeated separators. Sprite definitions also come from
 `pdx_online_assets/interface`. A sprite texture ending in `.tga` can resolve
 to a `.dds` file at the same path.
 
-Full checks resolve sprite names and subtypes, including inherited textures
-and sprite sheets. They check every local sprite and follow library sprites
-only when used. A missing texture stops the build. The error points to the
+Full checks trace asset references to their files.
+
+- Sprites can inherit textures or use a sprite sheet. Circular inheritance
+  is an error.
+- Every sound in a sound effect must resolve, including weighted choices.
+  Audio paths start in the directory of the file that defines the sound.
+- A model entity names a mesh with `pdxmesh`. Its mesh file path starts at
+  the game root. Bare mesh texture names match filenames under `gfx/models`.
+
+Full checks cover unused local definitions too. The checker follows
+vanilla and dependency definitions only when the project uses them. Any input
+can supply a file. A missing file stops the build. The error points to the
 local path or shows the chain from a project use through library definitions.
-Circular inheritance is an error. If only some definitions work, the checker
-warns at the use because the result depends on load order.
+If only some definitions work, the checker warns at the use because the
+result depends on load order.
 
 For other scripts, the checker resolves references, checks calls into vanilla and expands
 vanilla inline scripts. Mod scripts take precedence. Generated files keep
@@ -310,7 +319,7 @@ can resolve. Libraries supply each variable's name and, when known, its form
 are deferred.
 
 For every input, including the read-only dependency, the report counts files,
-asset declarations per kind and references from sprites, meshes, sound
+asset declarations per kind and references from sprites, entities, meshes, sound
 effects and sounds. Duplicate declarations count separately. A reference
 counts even if its target is missing.
 
@@ -437,8 +446,9 @@ The `scripted-variable` family samples one use per input, including names
 in inline math. It edits only the name, preserving the `@` and operators.
 The `localization` family edits a resolved key in a script value. It leaves
 translation files unchanged. The `sprite-name` family edits a resolved sprite
-reference for each eligible sprite kind or subtype. Each family uses the same
-seed independently.
+reference for each eligible sprite kind or subtype. The `sound-effect-name`
+and `entity-name` families edit references to sound effects and model entities.
+Each family uses the same seed independently.
 A reference is skipped if its rule also accepts any text or an icon, if its
 call argument also declares the definition, or if the argument supplies several
 definition references. The sample then uses another site of the same kind.

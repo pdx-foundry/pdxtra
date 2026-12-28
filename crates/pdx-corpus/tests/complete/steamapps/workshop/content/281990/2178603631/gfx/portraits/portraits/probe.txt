@@ -1,0 +1,1 @@
+portraits = { test = { entity = model greeting_sound = alert } }

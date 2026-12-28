@@ -90,6 +90,10 @@ pub enum AssetReference {
     MeshFile(String),
     /// A texture name in a mesh settings block.
     MeshTexture(String),
+    /// The mesh named by a model entity.
+    Mesh(String),
+    /// A sound effect played by a sprite.
+    SoundEffect(String),
     /// One selectable sound in a sound effect.
     Sound(String),
     /// An audio path relative to the declaring script.
@@ -107,15 +111,7 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
                 continue;
             }
 
-            // Inline definitions belong to the calling file. For augmented
-            // sources, use the generated game path, never the author's absolute path.
-            let source = file.path(db);
-            let path = if crate::engine::is_augmented(source) {
-                super::output_path(&rules.kinds[kind], source).expect("asset kinds have a path")
-            } else {
-                source.clone()
-            };
-            let path = path.to_string_lossy().replace('\\', "/");
+            let path = declaration_path(&rules.kinds[kind], file.path(db));
             let declarations = assets.entry(kind.clone()).or_default();
             for (id, items) in ids {
                 declarations
@@ -130,6 +126,17 @@ pub fn asset_definitions(db: &dyn Database, project: Project) -> Assets {
         }
     }
     assets
+}
+
+pub(super) fn declaration_path(kind: &RegistryKind, source: &Path) -> String {
+    // Inline definitions belong to the calling file. For augmented
+    // sources, use the generated game path, never the author's absolute path.
+    let path = if crate::engine::is_augmented(source) {
+        super::output_path(kind, source).expect("asset kinds have a path")
+    } else {
+        source.to_owned()
+    };
+    path.to_string_lossy().replace('\\', "/")
 }
 
 fn relationships(kind: &str, item: &Item) -> Vec<AssetReference> {
@@ -166,6 +173,8 @@ fn collect(
             ("sprite", "texturefile" | "texturefile1" | "texturefile2") => SpriteTexture,
             ("sprite", "parent") => ParentSprite,
             ("sprite", "sprite_sheet_sprite_type") => SpriteSheet,
+            ("model_entity", "pdxmesh") => Mesh,
+            ("sprite", "clicksound") => SoundEffect,
             ("model_mesh", "file") => MeshFile,
             (
                 "meshsettings",
