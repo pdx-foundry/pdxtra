@@ -779,12 +779,12 @@ dependencies = [
  "flate2",
  "pdx-analysis",
  "pdx-emit",
+ "pdx-install",
  "pdx-project",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=ad9ac547a12713bd99dd4288bf3b928b26980db3)",
  "serde_json",
  "tar",
  "tempfile",
- "ureq",
 ]
 
 [[package]]
@@ -814,6 +814,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdx-install"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "pdx-project",
+ "tar",
+ "tempfile",
+ "ureq",
+]
+
+[[package]]
 name = "pdx-localization"
 version = "0.1.0"
 dependencies = [
@@ -826,13 +837,17 @@ name = "pdx-lsp"
 version = "0.1.0"
 dependencies = [
  "crossbeam-channel",
+ "flate2",
  "gen-lsp-types",
  "lsp-server",
  "pdx-analysis",
+ "pdx-install",
  "pdx-project",
  "pdx-rules",
  "salsa",
  "serde_json",
+ "tar",
+ "tempfile",
 ]
 
 [[package]]

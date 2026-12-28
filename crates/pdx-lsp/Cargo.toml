@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+pdx-install = { path = "../pdx-install" }
 crossbeam-channel = "0.5"
 gen-lsp-types = { version = "0.11", features = ["url"] }
 lsp-server = "0.10"
@@ -13,3 +14,8 @@ pdx-project = { path = "../pdx-project" }
 pdx-rules = { path = "../pdx-rules" }
 salsa = { version = "0.29", default-features = false }
 serde_json = "1"
+
+[dev-dependencies]
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+tempfile = "3"

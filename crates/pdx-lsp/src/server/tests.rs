@@ -11,7 +11,7 @@ fn server(connection: &Connection) -> Server<'_> {
         start: root.clone(),
         subtree: PathBuf::new(),
     };
-    let mut server = Server::new(connection, workspace, Encoding::Utf16, false);
+    let mut server = Server::new(connection, workspace, Encoding::Utf16, false, false);
     server.due = None;
     server.reload = false;
     let db = Database::default();

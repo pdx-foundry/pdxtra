@@ -278,6 +278,11 @@ put its full commit hash in `pdx.toml`.
 revision = "9296c55fd21ec9535fdddc3b02cb47a5be4406fc"
 ```
 
+In an editor, select **Download this rule revision** on the missing revision
+in `pdx.toml`. The language server downloads rules only when you run the
+quick fix. You can cancel the download. After installation the server checks
+the project again without changing the pin.
+
 Run `pdx install` or `pdx install rules` in the project. Both accept
 `--project <directory>` and `--json`. With no pin or an installed revision,
 the command reports why it skipped the download and exits successfully.

@@ -19,6 +19,8 @@ pub struct Selection {
 pub struct ConfigDiagnostic {
     pub code: &'static str,
     pub warning: bool,
+    /// A download is available only for an absent revision in the local store.
+    pub missing_rule_revision: Option<String>,
     pub path: PathBuf,
     pub range: Range<usize>,
     pub line: usize,
@@ -102,6 +104,7 @@ impl Manifest {
                 vec![ConfigDiagnostic {
                     code: "invalid-rules",
                     warning: false,
+                    missing_rule_revision: None,
                     path: path.clone(),
                     range: 0..0,
                     line: 1,
@@ -117,6 +120,7 @@ impl Manifest {
         let diagnostic = |range: Range<usize>, message| ConfigDiagnostic {
             code: "invalid-rules",
             warning: false,
+            missing_rule_revision: None,
             path: self.path.clone(),
             line: 1 + self.source.as_bytes()[..range.start]
                 .iter()
@@ -154,8 +158,9 @@ impl Manifest {
 }
 
 /// Resolve the project pin without loading rules, dependencies or game files.
-pub fn rule_pin(root: &Path) -> Result<Option<RulePin>, Vec<ConfigDiagnostic>> {
-    let manifest = Manifest::read(root, None)?;
+/// Supply editor text to override the manifest on disk.
+pub fn rule_pin(root: &Path, text: Option<&str>) -> Result<Option<RulePin>, Vec<ConfigDiagnostic>> {
+    let manifest = Manifest::read(root, text)?;
     Ok(manifest.resolve_rules()?.1)
 }
 
@@ -204,11 +209,13 @@ impl RulePin {
     pub fn load(&self, dir: &Path) -> Result<Rules, Vec<ConfigDiagnostic>> {
         let files = pdx_rules::read_dir(&dir.join(Self::CONFIG), true).map_err(|e| {
             let mut message = format!("Cannot load rule revision {}: {e}.", self.revision);
-            if dir == self.directory && !dir.exists() {
+            let missing = dir == self.directory && matches!(dir.try_exists(), Ok(false));
+            if missing {
                 message.push_str(" Run pdx install rules.");
             }
             vec![ConfigDiagnostic {
                 message,
+                missing_rule_revision: missing.then(|| self.revision.clone()),
                 ..self.location.clone()
             }]
         })?;
@@ -222,6 +229,7 @@ impl RulePin {
                 .map(|(path, d)| ConfigDiagnostic {
                     code: "invalid-rules",
                     warning: false,
+                    missing_rule_revision: None,
                     path: path.into(),
                     range: d.span.start..d.span.end,
                     line: d.span.line,

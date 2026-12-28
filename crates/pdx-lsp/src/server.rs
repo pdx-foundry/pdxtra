@@ -12,6 +12,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod download;
+use download::Download;
+pub const DOWNLOAD: &str = "pdxtra.downloadRules";
+
 const EDIT_DELAY: Duration = Duration::from_millis(10);
 
 enum Completion {
@@ -34,6 +38,9 @@ pub struct Server<'a> {
     // Replay disk changes that raced either scan, even if already checked locally.
     during_load: BTreeSet<PathBuf>,
     waiters: BTreeSet<RequestId>,
+    action_literals: bool,
+    download: Option<Download>,
+    download_token: i32,
     progress: Progress,
     completion: Option<Completion>,
 }
@@ -44,6 +51,7 @@ impl<'a> Server<'a> {
         workspace: Workspace,
         encoding: Encoding,
         progress: bool,
+        action_literals: bool,
     ) -> Self {
         Self {
             connection,
@@ -58,6 +66,9 @@ impl<'a> Server<'a> {
             pending: BTreeSet::new(),
             during_load: BTreeSet::new(),
             waiters: BTreeSet::new(),
+            action_literals,
+            download: None,
+            download_token: 0,
             progress: Progress::new(progress),
             completion: None,
         }
@@ -78,7 +89,15 @@ impl<'a> Server<'a> {
                 never()
             };
 
-            if self.loading.is_none() && self.due.is_none() && self.check.is_none() {
+            let installed = self
+                .download
+                .as_ref()
+                .map_or_else(never, Download::completion);
+            if self.download.is_none()
+                && self.loading.is_none()
+                && self.due.is_none()
+                && self.check.is_none()
+            {
                 for id in std::mem::take(&mut self.waiters) {
                     self.connection
                         .sender
@@ -92,6 +111,7 @@ impl<'a> Server<'a> {
                         return Ok(());
                     }
                 }
+                recv(installed) -> result => self.finish_download(result)?,
                 recv(checked) -> result => self.checked(result?)?,
                 recv(loading) -> event => self.loaded(event?)?,
                 recv(timer) -> _ => self.start()?,
@@ -102,18 +122,41 @@ impl<'a> Server<'a> {
     fn handle(&mut self, message: Message) -> Result<bool> {
         match message {
             Message::Request(r) if r.method == "shutdown" => {
+                if let Some(job) = &mut self.download {
+                    job.cancel();
+                    let result = job.result.recv();
+                    self.finish_download(result)?;
+                }
                 self.progress.end(self.connection)?;
                 if let Some(check) = &self.check {
                     check.cancel.cancel();
                 }
                 for id in std::mem::take(&mut self.waiters) {
-                    self.cancel_wait(id)?;
+                    self.reply_cancelled(id)?;
                 }
                 self.connection.handle_shutdown(&r)?;
                 return Ok(true);
             }
             Message::Request(r) if r.method == "pdxtra/waitForDiagnostics" => {
                 self.waiters.insert(r.id);
+            }
+            Message::Request(r) if r.method == "textDocument/codeAction" => {
+                let actions = self.actions(&r.params);
+                self.connection
+                    .sender
+                    .send(Response::new_ok(r.id, actions).into())?;
+            }
+            Message::Request(r) if r.method == "workspace/executeCommand" => self.execute(r)?,
+            Message::Response(r) if self.download.as_ref().is_some_and(|d| d.awaits(&r.id)) => {
+                self.download
+                    .as_mut()
+                    .unwrap()
+                    .acknowledge(self.connection, r.response_result.is_ok())?;
+            }
+            Message::Notification(n) if n.method == "window/workDoneProgress/cancel" => {
+                if let Some(job) = &mut self.download {
+                    job.cancel_progress(&n.params["token"]);
+                }
             }
             Message::Request(r) => {
                 self.connection.sender.send(
@@ -125,10 +168,14 @@ impl<'a> Server<'a> {
                 return Err("Session ended without shutdown".into());
             }
             Message::Notification(n) if n.method == "$/cancelRequest" => {
-                if let Ok(id) = serde_json::from_value::<RequestId>(n.params["id"].clone())
-                    && self.waiters.remove(&id)
-                {
-                    self.cancel_wait(id)?;
+                if let Ok(id) = serde_json::from_value::<RequestId>(n.params["id"].clone()) {
+                    if self.waiters.remove(&id) {
+                        self.reply_cancelled(id)?;
+                    } else if let Some(job) = &mut self.download
+                        && job.id == id
+                    {
+                        job.cancel();
+                    }
                 }
             }
             Message::Notification(n) => match self.session.apply(self.encoding, n) {
@@ -139,7 +186,7 @@ impl<'a> Server<'a> {
         Ok(false)
     }
 
-    fn cancel_wait(&self, id: RequestId) -> Result<()> {
+    fn reply_cancelled(&self, id: RequestId) -> Result<()> {
         let response = Response::new_err(
             id,
             ErrorCode::RequestCanceled as i32,
