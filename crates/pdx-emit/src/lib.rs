@@ -1,9 +1,12 @@
 //! Render generated scripts and pass through the paths of files to copy.
 use std::fmt::Write;
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashSet},
+    path::PathBuf,
+};
 
-use pdx_analysis::{CheckedMod, Item};
-use pdxscript::script::syntax::{Function as ScriptFunction, Kind};
+use pdx_analysis::{CheckedMod, Item, Location};
+use pdxscript::script::syntax::{Function as ScriptFunction, Kind, SyntaxNode};
 use rowan::WalkEvent;
 
 pub struct RenderedMod {
@@ -18,7 +21,11 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     for (path, items) in checked.output().generated {
         files.insert(
             path.clone(),
-            render_file(items.iter().map(AsRef::as_ref)).into_bytes(),
+            render_file(
+                items.iter().map(AsRef::as_ref),
+                &checked.output().script_blocks,
+            )
+            .into_bytes(),
         );
     }
     let copies = checked
@@ -30,7 +37,7 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     RenderedMod { files, copies }
 }
 
-fn render_file<'a>(items: impl Iterator<Item = &'a Item>) -> String {
+fn render_file<'a>(items: impl Iterator<Item = &'a Item>, blocks: &HashSet<Location>) -> String {
     let mut text = String::new();
     let mut indent = String::new();
     let mut roots = &[][..];
@@ -40,7 +47,7 @@ fn render_file<'a>(items: impl Iterator<Item = &'a Item>) -> String {
             .as_ref()
             .map_or(&[][..], |e| e.roots.as_slice());
         switch_roots(&mut text, &mut indent, roots, next);
-        write_item(&mut text, &mut indent, item);
+        write_item(&mut text, &mut indent, item, blocks);
         roots = next;
     }
     switch_roots(&mut text, &mut indent, roots, &[]);
@@ -61,7 +68,7 @@ fn switch_roots(text: &mut String, indent: &mut String, current: &[String], next
 }
 
 // Walk iteratively so deeply nested scripts do not consume the call stack.
-fn write_item(text: &mut String, indent: &mut String, item: &Item) {
+fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &HashSet<Location>) {
     use Kind::*;
     use WalkEvent::{Enter, Leave};
 
@@ -69,7 +76,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
     let body_only = plan.is_some_and(|p| p.body_only);
     let root = item.syntax();
     if let Some(function) = ScriptFunction::cast(root.clone()) {
-        write_function(text, &function);
+        write_function(text, &function, item, blocks);
         return;
     }
     let mut walk = root.preorder();
@@ -115,6 +122,11 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
                             '\n'
                         });
                     }
+                    Block if is_script_block(item, &node, blocks) => {
+                        write_tokens(text, &node, item, blocks, &BTreeMap::new());
+                        text.push('\n');
+                        walk.skip_subtree();
+                    }
                     Block | Region => {
                         let outer = node.parent().as_ref() == Some(&root);
                         if !(outer && body_only) {
@@ -135,6 +147,9 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
                 }
             }
             Leave(node) if matches!(node.kind(), Block | Region) => {
+                if node.kind() == Block && is_script_block(item, &node, blocks) {
+                    continue;
+                }
                 if body_only && node.parent().as_ref() == Some(&root) {
                     continue;
                 }
@@ -149,7 +164,12 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item) {
 
 // Remove augmented metadata while keeping the layout of native regions
 // whose braces need not balance independently.
-fn write_function(text: &mut String, function: &ScriptFunction) {
+fn write_function(
+    text: &mut String,
+    function: &ScriptFunction,
+    item: &Item,
+    blocks: &HashSet<Location>,
+) {
     let defaults: BTreeMap<_, _> = function
         .parameters()
         .filter_map(|parameter| {
@@ -161,8 +181,24 @@ fn write_function(text: &mut String, function: &ScriptFunction) {
         .collect();
     write!(text, "{} = ", function.name().unwrap().text()).unwrap();
     let body = function.body().unwrap();
+    write_tokens(text, body.syntax(), item, blocks, &defaults);
+    text.push('\n');
+}
+
+fn is_script_block(item: &Item, node: &SyntaxNode, blocks: &HashSet<Location>) -> bool {
+    !blocks.is_empty() && blocks.contains(&item.origin_at(node.text_range().into()).source)
+}
+
+// Format inside-out so a nested script call is itself quoted before its caller.
+fn write_tokens(
+    text: &mut String,
+    body: &SyntaxNode,
+    item: &Item,
+    blocks: &HashSet<Location>,
+    defaults: &BTreeMap<String, String>,
+) {
+    let mut starts = Vec::new();
     for token in body
-        .syntax()
         .descendants_with_tokens()
         .filter_map(|e| e.into_token())
     {
@@ -179,40 +215,84 @@ fn write_function(text: &mut String, function: &ScriptFunction) {
         {
             continue;
         }
-        let raw = token.text();
-        if defaults.is_empty()
-            || !matches!(
-                token.kind(),
-                Kind::Word | Kind::Quoted | Kind::NativeMath | Kind::RawText
-            )
-        {
-            text.push_str(raw);
+        let script_brace = matches!(token.kind(), Kind::LBrace | Kind::RBrace)
+            && token
+                .parent()
+                .is_some_and(|node| is_script_block(item, &node, blocks));
+        if script_brace && token.kind() == Kind::RBrace {
+            let inner = text.split_off(starts.pop().unwrap());
+            write_quoted(text, &inner);
             continue;
         }
-        let mut start = 0;
-        let mut quote = false;
-        for (span, name, fallback) in pdx_analysis::script_substitutions(raw) {
-            let Some(value) = defaults.get(name).filter(|_| fallback.is_none()) else {
+        if let Some(&start) = starts.last() {
+            if matches!(
+                token.kind(),
+                Kind::Whitespace | Kind::Comment | Kind::Semicolon
+            ) {
                 continue;
-            };
-            // Keep a quoted default inside the substitution's string. A bare
-            // word needs its own quotes when the default contains spaces.
-            if token.kind() == Kind::Word && value.starts_with('"') && !quote {
-                text.push('"');
-                quote = true;
             }
-            let end = span.end - 1;
-            text.push_str(&raw[start..end]);
-            text.push('|');
-            text.push_str(pdx_analysis::scalar_contents(value));
-            start = end;
+            if text.len() != start {
+                text.push(' ');
+            }
         }
-        text.push_str(&raw[start..]);
-        if quote {
-            text.push('"');
+        if script_brace {
+            starts.push(text.len());
+            continue;
         }
+        let normalized;
+        let mut raw = token.text();
+        if !starts.is_empty() && token.kind() == Kind::NativeMath && raw.contains(['\r', '\n']) {
+            normalized = raw.replace(['\r', '\n'], " ");
+            raw = &normalized;
+        }
+        write_token(text, token.kind(), raw, defaults);
     }
-    text.push('\n');
+}
+
+fn write_token(text: &mut String, kind: Kind, raw: &str, defaults: &BTreeMap<String, String>) {
+    if defaults.is_empty()
+        || !matches!(
+            kind,
+            Kind::Word | Kind::Quoted | Kind::NativeMath | Kind::RawText
+        )
+    {
+        text.push_str(raw);
+        return;
+    }
+    let mut start = 0;
+    let mut quote = false;
+    for (span, name, fallback) in pdx_analysis::script_substitutions(raw) {
+        let Some(value) = defaults.get(name).filter(|_| fallback.is_none()) else {
+            continue;
+        };
+        // Keep a quoted default inside the substitution's string. A bare
+        // word needs its own quotes when the default contains spaces.
+        if kind == Kind::Word && value.starts_with('"') && !quote {
+            text.push('"');
+            quote = true;
+        }
+        let end = span.end - 1;
+        text.push_str(&raw[start..end]);
+        text.push('|');
+        text.push_str(pdx_analysis::scalar_contents(value));
+        start = end;
+    }
+    text.push_str(&raw[start..]);
+    if quote {
+        text.push('"');
+    }
+}
+
+// Stellaris decodes both escapes once per enclosing quoted argument.
+fn write_quoted(text: &mut String, inner: &str) {
+    text.push('"');
+    for ch in inner.chars() {
+        if matches!(ch, '"' | '\\') {
+            text.push('\\');
+        }
+        text.push(ch);
+    }
+    text.push('"');
 }
 
 #[cfg(test)]

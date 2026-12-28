@@ -233,6 +233,22 @@ fn verified_calls(
     check_calls(db, project, file, complete, None)
 }
 
+pub(crate) fn script_blocks(
+    db: &dyn Database,
+    project: Project,
+) -> std::collections::HashSet<crate::Location> {
+    project
+        .files(db)
+        .iter()
+        .copied()
+        .filter(|file| crate::engine::is_augmented(file.path(db)))
+        .flat_map(|file| {
+            &verified_calls(db, project, file, project.checks_references(db)).script_blocks
+        })
+        .cloned()
+        .collect()
+}
+
 fn check_calls(
     db: &dyn Database,
     project: Project,
@@ -383,7 +399,7 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
         if fields
             .script_calls
             .iter()
-            .any(scripts::Call::has_quoted_argument)
+            .any(scripts::Call::has_script_argument)
         {
             // As for ordinary fields, collect saves before resolving reads.
             scripts::CallInputs::new(
@@ -395,7 +411,7 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
                 enum_index(db, project, true),
                 &Default::default(),
             )
-            .save_quoted_targets(&fields.script_calls, &mut saves);
+            .save_argument_targets(&fields.script_calls, &mut saves);
         }
     }
     saves
@@ -408,7 +424,7 @@ fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets:
     if fields
         .script_calls
         .iter()
-        .any(scripts::Call::has_quoted_argument)
+        .any(scripts::Call::has_script_argument)
     {
         scripts::CallInputs::new(
             db,
@@ -419,7 +435,7 @@ fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets:
             enum_index(db, project, true),
             &Default::default(),
         )
-        .attach_quoted_flows(&fields.script_calls, &mut flow);
+        .attach_argument_flows(&fields.script_calls, &mut flow);
     }
     flow
 }

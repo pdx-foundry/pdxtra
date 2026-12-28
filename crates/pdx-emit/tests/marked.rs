@@ -389,3 +389,106 @@ fn an_escaped_final_quote_belongs_to_the_default() {
         &[("scripted_effect", "record")],
     );
 }
+
+#[test]
+fn script_blocks_and_native_quotes_emit_the_same_call() {
+    for arguments in [
+        r#"CONDITION = { is_colony=yes }
+            ACTION = {
+                # A comment must not swallow the rest of the line.
+                set_planet_flag = recently_surveyed
+            }"#,
+        r#"CONDITION = "is_colony = yes"
+            ACTION = "set_planet_flag = recently_surveyed""#,
+    ] {
+        golden(
+            &format!(
+                r#"scripted_effect apply_to_planets<country>(CONDITION: trigger<planet>, ACTION: effect<planet>) {{
+    every_controlled_planet = {{
+        limit = {{ $CONDITION$ }}
+        $ACTION$
+    }}
+}}
+survey: scripted_effect = {{ apply_to_planets = {{ {arguments} }} }}"#
+            ),
+            &[(
+                "common/scripted_effects/mod.txt",
+                include_str!("fixtures/script_blocks.txt"),
+            )],
+            &[
+                ("scripted_effect", "apply_to_planets"),
+                ("scripted_effect", "survey"),
+            ],
+        );
+    }
+}
+
+#[test]
+fn inferred_script_arguments_escape_inner_quotes_in_a_written_caller() {
+    golden(
+        r#"run: scripted_effect = { $ACTION$ }
+scripted_effect caller<country>() {
+    run = { ACTION = {
+        log = "PDX181 two words"
+        log = "path\\test \"ok\""
+        if = { limit = { is_ai = yes } set_country_flag = done }
+    } }
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            include_str!("fixtures/script_quotes.txt"),
+        )],
+        &[("scripted_effect", "run"), ("scripted_effect", "caller")],
+    );
+}
+
+#[test]
+fn nested_calls_quote_only_script_parameters() {
+    golden(
+        r#"run: scripted_effect = { $ACTION$ [[OTHER] log = present ] }
+scripted_effect caller<country>() {
+    run = { ACTION = { run = { ACTION = { log = "nested" } } } OTHER = { key = value } }
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            r#"run = {
+    $ACTION$
+    [[OTHER]
+        log = present
+    ]
+}
+caller = {
+    run = { ACTION = "run = { ACTION = \"log = \\\"nested\\\"\" }" OTHER = { key = value } }
+}
+"#,
+        )],
+        &[("scripted_effect", "run"), ("scripted_effect", "caller")],
+    );
+}
+
+#[test]
+fn a_forwarded_guard_defers_checks_but_not_nested_quoting() {
+    golden(
+        r#"run: scripted_effect = { $ACTION$ }
+maybe: scripted_effect = { [[ON] $ACTION$ ] }
+scripted_effect caller<country>(ON: bool) {
+    maybe = { ON = $ON$ ACTION = { run = { ACTION = { log = ok } } } }
+}"#,
+        &[(
+            "common/scripted_effects/mod.txt",
+            r#"run = {
+    $ACTION$
+}
+maybe = {
+    [[ON]
+        $ACTION$
+    ]
+}
+caller = {
+    maybe = { ON = $ON$ ACTION = "run = { ACTION = \"log = ok\" }" }
+}
+"#,
+        )],
+        &[("scripted_effect", "caller")],
+    );
+}

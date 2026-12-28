@@ -1,0 +1,12 @@
+apply_to_planets = {
+    every_controlled_planet = {
+        limit = { $CONDITION$ }
+        $ACTION$
+    }
+}
+survey = {
+    apply_to_planets = {
+        CONDITION = "is_colony = yes"
+        ACTION = "set_planet_flag = recently_surveyed"
+    }
+}

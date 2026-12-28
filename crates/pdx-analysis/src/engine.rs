@@ -352,6 +352,8 @@ pub struct CheckedMod<'db> {
 pub struct OutputPlan<'db> {
     /// Declarations to render as plain script.
     pub generated: &'db crate::GeneratedFiles,
+    /// Source blocks that supply script to trigger or effect parameters.
+    pub script_blocks: std::collections::HashSet<Location>,
     /// Project files to copy at the same relative paths.
     pub copies: &'db crate::FileInventory,
 }
@@ -373,6 +375,7 @@ pub fn checked_mod(db: &dyn Database, project: Project) -> Option<CheckedMod<'_>
     Some(CheckedMod {
         output: OutputPlan {
             generated: &crate::definitions(db, project).output,
+            script_blocks: crate::registry::fields::script_blocks(db, project),
             copies: project.inventory(db),
         },
     })

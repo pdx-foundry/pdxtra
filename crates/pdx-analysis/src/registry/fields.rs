@@ -6,8 +6,8 @@ pub use analysis::{
     vanilla_target_uses, vanilla_template_calls,
 };
 pub(crate) use analysis::{
-    diagnostics, exported_targets, mutation_sites, script_argument_checks, script_name_templates,
-    target_flow,
+    diagnostics, exported_targets, mutation_sites, script_argument_checks, script_blocks,
+    script_name_templates, target_flow,
 };
 mod asset_checks;
 mod events;

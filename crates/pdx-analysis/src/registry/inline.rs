@@ -83,18 +83,16 @@ impl ArgumentSource {
 fn unquote(mut inner: &str) -> (String, Vec<usize>) {
     let mut text = String::with_capacity(inner.len());
     let mut escapes = Vec::new();
-    while let Some((before, after)) = inner.split_once(r#"\""#) {
-        // In a nested quote, each pair of preceding backslashes escapes
-        // one backslash for the next level. Leave other sequences intact.
-        let plain = before.trim_end_matches('\\');
-        text.push_str(plain);
-        for _ in 0..(before.len() - plain.len()) / 2 {
+    while let Some((before, after)) = inner.split_once('\\') {
+        text.push_str(before);
+        if after.starts_with(['\\', '"']) {
             escapes.push(text.len());
+            text.push_str(&after[..1]);
+            inner = &after[1..];
+        } else {
             text.push('\\');
+            inner = after;
         }
-        escapes.push(text.len());
-        text.push('"');
-        inner = after;
     }
     text.push_str(inner);
     (text, escapes)
