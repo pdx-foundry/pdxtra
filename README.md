@@ -52,7 +52,8 @@ Full checks trace asset references to their files.
 - Every sound in a sound effect must resolve, including weighted choices.
   Audio paths start in the directory of the file that defines the sound.
 - A model entity can omit `pdxmesh` or set it to `""` for no mesh. A named
-  mesh must resolve. Its mesh file path starts at the game root. Bare mesh
+  mesh must resolve to a definition in a `.gfx` file under `gfx/models` or
+  `gfx/particles`. Its mesh file path starts at the game root. Bare mesh
   texture names match filenames under `gfx/models`.
 
 Full checks cover unused local definitions too. The checker follows

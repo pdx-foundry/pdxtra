@@ -260,7 +260,7 @@ fn entity_and_mesh_can_share_a_name_and_come_from_different_sources() {
     );
     let mesh = file(
         &db,
-        "gfx/models/ship.gfx",
+        "gfx/particles/ship.gfx",
         "objectTypes = { pdxmesh = { name = ship file = gfx/ship.mesh } }",
     );
     let alpha = library(&db, vec![mesh], &[]);
