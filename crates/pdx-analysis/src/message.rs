@@ -146,6 +146,21 @@ pub fn message(d: &Diagnostic) -> String {
                 .collect::<Vec<_>>();
             format!("Expected {}.", forms.join(" or "))
         }
+        InvalidEventTarget => match arguments {
+            [Argument::ExpectedForm(form)] => {
+                format!("Expected {form} in the event target declaration.")
+            }
+            _ => "Invalid event target declaration.".into(),
+        },
+        DuplicateEventTarget => "This event target already has a declaration.".into(),
+        EventTargetScopeMismatch => match arguments {
+            [
+                Argument::Id(name),
+                Argument::ExpectedForm(expected),
+                Argument::ScopeType(found),
+            ] => format!("Event target '{name}' requires {expected}, found {found}."),
+            _ => "The saved scope differs from the declared event target type.".into(),
+        },
         EventTargetOverwrite => match arguments {
             [
                 Argument::Id(name),

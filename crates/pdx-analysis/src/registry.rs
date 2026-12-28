@@ -17,6 +17,7 @@ mod enums;
 mod modules;
 mod output;
 mod plain;
+mod target_declarations;
 pub use output::Emission;
 mod subtypes;
 pub(crate) mod variables;
@@ -129,6 +130,7 @@ struct FlagDeclaration {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileDefinitions {
+    targets: Vec<target_declarations::Declaration>,
     flags: Vec<FlagDeclaration>,
     definitions: Definitions,
     variables: variables::FileVariables,
@@ -200,13 +202,14 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     };
 
     let mut flags = Vec::new();
+    let mut targets = Vec::new();
     if !crate::engine::is_augmented(path) {
         for pattern in &rule_tables(db, project).borrow_dependent().patterns {
             pattern.collect(path, tree.root(), map.as_deref(), &mut result);
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
     } else {
-        flags = augmented(
+        (flags, targets) = augmented(
             &mut result,
             rules,
             path,
@@ -229,6 +232,7 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     }
     FileDefinitions {
         flags,
+        targets,
         definitions: result,
         variables,
         sites: expander.sites,
@@ -330,6 +334,7 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
             });
         }
     }
+    diagnostics.extend_from_slice(&target_declarations::declarations(db, project).diagnostics);
     diagnostics.extend(expansion_errors);
     diagnostics.extend_from_slice(&modules::tree(db, project).diagnostics);
     diagnostics
@@ -615,7 +620,8 @@ fn augmented(
     output_name: Option<&modules::OutputName>,
     root: pdxscript::script::syntax::Root,
     map: Option<&Arc<inline::SourceMap>>,
-) -> Vec<FlagDeclaration> {
+) -> (Vec<FlagDeclaration>, Vec<target_declarations::Declaration>) {
+    let mut targets = Vec::new();
     let mut flags = Vec::new();
     for node in root.items() {
         let entry = Entry::cast(node.clone());
@@ -637,6 +643,13 @@ fn augmented(
                         scope_source: None,
                         related: vec![],
                     });
+                }
+                continue;
+            }
+            if modules::directive(entry, "event_target") {
+                match target_declarations::parse(entry, rules, path, map.map(Arc::as_ref)) {
+                    Ok(target) => targets.push(target),
+                    Err(error) => result.diagnostics.push(*error),
                 }
                 continue;
             }
@@ -746,7 +759,7 @@ fn augmented(
             });
         }
     }
-    flags
+    (flags, targets)
 }
 
 // Expansion determines the destination and the checks. Emit each original

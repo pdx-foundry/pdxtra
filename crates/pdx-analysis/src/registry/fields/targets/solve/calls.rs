@@ -250,6 +250,10 @@ impl Solver<'_> {
         };
         let ty = self.saved_scope(frame.binding(binding));
         let provider = self.graph.nodes[frame.id].provider;
+        let declared = self.result.globals.declared.contains_key(name.as_ref());
+        if declared && let Some(site) = site.or_else(|| self.calls.last().copied()) {
+            self.result.check_save(self.tables, site, &name, &ty);
+        }
         if global {
             state.window.write(&name, &ty, provider == Some("vanilla"));
             if provider.is_none() {
@@ -281,7 +285,10 @@ impl Solver<'_> {
             provider: provider.map(str::to_owned),
             conditions,
         });
-        if let Some(prior) = state.replace(name.to_string(), global, save.clone()) {
+        // A declaration fixes the read type, but only a save proves presence.
+        if let Some(prior) = state.replace(name.to_string(), global, save.clone())
+            && !declared
+        {
             for earlier in &prior.saves {
                 self.warnings.observe(self.tables, &name, earlier, &save);
             }

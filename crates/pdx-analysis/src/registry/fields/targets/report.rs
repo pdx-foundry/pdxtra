@@ -29,6 +29,10 @@ pub(in crate::registry::fields) struct Report {
 }
 
 impl Report {
+    pub(in crate::registry::fields) fn declared(&self, name: &str) -> bool {
+        self.globals.declared.contains_key(name)
+    }
+
     fn lookup(&self, site: &Origin, name: &str, suggest: bool) -> Read {
         if let Some(index) = self.origins.0.get_index_of(site)
             && let Some(read) = self
@@ -78,6 +82,7 @@ pub(in crate::registry::fields) struct Solution {
     pub(super) globals: Arc<Globals>,
     files: HashMap<File, Arc<Bindings>>,
     pub(super) warnings: Warnings,
+    mismatches: IndexMap<(Site, String), std::collections::BTreeSet<String>>,
     pub(in crate::registry::fields) local_globals: IndexMap<String, ScopeType>,
 }
 
@@ -99,12 +104,51 @@ impl Solution {
         }
     }
 
-    pub(in crate::registry::fields) fn warnings<'a>(
+    pub(in crate::registry::fields) fn diagnostics<'a>(
         &self,
         origins: impl Fn(File) -> &'a Origins,
     ) -> Vec<Diagnostic> {
-        self.warnings
-            .diagnostics(|site| &origins(site.file).0[site.index])
+        let origin = |site: Site| &origins(site.file).0[site.index];
+        let mut diagnostics = self.warnings.diagnostics(origin);
+        for ((site, name), found) in &self.mismatches {
+            use crate::{Argument, Code, Severity};
+            let target = &self.globals.declared[name];
+            let mut error = Diagnostic {
+                code: Code::EventTargetScopeMismatch,
+                severity: Severity::Error,
+                location: origin(*site).source.clone(),
+                arguments: vec![
+                    Argument::Id(name.clone()),
+                    Argument::ExpectedForm(target.scope.clone()),
+                    Argument::ScopeType(found.iter().cloned().collect::<Vec<_>>().join(", ")),
+                ],
+                scope_source: None,
+                related: vec![target.location.clone()],
+            };
+            crate::registry::inline::locate(&mut error, origin(*site).clone());
+            diagnostics.push(error);
+        }
+        diagnostics
+    }
+
+    pub(super) fn check_save(
+        &mut self,
+        tables: &pdx_rules::ScopeTables,
+        site: Site,
+        name: &str,
+        scope: &ScopeType,
+    ) {
+        let target = &self.globals.declared[name];
+        if let ScopeType::Types(types) = scope {
+            for ty in types {
+                if !tables.accepts(&target.scope, ty) {
+                    self.mismatches
+                        .entry((site, name.into()))
+                        .or_default()
+                        .insert(ty.clone());
+                }
+            }
+        }
     }
 
     pub(super) fn mark_unresolved(&mut self, site: Site) {
