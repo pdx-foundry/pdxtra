@@ -345,7 +345,7 @@ event_target = { name = signal_world scope = planet }
         (self.root / "src/mod.pdx").write_text(source)
         translation = self.root / "localisation/probe_l_english.yml"
         translation.parent.mkdir()
-        translation.write_text('\ufeffl_english:\n key:0 "$probe.1.name$"\n')
+        translation.write_text('\ufeffl_english:\n key:0 "$probe.1.name$"\n', encoding="utf-8")
         caller = self.root / "common/technology/test.txt"
         inline = self.root / "common/inline_scripts/jobs/researcher_add.txt"
         caller.parent.mkdir(parents=True)
