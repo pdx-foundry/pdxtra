@@ -33,7 +33,7 @@ mod model;
 mod resolve;
 mod scopes;
 pub use model::{Diagnostics, KeyFilter, RegistryKind, Rules, Subtype};
-pub use scopes::{Link, Scope, ScopeTables};
+pub use scopes::{Link, Scope, ScopeOverride, ScopeSlot, ScopeTables};
 
 #[cfg(feature = "bundled")]
 pub const STELLARIS_VERSION: &str = "4.6.0";

@@ -1,6 +1,6 @@
 use Expression::*;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Expression {
     Literal(String),
     Bool,
@@ -69,14 +69,14 @@ pub enum Expression {
     Invalid(String),
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Condition {
     pub name: String,
     pub negated: bool,
 }
 
 /// The upper bound is inclusive. None denotes an unbounded end.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Range<T> {
     pub min: Option<T>,
     pub min_exclusive: bool,

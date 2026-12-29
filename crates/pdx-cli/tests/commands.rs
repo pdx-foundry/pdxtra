@@ -624,3 +624,55 @@ fn output_conflict_ignores_repeated_separators_in_rule_paths() {
     assert_eq!(codes, ["output-conflict"], "{errors}");
     assert!(!root.join("out").exists());
 }
+
+#[test]
+fn project_scope_overrides_follow_the_pin_and_emit_no_script() {
+    let project = fixture(
+        "a: army = { resources = { from = { country_only = yes } } }\nb: army = { resources = { from = { country_only = yes } } }",
+    );
+    let root = project.path();
+    let dir = pinned(root);
+    let config = dir.join("config/test.cwt");
+    fs::create_dir_all(config.parent().unwrap()).unwrap();
+    fs::create_dir_all(dir.join("script-docs/4.6.0")).unwrap();
+    let rules = include_str!("../../pdx-project/tests/fixtures/overrides/army.cwt");
+    fs::write(&config, rules).unwrap();
+    let errors = run(root, &["check"], 1);
+    assert_eq!(errors.as_array().unwrap().len(), 2);
+    for error in errors.as_array().unwrap() {
+        assert_eq!(error["code"], "scope-mismatch");
+        assert_eq!(error["severity"], "error");
+        assert!(error["message"].as_str().unwrap().contains("species"));
+    }
+
+    let manifest = root.join("pdx.toml");
+    let pin = fs::read_to_string(&manifest).unwrap();
+    let settings = include_str!("../../pdx-project/tests/fixtures/overrides/valid.toml");
+    fs::write(&manifest, format!("{pin}{settings}")).unwrap();
+    assert_eq!(run(root, &["build"], 0), json!([]));
+    let output = root.join("out/common/armies/mod.txt");
+    let script = fs::read_to_string(&output).unwrap();
+    assert_eq!(script.matches("country_only = yes").count(), 2);
+    assert!(!root.join("out/pdx.toml").exists());
+
+    let next = "a".repeat(40);
+    let revision = root.join("store").join(&next);
+    fs::create_dir_all(revision.join("config")).unwrap();
+    fs::create_dir_all(revision.join("script-docs/4.6.0")).unwrap();
+    fs::write(
+        revision.join("config/test.cwt"),
+        rules.replace("from = species", "from = country"),
+    )
+    .unwrap();
+    let updated = pin.replace(PIN, &next);
+    fs::write(&manifest, format!("{updated}{settings}")).unwrap();
+    let warnings = run(root, &["build", "--out", "out/updated"], 0);
+    assert_eq!(warnings[0]["code"], "redundant-rule-override");
+    assert_eq!(warnings[0]["severity"], "warning");
+    fs::write(&manifest, updated).unwrap();
+    assert_eq!(run(root, &["build", "--out", "out/clean"], 0), json!([]));
+    assert_eq!(
+        fs::read_to_string(root.join("out/clean/common/armies/mod.txt")).unwrap(),
+        script
+    );
+}

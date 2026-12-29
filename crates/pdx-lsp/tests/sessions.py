@@ -381,6 +381,50 @@ class SavedProject(unittest.TestCase):
         self.assertFalse(methods(new))
         self.assertEqual(changed[new.as_uri()]["diagnostics"], [])
 
+    def test_full_check_retains_override_warning(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        manifest = self.root / "pdx.toml"
+        manifest.write_text('[rules.overrides]\n"army.resources" = { from = "country" }')
+        self.start_live()
+        warning, = self.reports[manifest.as_uri()]
+        self.assertEqual(warning["code"], "redundant-rule-override")
+        self.assertEqual(warning["severity"], 2)
+
+    def test_unsaved_rule_override(self):
+        manifest = self.root / "pdx.toml"
+        (self.root / "src/mod.pdx").write_text(
+            "a: army = { potential = { from = { is_ai = yes } } }"
+        )
+        self.start_live()
+        error, = self.reports[self.entry.as_uri()]
+        self.assertEqual(error["code"], "scope-mismatch")
+        doc = dict(uri=manifest.as_uri(), languageId="toml", version=1, text="")
+        self.step("textDocument/didOpen", {"textDocument": doc})
+
+        def edit(version, text):
+            self.step("textDocument/didChange", {
+                "textDocument": {"uri": manifest.as_uri(), "version": version},
+                "contentChanges": [{"text": text}],
+            }, (manifest, text))
+            return self.reports[manifest.as_uri()]
+
+        override = '[rules.overrides]\n"army.potential" = { from = "country" }'
+        self.assertEqual(edit(2, override), [])
+        self.assertEqual(self.reports[self.entry.as_uri()], [])
+        warning, = edit(3, override.replace("country", "species"))
+        self.assertEqual(warning["code"], "redundant-rule-override")
+        self.assertEqual(warning["severity"], 2)
+        self.assertEqual(self.reports[self.entry.as_uri()], [error])
+        missing, = edit(4, override.replace("potential", "missing"))
+        self.assertEqual(missing["code"], "unknown-rule-path")
+        self.assertEqual(missing["severity"], 1)
+        self.assertEqual(missing["range"]["start"], {"line": 1, "character": 0})
+        self.assertEqual(edit(5, override), [])
+        self.assertEqual(self.reports[self.entry.as_uri()], [])
+        self.assertEqual(edit(6, ""), [])
+        self.assertEqual(self.reports[self.entry.as_uri()], [error])
+
     def test_unsaved_entry_path_changes_module_discovery(self):
         self.start_live()
         manifest = self.root / "pdx.toml"

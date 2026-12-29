@@ -930,3 +930,49 @@ fn cached_vanilla_sound_and_mesh_links_block_build_until_the_mod_supplies_both_f
         serde_json::json!([])
     );
 }
+
+#[test]
+fn project_override_changes_the_caller_without_changing_vanilla() {
+    let dir = fixture();
+    let root = dir.path();
+    write(&root.join("mod"), EVENT, "");
+    write(
+        root,
+        "game/common/scripted_triggers/test.txt",
+        "check_ai = { is_ai = yes }",
+    );
+    write(
+        root,
+        "mod/src/mod.pdx",
+        "a: army = { potential = { from = { check_ai = yes } } }",
+    );
+    write(
+        root,
+        "mod/localisation/test_l_english.yml",
+        "\u{feff}l_english:\n a:0 \"Test\"\n a_plural:0 \"Tests\"\n a_desc:0 \"Description\"\n",
+    );
+
+    let expected = run(root, &["check"], 1);
+    assert_eq!(expected["diagnostics"][0]["code"], "scope-mismatch");
+    assert!(
+        expected["diagnostics"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("from vanilla")
+    );
+    let original = fs::read(cache_file(root)).unwrap();
+    write(
+        root,
+        "mod/pdx.toml",
+        "[rules.overrides]\n\"army.potential\" = { from = \"country\" }",
+    );
+    for args in [&["check"][..], &["check", "--no-cache"]] {
+        assert_eq!(run(root, args, 0)["diagnostics"], serde_json::json!([]));
+    }
+    assert_eq!(fs::read(cache_file(root)).unwrap(), original);
+    write(root, "mod/pdx.toml", "");
+    assert_eq!(
+        run(root, &["check"], 1)["diagnostics"],
+        expected["diagnostics"]
+    );
+}

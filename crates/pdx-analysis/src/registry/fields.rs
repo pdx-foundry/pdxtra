@@ -135,20 +135,20 @@ pub(super) fn alias_index(rules: &Rules) -> BTreeMap<&str, Aliases<'_>> {
 // Only chains that consume no syntax can cycle. Block recursion descends
 // into a child entry, so it starts a fresh chain.
 fn resolve<'a>(rules: &'a Rules, rule: &'a Rule) -> &'a Rule {
-    resolve_with(rules, rule, |_| {})
+    resolve_with(&rules.single_aliases, rule, |_| {})
 }
 
-fn resolve_with<'a>(
-    rules: &'a Rules,
+pub(crate) fn resolve_with<'a>(
+    aliases: &'a BTreeMap<String, Rule>,
     mut rule: &'a Rule,
     mut visit: impl FnMut(&Rule),
 ) -> &'a Rule {
     visit(rule);
-    for _ in 0..rules.single_aliases.len() {
+    for _ in 0..aliases.len() {
         let RuleValue::Scalar(Expression::SingleAliasRight(name)) = &rule.value else {
             break;
         };
-        let Some(next) = rules.single_aliases.get(name) else {
+        let Some(next) = aliases.get(name) else {
             break;
         };
         rule = next;
@@ -561,12 +561,25 @@ impl<'r> Checker<'r> {
         let key = entry.key()?;
         let span = key.syntax().text_range().into();
         let name = plain::text(key.syntax());
+        let value = entry.value();
+        let outer = if rule.scope_override.is_some()
+            && matches!(value, Some(pdxscript::script::syntax::Value::Scalar(_)))
+        {
+            let outer = self.scope.clone();
+            self.scope.apply_override(&self.rules.scopes, rule);
+            Some(outer)
+        } else {
+            None
+        };
         if let Some(script) = &mut self.script {
             script.entry(self.rules, entry, rule, forms, &self.scope);
         }
-        if let Some(pdxscript::script::syntax::Value::Scalar(value)) = entry.value() {
+        if let Some(pdxscript::script::syntax::Value::Scalar(value)) = value {
             self.scope_value(rule, value.syntax(), forms.len() == 1);
             self.target_entry(value.syntax(), rule);
+        }
+        if let Some(outer) = outer {
+            self.scope = outer;
         }
         self.check_scoped_entry(entry, rule, &name, &span)
     }
@@ -853,10 +866,8 @@ impl<'r> Checker<'r> {
     where
         'r: 'a,
     {
-        resolve_with(self.rules, rule, |layer| {
-            self.scope
-                .apply(&self.rules.scopes, &layer.options, layer.into(), false);
-        })
+        self.scope
+            .apply_field(&self.rules.scopes, &self.rules.single_aliases, rule)
     }
 
     fn mismatch(
@@ -1082,23 +1093,8 @@ impl<'r> Checker<'r> {
             if kind.name == "event" && self.item.emission.is_some() {
                 self.apply_event_contract();
             }
-            if let Some(source) = &kind.source {
-                self.scope.apply(
-                    &self.rules.scopes,
-                    &kind.scope_options,
-                    source.clone(),
-                    true,
-                );
-            }
-            for name in &self.item.subtypes {
-                if let Some(subtype) = kind.subtypes.get(name) {
-                    let rule = &subtype.selector;
-                    self.scope
-                        .apply(&self.rules.scopes, &rule.options, rule.into(), true);
-                }
-            }
             self.scope
-                .apply(&self.rules.scopes, &body.options, body.into(), true);
+                .apply_body(&self.rules.scopes, kind, &self.item.subtypes, body);
             let root = if let Some(function) = &function {
                 if let Some(script) = &self.script {
                     script.apply_scopes(&mut self.scope);

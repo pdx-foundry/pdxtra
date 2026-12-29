@@ -7,13 +7,13 @@ use std::{
 
 pub type Diagnostics = Vec<(String, cwt::Diagnostic)>;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct KeyFilter {
     pub operator: Operator,
     pub keys: Vec<String>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Subtype {
     pub name: String,
     pub group: Option<String>,
@@ -22,7 +22,7 @@ pub struct Subtype {
     pub selector: Rule,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct RegistryKind {
     pub scope_options: Vec<RuleOption>,
     pub source: Option<crate::RuleSource>,
@@ -47,7 +47,7 @@ pub struct RegistryKind {
     pub subtypes: BTreeMap<String, Subtype>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Rules {
     /// Fingerprint of the ordered source paths and text for local cache invalidation.
     /// A checkout can contain edits that its commit ID does not identify.

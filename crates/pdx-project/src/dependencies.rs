@@ -186,7 +186,8 @@ impl Selection {
                 continue;
             };
             let db = Database::default();
-            let (files, inventory) = match project_paths(dir, &self.rules, None).and_then(|paths| {
+            let rules = &self.base_rules;
+            let (files, inventory) = match project_paths(dir, rules, None).and_then(|paths| {
                 let files = crate::installation::external_files(&db, dir, paths.scripts)?;
                 Ok((files, paths.inventory))
             }) {
@@ -204,7 +205,7 @@ impl Selection {
                     continue;
                 }
             };
-            let project = Project::builder("src/mod.pdx".into(), files, self.rules.clone())
+            let project = Project::builder("src/mod.pdx".into(), files, rules.clone())
                 .inventory(inventory)
                 .vanilla(Some(vanilla.facts.clone()))
                 .external_scripts(vanilla.scripts.clone())

@@ -13,7 +13,7 @@ pub enum Operator {
     NotEqual,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Rule {
     pub file: std::sync::Arc<str>,
     pub line: usize,
@@ -29,10 +29,12 @@ pub struct Rule {
     pub value: RuleValue,
     /// Recognized options in source order. Invalid options produce load diagnostics.
     pub options: Vec<RuleOption>,
+    /// Project correction applied after all CWT options, including single aliases.
+    pub scope_override: Option<std::sync::Arc<crate::ScopeOverride>>,
     pub documentation: Vec<String>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum RuleValue {
     Scalar(Expression),
     Block(Vec<Rule>),
@@ -177,6 +179,7 @@ impl Reader<'_> {
             .unwrap_or_default();
         Rule {
             valid,
+            scope_override: None,
             spelling,
             cardinality,
             span: node.span,

@@ -1,0 +1,12 @@
+types = { type[army] = { path = game/common/armies } }
+scopes = { country = {} species = {} planet = {} }
+alias[trigger:scope_field] = { alias_name[trigger] = alias_match_left[trigger] }
+## scopes = country
+alias[trigger:country_only] = bool
+## scopes = planet
+alias[trigger:planet_only] = bool
+## replace_scopes = { this = planet }
+army = {
+    ## replace_scopes = { from = species }
+    resources = { alias_name[trigger] = alias_match_left[trigger] }
+}

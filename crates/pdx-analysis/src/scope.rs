@@ -1,22 +1,10 @@
 //! Scope syntax, link typing and block contexts.
-use pdx_rules::{Link, RuleOption, RuleSource, ScopeTables};
+use pdx_rules::{Link, Rule, RuleOption, RuleSource, RuleValue, ScopeOverride, ScopeTables};
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// An input to a script signature. Chain depths start at one.
-#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum ScopeSlot {
-    /// The current scope at the call.
-    This,
-    /// The root of the caller's context.
-    Root,
-    /// A scope in the caller's FROM chain.
-    From(usize),
-    /// A previous scope on the caller's stack.
-    Prev(usize),
-}
+pub use pdx_rules::ScopeSlot;
 
 /// The source of a slot where a script substitutes a scope expression.
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
@@ -89,13 +77,102 @@ pub(crate) fn parameter_name(text: &str) -> Option<&str> {
     (span == (0..text.len())).then_some(name)
 }
 
-pub(crate) fn declared_type(tables: &ScopeTables, name: &str) -> Option<String> {
+/// Resolve a scope name or alias to the canonical type in the selected rules.
+pub fn declared_type(tables: &ScopeTables, name: &str) -> Option<String> {
     let ty = tables.display_name(name);
     tables
         .scopes
         .iter()
         .any(|s| s.name.eq_ignore_ascii_case(&ty))
         .then_some(ty)
+}
+
+/// Apply a project correction to every matching declaration. Return None for
+/// an unknown path and Some(false) when the selected types already match.
+pub fn override_rule(
+    rules: &mut pdx_rules::Rules,
+    path: &str,
+    correction: ScopeOverride,
+) -> Option<bool> {
+    let mut parts = path.split('.');
+    let name = parts.next()?;
+    let kind = rules.kinds.get(name);
+    let mut matches = Vec::new();
+    for rule in rules.bodies.get_mut(name)? {
+        // A slot inherited from the type can differ for a subtype. Check
+        // the default and each subtype before recommending removal.
+        let mut contexts = vec![Context::default()];
+        if let Some(kind) = kind {
+            contexts[0].apply_body(&rules.scopes, kind, &BTreeSet::new(), rule);
+            for subtype in kind.subtypes.keys() {
+                let mut context = Context::default();
+                context.apply_body(
+                    &rules.scopes,
+                    kind,
+                    &BTreeSet::from([subtype.clone()]),
+                    rule,
+                );
+                contexts.push(context);
+            }
+        } else {
+            contexts[0].apply(&rules.scopes, &rule.options, (&*rule).into(), true);
+            contexts[0].apply_override(&rules.scopes, rule);
+        }
+        matches.push((rule, contexts));
+    }
+
+    for field in parts {
+        let mut children = Vec::new();
+        for (rule, contexts) in matches {
+            let mut fields = Vec::new();
+            literal_fields(rule, field, &mut fields);
+            for child in fields {
+                let mut nested = contexts.clone();
+                // Scalar values are checked in the enclosing context. Only
+                // entering a block applies the field and alias scope options.
+                let body =
+                    crate::registry::fields::resolve_with(&rules.single_aliases, child, |_| {});
+                if matches!(body.value, RuleValue::Block(_)) {
+                    for context in &mut nested {
+                        context.apply_field(&rules.scopes, &rules.single_aliases, child);
+                    }
+                }
+                children.push((child, nested));
+            }
+        }
+        if children.is_empty() {
+            return None;
+        }
+        matches = children;
+    }
+
+    let correction = std::sync::Arc::new(correction);
+    let mut changed = false;
+    for (rule, contexts) in matches {
+        if contexts
+            .iter()
+            .any(|context| !context.supplies(&rules.scopes, &correction))
+        {
+            rule.scope_override = Some(correction.clone());
+            changed = true;
+        }
+    }
+    Some(changed)
+}
+
+// Like Item::applicable_rules, subtype blocks do not add a path component.
+// The correction applies to all variants, regardless of the current files.
+fn literal_fields<'a>(rule: &'a mut Rule, field: &str, matches: &mut Vec<&'a mut Rule>) {
+    let RuleValue::Block(children) = &mut rule.value else {
+        return;
+    };
+    for child in children {
+        if matches!(child.key, Some(pdx_rules::Expression::Subtype(_))) {
+            literal_fields(child, field, matches);
+        } else if child.literal_key() == Some(field) {
+            matches.push(child);
+        }
+    }
 }
 
 pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
@@ -111,12 +188,12 @@ pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
     for (part, spelling) in folded.split('.').zip(text.split('.')) {
         let range = offset..offset + spelling.len();
         offset = range.end + 1;
-        let step = match part {
-            "" => return None,
-            "this" => Step::This,
-            "root" => Step::Root,
-            s if s.trim_start_matches("prev").is_empty() => Step::Prev(s.len() / 4),
-            s if s.trim_start_matches("from").is_empty() => Step::From(s.len() / 4),
+        let step = match ScopeSlot::from_name(part) {
+            Some(ScopeSlot::This) => Step::This,
+            Some(ScopeSlot::Root) => Step::Root,
+            Some(ScopeSlot::Prev(n)) => Step::Prev(n),
+            Some(ScopeSlot::From(n)) => Step::From(n),
+            None if part.is_empty() => return None,
             // The shared plugin core supplies this prefix separately from the game.
             _ => {
                 if let Some(name) = target_name(spelling) {
@@ -451,19 +528,73 @@ impl Context {
                     ..Slot::default()
                 },
             };
-            match slot {
-                ScopeSlot::This => context.this = value,
-                ScopeSlot::Root => context.root = value,
-                ScopeSlot::From(0) | ScopeSlot::Prev(0) => continue,
-                ScopeSlot::From(n) => replace(&mut context.from, n, value, |i| {
-                    Slot::inherited(ScopeSlot::From(i), context.script_pushes)
-                }),
-                ScopeSlot::Prev(n) => replace(&mut context.prev, n, value, |i| {
-                    Slot::inherited(ScopeSlot::Prev(i), context.script_pushes)
-                }),
-            }
+            context.assign(slot, value);
         }
         context
+    }
+
+    fn assign(&mut self, slot: ScopeSlot, value: Slot) {
+        match slot {
+            ScopeSlot::This => self.this = value,
+            ScopeSlot::Root => self.root = value,
+            ScopeSlot::From(0) | ScopeSlot::Prev(0) => (),
+            ScopeSlot::From(n) => replace(&mut self.from, n, value, |i| {
+                Slot::inherited(ScopeSlot::From(i), self.script_pushes)
+            }),
+            ScopeSlot::Prev(n) => replace(&mut self.prev, n, value, |i| {
+                Slot::inherited(ScopeSlot::Prev(i), self.script_pushes)
+            }),
+        }
+    }
+
+    pub(crate) fn apply_body(
+        &mut self,
+        tables: &ScopeTables,
+        kind: &pdx_rules::RegistryKind,
+        subtypes: &BTreeSet<String>,
+        body: &pdx_rules::Rule,
+    ) {
+        if let Some(source) = &kind.source {
+            self.apply(tables, &kind.scope_options, source.clone(), true);
+        }
+        for name in subtypes {
+            if let Some(subtype) = kind.subtypes.get(name) {
+                let rule = &subtype.selector;
+                self.apply(tables, &rule.options, rule.into(), true);
+            }
+        }
+        self.apply(tables, &body.options, body.into(), true);
+        self.apply_override(tables, body);
+    }
+
+    pub(crate) fn apply_field<'a>(
+        &mut self,
+        tables: &ScopeTables,
+        aliases: &'a std::collections::BTreeMap<String, Rule>,
+        rule: &'a Rule,
+    ) -> &'a Rule {
+        let body = crate::registry::fields::resolve_with(aliases, rule, |layer| {
+            self.apply(tables, &layer.options, layer.into(), false);
+        });
+        self.apply_override(tables, rule);
+        body
+    }
+
+    fn supplies(&self, tables: &ScopeTables, correction: &ScopeOverride) -> bool {
+        correction.slots.iter().all(|(slot, ty)| {
+            let ScopeType::Types(types) = self.slot(*slot).ty else {
+                return false;
+            };
+            types.len() == 1 && types.iter().all(|t| tables.display_name(t) == *ty)
+        })
+    }
+
+    pub(crate) fn apply_override(&mut self, tables: &ScopeTables, rule: &Rule) {
+        if let Some(correction) = &rule.scope_override {
+            for (slot, name) in &correction.slots {
+                self.assign(*slot, Slot::named(tables, name, correction.source.clone()));
+            }
+        }
     }
 
     pub fn apply(
@@ -496,25 +627,11 @@ impl Context {
                             "this" => self.this.clone(),
                             _ => Slot::named(tables, name, source.clone()),
                         };
-                        match key.to_ascii_lowercase().as_str() {
-                            "this" => {
-                                if inherit_root {
-                                    self.root = slot.clone();
-                                }
-                                self.this = slot;
+                        if let Some(target) = ScopeSlot::from_name(&key.to_ascii_lowercase()) {
+                            if inherit_root && target == ScopeSlot::This {
+                                self.root = slot.clone();
                             }
-                            "root" => self.root = slot,
-                            key if !key.is_empty() && key.trim_start_matches("from").is_empty() => {
-                                replace(&mut self.from, key.len() / 4, slot, |n| {
-                                    Slot::inherited(ScopeSlot::From(n), self.script_pushes)
-                                })
-                            }
-                            key if !key.is_empty() && key.trim_start_matches("prev").is_empty() => {
-                                replace(&mut self.prev, key.len() / 4, slot, |n| {
-                                    Slot::inherited(ScopeSlot::Prev(n), self.script_pushes)
-                                })
-                            }
-                            _ => (),
+                            self.assign(target, slot);
                         }
                     }
                 }

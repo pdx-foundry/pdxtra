@@ -73,10 +73,10 @@ impl Installation {
         tool_version: &str,
     ) -> io::Result<Vanilla> {
         let Some(home) = env::home_dir().filter(|home| home.is_absolute()) else {
-            return self.analyze(selection.rules.clone());
+            return self.analyze(selection.base_rules.clone());
         };
         cache::load(&home, self, selection, tool_version, |paths| {
-            self.analyze_files(selection.rules.clone(), paths)
+            self.analyze_files(selection.base_rules.clone(), paths)
         })
     }
 

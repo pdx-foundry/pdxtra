@@ -1,0 +1,2 @@
+[rules.overrides]
+"army.resources" = { from = "country" }
