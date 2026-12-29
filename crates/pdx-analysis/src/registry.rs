@@ -11,7 +11,7 @@ use salsa::Database;
 mod assets;
 mod navigation;
 pub use assets::*;
-pub use navigation::definitions_at;
+pub use navigation::{declaration_locations, definition_keys, definitions_at};
 pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;

@@ -13,7 +13,7 @@ pub use command_code::CommandCode;
 mod dependencies;
 pub use dependencies::Providers;
 mod installation;
-pub use installation::{Installation, Vanilla};
+pub use installation::{Installation, Vanilla, provider_source};
 
 /// Stellaris script roots shared by full analysis and the corpus runner.
 const SCRIPT_DIRS: &[&str] = &[

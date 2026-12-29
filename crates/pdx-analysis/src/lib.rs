@@ -164,6 +164,10 @@ pub enum Argument {
     Library(String),
 }
 
+#[cfg_attr(
+    feature = "vanilla-cache",
+    derive(serde::Serialize, serde::Deserialize)
+)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Location {
     pub path: PathBuf,

@@ -47,6 +47,8 @@ pub struct Facts {
     pub localization: Arc<crate::Localization>,
     /// Kind, then ID, then the union of its declared subtypes.
     pub ids: crate::registry::fields::Index,
+    /// Optional source metadata supplied by the project loader. No file bodies.
+    pub sources: Option<SourceIndex>,
     pub enum_members: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     /// Local and global saves grouped by target name, excluding libraries.
     pub event_targets: SavedTargets,
@@ -66,12 +68,23 @@ pub struct Facts {
     pub inline_scripts: std::collections::BTreeSet<String>,
 }
 
+#[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct SourceIndex {
+    /// Always bound by the loader, never trusted from a cache entry.
+    #[cfg_attr(feature = "vanilla-cache", serde(skip))]
+    pub root: PathBuf,
+    pub hashes: std::collections::BTreeMap<PathBuf, [u8; 32]>,
+    pub declarations: std::collections::BTreeMap<(String, String), Vec<Location>>,
+}
+
 /// Export only this project's own declarations and script paths.
 pub fn facts(db: &dyn Database, project: Project) -> Facts {
     Facts {
         inventory: project.inventory(db).clone(),
         assets: crate::asset_definitions(db, project).clone(),
         localization: crate::localization::report(db, project).keys.clone(),
+        sources: None,
         ids: crate::registry::fields::index(db, project, true).clone(),
         enum_members: crate::registry::enum_members(db, project).clone(),
         event_targets: crate::registry::fields::exported_targets(db, project),

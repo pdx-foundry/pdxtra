@@ -40,6 +40,31 @@ pub fn definitions_at(
     result
 }
 
+/// Typed names reached by an author token, including expanded arguments.
+pub fn definition_keys(
+    db: &dyn Database,
+    project: Project,
+    path: &Path,
+    offset: usize,
+) -> std::collections::BTreeSet<Identity> {
+    navigation(db, project)
+        .reads
+        .get(path)
+        .into_iter()
+        .flatten()
+        .filter(|(span, _)| span.contains(&offset))
+        .map(|(_, key)| key.clone())
+        .collect()
+}
+
+/// Index provider declarations without running reference checks on every game file.
+pub fn declaration_locations(
+    db: &dyn Database,
+    project: Project,
+) -> BTreeMap<Identity, Vec<Location>> {
+    declarations(db, project, false).declarations
+}
+
 type Identity = (String, String);
 
 #[derive(Default, Debug, PartialEq, Eq)]
@@ -178,8 +203,7 @@ fn entry_location(
     Some(item.origin_at(start..start + id.len()).source)
 }
 
-#[salsa::tracked(returns(ref))]
-fn navigation(db: &dyn Database, project: Project) -> Navigation {
+fn declarations(db: &dyn Database, project: Project, include_reads: bool) -> Navigation {
     let mut names = Navigation::default();
     let rules = project.rules(db);
     for &file in project.files(db) {
@@ -212,7 +236,7 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
                     }
                     names.declare(kind, id, loc);
                 }
-                if crate::is_asset_kind(rule) {
+                if include_reads && crate::is_asset_kind(rule) {
                     assets::visit_references(kind, item, |reference, span| {
                         if let Some((kind, id)) = fields::asset_identity(&reference) {
                             names.read(kind, id, item.origin_at(span).source);
@@ -222,6 +246,12 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
             }
         }
     }
+    names
+}
+
+#[salsa::tracked(returns(ref))]
+fn navigation(db: &dyn Database, project: Project) -> Navigation {
+    let mut names = declarations(db, project, true);
     // Resolve against available facts even in reduced mode. Absence here
     // only means no destination, and never produces a diagnostic.
     for site in fields::navigation_sites(db, project) {

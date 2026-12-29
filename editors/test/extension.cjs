@@ -79,6 +79,28 @@ exports.run = async function () {
   fix.replace(legacy, typo().range, "tech_space_science_1");
   assert.ok(await vscode.workspace.applyEdit(fix));
   await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
+  const [target] = await definitions(plain, "tech_space_science_1");
+  assert.equal(target.uri.scheme, "pdxtra-source");
+  const view = await vscode.workspace.openTextDocument(target.uri);
+  const editor = await vscode.window.showTextDocument(view, { preview: false });
+  await highlighted(view);
+  assert.equal(view.getText(target.range), "tech_space_science_1");
+  await vscode.commands.executeCommand("editor.action.nextMatchFindAction");
+  await until(() => editor.selection.isEqual(target.range), () => "Find did not select the technology ID");
+  await vscode.commands.executeCommand("closeFindWidget");
+  const clipboard = await vscode.env.clipboard.readText();
+  try {
+    await vscode.commands.executeCommand("editor.action.clipboardCopyAction");
+    assert.equal(await vscode.env.clipboard.readText(), "tech_space_science_1");
+  } finally {
+    await vscode.env.clipboard.writeText(clipboard);
+  }
+  await vscode.commands.executeCommand("type", { text: "changed" });
+  assert.equal(view.getText(), "tech_space_science_1 = {}");
+  assert.equal(view.isDirty, false);
+  assert.deepEqual(diagnostics(view.uri), []);
+  assert.equal(await readFile(join(game, "common/technology/test.txt"), "utf8"), view.getText());
+  await vscode.window.showTextDocument(plain);
   assert.ok(plain.isDirty);
   assert.equal(plain.languageId, "plaintext");
   assert.match(await readFile(legacy.fsPath, "utf8"), /tech_space_sciense_1/);

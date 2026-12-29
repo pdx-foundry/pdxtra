@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { isAbsolute, relative, sep } from "node:path";
@@ -90,6 +91,19 @@ async function restorePlainText(output: vscode.LogOutputChannel) {
   }
 }
 
+const sourceScheme = "pdxtra-source";
+// Keep only the latest revision per file. Open editors own their older text.
+const snapshots = new Map<string, { revision: string; text: string }>();
+
+async function snapshot(location: vscode.Location) {
+  const bytes = await vscode.workspace.fs.readFile(location.uri);
+  const query = createHash("sha256").update(bytes).digest("hex");
+  const uri = location.uri.with({ scheme: sourceScheme, query });
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  snapshots.set(uri.fsPath, { revision: query, text });
+  return new vscode.Location(uri, location.range);
+}
+
 async function start(
   context: vscode.ExtensionContext,
   bar: vscode.StatusBarItem,
@@ -128,7 +142,10 @@ async function start(
 
   const manifest = vscode.Uri.joinPath(folder.uri, "pdx.toml").toString();
 
+  let projectFiles = new Set<string>();
+
   function shouldSync(document: vscode.TextDocument): boolean {
+    if (document.uri.scheme !== "file") return false;
     if (document.uri.toString() === manifest) return true;
 
     if (document.uri.path.endsWith("/pdx.toml")) return false;
@@ -151,7 +168,7 @@ async function start(
     outputChannel,
     initializationFailedHandler: () => false,
     workspaceFolder: folder,
-    initializationOptions: { workspaceIsProjectRoot: true, plainGameFiles, hidesByteOrderMark: true },
+    initializationOptions: { workspaceIsProjectRoot: true, projectFiles: true, plainGameFiles, hidesByteOrderMark: true },
     documentSelector: [
       { scheme: "file", pattern: "**/*.pdx" },
       { scheme: "file", pattern: "**/pdx.toml" },
@@ -177,6 +194,35 @@ async function start(
       },
     },
     middleware: {
+      async provideDefinition(document, position, token, next) {
+        const result = await next(document, position, token);
+        if (!client.initializeResult?.capabilities.experimental?.projectFiles) return result;
+        if (!Array.isArray(result) || !result.length || !("uri" in result[0])) return result;
+        const locations = result as vscode.Location[];
+        const external = locations.filter(loc => !projectFiles.has(loc.uri.fsPath));
+        if (!external.length) return locations;
+
+        // Read into memory before rechecking the ranges. A provider may have
+        // changed between the original request and the client reading its file.
+        const views = new Map<vscode.Location, vscode.Location>();
+        for (const loc of external) {
+          if (token.isCancellationRequested) return;
+          try {
+            views.set(loc, await snapshot(loc));
+          } catch (error) {
+            outputChannel.warn(`Cannot open definition at ${loc.uri}: ${error}`);
+          }
+        }
+        const current = await next(document, position, token);
+        if (!Array.isArray(current)) return;
+        return locations.flatMap(loc => {
+          if (!current.some(item => "uri" in item && item.uri.toString() === loc.uri.toString()
+            && item.range.isEqual(loc.range))) return [];
+          if (projectFiles.has(loc.uri.fsPath)) return [loc];
+          const view = views.get(loc);
+          return view ? [view] : [];
+        });
+      },
       async handleRegisterCapability(params, next) {
         await next(params, CancellationToken.None);
         // Older servers only register file watches and check augmented sources.
@@ -206,6 +252,10 @@ async function start(
         next(token, value);
       },
     },
+  });
+
+  client.onNotification("pdxtra/projectFiles", ({ paths }: { paths: string[] }) => {
+    projectFiles = new Set(paths.map(path => vscode.Uri.file(path).fsPath));
   });
 
   client.onNotification("pdxtra/status", (update: ProjectStatus) => {
@@ -292,6 +342,14 @@ let running: Promise<(() => Promise<void>) | undefined> = Promise.resolve(undefi
 
 /** Start analysis for the first PDXtra folder and serialize restart requests. */
 export async function activate(context: vscode.ExtensionContext) {
+  context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(sourceScheme, {
+    provideTextDocumentContent(uri) {
+      const snapshot = snapshots.get(uri.fsPath);
+      return snapshot?.revision === uri.query ? snapshot.text : undefined;
+    },
+  }), vscode.workspace.onDidOpenTextDocument(document => {
+    if (document.uri.scheme === sourceScheme) void highlightScript(document);
+  }));
   const output = vscode.window.createOutputChannel("PDXtra", { log: true });
   const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
   bar.name = "PDXtra";
@@ -300,6 +358,7 @@ export async function activate(context: vscode.ExtensionContext) {
   async function restart() {
     running = running.then(async stop => {
       await stop?.();
+      snapshots.clear();
       bar.hide();
       bar.text = "";
       return start(context, bar, output);
@@ -314,6 +373,10 @@ export async function activate(context: vscode.ExtensionContext) {
   // A language change closes and reopens the same document. A real reopen
   // creates a new document, so a manual choice lasts for this buffer only.
   context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(document => {
+    if (document.uri.scheme === sourceScheme && document.isClosed) {
+      const snapshot = snapshots.get(document.uri.fsPath);
+      if (snapshot?.revision === document.uri.query) snapshots.delete(document.uri.fsPath);
+    }
     languageChoice.set(document, "manual");
   }));
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {

@@ -118,10 +118,29 @@ impl Installation {
             .complete(true)
             .new(&db);
         Ok(Vanilla {
-            facts: Arc::new(facts(&db, project)),
+            facts: Arc::new(provider_facts(&db, project, &self.root)),
             scripts: inline_scripts(&db, project),
         })
     }
+}
+
+pub(super) fn provider_facts(db: &Database, project: Project, root: &std::path::Path) -> Facts {
+    let mut data = facts(db, project);
+    data.sources = Some(pdx_analysis::SourceIndex {
+        root: root.to_owned(),
+        hashes: project
+            .files(db)
+            .iter()
+            .map(|file| {
+                (
+                    file.path(db).clone(),
+                    *blake3::hash(file.text(db).as_bytes()).as_bytes(),
+                )
+            })
+            .collect(),
+        declarations: pdx_analysis::declaration_locations(db, project),
+    });
+    data
 }
 
 pub(super) fn external_files(
@@ -200,4 +219,18 @@ fn documents() -> Option<PathBuf> {
     }
     let len = buf.iter().position(|&c| c == 0)?;
     Some(OsString::from_wide(&buf[..len]).into())
+}
+
+/// Read only inputs from the selected provider, and only at their indexed revision.
+/// Shared by definition navigation and consumers that need the original source text.
+pub fn provider_source(facts: &Facts, relative: &std::path::Path) -> Option<(PathBuf, Arc<str>)> {
+    let sources = facts.sources.as_ref()?;
+    let expected = sources.hashes.get(relative)?;
+    let root = sources.root.canonicalize().ok()?;
+    let path = root.join(relative).canonicalize().ok()?;
+    if !path.starts_with(root) {
+        return None;
+    }
+    let text = fs::read_to_string(&path).ok()?;
+    (blake3::hash(text.as_bytes()).as_bytes() == expected).then(|| (path, text.into()))
 }

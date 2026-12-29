@@ -18,7 +18,7 @@ use windows::hash_inputs;
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 const CHECKSUM_BYTES: usize = size_of::<u64>();
 // Bump when changing extraction or encoding without changing the tool version.
-const CACHE_REVISION: u32 = 6;
+const CACHE_REVISION: u32 = 7;
 
 pub(super) fn load(
     home: &Path,
@@ -60,6 +60,7 @@ fn hash_inputs(root: &Path, paths: &[PathBuf], hash: &mut DefaultHasher) -> Opti
 
 struct Entry {
     path: PathBuf,
+    root: PathBuf,
     input_fingerprint: u64,
 }
 
@@ -91,6 +92,7 @@ impl Entry {
         hash_inputs(&root, &paths.scripts, &mut hash)?;
         Some(Self {
             path,
+            root: game.root.clone(),
             input_fingerprint: hash.finish(),
         })
     }
@@ -114,7 +116,9 @@ impl Entry {
         if checksum != self.checksum(payload) {
             return None;
         }
-        let ((facts, scripts), rest) = postcard::take_from_bytes(payload).ok()?;
+        let ((mut facts, scripts), rest): ((std::sync::Arc<pdx_analysis::Facts>, _), _) =
+            postcard::take_from_bytes(payload).ok()?;
+        std::sync::Arc::get_mut(&mut facts)?.sources.as_mut()?.root = self.root.clone();
         rest.is_empty().then_some(Vanilla { facts, scripts })
     }
 

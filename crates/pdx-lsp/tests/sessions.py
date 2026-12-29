@@ -1001,7 +1001,10 @@ class SavedProject(unittest.TestCase):
         self.env["PDX_RULES_DIR"] = str(store)
         pin = "a" * 40
         write(store / pin / "config/test.cwt", """\
-types = { type[technology] = { path = "game/common/technology" } }
+types = {
+    type[technology] = { path = "game/common/technology" }
+    type[trait] = { path = "game/common/traits" }
+}
 technology = {
     ## cardinality = 0..inf
     requires = <technology>
@@ -1014,6 +1017,7 @@ technology = {
         # An absolute dependency path triggers a manifest warning in full mode.
         partner = self.root.parent / "partner"
         write(partner / "common/technology/partner.txt", "partner_tech = {}")
+        write(partner / "common/traits/other.txt", "game_tech = {}")
         write(self.root / "pdx.toml", f"""\
 [rules]
 revision = "{pin}"
@@ -1039,10 +1043,26 @@ probe: technology = {
     inline_script = fields
 }
 """)
+        game_file = self.game / "common/technology/game.txt"
+        mod_file = partner / "common/technology/partner.txt"
+        local = self.root / "common/technology/local.txt"
+
+        def targets(name, source=None):
+            data = source.encode() if source else self.entry.read_bytes()
+            return self.definition(self.entry, position(data, data.index(name.encode()), encoding))["result"]
+
+        def expected(path, name):
+            data = path.read_bytes()
+            start = data.index(name.encode())
+            return {"uri": path.as_uri(), "range": {
+                "start": position(data, start, encoding),
+                "end": position(data, start + len(name), encoding),
+            }}
+
         for full in (False, True):
             if full:
                 write(self.game / "launcher-settings.json", '{"version":"Test v4.6.2 (0abc)"}')
-                write(self.game / "common/technology/game.txt", "game_tech = {}")
+                write(game_file, "# 🌍\n  game_tech = {}")
             for encoding in ("utf-16", "utf-8"):
                 with self.subTest(full=full, encoding=encoding):
                     files = [
@@ -1052,6 +1072,12 @@ probe: technology = {
                     ]
                     if full:
                         files.append("events/broken.txt")
+                    self.start_live(encoding)
+                    self.assertEqual(self.status["reduced"], not full)
+                    self.assertEqual(targets("local_tech"), [expected(local, "local_tech")])
+                    for name, path in (("game_tech", game_file), ("partner_tech", mod_file)):
+                        self.assertEqual(targets(name), [expected(path, name)] if full else [])
+                        self.assertNotIn(path.as_uri(), self.reports)
                     reports = self.check_session(encoding, files)
                     for path in ("common/technology/local.txt", "interface/broken.gfx",
                                  "localisation/bad_l_english.yml"):
@@ -1076,6 +1102,37 @@ probe: technology = {
                         self.assertEqual(warning["severity"], 2)
                     else:
                         self.assertEqual(reports["pdx.toml"], [])
+
+        # Change the provider while the session is live, then reload from Workshop.
+        write(game_file, "\n\ngame_tech = {}")
+        mod_file.unlink()
+        self.assertEqual(targets("game_tech"), [])
+        self.assertEqual(targets("partner_tech"), [])
+        workshop = self.root.parent / "steamapps/workshop/content/281990/123/common/technology/mod.txt"
+        write(workshop, "  partner_tech = {}\ngame_tech = {}")
+        steam = self.root.parent / "steamapps/common/Stellaris"
+        steam.parent.mkdir(parents=True)
+        self.game.rename(steam)
+        self.game = steam
+        self.env["STELLARIS_PATH"] = str(steam)
+        game_file = steam / "common/technology/game.txt"
+        manifest = self.root / "pdx.toml"
+        write(manifest, f'[rules]\nrevision = "{pin}"\n[dependencies]\npartner = {{ workshop = "123" }}\n')
+        self.start_live(encoding)
+        unsaved = "# unsaved\n" + self.entry.read_text()
+        self.step("textDocument/didOpen", {"textDocument": {
+            "uri": self.entry.as_uri(), "languageId": "pdxtra", "version": 1, "text": unsaved,
+        }}, (self.entry, unsaved))
+        self.assertEqual(targets("partner_tech", unsaved), [expected(workshop, "partner_tech")])
+        self.assertCountEqual(targets("game_tech", unsaved),
+                              [expected(path, "game_tech") for path in (game_file, workshop)])
+        write(game_file, "   game_tech = {}")
+        write(workshop, "    partner_tech = {}")
+        self.step("workspace/didChangeWatchedFiles", {"changes": [
+            {"uri": manifest.as_uri(), "type": 2},
+        ]}, (self.entry, unsaved))
+        self.assertEqual(targets("partner_tech", unsaved), [expected(workshop, "partner_tech")])
+        self.assertEqual(targets("game_tech", unsaved), [expected(game_file, "game_tech")])
 
     def test_installed(self):
         (self.game / "common/technology").mkdir(parents=True)
