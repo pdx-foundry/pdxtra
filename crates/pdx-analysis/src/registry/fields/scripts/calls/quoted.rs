@@ -501,6 +501,7 @@ impl Insertion {
         let mut event_calls = Vec::new();
         let collect = fields.flow.is_some();
         let mut checker = Checker {
+            inline_text: &mut Vec::new(),
             contracts: crate::registry::event_contracts::contracts(inputs.db, inputs.project),
             declaration_path: &inputs.file.path(inputs.db).to_string_lossy(),
             asset_links: Vec::new(),

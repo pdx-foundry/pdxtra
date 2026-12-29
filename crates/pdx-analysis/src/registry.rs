@@ -299,6 +299,26 @@ fn conflicting_copy<'a>(
     next.starts_with(&key).then_some(source)
 }
 
+pub(crate) fn output_conflict(
+    db: &dyn Database,
+    project: Project,
+    path: &Path,
+    location: &Location,
+) -> Option<Diagnostic> {
+    let source = conflicting_copy(copy_destinations(db, project), path)?;
+    Some(Diagnostic {
+        code: Code::OutputConflict,
+        severity: Severity::Error,
+        location: location.clone(),
+        arguments: vec![],
+        scope_source: None,
+        related: vec![Location {
+            path: source.into(),
+            range: 0..0,
+        }],
+    })
+}
+
 // Module declarations share invalid-value with ordinary rule checks. The
 // module walk has already skipped the child when it reports this error.
 pub(crate) fn is_invalid_module_name(
@@ -343,20 +363,9 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
             if !checked_paths.insert(path) {
                 continue;
             }
-            let Some(source) = conflicting_copy(copy_destinations(db, project), path) else {
-                continue;
-            };
-            diagnostics.push(Diagnostic {
-                code: Code::OutputConflict,
-                severity: Severity::Error,
-                location: items[0].origin.source.clone(),
-                arguments: vec![],
-                scope_source: None,
-                related: vec![Location {
-                    path: source.into(),
-                    range: 0..0,
-                }],
-            });
+            if let Some(error) = output_conflict(db, project, path, &items[0].origin.source) {
+                diagnostics.push(error);
+            }
         }
     }
     diagnostics.extend_from_slice(&event_contracts::contracts(db, project).diagnostics);

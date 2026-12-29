@@ -836,6 +836,7 @@ name = "pdx-emit"
 version = "0.1.0"
 dependencies = [
  "pdx-analysis",
+ "pdx-localization",
  "pdx-rules",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=6d81603662ce88272e88acea712b254501ee652e)",
  "rowan",

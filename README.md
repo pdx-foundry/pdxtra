@@ -443,6 +443,54 @@ and absolute value bars. The escaped form `@\[ ... ]` also works. The checker
 defers unresolved parameters and reports missing variable names only in a
 complete project.
 
+### Inline English text
+
+In a `.pdx` module, quote English text in a field whose rule expects a
+localization key. Leave an existing key unquoted. For example, a quoted
+`"tech_name"` displays the words `tech_name` even when that key exists.
+
+```pdx
+country_event = {
+    id = resonance.1
+    is_triggered_only = yes
+    picture = GFX_evt_space
+    title = "The Hum Returns"
+    desc = resonance.shared_desc
+    option = { name = "Fascinating." }
+    option = { name = "Ignore it." }
+}
+```
+
+The build replaces each quoted value with a key. It writes the English
+entries in key order to `localisation/english/<output name>_l_english.yml`.
+Changing the output name or editing the words keeps the keys the same.
+
+| Field | Generated key |
+| --- | --- |
+| Event title | `<id>.name` |
+| Event description, including conditional `desc = { trigger = { ... } text = "..." }` | `<id>.desc` |
+| Event option name, including conditional names | `<id>.a`, `<id>.b`, …, `<id>.z`, `<id>.aa`, by option position, counting options with existing keys |
+| Tooltip | `<id>.custom_tooltip` |
+| Other localization fields | `<id>.<field>` in lowercase for the field. Nested `text` uses its enclosing field. |
+
+Repeated inline values with the same key in one definition add `.2`, `.3`
+and so on in source order. If the rule adds a prefix or suffix to the
+script value, the localization file uses the resulting full key.
+Reordering options can change which choice a translation describes.
+
+Write game markup, scope commands and substitutions directly in the text.
+For a line break use `\n`. In a complete project the checker looks up simple
+references such as `$tech_name$` and `$resonance.1.name$`. Unknown uppercase
+placeholders such as `$VALUE$` and positional values such as `$1$` can come
+from the game and pass through unchanged.
+
+An identical hand-written English entry in the ordinary layer takes
+precedence. Different text for that key gives a conflict at both sources.
+When moving an event from `.txt` to `.pdx`, remove the quotes around keys
+you want to keep.
+
+### Localization checks
+
 In a complete project, localization fields require a usable key in any
 language. Quoted values in plain script are keys too. A library that supplies
 only an incomplete entry gives a warning. Conflicting translations in the same

@@ -12,7 +12,7 @@ pub use signature::{
 mod localization;
 mod suggestions;
 mod suppression;
-pub use localization::{Localization, localization};
+pub use localization::{Localization, LocalizationOutput, localization};
 mod engine;
 pub use engine::*;
 pub use salsa::{DatabaseImpl as Database, Setter};

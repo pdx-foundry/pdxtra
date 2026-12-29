@@ -115,6 +115,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
+    inline: Vec<crate::localization::InlineEntry>,
     flow: super::targets::FileFlow,
     saves: crate::SavedTargets,
     calls: Arc<[events::Call]>,
@@ -130,6 +131,18 @@ struct FileFields {
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
     check_bodies(db, project, file, complete, None, None, None)
+}
+
+// Collect keys before resolving references, including in reduced builds.
+pub(crate) fn inline_entries(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+) -> &[crate::localization::InlineEntry] {
+    if !file.text(db).contains('"') {
+        return &[];
+    }
+    &file_fields(db, project, file, false).inline
 }
 
 // Keep an unrelated field diagnostic from invalidating the script call graph.
@@ -719,7 +732,9 @@ fn check_bodies(
                 // A second pass needs the same selector and region walk. Only the
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
+                let mut inline_text = Vec::new();
                 let checker = Checker {
+                    inline_text: &mut inline_text,
                     contracts,
                     db,
                     project,
@@ -771,6 +786,9 @@ fn check_bodies(
                     &mut checked.flow,
                     &mut diagnostics,
                 );
+                if !complete && !inline_text.is_empty() {
+                    super::inline_text::collect(&mut checked.inline, item, kind, id, inline_text);
+                }
                 if collect_script && let Some(script) = script {
                     checked
                         .scripts

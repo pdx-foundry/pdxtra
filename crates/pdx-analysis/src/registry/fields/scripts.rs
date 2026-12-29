@@ -99,6 +99,7 @@ pub(super) enum Hint {
 pub(super) enum Observation {
     Scope(Constraint, Option<Span>),
     Parameter(usize, Hint),
+    InlineText(usize),
     Name(Box<crate::NameTemplate>, Span),
     Forward(forward::Forward),
 }
@@ -216,12 +217,19 @@ impl Collector {
         rule: &Rule,
         forms: &[&Rule],
         scope: &Context,
+        inline: bool,
     ) {
         if let Some(key) = entry.key() {
             self.command(rule, &scope.this, key.syntax());
         }
         if let Some(Value::Scalar(value)) = entry.value() {
-            self.operand(rules, value.syntax(), forms, scope);
+            if inline {
+                self.observations.push(Observation::InlineText(
+                    value.syntax().text_range().start().into(),
+                ));
+            } else {
+                self.operand(rules, value.syntax(), forms, scope);
+            }
         }
     }
 
@@ -372,6 +380,7 @@ impl Collector {
         let mut constraints = Vec::new();
         let mut sites = BTreeMap::new();
         let mut hints = BTreeMap::new();
+        let mut inline_text = std::collections::BTreeSet::new();
         let mut names = Vec::new();
         let mut forwards = Vec::new();
         for observation in self.observations {
@@ -381,6 +390,9 @@ impl Collector {
                         sites.insert(constraints.len(), item.origin_at(span).source);
                     }
                     constraints.push(constraint);
+                }
+                Observation::InlineText(offset) => {
+                    inline_text.insert(offset);
                 }
                 Observation::Parameter(offset, hint) => {
                     hints.insert(offset, hint);
@@ -416,7 +428,13 @@ impl Collector {
             names,
             forwards,
             parameters: body.map_or_else(BTreeMap::new, |b| {
-                parameters::collect(item, b.syntax(), hints, self.declaration.as_deref_mut())
+                parameters::collect(
+                    item,
+                    b.syntax(),
+                    hints,
+                    &inline_text,
+                    self.declaration.as_deref_mut(),
+                )
             }),
             declaration: self.declaration,
         }

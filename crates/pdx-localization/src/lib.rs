@@ -38,21 +38,27 @@ pub struct Entry<'a> {
 impl<'a> Entry<'a> {
     /// Names and source ranges inside simple dollar-delimited references.
     pub fn references(&self) -> impl Iterator<Item = (&'a str, Range<usize>)> + '_ {
-        let mut rest = self.text;
-        std::iter::from_fn(move || {
-            loop {
-                let (_, tail) = rest.split_once('$')?;
-                let (name, after) = tail.split_once('$')?;
-                if name.is_empty() || name.contains(char::is_whitespace) {
-                    rest = tail;
-                    continue;
-                }
-                rest = after;
-                let start = self.text_range.end - tail.len();
-                return Some((name, start..start + name.len()));
-            }
-        })
+        references(self.text, self.text_range.start)
     }
+}
+
+/// Find simple dollar-delimited substitutions in localization text, with
+/// source ranges measured from the first byte of the surrounding file.
+pub fn references(text: &str, offset: usize) -> impl Iterator<Item = (&str, Range<usize>)> {
+    let mut rest = text;
+    std::iter::from_fn(move || {
+        loop {
+            let (_, tail) = rest.split_once('$')?;
+            let (name, after) = tail.split_once('$')?;
+            if name.is_empty() || name.contains(char::is_whitespace) {
+                rest = tail;
+                continue;
+            }
+            rest = after;
+            let start = offset + text.len() - tail.len();
+            return Some((name, start..start + name.len()));
+        }
+    })
 }
 
 /// Source-independent diagnostic kinds. Only multiple languages is a warning.

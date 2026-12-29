@@ -61,6 +61,13 @@ fn compare_edits(edits: &[&str], stale_at: Option<usize>) -> Vec<bool> {
             checked_mod(&fresh, baseline).is_some(),
             "edit {step}: CheckedMod"
         );
+        if valid {
+            assert_eq!(
+                checked_mod(&db, incremental).unwrap().output().localization,
+                checked_mod(&fresh, baseline).unwrap().output().localization,
+                "edit {step}: localization"
+            );
+        }
         checked.push(valid);
     }
     checked
@@ -245,4 +252,15 @@ fn renaming_a_module_updates_unchanged_children_like_a_fresh_build() {
             definitions(&fresh, baseline).output
         );
     }
+}
+
+#[test]
+fn inline_text_edits_and_undo_match_fresh_analysis() {
+    let inline = r#"notify: scripted_effect = { custom_tooltip = "Hello" }"#;
+    let renamed = format!("output_name = story {inline}");
+    let key = inline.replace("\"Hello\"", "shared");
+    assert_eq!(
+        compare_edits(&[inline, &renamed, &key, inline], None),
+        [true; 4]
+    );
 }

@@ -6,11 +6,12 @@ pub use analysis::{
     vanilla_target_uses, vanilla_template_calls,
 };
 pub(crate) use analysis::{
-    diagnostics, exported_targets, mutation_sites, script_argument_checks, script_blocks,
-    script_name_templates, target_flow,
+    diagnostics, exported_targets, inline_entries, mutation_sites, script_argument_checks,
+    script_blocks, script_name_templates, target_flow,
 };
 mod asset_checks;
 mod events;
+mod inline_text;
 mod names;
 mod references;
 mod targets;
@@ -209,6 +210,7 @@ struct Checker<'a> {
     rules: &'a Rules,
     enums: &'a analysis::Enums,
     indexes: &'a [&'a references::Index],
+    inline_text: &'a mut Vec<inline_text::Slot>,
     localization: Option<&'a crate::localization::Lookup<'a>>,
     complete: bool,
     default: Severity,
@@ -293,6 +295,7 @@ struct Alternatives<'a> {
     script_call_start: usize,
     flow_start: usize,
     script_start: usize,
+    inline_start: usize,
     scope_start: usize,
     site_start: usize,
     best: Option<Alternative>,
@@ -309,6 +312,7 @@ struct Alternative {
     script_calls: Vec<scripts::Call>,
     flow: Vec<targets::Mark>,
     script: Vec<scripts::Observation>,
+    inline_text: Vec<inline_text::Slot>,
     scopes: Option<Vec<ScopeSite>>,
     sites: Option<Vec<crate::ResolvedReference>>,
 }
@@ -471,6 +475,14 @@ impl<'r> Checker<'r> {
                 forms = matching;
             }
         }
+        // Quotes select the localization form even when a scalar or a
+        // definition reference could also accept the same spelling.
+        if let Some((rule, slot)) = self.inline_form(&entry, &forms) {
+            self.inline_text.push(slot);
+            return self
+                .check_form(&entry, rule, &[rule], occurrence, true)
+                .map(Frame::Block);
+        }
         if forms.len() > 1 {
             let file_form = |rule: &&Rule| matches!(&resolve(self.rules, rule).value, RuleValue::Scalar(e) if references::is_file(e));
             if self.complete
@@ -496,7 +508,7 @@ impl<'r> Checker<'r> {
         }
         if forms.len() == 1 {
             return self
-                .check_form(&entry, forms[0], &forms, occurrence)
+                .check_form(&entry, forms[0], &forms, occurrence, false)
                 .map(Frame::Block);
         }
         if self.complete
@@ -515,6 +527,7 @@ impl<'r> Checker<'r> {
             call_start: self.calls.as_ref().map_or(0, |s| s.len()),
             script_call_start: self.script_calls.len(),
             flow_start: self.flow.marks.len(),
+            inline_start: self.inline_text.len(),
             script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
@@ -528,6 +541,7 @@ impl<'r> Checker<'r> {
         rule: &'r Rule,
         forms: &[&Rule],
         occurrence: Option<&Occurrences>,
+        inline: bool,
     ) -> Option<Block<'r>> {
         if let Some(field) = occurrence
             && rule.cardinality.max.is_some_and(|max| field.count > max)
@@ -572,7 +586,7 @@ impl<'r> Checker<'r> {
             None
         };
         if let Some(script) = &mut self.script {
-            script.entry(self.rules, entry, rule, forms, &self.scope);
+            script.entry(self.rules, entry, rule, forms, &self.scope, inline);
         }
         if let Some(pdxscript::script::syntax::Value::Scalar(value)) = value {
             self.scope_value(rule, value.syntax(), forms.len() == 1);
@@ -593,6 +607,7 @@ impl<'r> Checker<'r> {
                     return None;
                 }
                 let problems = self.out.split_off(choices.problem_start);
+                let inline_text = self.inline_text.split_off(choices.inline_start);
                 let names = self.names.split_off(choices.name_start);
                 let start = usize::from(choices.entry.syntax().text_range().start());
                 let literal_values = self.literal_values.split_off(&(start + 1));
@@ -639,6 +654,7 @@ impl<'r> Checker<'r> {
                         problems,
                         calls,
                         script_calls,
+                        inline_text,
                         flow,
                         script,
                         names,
@@ -656,11 +672,13 @@ impl<'r> Checker<'r> {
                 rule,
                 &choices.forms,
                 choices.occurrence.as_ref(),
+                false,
             ) {
                 return Some(block);
             }
         }
         if let Some(best) = choices.best.take() {
+            self.inline_text.extend(best.inline_text);
             self.names.extend(best.names);
             self.script_calls.extend(best.script_calls);
             self.flow.marks.extend(best.flow);
