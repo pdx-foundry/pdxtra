@@ -1431,7 +1431,12 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
-            if (self.complete || self.script.is_some()) && child.kind() == Kind::Block {
+            if (self.complete
+                || self.script.is_some()
+                || self.item.emission.is_some()
+                || self.supplied_script)
+                && child.kind() == Kind::Block
+            {
                 if let Some(body) = block
                     .bare
                     .iter()

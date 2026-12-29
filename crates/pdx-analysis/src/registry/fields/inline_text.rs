@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 pub(super) struct Slot {
     entry: Entry,
+    location: crate::Location,
     pattern: Option<String>,
 }
 
@@ -17,7 +18,13 @@ impl Checker<'_> {
         entry: &Entry,
         forms: &[&'r Rule],
     ) -> Option<(&'r Rule, Slot)> {
-        self.item.emission.as_ref()?;
+        // A module block argument has no declaration of its own. A parsed
+        // native quoted argument has a document root and stays native.
+        if self.item.emission.is_none()
+            && !(self.supplied_script && self.item.syntax().kind() == Kind::Block)
+        {
+            return None;
+        }
         let Value::Scalar(value) = entry.value()? else {
             return None;
         };
@@ -37,6 +44,10 @@ impl Checker<'_> {
         if !origin.expansion.is_empty() || !crate::engine::is_augmented(&origin.source.path) {
             return None;
         }
+        if forms.iter().any(|rule| matches!(&resolve(self.rules, rule).value,
+            RuleValue::Scalar(Expression::Literal(word)) if word.eq_ignore_ascii_case(&plain::text(value.syntax())))) {
+            return None;
+        }
         forms.iter().find_map(|&rule| {
             let pattern = match &resolve(self.rules, rule).value {
                 RuleValue::Scalar(
@@ -53,6 +64,7 @@ impl Checker<'_> {
                 rule,
                 Slot {
                     entry: entry.clone(),
+                    location: origin.source.clone(),
                     pattern,
                 },
             ))
@@ -102,6 +114,27 @@ fn suffix(entry: &Entry, event: bool, options: &BTreeMap<rowan::TextSize, usize>
     field
 }
 
+fn parameters(entry: &Entry) -> std::collections::BTreeSet<String> {
+    let mut names = std::collections::BTreeSet::new();
+    if let Some(block) = entry
+        .syntax()
+        .parent()
+        .and_then(pdxscript::script::syntax::Block::cast)
+    {
+        for sibling in block.entries() {
+            if sibling.key().is_some_and(|key| {
+                plain::text(key.syntax()).eq_ignore_ascii_case("description_parameters")
+            }) && let Some(parameters) = sibling.value().and_then(plain::block)
+            {
+                for parameter in parameters.entries().filter_map(|e| e.key()) {
+                    names.insert(plain::text(parameter.syntax()).trim_matches('$').to_owned());
+                }
+            }
+        }
+    }
+    names
+}
+
 pub(super) fn collect(
     out: &mut Vec<InlineEntry>,
     item: &Item,
@@ -125,8 +158,8 @@ pub(super) fn collect(
             }
         }
     }
-    slots.sort_by_key(|slot| slot.entry.syntax().text_range().start());
-    slots.dedup_by_key(|slot| slot.entry.syntax().text_range().start());
+    slots.sort_by_key(|slot| slot.location.range.start);
+    slots.dedup_by_key(|slot| slot.location.range.start);
     let mut counts = BTreeMap::new();
     for slot in slots {
         let suffix = suffix(&slot.entry, event, &options);
@@ -142,7 +175,12 @@ pub(super) fn collect(
         };
         let value = slot.entry.value().unwrap();
         out.push(InlineEntry {
-            location: item.origin_at(value.syntax().text_range().into()).source,
+            location: slot.location,
+            parameters: if value.syntax().text().contains_char('$') {
+                parameters(&slot.entry)
+            } else {
+                Default::default()
+            },
             text: plain::text(value.syntax()),
             script_key,
             key,

@@ -42,7 +42,7 @@ pub(super) fn collect(
     item: &Item,
     block: &SyntaxNode,
     hints: BTreeMap<usize, Hint>,
-    inline_text: &BTreeSet<usize>,
+    inline_text: &std::collections::HashSet<crate::Location>,
     declaration: Option<&mut Declaration>,
 ) -> BTreeMap<String, Parameter> {
     let mut reader = Reader {
@@ -67,9 +67,13 @@ pub(super) fn collect(
                 reader.guard.pop();
             }
             Kind::RawText => reader.raw(at, text),
-            Kind::Word | Kind::Quoted | Kind::NativeMath
-                if text.contains('$') && !inline_text.contains(&at) =>
-            {
+            Kind::Word | Kind::Quoted | Kind::NativeMath if text.contains('$') => {
+                if token.kind() == Kind::Quoted
+                    && !inline_text.is_empty()
+                    && inline_text.contains(&item.origin_at(token.text_range().into()).source)
+                {
+                    continue;
+                }
                 let key = token.parent_ancestors().any(|n| n.kind() == Kind::Key);
                 reader.word(at, text, key, token.kind() == Kind::NativeMath);
             }

@@ -99,7 +99,6 @@ pub(super) enum Hint {
 pub(super) enum Observation {
     Scope(Constraint, Option<Span>),
     Parameter(usize, Hint),
-    InlineText(usize),
     Name(Box<crate::NameTemplate>, Span),
     Forward(forward::Forward),
 }
@@ -222,14 +221,8 @@ impl Collector {
         if let Some(key) = entry.key() {
             self.command(rule, &scope.this, key.syntax());
         }
-        if let Some(Value::Scalar(value)) = entry.value() {
-            if inline {
-                self.observations.push(Observation::InlineText(
-                    value.syntax().text_range().start().into(),
-                ));
-            } else {
-                self.operand(rules, value.syntax(), forms, scope);
-            }
+        if !inline && let Some(Value::Scalar(value)) = entry.value() {
+            self.operand(rules, value.syntax(), forms, scope);
         }
     }
 
@@ -376,11 +369,17 @@ impl Collector {
         );
     }
 
-    pub fn finish(mut self, kind: &str, id: &str, item: &Item, rules: &[Rule]) -> Body {
+    pub fn finish(
+        mut self,
+        kind: &str,
+        id: &str,
+        item: &Item,
+        rules: &[Rule],
+        inline_text: &std::collections::HashSet<crate::Location>,
+    ) -> Body {
         let mut constraints = Vec::new();
         let mut sites = BTreeMap::new();
         let mut hints = BTreeMap::new();
-        let mut inline_text = std::collections::BTreeSet::new();
         let mut names = Vec::new();
         let mut forwards = Vec::new();
         for observation in self.observations {
@@ -390,9 +389,6 @@ impl Collector {
                         sites.insert(constraints.len(), item.origin_at(span).source);
                     }
                     constraints.push(constraint);
-                }
-                Observation::InlineText(offset) => {
-                    inline_text.insert(offset);
                 }
                 Observation::Parameter(offset, hint) => {
                     hints.insert(offset, hint);
@@ -432,7 +428,7 @@ impl Collector {
                     item,
                     b.syntax(),
                     hints,
-                    &inline_text,
+                    inline_text,
                     self.declaration.as_deref_mut(),
                 )
             }),

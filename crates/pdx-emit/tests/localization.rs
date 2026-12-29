@@ -170,3 +170,93 @@ fn only_rule_selected_fields_change_and_templates_apply_to_the_file_key() {
         "﻿l_english:\n pre_probe.prefix:0 \"Prefixed\"\n probe.label:0 \"Label\"\n probe.text:0 \"Text\"\n"
     );
 }
+
+#[test]
+fn typed_block_text_shares_the_callers_numbering_and_native_literals_stay_literal() {
+    let db = Database::default();
+    let source = r#"
+        scripted_effect apply<country>(ACTION: effect<country>) { $ACTION$ }
+        scripted_effect try_create<country>() {
+            custom_tooltip = "First"
+            apply = { ACTION = { custom_tooltip = "Block $VALUE$" } }
+            apply = { ACTION = "custom_tooltip = \"native_key\"" }
+            custom_tooltip = "Last"
+        }
+        scripted_effect make_ship<fleet>() {
+            create_ship = { design = "last_created_design" }
+        }
+        country_event = {
+            id = probe.1
+            hide_window = yes
+            immediate = { create_random_fleet = { size = 1 ship_designs = { { design = "My Design" } } } }
+        }
+    "#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let result = render(checked);
+    let effects =
+        str::from_utf8(&result.files[Path::new("common/scripted_effects/mod.txt")]).unwrap();
+    assert!(
+        effects.contains(r#"ACTION = "custom_tooltip = try_create.custom_tooltip.2""#),
+        "{effects}"
+    );
+    assert!(effects.contains(r#"design = "last_created_design""#));
+    assert!(effects.contains(r#"ACTION = "custom_tooltip = \"native_key\"""#));
+    let yaml =
+        str::from_utf8(&result.files[Path::new("localisation/english/mod_l_english.yml")]).unwrap();
+    assert_eq!(
+        yaml,
+        concat!(
+            "﻿l_english:\n",
+            r#" probe.1.design:0 "My Design"
+ try_create.custom_tooltip:0 "First"
+ try_create.custom_tooltip.2:0 "Block $VALUE$"
+ try_create.custom_tooltip.3:0 "Last"
+"#
+        )
+    );
+}
+
+#[test]
+fn definition_references_select_the_localized_block() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = {
+            type[example] = { path = "game/common/example" }
+            type[first] = { path = "game/common/first" }
+            type[second] = { path = "game/common/second" }
+        }
+        example = {
+            detail = { ref = <first> text = scalar }
+            detail = { ref = <second> text = localisation }
+        }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"
+        target: second = {}
+        probe: example = { detail = { ref = target text = "Hello" } }
+    "#
+        .into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script], rules.into())
+        .complete(true)
+        .new(&db);
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let result = render(checked);
+    let text = str::from_utf8(&result.files[Path::new("common/example/mod.txt")]).unwrap();
+    assert!(text.contains("text = probe.detail"), "{text}");
+}

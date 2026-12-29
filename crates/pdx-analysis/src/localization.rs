@@ -29,6 +29,7 @@ const ENGLISH: &str = "l_english";
 pub(crate) struct InlineEntry {
     pub location: Location,
     pub text: String,
+    pub parameters: BTreeSet<String>,
     pub script_key: String,
     pub key: String,
 }
@@ -222,11 +223,7 @@ pub(crate) fn check_inline_references(
             let start = entry.location.range.start + 1;
             for (token, range) in pdx_localization::references(&entry.text, start) {
                 let key = token.split_once('|').map_or(token, |(name, _)| name);
-                if key.is_empty()
-                    || !key
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
-                {
+                if entry.parameters.contains(key) {
                     continue;
                 }
                 let Some(code) = lookup.missing(key) else {

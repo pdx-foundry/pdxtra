@@ -50,7 +50,13 @@ pub fn references(text: &str, offset: usize) -> impl Iterator<Item = (&str, Rang
         loop {
             let (_, tail) = rest.split_once('$')?;
             let (name, after) = tail.split_once('$')?;
-            if name.is_empty() || name.contains(char::is_whitespace) {
+            let key = name.split_once('|').map_or(name, |(key, _)| key);
+            if key.is_empty()
+                || name.contains(char::is_whitespace)
+                || !key
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+            {
                 rest = tail;
                 continue;
             }

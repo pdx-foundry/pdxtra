@@ -402,3 +402,22 @@ fn localization_output_cannot_overwrite_a_copy() {
     assert_eq!(errors[0].code, Code::OutputConflict);
     assert_eq!(errors[0].related[0].path, path);
 }
+
+#[test]
+fn a_tooltip_parameter_and_a_literal_dollar_do_not_hide_a_missing_key() {
+    let db = Database::default();
+    let source = r#"notify: scripted_effect = {
+        custom_tooltip_with_params = {
+            description = "$amount$ costs $5,$missing_key$"
+            description_parameters = { amount = 1 }
+        }
+    }"#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+    assert_eq!(&source[errors[0].location.range.clone()], "missing_key");
+}

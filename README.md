@@ -477,12 +477,16 @@ Repeated inline values with the same key in one definition add `.2`, `.3`
 and so on in source order. If the rule adds a prefix or suffix to the
 script value, the localization file uses the resulting full key.
 Reordering options can change which choice a translation describes.
+Text inside a trigger or effect block argument uses the caller’s ID.
+An explicit game keyword such as `design = "last_created_design"` keeps
+its literal meaning.
 
 Write game markup, scope commands and substitutions directly in the text.
 For a line break use `\n`. In a complete project the checker looks up simple
 references such as `$tech_name$` and `$resonance.1.name$`. Unknown uppercase
 placeholders such as `$VALUE$` and positional values such as `$1$` can come
-from the game and pass through unchanged.
+from the game and pass through unchanged. The checker also leaves names
+supplied by `description_parameters` unchanged.
 
 An identical hand-written English entry in the ordinary layer takes
 precedence. Different text for that key gives a conflict at both sources.
