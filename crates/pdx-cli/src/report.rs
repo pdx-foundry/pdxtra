@@ -7,6 +7,7 @@ pub struct Report {
     diagnostics: Vec<Value>,
     pub suppressed: usize,
     reduced: bool,
+    pub operation: Option<crate::output::Operation>,
     game: Option<Value>,
 }
 
@@ -17,6 +18,7 @@ impl Report {
             diagnostics: Vec::new(),
             suppressed: 0,
             reduced: false,
+            operation: None,
             game: None,
         }
     }
@@ -127,17 +129,18 @@ impl Report {
 
     pub fn finish(self, status: u8) -> ExitCode {
         if self.json {
-            println!(
-                "{}",
-                json!({
-                    "compiler_version": env!("CARGO_PKG_VERSION"),
-                    "complete": !matches!(status, 2 | 3),
-                    "game": self.game,
-                    "reduced": self.reduced,
-                    "diagnostics": self.diagnostics,
-                    "suppressed": self.suppressed,
-                })
-            );
+            let mut report = json!({
+                "compiler_version": env!("CARGO_PKG_VERSION"),
+                "complete": !matches!(status, 2 | 3),
+                "game": self.game,
+                "reduced": self.reduced,
+                "diagnostics": self.diagnostics,
+                "suppressed": self.suppressed,
+            });
+            if let Some(op) = self.operation {
+                report["operation"] = json!(op);
+            }
+            println!("{report}");
         }
         ExitCode::from(status)
     }

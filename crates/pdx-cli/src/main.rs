@@ -30,7 +30,7 @@ enum Command {
     },
     /// Analyze the project without writing mod files.
     Check(Options),
-    /// Write generated and plain mod files to an absent or empty directory.
+    /// Write generated and plain mod files and safely update previous output.
     Build {
         #[command(flatten)]
         options: Options,
@@ -107,7 +107,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let (options, destination) = match command {
         Command::Install { .. } => return install::rules(&root, report),
         Command::Check(options) => (options, None),
-        Command::Build { options, out } => (options, out.as_deref()),
+        Command::Build { options, out } => {
+            report.operation = Some(output::Operation::new(
+                out.clone().unwrap_or_else(|| root.join("out")),
+            ));
+            (options, out.as_deref())
+        }
     };
     use pdx_project::{CheckMode, LoadEvent};
     let mode = if options.reduced {
@@ -152,14 +157,33 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let Some(checked) = checked_mod(&db, project) else {
         return 1;
     };
-    if let Command::Build { out, .. } = command {
-        let destination = out.clone().unwrap_or_else(|| root.join("out"));
-        if let Err(error) = output::write(&root, &destination, pdx_emit::render(checked)) {
-            report.error(
-                "output-failed",
-                format!("{}: {error}", destination.display()),
-            );
-            return 4;
+    if let Some(pending) = &report.operation {
+        let destination = pending.destination.clone();
+        match output::write(&root, &destination, pdx_emit::render(checked)) {
+            Ok(operation) => {
+                for refusal in &operation.refused {
+                    report.error(
+                        "output-failed",
+                        format!(
+                            "{}: {}",
+                            destination.join(&refusal.path).display(),
+                            refusal.reason
+                        ),
+                    );
+                }
+                let failed = !operation.refused.is_empty();
+                report.operation = Some(operation);
+                if failed {
+                    return 4;
+                }
+            }
+            Err(error) => {
+                report.error(
+                    "output-failed",
+                    format!("{}: {error}", destination.display()),
+                );
+                return 4;
+            }
         }
     }
     0

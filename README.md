@@ -202,8 +202,14 @@ exclude = ["notes", "events/draft.txt", "release"]
 ```
 
 Use `--out <dir>` to select a path relative to the current directory or an
-absolute path. The destination must be absent or empty, including on repeat
-builds. If you build inside the project with `--out release`, include `release`
+absolute path. The first build needs an absent or empty directory. Later builds
+use the record in `.pdx/builds/` to update or remove only unchanged output.
+A manual edit or an unowned file that blocks an update stops the entire build.
+Move the conflicting files aside and rebuild. If the record is lost, choose
+an empty destination. The JSON `operation` lists the destination, created,
+replaced and removed paths, the kept file count and refused paths with reasons.
+
+If you build inside the project with `--out release`, include `release`
 in `exclude` as above so later checks and the language server also skip it.
 
 Both commands print diagnostics to stderr by default. Use `--json` for one
