@@ -59,8 +59,7 @@ pub(crate) fn parse(
         return Ok(vec![]);
     };
     let diagnostic = |range: std::ops::Range<usize>, message: String| ConfigDiagnostic {
-        code: "invalid-dependency",
-        warning: false,
+        code: crate::CommandCode::InvalidDependency,
         missing_rule_revision: None,
         path: path.into(),
         line: 1 + text[..range.start].bytes().filter(|&b| b == b'\n').count(),
@@ -181,8 +180,7 @@ impl Selection {
                 && path.is_absolute()
             {
                 report(ConfigDiagnostic {
-                    code: "absolute-dependency-path",
-                    warning: true,
+                    code: crate::CommandCode::AbsoluteDependencyPath,
                     message: format!(
                         "Dependency '{name}' uses a machine-specific absolute path: {}",
                         path.display()
@@ -199,7 +197,7 @@ impl Selection {
                     .collect::<Vec<_>>()
                     .join(", ");
                 report(ConfigDiagnostic {
-                    code: "missing-dependency",
+                    code: crate::CommandCode::MissingDependency,
                     message: format!("Dependency '{name}' is missing. Searched {searched}."),
                     ..dep.entry.clone()
                 });
@@ -215,7 +213,7 @@ impl Selection {
                 Err(error) => {
                     missing = true;
                     report(ConfigDiagnostic {
-                        code: "unreadable-dependency",
+                        code: crate::CommandCode::UnreadableDependency,
                         message: format!(
                             "Cannot read dependency '{name}' at {}: {error}",
                             dir.display()

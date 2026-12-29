@@ -7,3 +7,4 @@ crates/pdx-analysis/tests/fixtures/**/*.asset text eol=lf
 
 examples/hello-galaxy/** text eol=lf
 crates/pdx-cli/tests/fixtures/hello-galaxy/** text eol=lf
+crates/pdx-cli/tests/fixtures/errors/** text eol=lf

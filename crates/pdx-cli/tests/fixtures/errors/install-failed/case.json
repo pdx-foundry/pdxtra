@@ -1,0 +1,22 @@
+{
+  "args": [
+    "install",
+    "rules",
+    "--json"
+  ],
+  "status": 4,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": true,
+    "diagnostics": [
+      {
+        "code": "install-failed",
+        "message": "Cannot install rule revision aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: expected a revision directory",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

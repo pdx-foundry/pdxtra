@@ -1,0 +1,40 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--json"
+  ],
+  "status": 4,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": true,
+    "diagnostics": [
+      {
+        "code": "reduced-checks",
+        "message": "Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.",
+        "severity": "warning"
+      },
+      {
+        "code": "output-failed",
+        "message": "build out/events/echo.txt: file is not owned",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "operation": {
+      "created": [],
+      "destination": "out",
+      "kept": 1,
+      "refused": [
+        {
+          "path": "events/echo.txt",
+          "reason": "file is not owned"
+        }
+      ],
+      "removed": [],
+      "replaced": []
+    },
+    "reduced": true,
+    "suppressed": 0
+  }
+}

@@ -25,8 +25,7 @@ pub struct Selection {
 /// A pdx.toml or CWT diagnostic with a half-open UTF-8 byte range and one-based line.
 #[derive(Clone)]
 pub struct ConfigDiagnostic {
-    pub code: &'static str,
-    pub warning: bool,
+    pub code: crate::CommandCode,
     /// A download is available only for an absent revision in the local store.
     pub missing_rule_revision: Option<String>,
     pub path: PathBuf,
@@ -146,8 +145,7 @@ impl Manifest {
             .map_or_else(|| optional_file(&path), |s| Ok(s.to_owned()))
             .map_err(|e| {
                 vec![ConfigDiagnostic {
-                    code: "invalid-rules",
-                    warning: false,
+                    code: crate::CommandCode::InvalidRules,
                     missing_rule_revision: None,
                     path: path.clone(),
                     range: 0..0,
@@ -165,8 +163,7 @@ impl Manifest {
         let diagnostic = |span: Option<Range<usize>>, message: &str| {
             let range = span.unwrap_or_default();
             ConfigDiagnostic {
-                code: "invalid-project",
-                warning: false,
+                code: crate::CommandCode::InvalidProject,
                 missing_rule_revision: None,
                 path: self.path.clone(),
                 line: 1 + self.source[..range.start].matches('\n').count(),
@@ -232,8 +229,7 @@ impl Manifest {
         &self,
     ) -> Result<(toml_edit::Document<&str>, Option<RulePin>), Vec<ConfigDiagnostic>> {
         let diagnostic = |range: Range<usize>, message| ConfigDiagnostic {
-            code: "invalid-rules",
-            warning: false,
+            code: crate::CommandCode::InvalidRules,
             missing_rule_revision: None,
             path: self.path.clone(),
             line: 1 + self.source.as_bytes()[..range.start]
@@ -359,8 +355,7 @@ impl RulePin {
             errors
                 .into_iter()
                 .map(|(path, d)| ConfigDiagnostic {
-                    code: "invalid-rules",
-                    warning: false,
+                    code: crate::CommandCode::InvalidRules,
                     missing_rule_revision: None,
                     path: path.into(),
                     range: d.span.start..d.span.end,

@@ -1,0 +1,29 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-rule-override",
+        "line": 2,
+        "message": "Expected one or more scope slots, such as { from = \"country\" }.",
+        "path": "pdx.toml",
+        "range": {
+          "end": 26,
+          "start": 25
+        },
+        "related": [],
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

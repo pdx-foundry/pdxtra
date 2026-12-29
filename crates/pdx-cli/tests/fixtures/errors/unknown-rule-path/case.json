@@ -1,0 +1,29 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "unknown-rule-path",
+        "line": 2,
+        "message": "No rule matches 'unknown_body'.",
+        "path": "pdx.toml",
+        "range": {
+          "end": 30,
+          "start": 18
+        },
+        "related": [],
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

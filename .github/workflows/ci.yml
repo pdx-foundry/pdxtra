@@ -37,6 +37,9 @@ jobs:
           key: extension
           cache-bin: false
       - run: cargo build --locked -p pdx-lsp
+      - name: Check CLI error fixtures on Linux
+        working-directory: .
+        run: cargo test --locked -p pdx-cli --test errors && cargo test --locked -p pdx-cli --bin pdx watch_startup_failure
       - run: xvfb-run -a npm test
 
   check:

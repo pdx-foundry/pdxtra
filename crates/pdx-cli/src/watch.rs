@@ -337,6 +337,79 @@ pub fn run(command: &Command, root: &Path, json: bool) -> ExitCode {
 
 fn failed(json: bool, error: io::Error) -> ExitCode {
     let mut report = Report::new(json);
-    report.error("watch-failed", error.to_string());
+    report.error(pdx_project::CommandCode::WatchFailed, error.to_string());
     report.finish(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+    use serde_json::Value;
+
+    #[test]
+    fn watch_startup_failure() {
+        let fixture =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/errors/watch-failed");
+        let case: Value =
+            serde_json::from_slice(&fs::read(fixture.join("case.json")).unwrap()).unwrap();
+        // Signal handlers are process-wide. Exercise the real startup failure in
+        // a separate process and capture its report without affecting other tests.
+        if std::env::var_os("PDX_TEST_HANDLER_INSTALLED").is_some() {
+            ctrlc::set_handler(|| {}).unwrap();
+            let args = case["args"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap());
+            let cli = crate::Cli::parse_from(std::iter::once("pdx").chain(args));
+            let Command::Build {
+                watch: true,
+                options,
+                ..
+            } = &cli.command
+            else {
+                panic!("expected build --watch")
+            };
+            println!();
+            let status = run(
+                &cli.command,
+                &std::env::current_dir().unwrap(),
+                options.common.json,
+            );
+            assert_eq!(status, ExitCode::from(2));
+            std::process::exit(2);
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::copy(fixture.join("project/pdx.toml"), root.join("pdx.toml")).unwrap();
+        let out = root.join("out");
+        fs::create_dir(&out).unwrap();
+        fs::write(out.join("author.txt"), "author").unwrap();
+        let before = crate::snapshot::snapshot(&out);
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "watch::tests::watch_startup_failure",
+                "--nocapture",
+            ])
+            .env("PDX_TEST_HANDLER_INSTALLED", "1")
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(case["status"].as_i64().unwrap() as i32),
+            "{output:?}"
+        );
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        let report = stdout.lines().find(|line| line.starts_with('{')).unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(report).unwrap(),
+            case["report"]
+        );
+        assert_eq!(before, crate::snapshot::snapshot(&out));
+        assert!(!root.join(".pdx").exists());
+    }
 }

@@ -40,7 +40,8 @@ impl Report {
         }
     }
 
-    pub fn error(&mut self, code: &str, message: String) {
+    pub fn error(&mut self, code: pdx_project::CommandCode, message: String) {
+        let code = code.as_str();
         if self.json {
             self.diagnostics
                 .push(json!({"code": code, "severity": "error", "message": message}));
@@ -52,14 +53,18 @@ impl Report {
     pub fn config_diagnostic(&mut self, root: &Path, error: pdx_project::ConfigDiagnostic) {
         let pdx_project::ConfigDiagnostic {
             code,
-            warning,
             path,
             range,
             line,
             message,
             ..
         } = error;
-        let severity = if warning { "warning" } else { "error" };
+        let severity = if code.is_warning() {
+            "warning"
+        } else {
+            "error"
+        };
+        let code = code.as_str();
         let path = path
             .strip_prefix(root)
             .unwrap_or(&path)
