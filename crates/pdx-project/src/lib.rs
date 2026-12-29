@@ -325,7 +325,7 @@ pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
 
 mod check;
 pub use check::{
-    CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, WatchInputs, load_check,
+    CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check, watch_files,
 };
 
 /// Apply one local file change using the same path rules as initial discovery.

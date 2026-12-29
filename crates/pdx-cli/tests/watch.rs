@@ -265,3 +265,50 @@ fn a_save_during_output_queues_one_more_attempt() {
     );
     watch.quiet();
 }
+
+#[test]
+fn fixing_a_startup_error_and_preserving_timestamps_still_trigger_builds() {
+    let dir = project();
+    let root = dir.path();
+    let source = root.join("src/mod.pdx");
+    fs::write(root.join("out"), "blocked").unwrap();
+    let watch = Watch::start(root, &["build"]);
+    watch.attempt(2);
+    fs::remove_file(root.join("out")).unwrap();
+    fs::write(&source, SOURCE.replace("2000", "3000")).unwrap();
+    watch.attempt(0);
+    let replacement = root.join("src/temp");
+    fs::write(&replacement, SOURCE).unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&replacement)
+        .unwrap()
+        .set_modified(source.metadata().unwrap().modified().unwrap())
+        .unwrap();
+    fs::rename(replacement, source).unwrap();
+    watch.attempt(0);
+    assert!(
+        fs::read_to_string(root.join("out").join(GENERATED))
+            .unwrap()
+            .contains("2000")
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn plain_links_and_other_builds_stay_out_of_the_inventory() {
+    let dir = project();
+    let root = dir.path();
+    let plain = root.join("plain.txt");
+    fs::write(&plain, "original").unwrap();
+    let watch = Watch::start(root, &["build"]);
+    watch.attempt(0);
+    let other = command(root, &["build", "--out", "dist"]).output().unwrap();
+    assert!(other.status.success(), "{other:?}");
+    watch.quiet();
+    fs::remove_file(&plain).unwrap();
+    std::os::unix::fs::symlink(root.join("src/mod.pdx"), plain).unwrap();
+    watch.attempt(0);
+    assert!(!root.join("out/plain.txt").exists());
+    assert!(!root.join("out/dist").exists());
+}

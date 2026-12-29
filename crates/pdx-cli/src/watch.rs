@@ -1,17 +1,44 @@
 use crate::{Command, Engine, Report};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
-use pdx_project::{PreparedCheck, WatchInputs};
+use pdx_project::PreparedCheck;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs, io,
     path::{Path, PathBuf},
     process::ExitCode,
-    sync::mpsc::{self, Receiver, RecvTimeoutError},
-    time::{Duration, SystemTime},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, Receiver, RecvTimeoutError},
+    },
+    time::{Duration, Instant, SystemTime},
 };
 
 const QUIET: Duration = Duration::from_millis(100);
-type Snapshot = BTreeMap<PathBuf, (SystemTime, u64)>;
+type Snapshot = BTreeMap<PathBuf, Stamp>;
+
+#[derive(PartialEq)]
+struct Stamp {
+    modified: SystemTime,
+    len: u64,
+    // FSEvents can deliver pre-subscription events. Detect replacements and
+    // permission changes without treating stale notifications as new saves.
+    #[cfg(unix)]
+    identity: (u64, i64, i64),
+}
+
+impl Stamp {
+    fn read(meta: &fs::Metadata) -> io::Result<Self> {
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+        Ok(Self {
+            modified: meta.modified()?,
+            len: meta.len(),
+            #[cfg(unix)]
+            identity: (meta.ino(), meta.ctime(), meta.ctime_nsec()),
+        })
+    }
+}
 
 enum Change {
     Stop,
@@ -24,15 +51,18 @@ pub struct Session {
     events: Receiver<Option<notify::Result<notify::Event>>>,
     dependencies: BTreeSet<PathBuf>,
     configured: Vec<PathBuf>,
-    inputs: Option<WatchInputs>,
+    stopped: Arc<AtomicBool>,
     files: Snapshot,
 }
 
 impl Session {
-    fn start(root: &Path) -> io::Result<Self> {
+    fn start(root: &Path, command: &Command) -> io::Result<Self> {
         let (tx, events) = mpsc::channel();
+        let stopped = Arc::new(AtomicBool::new(false));
+        let flag = stopped.clone();
         let stop = tx.clone();
         ctrlc::set_handler(move || {
+            flag.store(true, Ordering::Release);
             let _ = stop.send(None);
         })
         .map_err(io::Error::other)?;
@@ -48,23 +78,15 @@ impl Session {
             events,
             dependencies: BTreeSet::new(),
             configured: vec![],
-            inputs: None,
+            stopped,
             files: Snapshot::new(),
         };
-        session.files = session.snapshot(root)?;
+        session.files = Self::snapshot(root, command).unwrap_or_default();
         Ok(session)
     }
 
     // Subscribe before loading providers so saves during analysis remain queued.
-    pub fn prepare(
-        &mut self,
-        root: &Path,
-        prepared: &PreparedCheck,
-        deployment: Option<&Path>,
-    ) -> io::Result<()> {
-        if self.inputs.is_some() {
-            return Ok(());
-        }
+    pub fn prepare(&mut self, root: &Path, prepared: &PreparedCheck) -> io::Result<()> {
         self.configured = prepared.selection().path_dependencies(root).collect();
         let deps = self.available_dependencies();
         for path in self.dependencies.difference(&deps) {
@@ -80,30 +102,24 @@ impl Session {
             }
         }
         self.dependencies = deps;
-        self.inputs = Some(prepared.watch_inputs(root, deployment));
-        let mut files = self.snapshot(root)?;
-        // Keep the manifest stamp from before prepare, even if saved during it.
-        files.remove(Path::new("pdx.toml"));
-        if let Some(stamp) = self.files.get(Path::new("pdx.toml")) {
-            files.insert("pdx.toml".into(), *stamp);
-        }
-        self.files = files;
         Ok(())
     }
 
     // Native backends can report a whole directory move, duplicate events, or
     // our own writes. Compare only the local inputs, never the large providers.
-    fn snapshot(&self, root: &Path) -> io::Result<Snapshot> {
-        let mut paths = match &self.inputs {
-            Some(inputs) => inputs.files(root)?,
-            None => vec![],
+    fn snapshot(root: &Path, command: &Command) -> io::Result<Snapshot> {
+        let (out, deployment) = match command {
+            Command::Build { out, .. } => (out.as_deref(), None),
+            Command::Deploy { deploy, .. } => (None, deploy.configured_path(root).ok()),
+            _ => unreachable!(),
         };
+        let mut paths = pdx_project::watch_files(root, out, deployment.as_deref())?;
         paths.extend([PathBuf::from("pdx.toml"), PathBuf::from("descriptor.mod")]);
         let mut files = Snapshot::new();
         for path in paths {
             match fs::metadata(root.join(&path)) {
                 Ok(meta) => {
-                    files.insert(path, (meta.modified()?, meta.len()));
+                    files.insert(path, Stamp::read(&meta)?);
                 }
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {}
                 Err(e) => return Err(e),
@@ -130,11 +146,12 @@ impl Session {
         })
     }
 
-    fn next(&mut self, root: &Path) -> Change {
-        let mut pending = false;
+    fn next(&mut self, root: &Path, command: &Command) -> Change {
+        let mut pending = None;
+        let mut notified = BTreeSet::new();
         let mut reload = false;
         loop {
-            let timeout = if pending {
+            let timeout = if pending.is_some() {
                 QUIET
             } else {
                 Duration::from_secs(1)
@@ -145,15 +162,25 @@ impl Session {
                     if event.kind.is_access() {
                         continue;
                     }
-                    pending = true;
+                    let start = pending.get_or_insert_with(Instant::now);
+                    if !cfg!(unix) {
+                        notified.extend(
+                            event
+                                .paths
+                                .iter()
+                                .filter_map(|p| p.strip_prefix(root).ok().map(Path::to_owned)),
+                        );
+                    }
                     reload |= event.need_rescan()
                         || event.paths.iter().any(|p| self.dependency_changed(p));
-                    continue;
+                    if start.elapsed() < Duration::from_millis(500) {
+                        continue;
+                    }
                 }
                 Ok(Some(Err(_))) => {
                     reload = true;
                 }
-                Err(RecvTimeoutError::Timeout) if !pending => {
+                Err(RecvTimeoutError::Timeout) if pending.is_none() => {
                     if self.dependencies == self.available_dependencies() {
                         continue;
                     }
@@ -163,43 +190,50 @@ impl Session {
             }
             // A rename can invalidate a directory walk. Retry through the
             // normal load path, which reports persistent read failures.
-            let Ok(files) = self.snapshot(root) else {
-                self.inputs = None;
+            let Ok(files) = Self::snapshot(root, command) else {
                 return Change::Reload;
             };
             let changes: BTreeSet<_> = files
                 .keys()
                 .chain(self.files.keys())
-                .filter(|p| files.get(*p) != self.files.get(*p))
+                .filter(|p| files.get(*p) != self.files.get(*p) || notified.contains(*p))
                 .cloned()
                 .collect();
+            // A removed input that still resolves to a file became a link or
+            // a destination. update_file follows links, so rediscover instead.
+            reload |= changes
+                .iter()
+                .any(|p| !files.contains_key(p) && root.join(p).is_file());
             self.files = files;
             if reload || changes.contains(Path::new("pdx.toml")) {
-                self.inputs = None;
-                self.files.retain(|path, _| {
-                    path == Path::new("pdx.toml") || path == Path::new("descriptor.mod")
-                });
                 return Change::Reload;
             }
             if !changes.is_empty() {
                 return Change::Files(changes);
             }
-            pending = false;
+            pending = None;
+            notified.clear();
         }
     }
 }
 
 pub fn run(command: &Command, root: &Path, json: bool) -> ExitCode {
     let mut engine = Engine::default();
-    match Session::start(root) {
+    match Session::start(root, command) {
         Ok(session) => engine.watch = Some(session),
         Err(error) => return failed(json, error),
     }
-    loop {
+    while !engine
+        .watch
+        .as_ref()
+        .unwrap()
+        .stopped
+        .load(Ordering::Acquire)
+    {
         let mut report = Report::new(json);
         let status = crate::run(command, root, &mut report, &mut engine);
         report.attempt(status);
-        match engine.watch.as_mut().unwrap().next(root) {
+        match engine.watch.as_mut().unwrap().next(root, command) {
             Change::Stop => return ExitCode::SUCCESS,
             Change::Files(paths)
                 if engine.project.is_some_and(|project| {
@@ -216,6 +250,7 @@ pub fn run(command: &Command, root: &Path, json: bool) -> ExitCode {
         engine.project = None;
         engine.db = Default::default();
     }
+    ExitCode::SUCCESS
 }
 
 fn failed(json: bool, error: io::Error) -> ExitCode {

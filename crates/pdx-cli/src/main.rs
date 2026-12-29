@@ -150,6 +150,42 @@ struct Engine {
     watch: Option<watch::Session>,
 }
 
+impl Engine {
+    fn load(
+        &mut self,
+        loader: &mut pdx_project::CheckLoader,
+        root: &Path,
+        prepared: pdx_project::PreparedCheck,
+        no_cache: bool,
+        mut events: impl FnMut(pdx_project::LoadEvent<'_>),
+    ) -> Result<pdx_analysis::Project, pdx_project::LoadError> {
+        use pdx_project::LoadEvent;
+        if let Some(session) = &mut self.watch {
+            session
+                .prepare(root, &prepared)
+                .map_err(pdx_project::LoadError::Installation)?;
+            if let Some(project) = self.project {
+                if let Some(game) = prepared.installation() {
+                    events(LoadEvent::Game(game, std::time::Duration::ZERO));
+                }
+                for d in &self.diagnostics {
+                    events(LoadEvent::Config(d.clone()));
+                }
+                return Ok(project);
+            }
+        }
+        self.diagnostics.clear();
+        let project = loader.load_prepared(&self.db, root, prepared, no_cache, |event| {
+            if let LoadEvent::Config(d) = &event {
+                self.diagnostics.push(d.clone());
+            }
+            events(event);
+        })?;
+        self.project = Some(project);
+        Ok(project)
+    }
+}
+
 fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine) -> u8 {
     let (options, destination, discard_edits) = match command {
         Command::Clean {
@@ -227,30 +263,7 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
                     early_target = Some(output::Destination::deployment(root, path));
                 }
             }
-            if let Some(session) = &mut engine.watch {
-                session
-                    .prepare(root, &prepared, deployment.as_deref())
-                    .map_err(pdx_project::LoadError::Installation)?;
-                if let Some(project) = engine.project {
-                    if let Some(game) = prepared.installation() {
-                        events(LoadEvent::Game(game, std::time::Duration::ZERO));
-                    }
-                    for d in &engine.diagnostics {
-                        events(LoadEvent::Config(d.clone()));
-                    }
-                    return Ok(project);
-                }
-            }
-            engine.diagnostics.clear();
-            let project =
-                loader.load_prepared(&engine.db, root, prepared, options.no_cache, |event| {
-                    if let LoadEvent::Config(d) = &event {
-                        engine.diagnostics.push(d.clone());
-                    }
-                    events(event);
-                })?;
-            engine.project = Some(project);
-            Ok(project)
+            engine.load(&mut loader, root, prepared, options.no_cache, events)
         });
     let output = match output.transpose() {
         Ok(output) => output,

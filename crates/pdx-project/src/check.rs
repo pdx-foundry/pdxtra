@@ -61,49 +61,39 @@ pub struct PreparedCheck {
     mode: CheckMode,
 }
 
-pub struct WatchInputs {
-    rules: std::sync::Arc<pdx_rules::Rules>,
-    source: PathBuf,
-    exclude: Vec<PathBuf>,
-    outputs: Vec<PathBuf>,
-}
-
-impl WatchInputs {
-    /// Include unparsed assets and drafts as well as analyzed files.
-    pub fn files(&self, root: &Path) -> io::Result<Vec<PathBuf>> {
-        let paths = crate::Inputs {
-            rules: &self.rules,
-            full: false,
-            source: Some(&self.source),
-            exclude: &self.exclude,
-            outputs: &self.outputs,
-        }
-        .paths(root, None)?;
-        let mut files = paths.scripts;
-        files.extend(paths.inventory.file_paths().map(Path::to_owned));
-        Ok(files)
+/// List project-relative inputs, including drafts and assets. The caller tracks
+/// pdx.toml and descriptor.mod separately, even when configuration is invalid.
+/// Read destination records on every scan, including builds by other processes.
+/// Discovery must work before validation succeeds so a save can fix a failed load.
+pub fn watch_files(
+    root: &Path,
+    output: Option<&Path>,
+    deployment: Option<&Path>,
+) -> io::Result<Vec<PathBuf>> {
+    let layout = crate::rules::layout(root).unwrap_or_default();
+    let mut outputs = crate::destination::discover(root, &layout, output)?.directories;
+    // The first deployment has no record yet.
+    if let Some(path) = deployment.and_then(|p| p.strip_prefix(root).ok()) {
+        outputs.push(pdx_analysis::output_path_key(path));
+        outputs.push(pdx_analysis::output_path_key(
+            &path.with_added_extension("mod"),
+        ));
     }
+    // Rules only affect which inventory files also appear in scripts.
+    let paths = crate::Inputs {
+        rules: &pdx_rules::bundled(),
+        full: false,
+        source: Some(layout.source()),
+        exclude: &layout.exclude,
+        outputs: &outputs,
+    }
+    .paths(root, None)?;
+    let mut files = paths.scripts;
+    files.extend(paths.inventory.file_paths().map(Path::to_owned));
+    Ok(files)
 }
 
 impl PreparedCheck {
-    /// Inputs for tracking additions and removals with the same filters as a load.
-    pub fn watch_inputs(&self, root: &Path, deployment: Option<&Path>) -> WatchInputs {
-        // The first deployment has no record yet.
-        let mut outputs = self.outputs.directories.clone();
-        if let Some(path) = deployment.and_then(|p| p.strip_prefix(root).ok()) {
-            outputs.push(pdx_analysis::output_path_key(path));
-            outputs.push(pdx_analysis::output_path_key(
-                &path.with_added_extension("mod"),
-            ));
-        }
-        WatchInputs {
-            rules: self.selection.rules.clone(),
-            source: self.selection.layout.source().to_owned(),
-            exclude: self.selection.layout.exclude.clone(),
-            outputs,
-        }
-    }
-
     pub fn selection(&self) -> &crate::Selection {
         &self.selection
     }
