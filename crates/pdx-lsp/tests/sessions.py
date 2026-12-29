@@ -209,6 +209,7 @@ class SavedProject(unittest.TestCase):
             params["initializationOptions"]["projectFiles"] = True
             params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] = False
         if definitions:
+            self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
             self.init[0]["params"]["capabilities"]["textDocument"]["definition"] = {"dynamicRegistration": True}
         for message in self.init:
             self.send(message)
@@ -688,6 +689,42 @@ class SavedProject(unittest.TestCase):
                 "start": dict(line=1, character=1), "end": dict(line=1, character=13),
             },
         }])
+
+    def test_unsynced_definition_destinations(self):
+        script = self.root / "events/local.txt"
+        script.write_text("country_event = { id = local.1 }")
+        source = "country_event = { id = probe.1 immediate = { country_event = { id = local.1 } } }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live(plain=False, definitions=True)
+        self.assertIn(script, self.selected)
+        self.assertNotIn(("textDocument/definition", script.as_posix()), self.selectors.values())
+        self.assertNotIn(script.as_uri(), self.reports)
+        target, = self.definition(self.entry, dict(line=0, character=source.index("local.1")))["result"]
+        self.assertEqual(target["uri"], script.as_uri())
+
+    def test_external_setters_and_inline_definitions(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        common = self.game / "common"
+        setter = common / "scripted_effects/write.txt"
+        template = common / "inline_scripts/template.txt"
+        caller = common / "technology/tech.txt"
+        for path in (setter, template, caller):
+            path.parent.mkdir(parents=True)
+        setter.write_text("mark = { set_country_flag = greeted }")
+        template.write_text("tech_$n$ = {}")
+        caller.write_text("inline_script = { script = template n = 447 }")
+        source = "probe: scripted_trigger = { has_country_flag = greeted has_technology = tech_447 }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+        for name, path, spelling in [("greeted", setter, "greeted"), ("tech_447", template, "tech_$n$")]:
+            with self.subTest(name=name):
+                result = self.definition(self.entry, dict(line=0, character=source.index(name)))["result"]
+                start = path.read_text().index(spelling)
+                self.assertEqual(result, [{"uri": path.as_uri(), "range": {
+                    "start": dict(line=0, character=start),
+                    "end": dict(line=0, character=start + len(spelling)),
+                }}])
 
     def test_plain_files_disabled(self):
         script = self.root / "common/inline_scripts/fields.txt"

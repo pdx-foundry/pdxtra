@@ -62,7 +62,11 @@ pub fn declaration_locations(
     db: &dyn Database,
     project: Project,
 ) -> BTreeMap<Identity, Vec<Location>> {
-    declarations(db, project, false).declarations
+    let mut names = declarations(db, project, false);
+    for site in fields::setter_sites(db, project) {
+        names.declare(&site.expected, &site.id, site.origin.source);
+    }
+    names.declarations
 }
 
 type Identity = (String, String);

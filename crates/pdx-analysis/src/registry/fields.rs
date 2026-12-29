@@ -7,7 +7,8 @@ pub use analysis::{
 };
 pub(crate) use analysis::{
     diagnostics, exported_targets, inline_entries, mutation_sites, navigation_sites,
-    script_argument_checks, script_blocks, script_name_templates, target_destinations, target_flow,
+    script_argument_checks, script_blocks, script_name_templates, setter_sites,
+    target_destinations, target_flow,
 };
 mod asset_checks;
 pub(super) use asset_checks::asset_identity;

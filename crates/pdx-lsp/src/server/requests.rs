@@ -125,7 +125,9 @@ impl Requests {
                                 pdx_project::provider_source(provider, &target.path)
                             });
                             let Some((path, text)) = source else { continue };
-                            if text.get(target.range.clone()) != Some(key.1.as_str()) {
+                            // The hash verifies the source. An expanded ID can
+                            // map back to a differently spelled template token.
+                            if text.get(target.range.clone()).is_none_or(str::is_empty) {
                                 continue;
                             }
                             let doc = Document::source(text.clone(), encoding, hides_bom);

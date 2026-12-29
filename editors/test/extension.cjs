@@ -216,6 +216,14 @@ exports.run = async function () {
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
 
+  // Disabling sync must not turn project destinations into read-only views.
+  const config = vscode.workspace.getConfiguration("pdxtra");
+  await config.update("plainGameFiles", false, vscode.ConfigurationTarget.Workspace);
+  await restart();
+  await checkError();
+  await jump(caller, "legacy.1", event);
+  await config.update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
+
   await mkdir(game);
   await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');
   await writeFile(manifest.fsPath, "");

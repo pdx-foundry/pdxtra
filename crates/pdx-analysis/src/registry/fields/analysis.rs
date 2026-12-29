@@ -997,15 +997,30 @@ fn flag_declarations(db: &dyn Database, project: Project) -> names::Flags {
 // Reader edits do not change the project-wide set of names.
 #[salsa::tracked(returns(ref))]
 fn file_setters(db: &dyn Database, project: Project, file: File) -> names::Sets {
-    let fields = checked_fields(db, project, file, true);
-    let calls = verified_calls(db, project, file, true);
-    names::setters(
-        fields
-            .names
-            .iter()
-            .flat_map(|group| &group.entries)
-            .chain(calls.names.occurrences()),
-    )
+    names::setters(file_names(db, project, file))
+}
+
+fn file_names(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+) -> impl Iterator<Item = &names::Occurrence> {
+    checked_fields(db, project, file, true)
+        .names
+        .iter()
+        .flat_map(|group| &group.entries)
+        .chain(verified_calls(db, project, file, true).names.occurrences())
+}
+
+/// Reuse the complete check that supplied the exported value sets.
+pub(crate) fn setter_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
+    let mut sites = Vec::new();
+    for &file in project.files(db) {
+        for entry in file_names(db, project, file).filter(|entry| entry.write) {
+            entry.navigation_sites(&mut sites);
+        }
+    }
+    sites
 }
 
 /// Direct calls of a vanilla script that apply at least one name template.
