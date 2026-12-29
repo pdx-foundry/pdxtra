@@ -206,8 +206,9 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
 
     let mut flags = Vec::new();
     let mut targets = Vec::new();
+    let patterns = &rule_tables(db, project).borrow_dependent().patterns;
     if !crate::engine::is_augmented(path) {
-        for pattern in &rule_tables(db, project).borrow_dependent().patterns {
+        for pattern in patterns {
             pattern.collect(path, tree.root(), map.as_deref(), &mut result);
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
@@ -231,6 +232,10 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
             tree.root(),
             map.as_ref(),
         );
+        // The output still contains expanded definitions with their source maps.
+        for pattern in patterns {
+            pattern.collect_output(&mut result);
+        }
         variables.plan_locals(db, project, &mut result);
         if let Some(map) = &map {
             preserve_inline_calls(&mut result, path, original.root(), map);

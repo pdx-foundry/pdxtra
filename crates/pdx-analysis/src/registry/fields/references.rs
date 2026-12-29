@@ -107,6 +107,15 @@ pub(super) struct Missing {
 }
 
 impl Missing {
+    // A scope link establishes the script category. Unmatched command names
+    // and display text can still be guesses in an open clause.
+    pub(super) fn is_typed_reference(&self) -> bool {
+        matches!(
+            self.expected,
+            Expected::File | Expected::Enum(_) | Expected::Definition { category: None, .. }
+        )
+    }
+
     pub(super) fn code(&self) -> crate::Code {
         match self.expected {
             Expected::File => crate::Code::MissingFile,

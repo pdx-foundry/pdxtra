@@ -6533,6 +6533,21 @@
       "link": null
     },
     {
+      "path": "common/scripted_effects/grand_archive_effects.txt",
+      "line": 2735,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "admiral"
+        },
+        {
+          "expected-kind": "leader_class"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/scripted_effects/marauder_scripted_effects.txt",
       "line": 1327,
       "code": "event-target-overwrite",
@@ -13994,6 +14009,24 @@
       "link": null
     },
     {
+      "path": "common/special_projects/00_projects_nemesis.txt",
+      "line": 647,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "situation.2010"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        },
+        {
+          "suggested-id": "situation.2000"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
       "path": "common/special_projects/06_projects_nomads.txt",
       "line": 1368,
       "code": "unknown-reference",
@@ -17967,6 +18000,24 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/distant_stars_events_1.txt",
+      "line": 9496,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "distar.257"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        },
+        {
+          "suggested-id": "distar.252"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/distant_stars_events_2.txt",
@@ -22674,6 +22725,51 @@
     },
     {
       "path": "events/observation_events.txt",
+      "line": 1111,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1401"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/observation_events.txt",
+      "line": 1125,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1403"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/observation_events.txt",
+      "line": 1139,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1405"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/observation_events.txt",
       "line": 2285,
       "code": "unknown-reference",
       "arguments": [
@@ -22686,6 +22782,51 @@
       ],
       "class": "input-defect",
       "link": null
+    },
+    {
+      "path": "events/observation_events.txt",
+      "line": 3676,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1401"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/observation_events.txt",
+      "line": 3688,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1403"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/observation_events.txt",
+      "line": 3700,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "observation.1405"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
     },
     {
       "path": "events/observation_events.txt",
@@ -25172,6 +25313,36 @@
         },
         {
           "scope-type": "colony"
+        }
+      ],
+      "class": "unresolved",
+      "link": "https://linear.app/yeager-j/issue/PDX-136"
+    },
+    {
+      "path": "events/shroud_forged_events.txt",
+      "line": 3285,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "governor"
+        },
+        {
+          "expected-kind": "leader_class"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/shroud_situation_events.txt",
+      "line": 2485,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "shroud.2502"
+        },
+        {
+          "expected-kind": "event.scopeless"
         }
       ],
       "class": "unresolved",

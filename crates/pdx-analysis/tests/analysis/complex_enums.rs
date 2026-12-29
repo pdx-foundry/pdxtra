@@ -43,6 +43,83 @@ fn project(db: &Database, files: &[(&str, &str)]) -> Project {
 }
 
 #[test]
+fn marked_counters_are_collected_only_for_their_destination() {
+    let db = Database::default();
+    let source = "
+        hunt: mission = { picture = $PICTURE$ counter = { caught = { max = 1 } } }
+        trials: event_chain = { counter = { completed = { max = 5 } } }
+        advance: scripted_effect = {
+            add_mission_counter = { mission = hunt counter = caught amount = 1 }
+            add_event_chain_counter = { event_chain = trials counter = completed amount = 1 }
+            add_mission_counter = { mission = hunt counter = cauhgt amount = 1 }
+            add_event_chain_counter = { event_chain = trials counter = caught amount = 1 }
+        }";
+    let file = File::new(&db, "mod.pdx".into(), source.into());
+    let p = Project::builder("mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let members = facts(&db, p).enum_members;
+    assert_eq!(members["mission_counter"], ["caught".into()].into());
+    assert_eq!(members["event_chain_counter"], ["completed".into()].into());
+    let errors: Vec<_> = diagnostics(&db, p)
+        .iter()
+        .filter(|d| d.severity == pdx_analysis::Severity::Error)
+        .map(|d| {
+            assert_eq!(d.code, Code::UnknownReference);
+            (&source[d.location.range.clone()], &d.arguments[1])
+        })
+        .collect();
+    assert_eq!(
+        errors,
+        [
+            ("cauhgt", &ExpectedKind("mission_counter".into())),
+            ("caught", &ExpectedKind("event_chain_counter".into())),
+        ]
+    );
+}
+
+#[test]
+fn marked_enums_see_the_same_roots_and_fields_as_plain_files() {
+    let db = Database::default();
+    let rules = std::sync::Arc::new(Rules::load(&[("test.cwt", r#"
+        types = {
+            ## type_key_filter = native
+            type[choice] = { path = game/common/choices skip_root_key = choices name_field = name }
+            type[tags] = { path = game/common/tags type_per_file = yes }
+        }
+        enums = {
+            complex_enum[ids] = {
+                path = game/common/choices start_from_root = yes
+                name = { choices = { native = { name = enum_name } } }
+            }
+            complex_enum[keys] = { path = game/common/choices name = { enum_name = {} } }
+            complex_enum[tags] = { path = game/common/tags start_from_root = yes name = { enum_name } }
+        }
+    "#)]).unwrap());
+    let members = |files| {
+        let p = Project::new(&db, "mod.pdx".into(), files, rules.clone());
+        facts(&db, p).enum_members
+    };
+    let marked = members(vec![File::new(
+        &db,
+        "mod.pdx".into(),
+        "trade: choice = {} options: tags = { open closed }".into(),
+    )]);
+    let plain = members(vec![
+        File::new(
+            &db,
+            "common/choices/mod.txt".into(),
+            "choices = { native = { name = trade } }".into(),
+        ),
+        File::new(&db, "common/tags/options.txt".into(), "open closed".into()),
+    ]);
+    assert_eq!(plain["ids"], ["trade".into()].into());
+    assert_eq!(plain["keys"], ["native".into()].into());
+    assert_eq!(plain["tags"], ["open".into(), "closed".into()].into());
+    assert_eq!(marked, plain);
+}
+
+#[test]
 fn collects_expanded_lists_keys_and_values_and_checks_inner_spans() {
     let mut db = Database::default();
     let source =
@@ -190,16 +267,36 @@ fn mutations_skip_declarations_and_values_with_unrestricted_alternatives() {
     "#,
     )])
     .unwrap();
-    let source = r#"one = { set = "habitat" uses = habitat required = habitat }"#;
-    let file = File::new(&db, "common/planets/test.txt".into(), source.into());
-    let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
-        .complete(true)
-        .new(&db);
-    assert!(diagnostics(&db, p).is_empty());
-    let sites = resolved_references(&db, p);
-    assert_eq!(sites.len(), 1, "{sites:?}");
-    assert_eq!(
-        sites[0].origin.source.range.start,
-        source.rfind("habitat").unwrap()
+    let rules = std::sync::Arc::new(rules);
+    let script = File::new(
+        &db,
+        "common/inline_scripts/set.txt".into(),
+        r#"set = "habitat""#.into(),
     );
+    for (path, source) in [
+        (
+            "common/planets/test.txt",
+            r#"one = { set = "habitat" uses = habitat required = habitat }"#,
+        ),
+        (
+            "mod.pdx",
+            r#"one: planet = { set = "habitat" uses = habitat required = habitat }"#,
+        ),
+        (
+            "mod.pdx",
+            "one: planet = { inline_script = set uses = habitat required = habitat }",
+        ),
+    ] {
+        let file = File::new(&db, path.into(), source.into());
+        let p = Project::builder("mod.pdx".into(), vec![file, script], rules.clone())
+            .complete(true)
+            .new(&db);
+        assert!(diagnostics(&db, p).is_empty());
+        let sites = resolved_references(&db, p);
+        assert_eq!(sites.len(), 1, "{sites:?}");
+        assert_eq!(
+            sites[0].origin.source.range.start,
+            source.rfind("habitat").unwrap()
+        );
+    }
 }

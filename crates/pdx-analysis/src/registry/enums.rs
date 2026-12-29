@@ -1,7 +1,10 @@
-use super::plain;
+use super::{Definitions, Item, plain};
 use pdx_rules::{RegistryKind, Rule, Rules};
 use pdxscript::script::syntax::{Entry, Kind, Root, SyntaxNode, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+};
 
 pub type Members = BTreeMap<String, BTreeSet<String>>;
 
@@ -53,7 +56,7 @@ impl Pattern<'_> {
         path: &std::path::Path,
         root: Root,
         map: Option<&super::inline::SourceMap>,
-        definitions: &mut super::Definitions,
+        definitions: &mut Definitions,
     ) {
         if !self.files.matches_path(path) {
             return;
@@ -66,12 +69,8 @@ impl Pattern<'_> {
             .enum_declarations
             .entry(self.name.into())
             .or_default();
-        let mut add = |node: &SyntaxNode| {
-            let raw = node.to_string();
-            let name = raw.trim_matches('"');
-            names.insert(name.into());
-            let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
-            let range = start..start + name.len();
+        let mut add = |(name, range)| {
+            names.insert(name);
             declarations.insert(match map {
                 Some(map) => map.origin(range).source,
                 None => crate::Location {
@@ -80,25 +79,110 @@ impl Pattern<'_> {
                 },
             });
         };
+        self.capture_file(root.syntax(), &mut add);
+    }
+
+    fn capture_file(&self, root: &SyntaxNode, add: &mut impl FnMut((String, Range<usize>))) {
         if self.from_root {
-            capture(root.syntax(), self.pattern, &mut add);
+            capture(root, self.pattern, add);
         } else {
             for block in root
-                .entries()
+                .children()
+                .filter_map(Entry::cast)
                 .filter_map(|entry| entry.value().and_then(plain::block))
             {
-                capture(block.syntax(), self.pattern, &mut add);
+                capture(block.syntax(), self.pattern, add);
             }
         }
     }
+
+    pub(super) fn collect_output(&self, definitions: &mut Definitions) {
+        for (path, items) in &definitions.output {
+            if !self.files.matches_path(path) {
+                continue;
+            }
+            let names = definitions
+                .enum_members
+                .entry(self.name.into())
+                .or_default();
+            let declarations = definitions
+                .enum_declarations
+                .entry(self.name.into())
+                .or_default();
+            for item in items {
+                self.capture_item(item, &mut |(name, range)| {
+                    names.insert(name);
+                    declarations.insert(item.origin_at(range).source);
+                });
+            }
+        }
+    }
+
+    fn capture_item(&self, item: &Item, add: &mut impl FnMut((String, Range<usize>))) {
+        let Some(entry) = Entry::cast(item.syntax()) else {
+            return;
+        };
+        let Some(body) = entry.value().and_then(plain::block) else {
+            return;
+        };
+        let Some(plan) = &item.emission else { return };
+        if plan.body_only {
+            self.capture_file(body.syntax(), add);
+            return;
+        }
+
+        // Follow the generated path to the body. Ordinary patterns start
+        // one level below the file root. Keep source offsets for captures.
+        let Some(key) = entry.key() else { return };
+        let spelling = plain::text(key.syntax());
+        let native = plan.key.as_deref().unwrap_or(&spelling);
+        let levels = plan.roots.iter().map(String::as_str).chain([native]);
+        let mut pattern = self.pattern;
+        for level in levels.skip(usize::from(!self.from_root)) {
+            if pattern
+                .iter()
+                .any(|rule| rule.literal_key() == Some("enum_name"))
+            {
+                add((level.to_owned(), member(key.syntax()).1));
+            }
+            let Some(rule) = pattern.iter().find(|rule| {
+                rule.literal_key()
+                    .is_some_and(|name| name.eq_ignore_ascii_case(level))
+            }) else {
+                return;
+            };
+            pattern = rule.children();
+        }
+        if let Some(field) = plan
+            .name_entry()
+            .and_then(|e| e.key())
+            .map(|k| plain::text(k.syntax()))
+            && pattern.iter().any(|rule| {
+                rule.literal_value() == Some("enum_name")
+                    && rule
+                        .literal_key()
+                        .is_some_and(|name| name.eq_ignore_ascii_case(&field))
+            })
+        {
+            add(member(key.syntax()));
+        }
+        capture(body.syntax(), pattern, add);
+    }
 }
 
-fn capture(node: &SyntaxNode, pattern: &[Rule], add: &mut impl FnMut(&SyntaxNode)) {
+fn member(node: &SyntaxNode) -> (String, Range<usize>) {
+    let raw = node.to_string();
+    let name = raw.trim_matches('"');
+    let start = usize::from(node.text_range().start()) + usize::from(raw.starts_with('"'));
+    (name.into(), start..start + name.len())
+}
+
+fn capture(node: &SyntaxNode, pattern: &[Rule], add: &mut impl FnMut((String, Range<usize>))) {
     for rule in pattern {
         let Some(key) = rule.literal_key() else {
             if rule.key.is_none() && rule.literal_value() == Some("enum_name") {
                 for child in node.children().filter(|n| n.kind() == Kind::Scalar) {
-                    add(&child);
+                    add(member(&child));
                 }
             }
             continue;
@@ -108,12 +192,12 @@ fn capture(node: &SyntaxNode, pattern: &[Rule], add: &mut impl FnMut(&SyntaxNode
             let text = plain::text(field.syntax());
             if key == "enum_name" {
                 if entry.value().and_then(plain::block).is_some() {
-                    add(field.syntax());
+                    add(member(field.syntax()));
                 }
             } else if text.eq_ignore_ascii_case(key) {
                 match entry.value() {
                     Some(Value::Scalar(s)) if rule.literal_value() == Some("enum_name") => {
-                        add(s.syntax());
+                        add(member(s.syntax()));
                     }
                     Some(value) if !rule.children().is_empty() => {
                         if let Some(block) = plain::block(value) {
