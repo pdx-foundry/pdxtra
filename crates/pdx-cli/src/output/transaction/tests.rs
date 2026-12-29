@@ -1,7 +1,7 @@
 use super::*;
 use std::process::Command;
 
-fn render(name: &str) -> RenderedMod {
+pub(super) fn render(name: &str) -> RenderedMod {
     RenderedMod {
         files: BTreeMap::from([
             (

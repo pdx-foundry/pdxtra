@@ -12,7 +12,7 @@ use std::{
 };
 
 mod transaction;
-pub use transaction::{Approvals, Destination};
+pub use transaction::{Approvals, Destination, clean};
 
 type Files = BTreeMap<PathBuf, String>;
 

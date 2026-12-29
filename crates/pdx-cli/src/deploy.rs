@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-#[derive(clap::Args)]
+#[derive(clap::Args, Default)]
 pub struct DeployOptions {
     /// Folder name and launcher descriptor stem. Defaults to the project directory name.
     #[arg(long)]
@@ -19,6 +19,10 @@ impl DeployOptions {
         if !root.join("descriptor.mod").is_file() {
             return Err(io::Error::other("Deployment requires descriptor.mod"));
         }
+        self.configured_path(root)
+    }
+
+    pub fn configured_path(&self, root: &Path) -> io::Result<PathBuf> {
         let manifest = match fs::read_to_string(root.join("pdx.toml")) {
             Ok(text) => text,
             Err(e) if e.kind() == io::ErrorKind::NotFound => String::new(),

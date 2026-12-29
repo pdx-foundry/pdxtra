@@ -7,7 +7,7 @@ use pdx_analysis::{Database, File, FileInventory, Project, is_asset_path, output
 use pdx_rules::Rules;
 
 mod destination;
-pub use destination::{BuildRecord, record_path, resolve_destination};
+pub use destination::{BuildRecord, clean_destinations, record_path, resolve_destination};
 mod dependencies;
 pub use dependencies::Providers;
 mod installation;

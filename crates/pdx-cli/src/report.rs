@@ -9,6 +9,7 @@ pub struct Report {
     reduced: bool,
     pub deployment: Option<crate::output::Operation>,
     pub operation: Option<crate::output::Operation>,
+    pub cleanup: Option<Value>,
     game: Option<Value>,
 }
 
@@ -21,8 +22,13 @@ impl Report {
             reduced: false,
             deployment: None,
             operation: None,
+            cleanup: None,
             game: None,
         }
+    }
+
+    pub fn is_json(&self) -> bool {
+        self.json
     }
 
     pub fn info(&mut self, code: &str, message: String) {
@@ -144,6 +150,9 @@ impl Report {
                     Some(deployment) => json!({"build":op,"deployment":deployment}),
                     None => json!(op),
                 };
+            }
+            if let Some(cleanup) = self.cleanup {
+                report["operation"] = cleanup;
             }
             println!("{report}");
         }
