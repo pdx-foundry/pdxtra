@@ -6,15 +6,17 @@ pub use analysis::{
     vanilla_target_uses, vanilla_template_calls,
 };
 pub(crate) use analysis::{
-    diagnostics, exported_targets, inline_entries, mutation_sites, script_argument_checks,
-    script_blocks, script_name_templates, target_flow,
+    diagnostics, exported_targets, inline_entries, mutation_sites, navigation_sites,
+    script_argument_checks, script_blocks, script_name_templates, target_destinations, target_flow,
 };
 mod asset_checks;
+pub(super) use asset_checks::asset_identity;
 mod events;
 mod inline_text;
 mod names;
 mod references;
 mod targets;
+pub(super) use references::visit_swaps;
 pub(crate) use references::{Index, index};
 pub use targets::{EventTargetCoverage, TargetFlowFacts};
 mod scripts;
@@ -218,6 +220,7 @@ struct Checker<'a> {
     out: Vec<Problem>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
     mutations: bool,
+    navigation: bool,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 

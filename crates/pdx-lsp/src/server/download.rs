@@ -200,7 +200,7 @@ impl Server<'_> {
         let job = self.download.take().unwrap();
         job.progress(self.connection, json!({"kind":"end"}))?;
         match result.unwrap_or_else(|_| Err("Installer stopped".into())) {
-            Ok(()) => self.changed(vec!["pdx.toml".into()]),
+            Ok(()) => self.changed(vec!["pdx.toml".into()])?,
             Err(_) if job.cancelled => return self.reply_cancelled(job.id),
             Err(message) => self.error(message)?,
         }

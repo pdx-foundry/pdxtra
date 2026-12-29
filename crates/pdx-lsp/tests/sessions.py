@@ -101,6 +101,7 @@ class SavedProject(unittest.TestCase):
                 "positionEncoding": encoding,
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
+                "definitionProvider": True,
                 "executeCommandProvider": {"commands": ["pdxtra.downloadRules"]},
                 "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": True},
             },
@@ -181,7 +182,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -203,6 +204,8 @@ class SavedProject(unittest.TestCase):
             }},
             {"method": "initialized", "params": {}},
         ]
+        if definitions:
+            self.init[0]["params"]["capabilities"]["textDocument"]["definition"] = {"dynamicRegistration": True}
         for message in self.init:
             self.send(message)
         self.step()
@@ -291,6 +294,95 @@ class SavedProject(unittest.TestCase):
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
 
+    def definition(self, path, pos, after=None):
+        self.send({"method": "textDocument/definition", "id": 45, "params": {
+            "textDocument": {"uri": path.as_uri()}, "position": pos,
+        }})
+        if after:
+            self.send(after)
+        while (event := receive(self.live)).get("id") != 45:
+            self.handle_registration(event)
+        return event
+
+    def test_definitions_utf8(self):
+        self.check_definitions("utf-8")
+
+    def test_definitions_utf16(self):
+        self.check_definitions("utf-16")
+
+    def check_definitions(self, encoding):
+        root = self.root.parent / "alias"
+        if os.name == "nt":
+            root = self.root
+        else:
+            root.symlink_to(self.root, target_is_directory=True)
+        module = root / "src/resonance"
+        module.mkdir()
+        (root / "src/mod.pdx").write_text("module = resonance")
+        (root / "src/resonance.pdx").write_text("module = events\nmodule = technologies")
+        tech = module / "technologies.pdx"
+        caller = module / "events.pdx"
+        legacy = root / "events/legacy.txt"
+        name = "tech_resonance"
+        source = "# é\r\ntech_resonance: technology = {}"
+        event = 'country_event = { id = legacy.1 title = "é🌍" trigger = { has_technology = tech_resonance } } # tech_resonance'
+        call = "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }"
+        for path, text in [(tech, source), (caller, call), (legacy, event)]:
+            path.write_bytes(text.encode())
+        gfx = root / "interface/pictures.gfx"
+        gfx.parent.mkdir()
+        sprites = 'spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_base" } }'
+        gfx.write_text(sprites)
+        self.start_live(encoding, root)
+
+        def pos(text, token, shift=0):
+            return position(text.encode(), text.encode().index(token.encode()) + shift, encoding)
+
+        def location(path, text, token):
+            return [{"uri": path.as_uri(), "range": {
+                "start": pos(text, token), "end": pos(text, token, len(token.encode())),
+            }}]
+
+        cursor = pos(event, name)
+        self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, source, name))
+        self.assertEqual(self.definition(caller, pos(call, "legacy.1"))["result"],
+                         location(legacy, event, "legacy.1"))
+        self.assertEqual(self.definition(gfx, pos(sprites, 'parent = "', 10))["result"],
+                         location(gfx, sprites, "GFX_base"))
+        for invalid in [dict(line=20, character=0), dict(line=0, character=-1),
+                        dict(line=0, character=pos(event, "🌍")["character"] + 1)]:
+            self.assertEqual(self.definition(legacy, invalid)["error"]["code"], -32602)
+        self.assertFalse(self.definition(legacy, pos(event, "# tech", 2))["result"])
+
+        def change(path, version, text):
+            return {"method": "textDocument/didChange", "params": {
+                "textDocument": {"uri": path.as_uri(), "version": version},
+                "contentChanges": [{"text": text}],
+            }}
+
+        for path, text in [(tech, source), (legacy, event)]:
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": path.as_uri(), "languageId": "stellaris", "version": 1, "text": text,
+            }}})
+        cancel = {"method": "$/cancelRequest", "params": {"id": 45}}
+        self.assertEqual(self.definition(legacy, cursor, cancel)["error"]["code"], -32800)
+        watch = {"method": "workspace/didChangeWatchedFiles", "params": {
+            "changes": [{"uri": (root / "README.md").as_uri(), "type": 2}],
+        }}
+        self.assertEqual(self.definition(legacy, cursor, watch)["result"], location(tech, source, name))
+        self.send(change(legacy, 2, event))
+        renamed = "\n" + source.replace(name, "tech_new")
+        self.assertEqual(self.definition(legacy, cursor, change(tech, 2, renamed))["error"]["code"], -32801)
+        self.assertFalse(self.definition(legacy, cursor)["result"])
+        self.send(change(legacy, 3, event.replace(name, "tech_new")))
+        self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, renamed, "tech_new"))
+        self.send(change(legacy, 4, event))
+        self.send(change(tech, 3, source))
+        self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, source, name))
+        for path in [legacy, tech]:
+            self.send({"method": "textDocument/didClose", "params": {"textDocument": {"uri": path.as_uri()}}})
+        self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, source, name))
+
     def test_sync_before_failed_load(self):
         self.game.mkdir()
         (self.game / "launcher-settings.json").write_bytes(b"{")
@@ -318,9 +410,11 @@ class SavedProject(unittest.TestCase):
         for path in paths:
             path.parent.mkdir(parents=True)
             path.write_text("country_event = {")
-        self.start_live()
+        self.start_live(definitions=True)
         for path in paths:
             self.assertNotIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
+            self.assertNotIn(("textDocument/definition", path.as_posix()), self.selectors.values())
+            self.assertIsNone(self.definition(path, dict(line=0, character=0))["result"])
             doc = dict(uri=path.as_uri(), languageId="plaintext", version=1, text="x =")
             self.step("textDocument/didOpen", {"textDocument": doc})
             self.assertNotIn(path.as_uri(), self.reports)
@@ -329,7 +423,7 @@ class SavedProject(unittest.TestCase):
         (self.root / "src/mod.pdx").write_text("")
         (self.root / "events/broken.txt").unlink()
         (self.root / "credits.txt").write_text("credits")
-        self.start_live()
+        self.start_live(definitions=True)
         subprocess.run([BIN / "pdx", "build", "--reduced", "--out", "events/release"],
                        cwd=self.root, env=self.env, check=True, capture_output=True)
         record, = (self.root / ".pdx/builds").glob("*.json")
@@ -338,6 +432,8 @@ class SavedProject(unittest.TestCase):
         self.step("workspace/didChangeWatchedFiles", {
             "changes": [{"uri": path.as_uri(), "type": 1} for path in (output, record)],
         })
+        self.assertNotIn(("textDocument/definition", output.as_posix()), self.selectors.values())
+        self.assertIsNone(self.definition(output, dict(line=0, character=0))["result"])
         self.assertNotIn(output.as_uri(), self.reports)
         self.assertNotIn(("textDocument/didOpen", output.as_posix()), self.selectors.values())
 
@@ -377,15 +473,16 @@ class SavedProject(unittest.TestCase):
             self.assertEqual("missing-localization-bom" in codes, not bom)
 
     def test_document_registration(self):
-        self.start_live()
+        self.start_live(definitions=True)
         expected = {"textDocument/didOpen", "textDocument/didChange", "textDocument/didClose"}
         def methods(path):
             return {method for method, pattern in self.selectors.values()
                     if pattern == path.as_posix()}
 
+        self.assertEqual(methods(self.root / "pdx.toml"), expected)
+        expected.add("textDocument/definition")
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
-        self.assertEqual(methods(self.root / "pdx.toml"), expected)
         new = self.root / "events/added.txt"
         new.write_text("country_event = {")
         watch = {"changes": [{"uri": new.as_uri(), "type": 1}]}
@@ -507,6 +604,38 @@ class SavedProject(unittest.TestCase):
         self.step("textDocument/didClose", {"textDocument": {"uri": self.entry.as_uri()}})
         self.assertEqual(self.reports[module.as_uri()], [warning])
 
+    def test_unsaved_script_definition(self):
+        self.start_live()
+        entry = self.entry
+        event = self.root / "events/broken.txt"
+        script = "scripted_trigger knows<country>(TECH) { has_technology = $TECH$ }"
+        source = "tech_probe: technology = {}\n" + script
+        call = "country_event = { id = p.1 trigger = { knows = { TECH = tech_probe } } }"
+        for path, text in [(entry, source), (event, call)]:
+            doc = dict(uri=path.as_uri(), languageId="plaintext", version=1, text=text)
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": doc}})
+        for name, line, column in [("knows", 1, script.index("knows")), ("tech_probe", 0, 0)]:
+            self.assertEqual(self.definition(event, dict(line=0, character=call.index(name)))["result"], [{
+                "uri": entry.as_uri(), "range": {
+                    "start": dict(line=line, character=column),
+                    "end": dict(line=line, character=column + len(name)),
+                },
+            }])
+
+    def test_definition_from_hidden_bom_translation(self):
+        path = self.root / "localisation/test_l_english.yml"
+        path.parent.mkdir()
+        text = 'l_english:\r\n probe.1.name:0 "Test"\r\n other:0 "é $probe.1.name$"'
+        path.write_bytes(("\ufeff" + text).encode())
+        self.start_live()
+        doc = dict(uri=path.as_uri(), languageId="yaml", version=1, text=text)
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": doc}})
+        self.assertEqual(self.definition(path, dict(line=2, character=14))["result"], [{
+            "uri": path.as_uri(), "range": {
+                "start": dict(line=1, character=1), "end": dict(line=1, character=13),
+            },
+        }])
+
     def test_plain_files_disabled(self):
         script = self.root / "common/inline_scripts/fields.txt"
         script.parent.mkdir(parents=True)
@@ -514,6 +643,7 @@ class SavedProject(unittest.TestCase):
         (self.root / "src/mod.pdx").write_text("wrapper: scripted_trigger = { inline_script = fields }")
         self.start_live(plain=False)
         self.assertFalse(self.selectors)
+        self.assertIsNone(self.definition(script, dict(line=0, character=0))["result"])
         self.assertEqual(set(self.reports), {self.entry.as_uri(), (self.root / "pdx.toml").as_uri()})
         self.assertTrue(self.reports[self.entry.as_uri()])
         # Even a client sending a plain overlay must not change the .pdx report.

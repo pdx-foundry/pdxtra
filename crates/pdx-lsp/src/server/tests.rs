@@ -13,11 +13,11 @@ fn server(connection: &Connection) -> Server<'_> {
     };
     let mut server = Server::new(
         connection,
-        Session::new(workspace, true),
+        Session::new(workspace, true, false),
         Encoding::Utf16,
         false,
         false,
-        false,
+        None,
     );
     server.due = None;
     server.reload = false;
@@ -43,7 +43,7 @@ fn edit(server: &mut Server) {
         }),
     );
     let paths = server.session.apply(server.encoding, open).unwrap();
-    server.changed(paths);
+    server.changed(paths).unwrap();
 }
 
 fn finish(server: &mut Server) -> worker::Checked {
@@ -207,7 +207,7 @@ fn failed_disk_read_does_not_block_other_edits_in_the_batch() {
     let (connection, client) = Connection::memory();
     let mut server = server(&connection);
     let unreadable = PathBuf::from("common/technology/\0.txt");
-    server.changed(vec![unreadable]);
+    server.changed(vec![unreadable]).unwrap();
     edit(&mut server);
     server.start().unwrap();
     assert_eq!(notification(&client, "window/showMessage")["type"], 1);
@@ -245,7 +245,7 @@ fn failed_provider_load_leaves_local_checks_available() {
 fn rejected_document_sync_warns_about_unsaved_edits() {
     let (connection, client) = Connection::memory();
     let mut server = server(&connection);
-    server.sync = Some(DocumentSync::default());
+    server.sync = DocumentSync::new(true, false);
     let model = server.model.take().unwrap();
     server
         .loaded(Loaded::Finished(model.db, model.project, vec![]))

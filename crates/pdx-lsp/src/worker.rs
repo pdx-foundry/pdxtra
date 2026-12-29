@@ -111,9 +111,11 @@ impl Load {
 
 pub type Checked = Result<Reports, String>;
 
-pub struct Check {
+pub type Check = Job<Reports>;
+
+pub struct Job<T> {
     pub cancel: CancellationToken,
-    pub result: Receiver<Checked>,
+    pub result: Receiver<Result<T, String>>,
 }
 
 impl Check {
@@ -138,10 +140,12 @@ impl Check {
             Ok(reports)
         })
     }
+}
 
+impl<T: Send + 'static> Job<T> {
     pub fn spawn(
         db: Database,
-        compute: impl FnOnce(&Database) -> crate::Result<Reports> + Send + 'static,
+        compute: impl FnOnce(&Database) -> crate::Result<T> + Send + 'static,
     ) -> Self {
         let cancel = db.cancellation_token();
         let (send, result) = unbounded();
@@ -154,7 +158,7 @@ impl Check {
             let outcome = match checked {
                 Ok(result) => result,
                 Err(panic) if panic.is::<salsa::Cancelled>() => Err("Check cancelled".into()),
-                Err(_) => Err("Diagnostic worker panicked".into()),
+                Err(_) => Err("Analysis worker panicked".into()),
             };
             let _ = send.send(outcome);
         });

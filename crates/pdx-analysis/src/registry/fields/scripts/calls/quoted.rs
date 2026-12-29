@@ -74,6 +74,7 @@ pub(super) struct Parsed {
 
 #[derive(Default)]
 pub(super) struct Fields {
+    pub(super) navigation: bool,
     pub(super) script_blocks: Vec<crate::Location>,
     inline_text: Vec<crate::registry::fields::inline_text::Slot>,
     pub(super) calls: Vec<(Call, Option<Source>)>,
@@ -545,6 +546,7 @@ impl Insertion {
             names: &mut fields.names,
             aliases: inputs.aliases,
             out: Vec::new(),
+            navigation: fields.navigation,
             mutations: false,
             sites: Some(&mut fields.asset_uses),
             scopes: None,

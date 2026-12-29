@@ -5,17 +5,28 @@ use std::{collections::BTreeSet, path::PathBuf};
 
 #[derive(Default)]
 pub struct DocumentSync {
+    sync: bool,
+    definitions: bool,
     paths: BTreeSet<PathBuf>,
     generation: u64,
     pub pending: BTreeSet<RequestId>,
 }
 
 impl DocumentSync {
+    pub fn new(sync: bool, definitions: bool) -> Option<Self> {
+        (sync || definitions).then(|| Self {
+            sync,
+            definitions,
+            ..Default::default()
+        })
+    }
+
     pub fn update(
         &mut self,
         connection: &Connection,
         workspace: &Workspace,
         model: Option<&Model>,
+        plain: bool,
     ) -> Result<()> {
         // Always allow the client to repair a missing entry or invalid manifest.
         let mut paths = BTreeSet::from([workspace.root.join("pdx.toml")]);
@@ -24,7 +35,10 @@ impl DocumentSync {
         {
             paths.insert(project.entry(&model.db).clone());
             for file in project.files(&model.db) {
-                paths.insert(workspace.root.join(file.path(&model.db)));
+                let path = file.path(&model.db);
+                if plain || path.extension().is_some_and(|ext| ext == "pdx") {
+                    paths.insert(workspace.root.join(path));
+                }
             }
         } else {
             paths.insert(workspace.root.join("src/mod.pdx"));
@@ -44,7 +58,15 @@ impl DocumentSync {
                 "textDocument/didOpen",
                 "textDocument/didChange",
                 "textDocument/didClose",
+                "textDocument/definition",
             ] {
+                if method == "textDocument/definition" {
+                    if !self.definitions || path.ends_with("pdx.toml") {
+                        continue;
+                    }
+                } else if !self.sync {
+                    continue;
+                }
                 let mut registration = json!({"id":format!("{method}:{pattern}"),"method":method});
                 if paths.contains(path) {
                     let mut options =

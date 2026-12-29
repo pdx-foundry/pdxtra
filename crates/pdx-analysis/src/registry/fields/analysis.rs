@@ -147,12 +147,14 @@ pub(super) enum FieldPass {
     Signatures,
     Inline,
     Check(bool),
+    Navigation,
 }
 
 impl FieldPass {
     pub(super) fn complete(self, db: &dyn Database, project: Project) -> bool {
         match self {
             Self::Check(complete) => complete,
+            Self::Navigation => true,
             _ => project.checks_references(db),
         }
     }
@@ -692,7 +694,7 @@ fn check_bodies(
     let indexes: Vec<_> = std::iter::once(index(db, project, complete))
         .chain(project.libraries(db).map(|facts| &facts.ids))
         .collect();
-    let localization = matches!(pass, FieldPass::Check(true))
+    let localization = matches!(pass, FieldPass::Check(true) | FieldPass::Navigation)
         .then(|| crate::localization::Lookup::new(db, project));
     // An unknown name has its own diagnostic and does not rule out a subtype.
     let has_subtype = |kind: &str, subtype: &str, id: &str, unknown: bool| {
@@ -800,6 +802,7 @@ fn check_bodies(
                     names: &mut names,
                     aliases: &tables.aliases,
                     out: Vec::new(),
+                    navigation: matches!(pass, FieldPass::Navigation),
                     mutations: !asset && sites.is_some(),
                     sites: if kind == "sprite" {
                         None
@@ -1244,11 +1247,34 @@ pub(crate) fn diagnostics(
 }
 
 // Successful sites are collected on demand, not retained across edits.
+pub(crate) fn target_destinations(
+    db: &dyn Database,
+    project: Project,
+    matches: impl Fn(&crate::Location) -> bool,
+    visit: impl FnMut(&crate::Location),
+) {
+    target_solution(db, project).destinations(
+        |file| &file_flow(db, project, file).origins,
+        matches,
+        visit,
+    );
+}
+
+pub(crate) fn navigation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
+    collect_sites(db, project, FieldPass::Navigation)
+}
+
 pub(crate) fn mutation_sites(
     db: &dyn Database,
     project: Project,
     complete: bool,
 ) -> Vec<ResolvedReference> {
+    collect_sites(db, project, FieldPass::Check(complete))
+}
+
+fn collect_sites(db: &dyn Database, project: Project, pass: FieldPass) -> Vec<ResolvedReference> {
+    let complete = pass.complete(db, project);
+    let navigation = matches!(pass, FieldPass::Navigation);
     let mut sites = Vec::new();
     let mut occurrences = Vec::new();
     for &file in project.files(db) {
@@ -1256,7 +1282,7 @@ pub(crate) fn mutation_sites(
             db,
             project,
             file,
-            FieldPass::Check(complete),
+            pass,
             Some(&mut sites),
             None,
             Some((
@@ -1278,10 +1304,37 @@ pub(crate) fn mutation_sites(
             file,
             complete,
             Some(scripts::NameSites {
+                navigation,
                 sources: &sources,
                 out: &mut sites,
             }),
         );
+    }
+    if navigation {
+        for entry in occurrences {
+            if entry.set == "event_target" {
+                continue;
+            }
+            let kinds = match entry.scoped_flag {
+                Some(kind) if !entry.write => vec![kind],
+                _ => std::iter::once(entry.set)
+                    .chain(entry.alternatives)
+                    .collect(),
+            };
+            for expected in kinds {
+                sites.push(ResolvedReference {
+                    family: if entry.write {
+                        crate::ReferenceFamily::ValueSetter
+                    } else {
+                        crate::ReferenceFamily::Value
+                    },
+                    id: entry.name.clone(),
+                    expected,
+                    origin: entry.origin.clone(),
+                });
+            }
+        }
+        return sites;
     }
     sites.extend(
         occurrences

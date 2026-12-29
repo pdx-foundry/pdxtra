@@ -6,6 +6,11 @@ Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
 checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
 
+Use **Go to Definition** (F12) on a reference to open its source in the
+project. PDXtra uses unsaved edits and shows all matching destinations,
+including translations in different languages. It does not open definitions
+from the game installation or dependencies.
+
 PDXtra selects **PDXScript** for project scripts and assets that open as
 **Plain Text**. It keeps YAML for localization and respects language modes
 set by other extensions. If you change the language mode by hand, your
@@ -14,6 +19,7 @@ choice stays in effect while the document is open.
 If CWTools is active, PDXtra asks once per workspace. **Keep Both** lets
 both extensions report problems. **Turn Off PDXtra for Plain Game Files**
 keeps PDXtra diagnostics and document sync for `.pdx` and `pdx.toml`.
+Go to Definition stays available in `.pdx` files.
 Change **PDXtra › Plain Game Files** (`pdxtra.plainGameFiles`) at any time
 to change that choice. Turning it off returns scripts that PDXtra highlighted
 automatically to Plain Text. The server restarts automatically. PDXtra

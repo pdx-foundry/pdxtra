@@ -236,6 +236,7 @@ impl<'a> Inputs<'a> {
         defaults: impl Iterator<Item = &'b super::Body>,
         mut sites: Option<NameSites>,
     ) -> Verification {
+        let navigation = sites.as_ref().is_some_and(|s| s.navigation);
         let mut check = |call: &Call, result: &mut Verification, seen: &mut _| {
             if sites.is_none()
                 && let Some(names) = self.libraries.conflicts.get(&call.target)
@@ -256,6 +257,8 @@ impl<'a> Inputs<'a> {
             };
             if sites.is_none() {
                 call.check_signature(self, &target, result);
+            } else if let Some(sites) = sites.as_mut().filter(|s| s.navigation) {
+                call.argument_sites(&target, sites.out);
             }
             if !call.guarded
                 && let Some(templates) = target.name_templates
@@ -266,6 +269,7 @@ impl<'a> Inputs<'a> {
 
         let mut result = Verification::default();
         let mut arguments = quoted::Fields::default();
+        arguments.navigation = navigation;
         for body in defaults {
             self.check_defaults(body, &mut arguments);
         }
@@ -295,6 +299,23 @@ impl<'a> Inputs<'a> {
         for call in calls {
             check(call, &mut result, &mut seen);
         }
+        if let Some(sites) = sites.filter(|s| s.navigation) {
+            sites.out.append(&mut result.names.asset_uses);
+            for name in result.names.occurrences() {
+                if name.set != "event_target" {
+                    sites.out.push(crate::ResolvedReference {
+                        family: if name.write {
+                            crate::ReferenceFamily::ValueSetter
+                        } else {
+                            crate::ReferenceFamily::Value
+                        },
+                        id: name.name.clone(),
+                        expected: name.set.clone(),
+                        origin: name.origin.clone(),
+                    });
+                }
+            }
+        }
         result
     }
 
@@ -305,6 +326,35 @@ impl<'a> Inputs<'a> {
 }
 
 impl Call {
+    fn argument_sites(&self, target: &CallableScript, out: &mut Vec<crate::ResolvedReference>) {
+        for arg in &self.arguments {
+            let Some(Resolved::Literal(id)) = &arg.scalar else {
+                continue;
+            };
+            let Some(parameter) = target.signature.parameters.get(&arg.name) else {
+                continue;
+            };
+            let mut record = |kind: &str, id: &str| {
+                out.push(crate::ResolvedReference {
+                    family: crate::ReferenceFamily::Definition,
+                    expected: kind.into(),
+                    id: id.into(),
+                    origin: arg.value.clone(),
+                })
+            };
+            if let Some(checks) = target
+                .argument_checks
+                .and_then(|checks| checks.get(&arg.name))
+            {
+                for check in checks.iter().filter(|check| self.active(&check.when)) {
+                    argument_ids(&check.ty, id, &mut record);
+                }
+            } else {
+                argument_ids(&parameter.ty, id, &mut record);
+            }
+        }
+    }
+
     fn check_signature(&self, inputs: &Inputs, target: &CallableScript, result: &mut Verification) {
         if target.sources.is_none()
             && matches!(&self.scope.this.ty, ScopeType::Types(t) if !t.is_empty())
@@ -517,6 +567,27 @@ impl Call {
         if let Some(error) = error {
             out.push(error);
         }
+    }
+}
+
+fn argument_ids(ty: &ParameterType, id: &str, record: &mut impl FnMut(&str, &str)) {
+    match ty {
+        ParameterType::Id(kind) => record(kind, id),
+        ParameterType::Name(kinds) => {
+            for kind in kinds {
+                record(kind, id);
+            }
+        }
+        ParameterType::LocalizationKey => record(crate::localization::KEY, id),
+        ParameterType::LocalizationTemplate(pattern) => {
+            record(crate::localization::KEY, &pattern.replace('$', id))
+        }
+        ParameterType::OneOf(types) => {
+            for ty in types {
+                argument_ids(ty, id, record);
+            }
+        }
+        _ => {}
     }
 }
 

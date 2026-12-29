@@ -177,6 +177,15 @@ fn named_swaps_and_case_insensitive_name_fields_supply_ids() {
     let p = Project::builder("mod.pdx".into(), vec![file], rules.into())
         .complete(true)
         .new(&db);
+    let targets = pdx_analysis::definitions_at(
+        &db,
+        p,
+        std::path::Path::new("mod.pdx"),
+        source.find("alt").unwrap(),
+    );
+    let start = source.rfind("alt").unwrap();
+    assert_eq!(targets.len(), 1);
+    assert_eq!(targets[0].range, start..start + 3);
     let errors = diagnostics(&db, p);
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert_eq!(errors[0].arguments[0], Id("unrelated".into()));

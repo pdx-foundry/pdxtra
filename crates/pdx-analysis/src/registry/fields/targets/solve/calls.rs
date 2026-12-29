@@ -277,8 +277,17 @@ impl Solver<'_> {
             self.result.check_save(self.tables, site, &name, &ty);
         }
         if global {
-            state.window.write(&name, &ty, provider == Some("vanilla"));
+            state
+                .window
+                .write(&name, &ty, provider == Some("vanilla"), site);
             if provider.is_none() {
+                if let Some(site) = site {
+                    self.result
+                        .global_writes
+                        .entry(name.to_string())
+                        .or_default()
+                        .insert(site);
+                }
                 self.observed_globals.add(&name, &ty, false);
             } else {
                 self.imported_globals

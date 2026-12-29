@@ -261,6 +261,14 @@ impl State {
         }
     }
 
+    pub fn reaching_saves(&self, name: &str) -> impl Iterator<Item = Site> + '_ {
+        self.locals
+            .get(name)
+            .into_iter()
+            .flat_map(|binding| &binding.saves)
+            .filter_map(|save| save.site)
+    }
+
     pub fn has_local(&self, name: &str) -> bool {
         self.locals.contains_key(name)
     }

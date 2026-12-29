@@ -54,7 +54,21 @@ exports.run = async function () {
   // captureSyntaxTokens guesses by filename. Colorize uses the open model's language.
   await vscode.commands.executeCommand("_workbench.colorizeTextMateTokens", legacy);
   const asset = await open("interface/probe.gfx");
+  async function definitions(document, name) {
+    const offset = document.getText().lastIndexOf(name);
+    assert.ok(offset >= 0);
+    return vscode.commands.executeCommand("vscode.executeDefinitionProvider",
+      document.uri, document.positionAt(offset + 1));
+  }
+  async function jump(document, name, target) {
+    const results = await definitions(document, name);
+    assert.equal(results.length, 1, JSON.stringify(results));
+    assert.equal(results[0].uri.toString(), target.uri.toString());
+    assert.equal(target.getText(results[0].range), name);
+    assert.equal(target.offsetAt(results[0].range.start), target.getText().indexOf(name));
+  }
   await highlighted(asset);
+  await jump(asset, "GFX_base", asset);
   assert.equal(owned.languageId, "stellaris");
   assert.equal(credits.languageId, "plaintext");
   assert.equal(outside.languageId, "plaintext");
@@ -115,6 +129,7 @@ exports.run = async function () {
   if (!keep) {
     assert.equal(another.languageId, "plaintext");
     assert.equal(asset.languageId, "plaintext");
+    assert.deepEqual(await definitions(asset, "GFX_base"), []);
     await vscode.workspace.getConfiguration("pdxtra").update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
   }
   await highlighted(another);
@@ -148,6 +163,27 @@ exports.run = async function () {
   await vscode.commands.executeCommand("workbench.action.files.revert");
   document = await vscode.languages.setTextDocumentLanguage(asText, "pdxtra");
   await checkError();
+
+  const moduleDir = join(root, "src/resonance");
+  await mkdir(moduleDir);
+  await mkdir(join(root, "events"));
+  await writeFile(join(root, "src/resonance.pdx"), "module = events\nmodule = technologies");
+  await writeFile(join(moduleDir, "technologies.pdx"), "\ufefftech_resonance: technology = {}");
+  await writeFile(join(moduleDir, "events.pdx"),
+    "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }");
+  await writeFile(legacy.fsPath,
+    "country_event = { id = legacy.1 trigger = { has_technology = tech_resonance } }");
+  await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
+  await restart();
+  await checkError();
+
+  const caller = await open("src/resonance/events.pdx");
+  const event = await open("events/legacy.txt");
+  const [unopened] = await definitions(event, "tech_resonance");
+  assert.equal(unopened.range.start.character, 0);
+  const tech = await open("src/resonance/technologies.pdx");
+  await jump(event, "tech_resonance", tech);
+  await jump(caller, "legacy.1", event);
 
   await mkdir(game);
   await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');

@@ -65,6 +65,7 @@ impl Checks {
 // Only the mutation pass collects successful sites. The analysis cache
 // retains the occurrences needed by readers, without a second set of spans.
 pub(in crate::registry::fields) struct NameSites<'a> {
+    pub navigation: bool,
     pub sources: &'a [&'a names::Sets],
     pub out: &'a mut Vec<ResolvedReference>,
 }

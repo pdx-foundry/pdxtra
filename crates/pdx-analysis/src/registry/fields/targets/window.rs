@@ -3,7 +3,7 @@
 //! any refill after the reset can supply a type. A skipped refill adds
 //! no type. Without a refill the ordinary project-wide rule still applies.
 use super::{
-    flow::{Key, Op},
+    flow::{Key, Op, Site},
     graph::Graph,
     state::include,
 };
@@ -30,6 +30,7 @@ pub(super) struct Window {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Refill {
+    writes: Vec<Site>,
     scope: Option<Rc<ScopeType>>,
     present: bool,
     vanilla: bool,
@@ -56,7 +57,13 @@ impl Refill {
             *slot = None;
             return true;
         };
-        let changed = prior.present && !other.present;
+        let mut changed = prior.present && !other.present;
+        for &site in &other.writes {
+            if !prior.writes.contains(&site) {
+                prior.writes.push(site);
+                changed = true;
+            }
+        }
         prior.present &= other.present;
         if let Some(scope) = &other.scope
             && prior
@@ -130,13 +137,22 @@ impl Window {
         }
     }
 
-    pub fn write(&mut self, name: &str, scope: &Rc<ScopeType>, vanilla: bool) {
+    pub fn write(&mut self, name: &str, scope: &Rc<ScopeType>, vanilla: bool, site: Option<Site>) {
         if let Some(&i) = self.slots.get(name)
             && let Some(slot) = self.slot_mut(i)
         {
+            if let Some(site) = site
+                && !slot.writes.contains(&site)
+            {
+                slot.writes.push(site);
+            }
             slot.present = true;
             slot.add(scope, vanilla);
         }
+    }
+
+    pub fn writes(&self, name: &str) -> Option<&[Site]> {
+        Some(&self.get(name)?.writes)
     }
 
     pub fn read(&self, name: &str) -> Option<(&ScopeType, bool)> {
@@ -310,7 +326,7 @@ mod tests {
         assert!(Rc::ptr_eq(&branch.pages, &base.pages));
 
         let country = Rc::new(ScopeType::single("country"));
-        branch.write(name, &country, true);
+        branch.write(name, &country, true, None);
         assert!(Rc::ptr_eq(&branch.pages[0], &base.pages[0]));
         assert!(Rc::ptr_eq(&branch.pages[2], &base.pages[2]));
         assert!(base.read(name).is_none());
@@ -326,7 +342,7 @@ mod tests {
             ..Default::default()
         };
         reordered.clear_all(names.iter().rev().cloned());
-        reordered.write(&names[PAGE - 1], &country, false);
+        reordered.write(&names[PAGE - 1], &country, false, None);
         reordered.invalidate_name(name);
         assert!(base.merge(&reordered));
         assert!(base.read(name).is_none());
