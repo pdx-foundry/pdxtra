@@ -199,7 +199,8 @@ exports.run = async function () {
   await mkdir(moduleDir);
   await mkdir(join(root, "events"));
   await writeFile(join(root, "src/resonance.pdx"), "module = events\nmodule = technologies");
-  await writeFile(join(moduleDir, "technologies.pdx"), "\ufefftech_resonance: technology = {}");
+  const technology = "tech_resonance: technology = {} probe: tecnology = {}";
+  await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
   await writeFile(join(moduleDir, "events.pdx"),
     "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }");
   await writeFile(legacy.fsPath,
@@ -213,6 +214,11 @@ exports.run = async function () {
   const [unopened] = await definitions(event, "tech_resonance");
   assert.equal(unopened.range.start.character, 0);
   const tech = await open("src/resonance/technologies.pdx");
+  // Opening the target can invalidate an in-flight definition request. The
+  // typo moves one column left when the server receives the BOM-free buffer.
+  await until(() => diagnostics(tech.uri).some(d => d.code === "unknown-kind"
+    && d.range.start.character === technology.indexOf("tecnology")),
+    () => JSON.stringify(diagnostics(tech.uri)));
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
 
