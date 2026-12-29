@@ -14,6 +14,10 @@ fn fixture(source: impl AsRef<[u8]>) -> TempDir {
 }
 
 fn run(cwd: &Path, args: &[&str], status: i32) -> Value {
+    report(cwd, args, status)["diagnostics"].take()
+}
+
+fn report(cwd: &Path, args: &[&str], status: i32) -> Value {
     let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
         .current_dir(cwd)
         .env("PDX_RULES_DIR", "store")
@@ -25,18 +29,42 @@ fn run(cwd: &Path, args: &[&str], status: i32) -> Value {
         .unwrap();
     assert_eq!(output.status.code(), Some(status), "{output:?}");
     assert!(output.stderr.is_empty(), "{output:?}");
-    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let mut report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["compiler_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(report["complete"], !matches!(status, 2 | 3));
-    let mut diagnostics = report["diagnostics"].clone();
     if status != 2 {
         assert_eq!(report["reduced"], true);
         assert!(report["game"].is_null());
-        let warning = diagnostics.as_array_mut().unwrap().remove(0);
+        let warning = report["diagnostics"].as_array_mut().unwrap().remove(0);
         assert_eq!(warning["code"], "reduced-checks");
         assert_eq!(warning["severity"], "warning");
     }
-    diagnostics
+    report
+}
+
+#[test]
+fn next_line_comments_allow_build_and_keep_plain_files_intact() {
+    let source = TECHNOLOGY.replace(
+        "tier = 1",
+        "tier = 1\n# pdx-ignore-next-line duplicate-field\ntier = 2 tier = 3",
+    );
+    let project = fixture(&source);
+    let path = Path::new("common/technology/extra.txt");
+    let plain = source
+        .replace("tech_resonance: technology", "tech_extra")
+        .replace('\n', "\r\n");
+    fs::create_dir_all(project.path().join(path.parent().unwrap())).unwrap();
+    fs::write(project.path().join(path), &plain).unwrap();
+
+    for command in ["check", "build"] {
+        let result = report(project.path(), &[command], 0);
+        assert_eq!(result["diagnostics"], json!([]));
+        assert_eq!(result["suppressed"], 4);
+    }
+    let out = project.path().join("out");
+    assert_eq!(fs::read(out.join(path)).unwrap(), plain.as_bytes());
+    let script = fs::read_to_string(out.join("common/technology/mod.txt")).unwrap();
+    assert_eq!(script.matches("tier = ").count(), 3);
 }
 
 #[test]
@@ -53,6 +81,24 @@ fn check_from_subdirectory_and_build_at_project_root() {
     );
     assert!(!out.join("pdx.toml").exists());
     assert!(!src.join("out").exists());
+}
+
+#[test]
+fn suppression_cannot_silently_drop_a_declaration() {
+    for (code, declaration) in [
+        ("missing-registry-marker", "tech_probe = {}"),
+        ("invalid-output-name", "output_name = CON"),
+        ("invalid-value", r#"module = "sub/child""#),
+    ] {
+        let project = fixture(format!(
+            "# pdx-ignore-next-line {code}\n{declaration}\n{TECHNOLOGY}"
+        ));
+        let result = report(project.path(), &["build"], 1);
+        assert_eq!(result["suppressed"], 0);
+        assert_eq!(result["diagnostics"][0]["code"], code);
+        assert_eq!(result["diagnostics"][1]["severity"], "warning");
+        assert!(!project.path().join("out").exists());
+    }
 }
 
 #[test]

@@ -5,6 +5,7 @@ use std::{path::Path, process::ExitCode};
 pub struct Report {
     json: bool,
     diagnostics: Vec<Value>,
+    pub suppressed: usize,
     reduced: bool,
     game: Option<Value>,
 }
@@ -14,6 +15,7 @@ impl Report {
         Self {
             json,
             diagnostics: Vec::new(),
+            suppressed: 0,
             reduced: false,
             game: None,
         }
@@ -133,6 +135,7 @@ impl Report {
                     "game": self.game,
                     "reduced": self.reduced,
                     "diagnostics": self.diagnostics,
+                    "suppressed": self.suppressed,
                 })
             );
         }

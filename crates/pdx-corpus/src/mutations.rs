@@ -867,6 +867,7 @@ fn fresh_checker(db: &Database, p: Project) -> impl Fn(File, Arc<str>) -> Vec<Di
     let rules = p.rules(db).clone();
     let inventory = p.inventory(db).clone();
     let complete = *p.complete(db);
+    let ignore_suppressions = *p.ignore_suppressions(db);
     let vanilla = p.vanilla(db).clone();
     let dependencies = p.dependencies(db).clone();
     let external_scripts = p.external_scripts(db).clone();
@@ -884,6 +885,7 @@ fn fresh_checker(db: &Database, p: Project) -> impl Fn(File, Arc<str>) -> Vec<Di
         let project = Project::builder(entry.clone(), files, rules.clone())
             .inventory(inventory.clone())
             .complete(complete)
+            .ignore_suppressions(ignore_suppressions)
             .vanilla(vanilla.clone())
             .dependencies(dependencies.clone())
             .external_scripts(external_scripts.clone())

@@ -143,6 +143,9 @@ pub struct Project {
     /// An unavailable provider makes absence checks inconclusive.
     #[default]
     pub missing_dependency: bool,
+    #[default]
+    /// Corpus checks must see all findings, regardless of comments in the input.
+    pub ignore_suppressions: bool,
 }
 
 impl Project {
@@ -281,8 +284,23 @@ pub use crate::registry::fields::{
     vanilla_template_calls,
 };
 
+/// Project findings after grouping and applying next-line comments.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DiagnosticReport {
+    /// Findings to publish, including warnings about suppression comments.
+    pub diagnostics: Vec<Diagnostic>,
+    /// Number of findings removed, counting each match on a line.
+    pub suppressed: usize,
+}
+
+/// Findings used by the editor and the build gate.
+pub fn diagnostics(db: &dyn Database, project: Project) -> &Vec<Diagnostic> {
+    &diagnostic_report(db, project).diagnostics
+}
+
+/// Collect the project findings and suppression count for the same revision.
 #[salsa::tracked(returns(ref))]
-pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
+pub fn diagnostic_report(db: &dyn Database, project: Project) -> DiagnosticReport {
     let files = project.files(db);
     let entry = project.entry(db);
     let mut results = crate::registry::definition_diagnostics(db, project);
@@ -316,7 +334,16 @@ pub fn diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {
             results.extend_from_slice(localization_diagnostics(db, file));
         }
     }
-    crate::registry::inline::group(results)
+    let mut diagnostics = crate::registry::inline::group(results);
+    let suppressed = if *project.ignore_suppressions(db) {
+        0
+    } else {
+        crate::suppression::apply(db, project, &mut diagnostics)
+    };
+    DiagnosticReport {
+        diagnostics,
+        suppressed,
+    }
 }
 
 #[salsa::tracked(returns(ref))]

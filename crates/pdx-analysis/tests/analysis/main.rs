@@ -25,4 +25,5 @@ mod signatures;
 mod sounds_and_meshes;
 mod sprites;
 mod stellaris_rules;
+mod suppression;
 mod value_sets;

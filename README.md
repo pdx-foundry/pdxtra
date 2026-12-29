@@ -200,6 +200,27 @@ reports set `game` to `null` and `reduced` to `true`. Exit codes are
 0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
 arguments or configuration, 3 for analysis failure and 4 for output failure.
 
+### Suppress a finding on the next line
+
+In a `.pdx` or plain game script, put the diagnostic code above the line
+that needs an exception. You can add a reason after `--`.
+
+```pdx
+# pdx-ignore-next-line unknown-field -- The game supports this field ahead of the rules.
+new_field = yes
+```
+
+The comment hides every finding with that code that starts on the next
+physical line. Blank lines count. Other codes and later lines inside a
+block are still checked. Suppressed findings do not block a build or appear
+in the editor. The `suppressed` field in the JSON report counts them.
+Plain files keep the comment when copied. Corpus checks ignore these comments.
+
+A missing, unknown or protected code gives an `invalid-suppression` warning.
+The compiler protects parser diagnostics, suppression warnings and errors
+in module declarations, registry markers and output names or paths.
+If nothing matches, the comment gets an `unused-suppression` warning.
+
 ### Modules
 
 The default entry is `src/mod.pdx`. To change it, set a project-relative path

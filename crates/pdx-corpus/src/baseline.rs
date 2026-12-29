@@ -2,10 +2,11 @@ use std::{
     collections::{BTreeMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
+    sync::Arc,
 };
 
 use pdx_analysis::{
-    Argument, Database, File, Project, ScriptInferenceCoverage, ScriptVerificationCoverage,
+    Argument, Database, Facts, File, Project, ScriptInferenceCoverage, ScriptVerificationCoverage,
     definitions, parallel_diagnostics, parse,
 };
 use serde::{Deserialize, Serialize};
@@ -112,6 +113,28 @@ pub(super) struct Scan {
     parse_time: Duration,
     localization_files: usize,
     languages: BTreeMap<String, HashSet<String>>,
+}
+
+impl Scan {
+    /// Move the scan's inventory into the project used for baseline and mutation checks.
+    pub(super) fn project(
+        &mut self,
+        complete: bool,
+        vanilla: Option<Arc<Facts>>,
+        dependencies: Vec<(String, Arc<Facts>)>,
+    ) -> Project {
+        Project::builder(
+            "src/mod.pdx".into(),
+            self.files.clone(),
+            pdx_rules::bundled(),
+        )
+        .inventory(std::mem::take(&mut self.inventory))
+        .ignore_suppressions(true)
+        .complete(complete)
+        .vanilla(vanilla)
+        .dependencies(dependencies)
+        .new(&self.db)
+    }
 }
 
 fn read_scripts(
@@ -617,12 +640,7 @@ mod tests {
             "﻿l_english:\rbroken\r\nmore\nlast".as_bytes(),
             &mut scan,
         );
-        let project = Project::new(
-            &scan.db,
-            "src/mod.pdx".into(),
-            scan.files.clone(),
-            pdx_rules::bundled(),
-        );
+        let project = scan.project(false, None, vec![]);
         analyze(&mut scan, project);
         assert_eq!(
             scan.keys.iter().map(|k| k.line).collect::<Vec<_>>(),
@@ -630,15 +648,27 @@ mod tests {
         );
     }
 
+    #[test]
+    fn corpus_keeps_findings_and_ignores_suppression_comments() {
+        let mut scan = Scan::default();
+        let source =
+            b"tech_probe = { area = physics tier = 1 category = { computing } start_tech = yes
+            # pdx-ignore-next-line duplicate-field
+            tier = 2
+            # pdx-ignore-next-line unknown-code
+        }";
+        check_script(Path::new("common/technology/test.txt"), source, &mut scan).unwrap();
+        let project = scan.project(false, None, vec![]);
+        analyze(&mut scan, project);
+        assert_eq!(scan.keys.len(), 1);
+        assert_eq!(scan.keys[0].code, "duplicate-field");
+        assert_eq!(scan.keys[0].line, 3);
+    }
+
     fn scan(bytes: &[u8]) -> Scan {
         let mut scan = Scan::default();
         check_script(Path::new("events/test.txt"), bytes, &mut scan).unwrap();
-        let project = Project::new(
-            &scan.db,
-            "src/mod.pdx".into(),
-            scan.files.clone(),
-            pdx_rules::bundled(),
-        );
+        let project = scan.project(false, None, vec![]);
         analyze(&mut scan, project);
         scan
     }

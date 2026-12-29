@@ -23,12 +23,7 @@ struct Document {
 
 impl Document {
     fn new(text: Arc<str>, encoding: Encoding) -> Self {
-        let mut lines = vec![0];
-        for (i, byte) in text.bytes().enumerate() {
-            if byte == b'\n' || (byte == b'\r' && text.as_bytes().get(i + 1) != Some(&b'\n')) {
-                lines.push(i + 1);
-            }
-        }
+        let lines = pdx_analysis::line_starts(&text);
         Self {
             text,
             lines,

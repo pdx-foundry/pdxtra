@@ -299,6 +299,17 @@ fn conflicting_copy<'a>(
     next.starts_with(&key).then_some(source)
 }
 
+// Module declarations share invalid-value with ordinary rule checks. The
+// module walk has already skipped the child when it reports this error.
+pub(crate) fn is_invalid_module_name(
+    db: &dyn Database,
+    project: Project,
+    diagnostic: &Diagnostic,
+) -> bool {
+    diagnostic.code == Code::InvalidValue
+        && modules::tree(db, project).diagnostics.contains(diagnostic)
+}
+
 // Report tree diagnostics for all files before the expansion limits, as in
 // the project index. Most edits only need this much of the combined result.
 pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec<Diagnostic> {

@@ -1,0 +1,5 @@
+tech_probe: technology = {
+    area = physics tier = 1 category = { computing } start_tech = yes
+    # pdx-ignore-next-line duplicate-field -- Second tier
+    tier = 2
+}
