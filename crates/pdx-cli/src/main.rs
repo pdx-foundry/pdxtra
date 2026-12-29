@@ -3,7 +3,7 @@ mod output;
 mod report;
 
 use clap::{Parser, Subcommand};
-use pdx_analysis::{Database, checked_mod, diagnostics};
+use pdx_analysis::{Database, checked_mod, diagnostic_report};
 use report::Report;
 use std::{
     env, io,
@@ -141,8 +141,9 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             return 3;
         }
     };
-    let diagnostics = diagnostics(&db, project);
-    for diagnostic in diagnostics {
+    let analysis = diagnostic_report(&db, project);
+    report.suppressed = analysis.suppressed;
+    for diagnostic in &analysis.diagnostics {
         report.diagnostic(&root, diagnostic);
     }
     if *project.missing_dependency(&db) {

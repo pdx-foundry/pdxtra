@@ -11,6 +11,7 @@ pub use signature::{
 };
 mod localization;
 mod suggestions;
+mod suppression;
 pub use localization::{Localization, localization};
 mod engine;
 pub use engine::*;
@@ -29,6 +30,13 @@ macro_rules! diagnostic_codes {
         impl Code {
             pub const ALL: &'static [Self] = &[$(Self::$variant),+];
 
+            fn from_name(name: &str) -> Option<Self> {
+                match name {
+                    $($name => Some(Self::$variant),)+
+                    _ => None,
+                }
+            }
+
             /// Stable identifier used in fixtures and baselines.
             pub const fn as_str(self) -> &'static str {
                 match self { $(Self::$variant => $name),+ }
@@ -38,6 +46,8 @@ macro_rules! diagnostic_codes {
 }
 
 diagnostic_codes! {
+    InvalidSuppression => "invalid-suppression",
+    UnusedSuppression => "unused-suppression",
     LocalizationConflict => "conflicting-localization",
     IncompleteLocalization => "incomplete-localization",
     LocalizationMissingBom => "missing-localization-bom",
@@ -169,6 +179,17 @@ pub struct Diagnostic {
     /// Rule that supplied the found scope for a scope mismatch, when known.
     pub scope_source: Option<pdx_rules::RuleSource>,
     pub related: Vec<Location>,
+}
+
+/// Byte offsets of physical lines, treating LF, CRLF and lone CR as line breaks.
+pub fn line_starts(text: &str) -> Vec<usize> {
+    let mut lines = vec![0];
+    for (i, byte) in text.bytes().enumerate() {
+        if byte == b'\n' || (byte == b'\r' && text.as_bytes().get(i + 1) != Some(&b'\n')) {
+            lines.push(i + 1);
+        }
+    }
+    lines
 }
 
 /// Parse plain script and report diagnostics. The path is a label only.

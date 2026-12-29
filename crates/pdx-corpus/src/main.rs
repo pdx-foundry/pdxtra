@@ -138,16 +138,7 @@ fn run() -> Result<bool, String> {
             );
         }
         let mut scan = scan_input(input, report).map_err(|e| format!("{}: {e}", input.id))?;
-        let project = Project::builder(
-            "src/mod.pdx".into(),
-            scan.files.clone(),
-            pdx_rules::bundled(),
-        )
-        .inventory(std::mem::take(&mut scan.inventory))
-        .complete(input.id == "vanilla")
-        .vanilla(vanilla.clone())
-        .dependencies(dependencies)
-        .new(&scan.db);
+        let project = scan.project(input.id == "vanilla", vanilla.clone(), dependencies);
         report_assets(
             report,
             project.inventory(&scan.db),

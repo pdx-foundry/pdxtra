@@ -561,6 +561,25 @@ class SavedProject(unittest.TestCase):
         self.start_live()
         self.assertTrue(self.glob.endswith("/[[]4.6[]] TestMod/**/*"), self.glob)
 
+    def test_unsaved_suppression_clears_diagnostic(self):
+        source = ("tech_probe: technology = { area = physics tier = 1 "
+                  "category = { computing } start_tech = yes\ntier = 2 }")
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+        uri = self.entry.as_uri()
+        doc = dict(uri=uri, languageId="pdx", version=1, text=source)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        self.assertEqual([d["code"] for d in self.reports[uri]], ["duplicate-field"])
+
+        comment = "# pdx-ignore-next-line duplicate-field\n"
+        start = {"line": 1, "character": 0}
+        reports = self.step("textDocument/didChange", {
+            "textDocument": {"uri": uri, "version": 2},
+            "contentChanges": [{"range": {"start": start, "end": start}, "text": comment}],
+        }, (self.entry, source.replace("tier = 2", comment + "tier = 2")))
+        self.assertEqual(reports[uri]["version"], 2)
+        self.assertEqual(reports[uri]["diagnostics"], [])
+
     def test_incremental(self):
         for encoding in ("utf-16", "utf-8"):
             with self.subTest(encoding=encoding):

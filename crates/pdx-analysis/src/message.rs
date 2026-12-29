@@ -13,6 +13,20 @@ pub fn message(d: &Diagnostic) -> String {
         ""
     };
     match d.code {
+        InvalidSuppression => match arguments {
+            [Argument::Id(code)] if Code::from_name(code).is_some() => {
+                format!("Cannot suppress '{code}'.")
+            }
+            [Argument::Id(code)] => format!("Unknown diagnostic code '{code}'."),
+            _ => "Specify one diagnostic code after pdx-ignore-next-line. Use -- before a reason."
+                .into(),
+        },
+        UnusedSuppression => {
+            let [Argument::Id(code)] = arguments else {
+                unreachable!()
+            };
+            format!("No suppressible '{code}' diagnostic starts on the next line.")
+        }
         LocalizationConflict => {
             "Different translations for the same key, language and layer.".into()
         }
