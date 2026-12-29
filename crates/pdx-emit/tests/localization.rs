@@ -260,3 +260,198 @@ fn definition_references_select_the_localized_block() {
     let text = str::from_utf8(&result.files[Path::new("common/example/mod.txt")]).unwrap();
     assert!(text.contains("text = probe.detail"), "{text}");
 }
+
+#[test]
+fn fixed_fields_match_golden_files_in_each_target_language() {
+    let db = Database::default();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"
+        output_name = discovery
+        # pdx-ignore-next-line missing-field -- The example omits weight and cost.
+        tech_resonance: technology = {
+            name = "Crystal Resonance Theory"
+            desc = tech_resonance_shared_desc
+            area = physics
+            tier = 2
+            category = { particles }
+        }
+    "#
+        .into(),
+    );
+    let library = |language: &str| {
+        let file = File::new(
+            &db,
+            format!("localisation/shared_l_{language}.yml").into(),
+            format!("﻿l_{language}:\n tech_resonance_shared_desc:0 \"Shared\"\n").into(),
+        );
+        let project = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+        let mut facts = pdx_analysis::facts(&db, project);
+        for (kind, id) in [
+            ("technology_tier", "2"),
+            ("technology_category", "particles"),
+        ] {
+            facts
+                .ids
+                .entry(kind.into())
+                .or_default()
+                .entry(id.into())
+                .or_default();
+        }
+        facts.into()
+    };
+    let project = Project::builder("src/mod.pdx".into(), vec![script], pdx_rules::bundled())
+        .vanilla(Some(library("english")))
+        .dependencies(vec![("dep".into(), library("french"))])
+        .new(&db);
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    assert_eq!(rendered.files.len(), 3);
+    assert_eq!(
+        rendered.files[Path::new("common/technology/discovery.txt")],
+        include_bytes!("fixtures/discovery.txt")
+    );
+    for (language, expected) in [
+        (
+            "english",
+            include_bytes!("fixtures/discovery_l_english.yml").as_slice(),
+        ),
+        (
+            "french",
+            include_bytes!("fixtures/discovery_l_french.yml").as_slice(),
+        ),
+    ] {
+        let path = format!("localisation/{language}/discovery_l_{language}.yml");
+        let bytes = &rendered.files[Path::new(&path)];
+        assert_eq!(bytes, expected);
+        assert!(
+            pdx_localization::read(Path::new(&path), str::from_utf8(bytes).unwrap())
+                .diagnostics
+                .is_empty()
+        );
+    }
+}
+
+#[test]
+fn decision_keeps_native_name_and_desc() {
+    let db = Database::default();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"probe: decision = { name = "Act" desc = existing }"#.into(),
+    );
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    assert_eq!(
+        rendered.files[Path::new("common/decisions/mod.txt")],
+        b"probe = {\n    name = probe.name\n    desc = existing\n}\n"
+    );
+    assert_eq!(
+        rendered.files[Path::new("localisation/english/mod_l_english.yml")],
+        "﻿l_english:\n probe.name:0 \"Act\"\n".as_bytes()
+    );
+}
+
+#[test]
+fn self_reference_needs_no_generated_file_and_links_follow_generated_targets() {
+    let mut db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[example] = { path = "game/common/example" localisation = { name = "$" } } }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "a: example = { name = a }".into(),
+    );
+    let file = File::new(
+        &db,
+        "localisation/shared_l_french.yml".into(),
+        "﻿l_french:\n a:0 \"A\"".into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script, file], rules.into())
+        .complete(true)
+        .new(&db);
+    let render_project = |db: &Database| {
+        render(checked_mod(db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(db, project))))
+    };
+    let rendered = render_project(&db);
+    assert_eq!(rendered.files.len(), 1);
+    assert_eq!(
+        rendered.files[Path::new("common/example/mod.txt")],
+        b"a = {\n}\n"
+    );
+    use pdx_analysis::Setter;
+    script.set_text(&mut db).to(
+        r#"b: example = { name = c } c: example = { name = d } d: example = { name = "D" }"#.into(),
+    );
+    let rendered = render_project(&db);
+    assert_eq!(
+        rendered.files[Path::new("localisation/english/mod_l_english.yml")],
+        "﻿l_english:\n b:0 \"$c$\"\n c:0 \"$d$\"\n d:0 \"D\"\n".as_bytes()
+    );
+}
+
+#[test]
+fn suppressed_invalid_fields_stay_out_of_native_script() {
+    let db = Database::default();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"
+        tech_probe: technology = {
+            name = "Probe"
+            # pdx-ignore-next-line duplicate-field
+            name = "Other"
+            # pdx-ignore-next-line invalid-value
+            desc = {}
+            area = physics tier = 2 category = { particles } cost = 100 weight = 10
+        }"#
+        .into(),
+    );
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    let script = str::from_utf8(&rendered.files[Path::new("common/technology/mod.txt")]).unwrap();
+    assert!(
+        !script.contains("name") && !script.contains("desc"),
+        "{script}"
+    );
+}
+
+#[test]
+fn known_modifier_id_keeps_its_native_field() {
+    let db = Database::default();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "name: static_modifier = {} probe: static_modifier = { name = 0.25 }".into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    let script =
+        str::from_utf8(&rendered.files[Path::new("common/static_modifiers/mod.txt")]).unwrap();
+    assert!(script.contains("name = 0.25"), "{script}");
+}

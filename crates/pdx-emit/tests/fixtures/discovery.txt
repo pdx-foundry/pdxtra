@@ -1,0 +1,7 @@
+tech_resonance = {
+    area = physics
+    tier = 2
+    category = {
+        particles
+    }
+}

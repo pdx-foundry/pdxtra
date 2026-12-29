@@ -22,10 +22,11 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     let edits = ScriptEdits {
         blocks: &plan.script_blocks,
         keys: &plan.localization.replacements,
+        omitted: &plan.localization.omitted,
     };
-    for (path, entries) in &plan.localization.files {
-        let mut text = String::from("\u{feff}l_english:\n");
-        for (key, value) in entries {
+    for (path, section) in &plan.localization.files {
+        let mut text = format!("\u{feff}{}:\n", section.language);
+        for (key, value) in &section.entries {
             writeln!(text, " {key}:0 \"{value}\"").unwrap();
         }
         files.insert(path.clone(), text.into_bytes());
@@ -49,9 +50,18 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
 struct ScriptEdits<'a> {
     blocks: &'a HashSet<Location>,
     keys: &'a HashMap<Location, String>,
+    omitted: &'a HashSet<Location>,
 }
 
 impl ScriptEdits<'_> {
+    fn omits(&self, item: &Item, node: &SyntaxNode) -> bool {
+        item.is_event_scope_declaration(node)
+            || (!self.omitted.is_empty()
+                && self
+                    .omitted
+                    .contains(&item.origin_at(node.text_range().into()).source))
+    }
+
     fn key(&self, item: &Item, node: &SyntaxNode) -> Option<&str> {
         if self.keys.is_empty() || node.first_token()?.kind() != Kind::Quoted {
             return None;
@@ -108,7 +118,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
     while let Some(event) = walk.next() {
         match event {
             Enter(node) => {
-                if node.kind() == Entry && item.is_event_scope_declaration(&node) {
+                if node.kind() == Entry && edits.omits(item, &node) {
                     walk.skip_subtree();
                     continue;
                 }

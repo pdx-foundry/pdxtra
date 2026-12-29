@@ -42,6 +42,15 @@ impl<'a> Entry<'a> {
     }
 }
 
+/// Whether the whole key can appear between dollar signs as a simple
+/// substitution, without introducing formatting or another reference.
+pub fn is_reference_key(key: &str) -> bool {
+    !key.is_empty()
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+}
+
 /// Find simple dollar-delimited substitutions in localization text, with
 /// source ranges measured from the first byte of the surrounding file.
 pub fn references(text: &str, offset: usize) -> impl Iterator<Item = (&str, Range<usize>)> {
@@ -51,12 +60,7 @@ pub fn references(text: &str, offset: usize) -> impl Iterator<Item = (&str, Rang
             let (_, tail) = rest.split_once('$')?;
             let (name, after) = tail.split_once('$')?;
             let key = name.split_once('|').map_or(name, |(key, _)| key);
-            if key.is_empty()
-                || name.contains(char::is_whitespace)
-                || !key
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
-            {
+            if !is_reference_key(key) || name.contains(char::is_whitespace) {
                 rest = tail;
                 continue;
             }

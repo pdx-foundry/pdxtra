@@ -210,6 +210,7 @@ struct Checker<'a> {
     rules: &'a Rules,
     enums: &'a analysis::Enums,
     indexes: &'a [&'a references::Index],
+    added_fields: BTreeMap<rowan::TextSize, Span>,
     inline_text: &'a mut Vec<inline_text::Slot>,
     localization: Option<&'a crate::localization::Lookup<'a>>,
     complete: bool,
@@ -389,12 +390,13 @@ impl<'r> Checker<'r> {
         fields: &[Field],
         categories: &[&str],
         name: &str,
+        minimum: KeyMatch,
     ) -> (Vec<usize>, Vec<&'r Rule>) {
         // A shape alone cannot rule out a scripted call or scope link.
         let scripted = categories
             .iter()
             .any(|c| matches!(*c, "trigger" | "effect"));
-        let mut best = scripted.then_some(KeyMatch::Known);
+        let mut best = if scripted { KeyMatch::Known } else { minimum };
         let mut indices = Vec::new();
         let mut forms = Vec::new();
         for category in categories {
@@ -408,11 +410,11 @@ impl<'r> Checker<'r> {
                     let Some(rank) = self.computed(key, name) else {
                         continue;
                     };
-                    if Some(rank) > best {
+                    if rank > best {
                         forms.clear();
-                        best = Some(rank);
+                        best = rank;
                     }
-                    if Some(rank) == best {
+                    if rank == best {
                         forms.push(rule);
                     }
                 }
@@ -422,12 +424,12 @@ impl<'r> Checker<'r> {
             let Some(rank) = self.computed(field.rule.key.as_ref().unwrap(), name) else {
                 continue;
             };
-            if Some(rank) > best {
+            if rank > best {
                 indices.clear();
                 forms.clear();
-                best = Some(rank);
+                best = rank;
             }
-            if Some(rank) == best {
+            if rank == best {
                 indices.push(i);
             }
         }
@@ -1500,7 +1502,8 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
-            if !self.item.is_event_scope_declaration(&child)
+            if !self.added_fields.contains_key(&child.text_range().start())
+                && !self.item.is_event_scope_declaration(&child)
                 && let Some(entry) = Entry::cast(child)
                 && let Some(next) = self.check_entry(block, entry)
             {
@@ -1621,7 +1624,7 @@ impl<'r> Checker<'r> {
         }
 
         let folded = name.to_ascii_lowercase();
-        let (matched, possible) = self.match_entry(parent, &name, &folded);
+        let (matched, possible) = self.match_entry(parent, &name, &folded, KeyMatch::Shape);
         for i in possible {
             parent.fields[i].possible += 1;
         }
@@ -1749,6 +1752,7 @@ impl<'r> Checker<'r> {
         block: &Block<'r>,
         name: &str,
         folded: &str,
+        minimum: KeyMatch,
     ) -> (EntryMatch<'r>, Vec<usize>) {
         let fields = &block.fields;
         let aliases: Vec<_> = block
@@ -1777,7 +1781,7 @@ impl<'r> Checker<'r> {
             return (EntryMatch::Forms(aliases), possible);
         }
 
-        let (indices, mut forms) = self.candidates(fields, &block.categories, name);
+        let (indices, mut forms) = self.candidates(fields, &block.categories, name, minimum);
         if forms.is_empty() {
             match indices.as_slice() {
                 [] => return (EntryMatch::Unmatched, Vec::new()),
@@ -1805,7 +1809,7 @@ impl<'r> Checker<'r> {
 // Resolve callees before callers. Find strongly connected groups with two
 // iterative depth-first
 // walks (Kosaraju) so deep scripts don't need a deep Rust call stack.
-pub(super) fn components<T: Ord + Copy>(edges: &BTreeMap<T, Vec<T>>) -> Vec<Vec<T>> {
+pub(crate) fn components<T: Ord + Copy>(edges: &BTreeMap<T, Vec<T>>) -> Vec<Vec<T>> {
     let mut readers = BTreeMap::new();
     for (&caller, targets) in edges {
         for &callee in targets {

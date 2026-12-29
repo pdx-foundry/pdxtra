@@ -1,7 +1,10 @@
-//! Collect the quoted values selected by the field walk. Assign suffixes only
-//! after the checker has discarded unsuccessful rule alternatives.
+//! Collect localization from fixed ID fields and quoted native fields.
+//! Assign suffixes only after the checker has discarded unsuccessful alternatives.
 use super::{Checker, Item, plain, resolve};
-use crate::localization::InlineEntry;
+use crate::{
+    Argument, Code, Severity,
+    localization::{InlineEntry, InlineSource, derived_key, fixed_rules},
+};
 use pdx_rules::{Expression, Rule, RuleValue};
 use pdxscript::script::syntax::{Entry, Kind, Value};
 use std::collections::BTreeMap;
@@ -182,8 +185,154 @@ pub(super) fn collect(
                 Default::default()
             },
             text: plain::text(value.syntax()),
-            script_key,
+            source: InlineSource::Native { script_key },
             key,
         });
+    }
+}
+
+impl<'r> Checker<'r> {
+    pub(super) fn fixed_localization(
+        &mut self,
+        kind: &pdx_rules::RegistryKind,
+        id: &str,
+        bodies: &'r [Rule],
+    ) -> Vec<InlineEntry> {
+        let mut entries = Vec::new();
+        if self.item.emission.is_none() || kind.localisation.is_empty() {
+            return entries;
+        }
+        let Some(body) = Entry::cast(self.item.syntax())
+            .filter(|e| e.marker().is_some())
+            .and_then(|e| e.value())
+            .and_then(plain::block)
+        else {
+            return entries;
+        };
+        let slots: Vec<_> = fixed_rules(kind, self.item).collect();
+        if slots.is_empty() {
+            return entries;
+        }
+
+        let mut seen = BTreeMap::new();
+        let mut native = None;
+        for entry in body.entries() {
+            let Some(key) = entry.key() else { continue };
+            let name = plain::text(key.syntax());
+            let mut patterns = slots
+                .iter()
+                .filter(|rule| {
+                    rule.literal_key()
+                        .is_some_and(|field| field.eq_ignore_ascii_case(&name))
+                })
+                .peekable();
+            if patterns.peek().is_none()
+                || self
+                    .name_field
+                    .is_some_and(|field| field.eq_ignore_ascii_case(&name))
+            {
+                continue;
+            }
+            // Prefer named native fields, including aliases and known enum
+            // members. A wildcard or unknown reference only matches by shape.
+            let folded = name.to_ascii_lowercase();
+            let blocks = native.get_or_insert_with(|| {
+                bodies
+                    .iter()
+                    .map(|rule| self.block(body.syntax(), rule, 0..0))
+                    .collect::<Vec<_>>()
+            });
+            if blocks.iter().any(|block| {
+                !matches!(
+                    self.match_entry(block, &name, &folded, super::KeyMatch::Known)
+                        .0,
+                    super::EntryMatch::Unmatched
+                )
+            }) {
+                continue;
+            }
+            let span: super::Span = entry.syntax().text_range().into();
+            if self.item.map.as_ref().is_some_and(|map| {
+                map.overlaps_call(self.item.offset + span.start..self.item.offset + span.end)
+            }) {
+                continue;
+            }
+            self.added_fields
+                .insert(entry.syntax().text_range().start(), span);
+            let key_span: super::Span = key.syntax().text_range().into();
+            if let Some(first) = seen.insert(folded, self.item.origin_at(key_span.clone()).source) {
+                self.report(
+                    key_span,
+                    Code::DuplicateField,
+                    Severity::Error,
+                    vec![Argument::FieldName(name)],
+                    vec![first],
+                );
+                continue;
+            }
+            let Some(scalar) = self.fixed_value(&entry) else {
+                continue;
+            };
+            let value_span: super::Span = scalar.syntax().text_range().into();
+            let value = plain::text(scalar.syntax());
+            let quoted = scalar
+                .syntax()
+                .first_token()
+                .is_some_and(|t| t.kind() == Kind::Quoted);
+            let (text, parameters, source) = if quoted {
+                let names = if value.contains('$') {
+                    parameters(&entry)
+                } else {
+                    Default::default()
+                };
+                (value, names, InlineSource::FixedText)
+            } else {
+                (
+                    format!("${value}$"),
+                    Default::default(),
+                    InlineSource::Reference(value),
+                )
+            };
+            for rule in patterns {
+                entries.push(InlineEntry {
+                    location: self.item.origin_at(value_span.clone()).source,
+                    key: derived_key(&rule.value_form, id),
+                    text: text.clone(),
+                    parameters: parameters.clone(),
+                    source: source.clone(),
+                });
+            }
+        }
+        entries
+    }
+
+    fn fixed_value(&mut self, entry: &Entry) -> Option<pdxscript::script::syntax::Scalar> {
+        if let Some(op) = entry.operator()
+            && op.syntax().text() != "="
+        {
+            self.report(
+                op.syntax().text_range().into(),
+                Code::InvalidOperator,
+                Severity::Error,
+                vec![Argument::ExpectedForm("=".into())],
+                vec![],
+            );
+            return None;
+        }
+        let value = entry.value()?;
+        let value_span = value.syntax().text_range().into();
+        let Value::Scalar(scalar) = value else {
+            self.report(
+                value_span,
+                Code::InvalidValue,
+                Severity::Error,
+                vec![Argument::ExpectedForm(
+                    "a localization key or quoted text".into(),
+                )],
+                vec![],
+            );
+            return None;
+        };
+        Some(scalar)
     }
 }

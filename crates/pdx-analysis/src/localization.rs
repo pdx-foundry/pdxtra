@@ -6,7 +6,7 @@ use salsa::Database;
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::{BTreeMap, BTreeSet, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     ops::Range,
     path::PathBuf,
 };
@@ -25,20 +25,58 @@ pub struct Localization {
 
 const ENGLISH: &str = "l_english";
 
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct InlineEntries {
+    pub entries: Vec<InlineEntry>,
+    // Even an invalid added field must stay out of script if its error is suppressed.
+    pub omitted: Vec<Location>,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InlineEntry {
     pub location: Location,
     pub text: String,
     pub parameters: BTreeSet<String>,
-    pub script_key: String,
+    pub source: InlineSource,
     pub key: String,
 }
 
-/// English translations grouped by destination, and their uses in generated scripts.
+impl InlineEntry {
+    fn invalid(&self, expected: &str) -> Diagnostic {
+        Diagnostic {
+            code: Code::InvalidValue,
+            severity: Severity::Error,
+            location: self.location.clone(),
+            arguments: vec![Argument::ExpectedForm(expected.into())],
+            scope_source: None,
+            related: vec![],
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum InlineSource {
+    Native { script_key: String },
+    FixedText,
+    Reference(String),
+}
+
+/// One generated language section.
+#[derive(Debug, PartialEq, Eq)]
+pub struct LocalizationFile {
+    /// Section marker, including the `l_` prefix.
+    pub language: String,
+    /// Translation text in key order.
+    pub entries: BTreeMap<String, String>,
+}
+
+/// Translations grouped by destination and edits to generated scripts.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct LocalizationOutput {
     /// Original entry contents in key order, excluding hand-written duplicates.
-    pub files: BTreeMap<PathBuf, BTreeMap<String, String>>,
+    pub files: BTreeMap<PathBuf, LocalizationFile>,
+    /// Added fields to omit entirely from the native script.
+    pub omitted: HashSet<Location>,
     /// Script values to write in place of quoted source scalars.
     pub replacements: HashMap<Location, String>,
 }
@@ -135,67 +173,178 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
         }
     }
 
-    let mut output = LocalizationOutput::default();
-    let mut inline_diagnostics = Vec::new();
+    let mut generated = Generated {
+        db,
+        project,
+        catalog,
+        output: LocalizationOutput::default(),
+        diagnostics: Vec::new(),
+    };
+    let mut links: BTreeMap<&str, Vec<_>> = BTreeMap::new();
     for &file in project.files(db) {
         if !crate::engine::is_augmented(file.path(db)) {
             continue;
         }
-        for entry in crate::registry::fields::inline_entries(db, project, file) {
-            let location = &entry.location;
+        let inline = crate::registry::fields::inline_entries(db, project, file);
+        generated
+            .output
+            .omitted
+            .extend(inline.omitted.iter().cloned());
+        for entry in &inline.entries {
             if !pdxscript::script::is_bare_token(&entry.key)
                 || entry.key.contains(':')
                 || entry.text.contains(['\r', '\n'])
             {
-                inline_diagnostics.push(Diagnostic {
-                    code: Code::InvalidValue,
-                    severity: Severity::Error,
-                    location: location.clone(),
-                    arguments: vec![Argument::ExpectedForm(
-                        "a valid localization key and single-line text".into(),
-                    )],
-                    scope_source: None,
-                    related: vec![],
-                });
+                generated
+                    .diagnostics
+                    .push(entry.invalid("a valid localization key and single-line text"));
                 continue;
             }
-            output
-                .replacements
-                .insert(location.clone(), entry.script_key.clone());
-            let key = Key {
-                name: &entry.key,
-                language: ENGLISH,
-                layer: Layer::Ordinary,
-                range: location.range.clone(),
-            };
-            if !catalog.register(db, file, key, &entry.text, &mut inline_diagnostics) {
-                continue;
+            match &entry.source {
+                InlineSource::Native { script_key } => {
+                    generated
+                        .output
+                        .replacements
+                        .insert(entry.location.clone(), script_key.clone());
+                }
+                InlineSource::FixedText => {}
+                InlineSource::Reference(target) => {
+                    if *target == entry.key {
+                        continue;
+                    }
+                    if !pdx_localization::is_reference_key(target) {
+                        generated
+                            .diagnostics
+                            .push(entry.invalid("a key usable in a localization substitution"));
+                        continue;
+                    }
+                    links.entry(&entry.key).or_default().push(Link {
+                        file,
+                        entry,
+                        target,
+                    });
+                    continue;
+                }
             }
-            let Some(path) = crate::localization_output_path(db, project, file, ENGLISH) else {
-                inline_diagnostics.push(Diagnostic {
-                    code: Code::InvalidOutputName,
-                    severity: Severity::Error,
-                    location: location.clone(),
-                    arguments: vec![],
-                    scope_source: None,
-                    related: vec![],
-                });
-                break;
-            };
-            let entries = output.files.entry(path.clone()).or_default();
-            if entries.is_empty()
-                && let Some(error) = crate::registry::output_conflict(db, project, &path, location)
-            {
-                inline_diagnostics.push(error);
-            }
-            entries.insert(entry.key.clone(), entry.text.clone());
+            generated.register(file, entry, ENGLISH);
         }
     }
+    generated.resolve_links(links);
+    let Generated {
+        catalog,
+        output,
+        diagnostics: inline_diagnostics,
+        ..
+    } = generated;
     Report {
         keys: catalog.keys.into(),
         conflicts,
         output,
         inline_diagnostics,
+    }
+}
+
+struct Link<'a> {
+    file: crate::File,
+    entry: &'a InlineEntry,
+    target: &'a str,
+}
+
+struct Generated<'a> {
+    db: &'a dyn Database,
+    project: Project,
+    catalog: Catalog<'a>,
+    output: LocalizationOutput,
+    diagnostics: Vec<Diagnostic>,
+}
+
+impl<'a> Generated<'a> {
+    fn register(&mut self, file: crate::File, entry: &'a InlineEntry, language: &'a str) {
+        let location = &entry.location;
+        let key = Key {
+            name: &entry.key,
+            language,
+            layer: Layer::Ordinary,
+            range: location.range.clone(),
+        };
+        if !self
+            .catalog
+            .register(self.db, file, key, &entry.text, &mut self.diagnostics)
+        {
+            return;
+        }
+        let Some(path) = crate::localization_output_path(self.db, self.project, file, language)
+        else {
+            self.diagnostics.push(Diagnostic {
+                code: Code::InvalidOutputName,
+                severity: Severity::Error,
+                location: location.clone(),
+                arguments: vec![],
+                scope_source: None,
+                related: vec![],
+            });
+            return;
+        };
+        let section = self.output.files.entry(path.clone()).or_insert_with(|| {
+            if let Some(error) =
+                crate::registry::output_conflict(self.db, self.project, &path, location)
+            {
+                self.diagnostics.push(error);
+            }
+            LocalizationFile {
+                language: language.into(),
+                entries: BTreeMap::new(),
+            }
+        });
+        section
+            .entries
+            .insert(entry.key.clone(), entry.text.clone());
+    }
+
+    // A generated key may itself be a target. Resolve targets first so
+    // languages propagate across files regardless of declaration order.
+    fn resolve_links(&mut self, links: BTreeMap<&'a str, Vec<Link<'a>>>) {
+        let edges = links
+            .iter()
+            .map(|(&key, entries)| (key, entries.iter().map(|link| link.target).collect()))
+            .collect();
+        for group in crate::registry::fields::components(&edges) {
+            if group.len() > 1 {
+                let cycle: BTreeSet<_> = group.into_iter().collect();
+                for key in &cycle {
+                    for link in &links[key] {
+                        if cycle.contains(link.target) {
+                            self.diagnostics
+                                .push(link.entry.invalid("a non-circular localization reference"));
+                        }
+                    }
+                }
+                continue;
+            }
+            for link in &links[group[0]] {
+                for language in self.languages(link.target) {
+                    self.register(link.file, link.entry, language);
+                }
+            }
+        }
+    }
+
+    fn languages(&self, target: &str) -> BTreeSet<&'static str> {
+        let libraries = self
+            .project
+            .libraries(self.db)
+            .map(|f| f.localization.as_ref());
+        std::iter::once(&self.catalog.keys)
+            .chain(libraries)
+            .filter_map(|source| source.usable.get(target))
+            .flatten()
+            .filter_map(|(language, _)| {
+                pdx_localization::LANGUAGES
+                    .iter()
+                    .copied()
+                    .find(|&l| l == language)
+            })
+            .collect()
     }
 }
 
@@ -219,7 +368,13 @@ pub(crate) fn check_inline_references(
         if !crate::engine::is_augmented(file.path(db)) {
             continue;
         }
-        for entry in crate::registry::fields::inline_entries(db, project, file) {
+        for entry in &crate::registry::fields::inline_entries(db, project, file).entries {
+            if let InlineSource::Reference(target) = &entry.source {
+                if let Some(code) = lookup.missing(target) {
+                    out.push(lookup.reference_error(target, code, entry.location.clone()));
+                }
+                continue;
+            }
             let start = entry.location.range.start + 1;
             for (token, range) in pdx_localization::references(&entry.text, start) {
                 let key = token.split_once('|').map_or(token, |(name, _)| name);
@@ -236,22 +391,11 @@ pub(crate) fn check_inline_references(
                 {
                     continue;
                 }
-                let unknown = code == Code::UnknownReference;
-                out.push(Diagnostic {
-                    code,
-                    severity: if unknown {
-                        Severity::Error
-                    } else {
-                        Severity::Warning
-                    },
-                    location: Location {
-                        path: entry.location.path.clone(),
-                        range: range.start..range.start + key.len(),
-                    },
-                    arguments: lookup.arguments(key, unknown),
-                    related: vec![],
-                    scope_source: None,
-                });
+                let location = Location {
+                    path: entry.location.path.clone(),
+                    range: range.start..range.start + key.len(),
+                };
+                out.push(lookup.reference_error(key, code, location));
             }
         }
     }
@@ -322,72 +466,97 @@ impl<'a> Lookup<'a> {
         args
     }
 
+    fn reference_error(&self, key: &str, code: Code, location: Location) -> Diagnostic {
+        let unknown = code == Code::UnknownReference;
+        Diagnostic {
+            code,
+            severity: if unknown {
+                Severity::Error
+            } else {
+                Severity::Warning
+            },
+            location,
+            arguments: self.arguments(key, unknown),
+            related: vec![],
+            scope_source: None,
+        }
+    }
+
     pub fn definition(
         &self,
         kind: &RegistryKind,
         id: &str,
         item: &Item,
+        supplied: &[InlineEntry],
         out: &mut Vec<Diagnostic>,
         counts: &mut [usize; 3],
     ) {
         let basic_trait = basic_leader_trait(kind, id, item);
-        for block in &kind.localisation {
-            for rule in item.applicable_rules(block.children()) {
-                // Bare field paths select script values, not ID templates.
-                let pattern = &rule.value_form;
-                if !pattern.contains('$') {
-                    continue;
-                }
-                let key = derived_key(pattern, id);
-                let mut missing = self.missing(&key);
-                if missing == Some(Code::UnknownReference)
-                    && let Some(base) = basic_trait
-                {
-                    missing = self.missing(&derived_key(pattern, base));
-                }
-                let Some(code) = missing else {
-                    continue;
-                };
-                let option = if rule.options.contains(&RuleOption::Required) {
-                    0
-                } else if rule.options.contains(&RuleOption::Optional) {
-                    1
-                } else {
-                    2
-                };
-                if code == Code::UnknownReference {
-                    counts[option] += 1;
-                }
-                if option == 1 {
-                    continue;
-                }
-                let severity = if option == 0 && code == Code::UnknownReference {
-                    Severity::Error
-                } else {
-                    Severity::Warning
-                };
-                let origin = Entry::cast(item.syntax())
-                    .and_then(|e| e.key())
-                    .map(|k| item.origin_at(k.syntax().text_range().into()))
-                    .unwrap_or_else(|| item.origin.clone());
-                let mut related = Vec::new();
-                if let Some(crate::ExpansionFrame::Call(call)) = origin.expansion.first() {
-                    related.push(call.clone());
-                }
-                out.push(Diagnostic {
-                    code,
-                    severity,
-                    location: origin.source,
-                    scope_source: None,
-                    related,
-                    arguments: self.arguments(&key, false),
-                });
+        for rule in fixed_rules(kind, item) {
+            let pattern = &rule.value_form;
+            let key = derived_key(pattern, id);
+            if supplied.iter().any(|entry| entry.key == key) {
+                continue;
             }
+            let mut missing = self.missing(&key);
+            if missing == Some(Code::UnknownReference)
+                && let Some(base) = basic_trait
+            {
+                missing = self.missing(&derived_key(pattern, base));
+            }
+            let Some(code) = missing else {
+                continue;
+            };
+            let option = if rule.options.contains(&RuleOption::Required) {
+                0
+            } else if rule.options.contains(&RuleOption::Optional) {
+                1
+            } else {
+                2
+            };
+            if code == Code::UnknownReference {
+                counts[option] += 1;
+            }
+            if option == 1 {
+                continue;
+            }
+            let severity = if option == 0 && code == Code::UnknownReference {
+                Severity::Error
+            } else {
+                Severity::Warning
+            };
+            let origin = Entry::cast(item.syntax())
+                .and_then(|e| e.key())
+                .map(|k| item.origin_at(k.syntax().text_range().into()))
+                .unwrap_or_else(|| item.origin.clone());
+            let mut related = Vec::new();
+            if let Some(crate::ExpansionFrame::Call(call)) = origin.expansion.first() {
+                related.push(call.clone());
+            }
+            out.push(Diagnostic {
+                code,
+                severity,
+                location: origin.source,
+                scope_source: None,
+                related,
+                arguments: self.arguments(&key, false),
+            });
         }
     }
 }
 
-fn derived_key(pattern: &str, id: &str) -> String {
+// Bare field paths select script values, not ID templates.
+pub(crate) fn fixed_rules<'a>(
+    kind: &'a RegistryKind,
+    item: &Item,
+) -> impl Iterator<Item = &'a pdx_rules::Rule> {
+    kind.localisation
+        .iter()
+        .flat_map(|block| item.applicable_rules(block.children()))
+        .filter(|rule| rule.value_form.contains('$'))
+}
+
+pub(crate) fn derived_key(pattern: &str, id: &str) -> String {
     match pattern.strip_suffix("|u") {
         Some(base) => base.replace('$', id).to_ascii_uppercase(),
         None => pattern.replace('$', id),

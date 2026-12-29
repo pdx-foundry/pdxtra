@@ -115,7 +115,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
-    inline: Vec<crate::localization::InlineEntry>,
+    inline: crate::localization::InlineEntries,
     flow: super::targets::FileFlow,
     saves: crate::SavedTargets,
     calls: Arc<[events::Call]>,
@@ -165,9 +165,9 @@ pub(crate) fn inline_entries(
     db: &dyn Database,
     project: Project,
     file: File,
-) -> Vec<crate::localization::InlineEntry> {
-    if !file.text(db).contains('"') {
-        return Vec::new();
+) -> crate::localization::InlineEntries {
+    if !file.text(db).contains(['"', ':']) {
+        return Default::default();
     }
     check_bodies(db, project, file, FieldPass::Inline, None, None, None).inline
 }
@@ -714,59 +714,33 @@ fn check_bodies(
     let mut event_calls = Vec::new();
     let localized_values = std::cell::OnceCell::new();
     for (kind, ids) in &part.definitions.index {
+        let kind_rule = &rules.kinds[kind];
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
                 .then(|| {
-                    item.refine(rules, &rules.kinds[kind], &|kind, subtype, id| {
+                    item.refine(rules, kind_rule, &|kind, subtype, id| {
                         has_subtype(kind, subtype, id, unknown)
                     })
                 })
                 .flatten()
                 .map_or_else(|| item.clone(), Arc::new)
         };
-        let refine = |item: &Arc<Item>| refine_with(item, true);
-        if let Some(lookup) = &localization
-            && sites.is_none()
-            && scopes.is_none()
-            && !rules.kinds[kind].localisation.is_empty()
-        {
-            let counts = checked.missing.entry(kind.clone()).or_default();
-            for (id, items) in ids {
-                let mut errors = Vec::new();
-                for item in items {
-                    let refined = refine(item);
-                    let start = errors.len();
-                    lookup.definition(&rules.kinds[kind], id, &refined, &mut errors, counts);
-                    // A text key is missing only if it is needed whether or not
-                    // an unknown name has the subtype.
-                    let other = refine_with(item, false);
-                    if other.subtypes != refined.subtypes {
-                        let mut certain = Vec::new();
-                        lookup.definition(
-                            &rules.kinds[kind],
-                            id,
-                            &other,
-                            &mut certain,
-                            &mut Default::default(),
-                        );
-                        let found = errors.split_off(start);
-                        errors.extend(found.into_iter().filter(|e| certain.contains(e)));
-                    }
-                }
-                push_group(&mut checked.diagnostics, kind, id, errors);
-            }
-        }
-        let declaration_path = if crate::is_asset_kind(&rules.kinds[kind]) {
-            crate::registry::assets::declaration_path(db, project, file, &rules.kinds[kind])
+        let key_lookup = localization
+            .as_ref()
+            .filter(|_| sites.is_none() && scopes.is_none() && !kind_rule.localisation.is_empty());
+        let declaration_path = if crate::is_asset_kind(kind_rule) {
+            crate::registry::assets::declaration_path(db, project, file, kind_rule)
         } else {
             file.path(db).to_string_lossy().into_owned()
         };
         let collect_script = inferred.is_none() && scripts::is_script(kind);
         let bodies = rules.bodies.get(kind).map_or(&[][..], Vec::as_slice);
-        if bodies.is_empty() && !collect_script {
+        let has_added_fields =
+            crate::engine::is_augmented(file.path(db)) && !kind_rule.localisation.is_empty();
+        if bodies.is_empty() && !collect_script && key_lookup.is_none() && !has_added_fields {
             continue;
         }
-        let default = rules.kinds[kind]
+        let default = kind_rule
             .severity
             .as_deref()
             .and_then(level)
@@ -797,7 +771,9 @@ fn check_bodies(
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
                 let call_start = checked.script_calls.len();
                 let mut inline_text = Vec::new();
-                let checker = Checker {
+                let refined = refine_with(item, true);
+                let mut checker = Checker {
+                    added_fields: Default::default(),
                     inline_text: &mut inline_text,
                     contracts,
                     db,
@@ -810,8 +786,8 @@ fn check_bodies(
                     script_calls: &mut checked.script_calls,
                     caller,
                     calls: calls.as_deref_mut(),
-                    item: &refine(item),
-                    name_field: rules.kinds[kind].name_field.as_deref(),
+                    item: &refined,
+                    name_field: kind_rule.name_field.as_deref(),
                     variables: &variables,
                     signatures,
                     libraries,
@@ -842,8 +818,39 @@ fn check_bodies(
                     complete,
                     default,
                 };
+                let added = checker.fixed_localization(kind_rule, id, bodies);
+                if let Some(lookup) = key_lookup {
+                    let counts = checked.missing.entry(kind.clone()).or_default();
+                    let start = diagnostics.len();
+                    lookup.definition(kind_rule, id, &refined, &added, &mut diagnostics, counts);
+                    // A text key is missing only if it is needed whether or not
+                    // an unknown name has the subtype.
+                    let other = refine_with(item, false);
+                    if other.subtypes != refined.subtypes {
+                        let mut certain = Vec::new();
+                        lookup.definition(
+                            kind_rule,
+                            id,
+                            &other,
+                            &added,
+                            &mut certain,
+                            &mut Default::default(),
+                        );
+                        let found = diagnostics.split_off(start);
+                        diagnostics.extend(found.into_iter().filter(|e| certain.contains(e)));
+                    }
+                }
+                if matches!(pass, FieldPass::Inline) {
+                    checked.inline.entries.extend(added);
+                    checked.inline.omitted.extend(
+                        checker
+                            .added_fields
+                            .values()
+                            .map(|span| item.origin_at(span.clone()).source),
+                    );
+                }
                 checker.check_item(
-                    &rules.kinds[kind],
+                    kind_rule,
                     id,
                     from,
                     bodies,
@@ -867,7 +874,13 @@ fn check_bodies(
                     inline_text.extend(nested);
                 }
                 if matches!(pass, FieldPass::Inline) && !inline_text.is_empty() {
-                    super::inline_text::collect(&mut checked.inline, item, kind, id, inline_text);
+                    super::inline_text::collect(
+                        &mut checked.inline.entries,
+                        item,
+                        kind,
+                        id,
+                        inline_text,
+                    );
                 }
                 if collect_script
                     && !matches!(pass, FieldPass::Inline)
@@ -880,6 +893,7 @@ fn check_bodies(
                             && crate::engine::is_augmented(file.path(db))
                         {
                             inline_entries(db, project, file)
+                                .entries
                                 .iter()
                                 .map(|e| e.location.clone())
                                 .collect()
