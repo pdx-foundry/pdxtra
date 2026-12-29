@@ -325,8 +325,13 @@ pub fn diagnostic_report(db: &dyn Database, project: Project) -> DiagnosticRepor
         );
     }
     crate::registry::fields::diagnostics(db, project, project.checks_references(db), &mut results);
+    let localization = crate::localization::report(db, project);
     if project.is_full(db) {
-        results.extend_from_slice(&crate::localization::report(db, project).conflicts);
+        results.extend_from_slice(&localization.conflicts);
+    }
+    results.extend_from_slice(&localization.inline_diagnostics);
+    if project.checks_references(db) {
+        crate::localization::check_inline_references(db, project, &mut results);
     }
     for &file in files {
         let path = file.path(db);
@@ -379,6 +384,8 @@ pub struct CheckedMod<'db> {
 pub struct OutputPlan<'db> {
     /// Declarations to render as plain script.
     pub generated: &'db crate::GeneratedFiles,
+    /// Generated translations and their corresponding script edits.
+    pub localization: &'db crate::LocalizationOutput,
     /// Source blocks that supply script to trigger or effect parameters.
     pub script_blocks: std::collections::HashSet<Location>,
     /// Project files to copy at the same relative paths.
@@ -402,6 +409,7 @@ pub fn checked_mod(db: &dyn Database, project: Project) -> Option<CheckedMod<'_>
     Some(CheckedMod {
         output: OutputPlan {
             generated: &crate::definitions(db, project).output,
+            localization: &crate::localization::report(db, project).output,
             script_blocks: crate::registry::fields::script_blocks(db, project),
             copies: project.inventory(db),
         },

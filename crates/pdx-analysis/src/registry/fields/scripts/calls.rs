@@ -15,7 +15,7 @@ use crate::{
     registry::{
         fields::{
             Index,
-            analysis::Enums,
+            analysis::{Enums, FieldPass},
             asset_checks, index,
             references::{checks_kind, known},
             targets,
@@ -204,11 +204,12 @@ impl<'a> Inputs<'a> {
         db: &'a dyn Database,
         project: Project,
         file: File,
-        complete: bool,
+        pass: FieldPass,
         local: &'a Report,
         enums: &'a Enums,
         targets: &'a targets::Types,
     ) -> Self {
+        let complete = pass.complete(db, project);
         Self {
             db,
             project,
@@ -224,7 +225,7 @@ impl<'a> Inputs<'a> {
                 .aliases,
             enums,
             complete,
-            localization: complete.then(|| Lookup::new(db, project)),
+            localization: matches!(pass, FieldPass::Check(true)).then(|| Lookup::new(db, project)),
             targets,
         }
     }

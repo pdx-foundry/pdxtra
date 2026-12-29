@@ -10,4 +10,5 @@ pdxscript.workspace = true
 rowan = "0.16"
 
 [dev-dependencies]
+pdx-localization = { path = "../pdx-localization" }
 pdx-rules = { path = "../pdx-rules" }

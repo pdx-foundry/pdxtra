@@ -31,7 +31,13 @@ fn bundled_marker_shapes_round_trip_or_report_an_unsupported_kind() {
         assert_eq!(before.output.len(), 1, "{}", kind.name);
         let (path, items) = before.output.first_key_value().unwrap();
         assert!(kind.matches_path(path), "{}: {path:?}", kind.name);
-        let text = super::render_file(items.iter().map(AsRef::as_ref), &Default::default());
+        let text = super::render_file(
+            items.iter().map(AsRef::as_ref),
+            super::ScriptEdits {
+                blocks: &Default::default(),
+                keys: &Default::default(),
+            },
+        );
         let parsed = parse_syntax(&text, Mode::Plain);
         assert!(
             parsed.error().is_none() && parsed.diagnostics().is_empty(),

@@ -1,11 +1,15 @@
 use crate::{Argument, Code, Diagnostic, Item, Location, Project, Severity};
-use pdx_localization::Layer;
+use pdx_localization::{Key, Layer};
 use pdx_rules::{RegistryKind, RuleOption};
 use pdxscript::script::syntax::Entry;
 use salsa::Database;
 #[cfg(feature = "vanilla-cache")]
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    ops::Range,
+    path::PathBuf,
+};
 
 pub const KEY: &str = "localization_key";
 
@@ -19,17 +23,99 @@ pub struct Localization {
     pub incomplete: Keys,
 }
 
+const ENGLISH: &str = "l_english";
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct InlineEntry {
+    pub location: Location,
+    pub text: String,
+    pub parameters: BTreeSet<String>,
+    pub script_key: String,
+    pub key: String,
+}
+
+/// English translations grouped by destination, and their uses in generated scripts.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct LocalizationOutput {
+    /// Original entry contents in key order, excluding hand-written duplicates.
+    pub files: BTreeMap<PathBuf, BTreeMap<String, String>>,
+    /// Script values to write in place of quoted source scalars.
+    pub replacements: HashMap<Location, String>,
+}
+
 #[derive(Default, PartialEq, Eq)]
 pub(crate) struct Report {
     pub keys: std::sync::Arc<Localization>,
     pub conflicts: Vec<Diagnostic>,
+    pub inline_diagnostics: Vec<Diagnostic>,
+    pub output: LocalizationOutput,
+}
+
+struct Translation<'a> {
+    text: &'a str,
+    file: crate::File,
+    range: Range<usize>,
+}
+
+#[derive(Default)]
+struct Catalog<'a> {
+    keys: Localization,
+    first: BTreeMap<(&'a str, &'a str, Layer), Translation<'a>>,
+}
+
+impl<'a> Catalog<'a> {
+    // Hand-written files register first so an identical entry never needs emitting.
+    fn register(
+        &mut self,
+        db: &dyn Database,
+        file: crate::File,
+        key: Key<'a>,
+        text: &'a str,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> bool {
+        use std::collections::btree_map::Entry;
+        match self.first.entry((key.name, key.language, key.layer)) {
+            Entry::Vacant(slot) => {
+                slot.insert(Translation {
+                    text,
+                    file,
+                    range: key.range,
+                });
+                self.keys
+                    .usable
+                    .entry(key.name.into())
+                    .or_default()
+                    .insert((key.language.into(), key.layer));
+                true
+            }
+            Entry::Occupied(slot) => {
+                let first = slot.get();
+                if first.text != text {
+                    diagnostics.push(Diagnostic {
+                        code: Code::LocalizationConflict,
+                        severity: Severity::Error,
+                        location: Location {
+                            path: file.path(db).clone(),
+                            range: key.range,
+                        },
+                        scope_source: None,
+                        related: vec![Location {
+                            path: first.file.path(db).clone(),
+                            range: first.range.clone(),
+                        }],
+                        arguments: vec![Argument::Id(key.name.into())],
+                    });
+                }
+                false
+            }
+        }
+    }
 }
 
 #[salsa::tracked(returns(ref))]
 pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
-    let mut keys = Localization::default();
+    let mut catalog = Catalog::default();
     let mut conflicts = Vec::new();
-    let mut first = BTreeMap::new();
     for &file in project.files(db) {
         let path = file.path(db);
         if !pdx_localization::is_localization(path) {
@@ -37,46 +123,138 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
         }
         let parsed = pdx_localization::read(path, file.text(db));
         for key in parsed.incomplete {
-            keys.incomplete
+            catalog
+                .keys
+                .incomplete
                 .entry(key.name.into())
                 .or_default()
                 .insert((key.language.into(), key.layer));
         }
         for entry in parsed.entries {
-            let key = entry.key;
-            keys.usable
-                .entry(key.name.into())
-                .or_default()
-                .insert((key.language.into(), key.layer));
-            let (text, other, range) = first
-                .entry((key.name, key.language, key.layer))
-                .or_insert_with(|| (entry.text, file, key.range.clone()));
-            if *text != entry.text {
-                conflicts.push(Diagnostic {
-                    code: Code::LocalizationConflict,
+            catalog.register(db, file, entry.key, entry.text, &mut conflicts);
+        }
+    }
+
+    let mut output = LocalizationOutput::default();
+    let mut inline_diagnostics = Vec::new();
+    for &file in project.files(db) {
+        if !crate::engine::is_augmented(file.path(db)) {
+            continue;
+        }
+        for entry in crate::registry::fields::inline_entries(db, project, file) {
+            let location = &entry.location;
+            if !pdxscript::script::is_bare_token(&entry.key)
+                || entry.key.contains(':')
+                || entry.text.contains(['\r', '\n'])
+            {
+                inline_diagnostics.push(Diagnostic {
+                    code: Code::InvalidValue,
                     severity: Severity::Error,
-                    location: Location {
-                        path: path.clone(),
-                        range: key.range,
-                    },
+                    location: location.clone(),
+                    arguments: vec![Argument::ExpectedForm(
+                        "a valid localization key and single-line text".into(),
+                    )],
                     scope_source: None,
-                    related: vec![Location {
-                        path: other.path(db).clone(),
-                        range: range.clone(),
-                    }],
-                    arguments: vec![Argument::Id(key.name.into())],
+                    related: vec![],
+                });
+                continue;
+            }
+            output
+                .replacements
+                .insert(location.clone(), entry.script_key.clone());
+            let key = Key {
+                name: &entry.key,
+                language: ENGLISH,
+                layer: Layer::Ordinary,
+                range: location.range.clone(),
+            };
+            if !catalog.register(db, file, key, &entry.text, &mut inline_diagnostics) {
+                continue;
+            }
+            let Some(path) = crate::localization_output_path(db, project, file, ENGLISH) else {
+                inline_diagnostics.push(Diagnostic {
+                    code: Code::InvalidOutputName,
+                    severity: Severity::Error,
+                    location: location.clone(),
+                    arguments: vec![],
+                    scope_source: None,
+                    related: vec![],
+                });
+                break;
+            };
+            let entries = output.files.entry(path.clone()).or_default();
+            if entries.is_empty()
+                && let Some(error) = crate::registry::output_conflict(db, project, &path, location)
+            {
+                inline_diagnostics.push(error);
+            }
+            entries.insert(entry.key.clone(), entry.text.clone());
+        }
+    }
+    Report {
+        keys: catalog.keys.into(),
+        conflicts,
+        output,
+        inline_diagnostics,
+    }
+}
+
+// A text-only edit need not invalidate every file that checks a localization key.
+#[salsa::tracked(returns(ref))]
+fn key_index(db: &dyn Database, project: Project) -> std::sync::Arc<Localization> {
+    report(db, project).keys.clone()
+}
+
+pub fn localization(db: &dyn Database, project: Project) -> &Localization {
+    key_index(db, project)
+}
+
+pub(crate) fn check_inline_references(
+    db: &dyn Database,
+    project: Project,
+    out: &mut Vec<Diagnostic>,
+) {
+    let lookup = Lookup::new(db, project);
+    for &file in project.files(db) {
+        if !crate::engine::is_augmented(file.path(db)) {
+            continue;
+        }
+        for entry in crate::registry::fields::inline_entries(db, project, file) {
+            let start = entry.location.range.start + 1;
+            for (token, range) in pdx_localization::references(&entry.text, start) {
+                let key = token.split_once('|').map_or(token, |(name, _)| name);
+                if entry.parameters.contains(key) {
+                    continue;
+                }
+                let Some(code) = lookup.missing(key) else {
+                    continue;
+                };
+                // Bare uppercase placeholders and positional values can be supplied by the game.
+                if code == Code::UnknownReference
+                    && !key.contains('.')
+                    && !key.bytes().any(|b| b.is_ascii_lowercase())
+                {
+                    continue;
+                }
+                let unknown = code == Code::UnknownReference;
+                out.push(Diagnostic {
+                    code,
+                    severity: if unknown {
+                        Severity::Error
+                    } else {
+                        Severity::Warning
+                    },
+                    location: Location {
+                        path: entry.location.path.clone(),
+                        range: range.start..range.start + key.len(),
+                    },
+                    arguments: lookup.arguments(key, unknown),
+                    related: vec![],
+                    scope_source: None,
                 });
             }
         }
     }
-    Report {
-        keys: keys.into(),
-        conflicts,
-    }
-}
-
-pub fn localization(db: &dyn Database, project: Project) -> &Localization {
-    &report(db, project).keys
 }
 
 // A missing key can have hundreds of thousands of candidates. Build this

@@ -1,7 +1,7 @@
 //! Render generated scripts and pass through the paths of files to copy.
 use std::fmt::Write;
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     path::PathBuf,
 };
 
@@ -10,7 +10,7 @@ use pdxscript::script::syntax::{Function as ScriptFunction, Kind, SyntaxNode};
 use rowan::WalkEvent;
 
 pub struct RenderedMod {
-    /// Generated scripts, keyed by destination.
+    /// Generated scripts and localization, keyed by destination.
     pub files: BTreeMap<PathBuf, Vec<u8>>,
     /// Files to stream from the project root at write time.
     pub copies: Vec<PathBuf>,
@@ -18,14 +18,22 @@ pub struct RenderedMod {
 
 pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     let mut files = BTreeMap::new();
-    for (path, items) in checked.output().generated {
+    let plan = checked.output();
+    let edits = ScriptEdits {
+        blocks: &plan.script_blocks,
+        keys: &plan.localization.replacements,
+    };
+    for (path, entries) in &plan.localization.files {
+        let mut text = String::from("\u{feff}l_english:\n");
+        for (key, value) in entries {
+            writeln!(text, " {key}:0 \"{value}\"").unwrap();
+        }
+        files.insert(path.clone(), text.into_bytes());
+    }
+    for (path, items) in plan.generated {
         files.insert(
             path.clone(),
-            render_file(
-                items.iter().map(AsRef::as_ref),
-                &checked.output().script_blocks,
-            )
-            .into_bytes(),
+            render_file(items.iter().map(AsRef::as_ref), edits).into_bytes(),
         );
     }
     let copies = checked
@@ -37,7 +45,24 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     RenderedMod { files, copies }
 }
 
-fn render_file<'a>(items: impl Iterator<Item = &'a Item>, blocks: &HashSet<Location>) -> String {
+#[derive(Clone, Copy)]
+struct ScriptEdits<'a> {
+    blocks: &'a HashSet<Location>,
+    keys: &'a HashMap<Location, String>,
+}
+
+impl ScriptEdits<'_> {
+    fn key(&self, item: &Item, node: &SyntaxNode) -> Option<&str> {
+        if self.keys.is_empty() || node.first_token()?.kind() != Kind::Quoted {
+            return None;
+        }
+        self.keys
+            .get(&item.origin_at(node.text_range().into()).source)
+            .map(String::as_str)
+    }
+}
+
+fn render_file<'a>(items: impl Iterator<Item = &'a Item>, edits: ScriptEdits<'_>) -> String {
     let mut text = String::new();
     let mut indent = String::new();
     let mut roots = &[][..];
@@ -47,7 +72,7 @@ fn render_file<'a>(items: impl Iterator<Item = &'a Item>, blocks: &HashSet<Locat
             .as_ref()
             .map_or(&[][..], |e| e.roots.as_slice());
         switch_roots(&mut text, &mut indent, roots, next);
-        write_item(&mut text, &mut indent, item, blocks);
+        write_item(&mut text, &mut indent, item, edits);
         roots = next;
     }
     switch_roots(&mut text, &mut indent, roots, &[]);
@@ -68,7 +93,7 @@ fn switch_roots(text: &mut String, indent: &mut String, current: &[String], next
 }
 
 // Walk iteratively so deeply nested scripts do not consume the call stack.
-fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &HashSet<Location>) {
+fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: ScriptEdits<'_>) {
     use Kind::*;
     use WalkEvent::{Enter, Leave};
 
@@ -76,7 +101,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &Hash
     let body_only = plan.is_some_and(|p| p.body_only);
     let root = item.syntax();
     if let Some(function) = ScriptFunction::cast(root.clone()) {
-        write_function(text, &function, item, blocks);
+        write_function(text, &function, item, edits);
         return;
     }
     let mut walk = root.preorder();
@@ -115,15 +140,19 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &Hash
                         text.push(' ');
                     }
                     Scalar if parent != Some(Key) => {
-                        text.push_str(&node.text().to_string());
+                        if let Some(key) = edits.key(item, &node) {
+                            text.push_str(key);
+                        } else {
+                            text.push_str(&node.text().to_string());
+                        }
                         text.push(if parent == Some(HeadedBlock) {
                             ' '
                         } else {
                             '\n'
                         });
                     }
-                    Block if is_script_block(item, &node, blocks) => {
-                        write_tokens(text, &node, item, blocks, &ScriptDefaults::default());
+                    Block if is_script_block(item, &node, edits) => {
+                        write_tokens(text, &node, item, edits, &ScriptDefaults::default());
                         text.push('\n');
                         walk.skip_subtree();
                     }
@@ -147,7 +176,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, blocks: &Hash
                 }
             }
             Leave(node) if matches!(node.kind(), Block | Region) => {
-                if node.kind() == Block && is_script_block(item, &node, blocks) {
+                if node.kind() == Block && is_script_block(item, &node, edits) {
                     continue;
                 }
                 if body_only && node.parent().as_ref() == Some(&root) {
@@ -168,17 +197,20 @@ fn write_function(
     text: &mut String,
     function: &ScriptFunction,
     item: &Item,
-    blocks: &HashSet<Location>,
+    edits: ScriptEdits<'_>,
 ) {
     let defaults = ScriptDefaults::from_function(function);
     write!(text, "{} = ", function.name().unwrap().text()).unwrap();
     let body = function.body().unwrap();
-    write_tokens(text, body.syntax(), item, blocks, &defaults);
+    write_tokens(text, body.syntax(), item, edits, &defaults);
     text.push('\n');
 }
 
-fn is_script_block(item: &Item, node: &SyntaxNode, blocks: &HashSet<Location>) -> bool {
-    !blocks.is_empty() && blocks.contains(&item.origin_at(node.text_range().into()).source)
+fn is_script_block(item: &Item, node: &SyntaxNode, edits: ScriptEdits<'_>) -> bool {
+    !edits.blocks.is_empty()
+        && edits
+            .blocks
+            .contains(&item.origin_at(node.text_range().into()).source)
 }
 
 // Format inside-out so a nested script call is itself quoted before its caller.
@@ -186,7 +218,7 @@ fn write_tokens(
     text: &mut String,
     body: &SyntaxNode,
     item: &Item,
-    blocks: &HashSet<Location>,
+    edits: ScriptEdits<'_>,
     defaults: &ScriptDefaults,
 ) {
     let mut starts = Vec::new();
@@ -211,7 +243,7 @@ fn write_tokens(
             continue;
         }
         let script_brace =
-            matches!(kind, Kind::LBrace | Kind::RBrace) && is_script_block(item, &parent, blocks);
+            matches!(kind, Kind::LBrace | Kind::RBrace) && is_script_block(item, &parent, edits);
         if script_brace && kind == Kind::RBrace {
             let inner = text.split_off(starts.pop().unwrap());
             write_quoted(text, &inner);
@@ -227,6 +259,12 @@ fn write_tokens(
         }
         if script_brace {
             starts.push(text.len());
+            continue;
+        }
+        if kind == Kind::Quoted
+            && let Some(key) = edits.key(item, &parent)
+        {
+            text.push_str(key);
             continue;
         }
         let normalized;

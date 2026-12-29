@@ -75,6 +75,7 @@ pub(super) struct Parsed {
 #[derive(Default)]
 pub(super) struct Fields {
     pub(super) script_blocks: Vec<crate::Location>,
+    inline_text: Vec<crate::registry::fields::inline_text::Slot>,
     pub(super) calls: Vec<(Call, Option<Source>)>,
     pub(super) names: Vec<names::Occurrence>,
     pub(super) asset_uses: Vec<crate::ResolvedReference>,
@@ -210,6 +211,15 @@ impl Text {
 }
 
 impl Inputs<'_> {
+    pub(in crate::registry::fields) fn inline_arguments(
+        &self,
+        calls: &[Call],
+    ) -> Vec<crate::registry::fields::inline_text::Slot> {
+        let mut fields = Fields::default();
+        self.walk_script_arguments(calls, &mut fields);
+        fields.inline_text
+    }
+
     pub(in crate::registry::fields) fn save_argument_targets(
         &self,
         calls: &[Call],
@@ -285,6 +295,12 @@ fn deferred_category(
 }
 
 impl Call {
+    pub(in crate::registry::fields) fn has_block_argument(&self) -> bool {
+        self.arguments
+            .iter()
+            .any(|arg| matches!(arg.script, Some(Script::Block(_))))
+    }
+
     pub(in crate::registry::fields) fn has_script_argument(&self) -> bool {
         self.arguments.iter().any(|arg| arg.script.is_some())
     }
@@ -452,6 +468,7 @@ impl Parsed {
             guarded: true,
         }
         .check(inputs, self, &mut ignored, call, parameter);
+        fields.inline_text.extend(ignored.inline_text);
         fields
             .deferred
             .extend(ignored.calls.into_iter().map(|(call, _)| call));
@@ -501,6 +518,7 @@ impl Insertion {
         let mut event_calls = Vec::new();
         let collect = fields.flow.is_some();
         let mut checker = Checker {
+            inline_text: &mut fields.inline_text,
             contracts: crate::registry::event_contracts::contracts(inputs.db, inputs.project),
             declaration_path: &inputs.file.path(inputs.db).to_string_lossy(),
             asset_links: Vec::new(),

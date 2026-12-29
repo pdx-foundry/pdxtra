@@ -1,0 +1,262 @@
+use pdx_analysis::{Database, File, Project, checked_mod, diagnostics};
+use pdx_emit::render;
+use std::path::Path;
+
+#[test]
+fn inline_event_matches_golden_files() {
+    let db = Database::default();
+    let source = r#"
+        # pdx-ignore-next-line missing-field -- This minimal example omits the event picture.
+        country_event = {
+            id = resonance.1
+            title = "The Hum Returns"
+            desc = resonance.shared_desc
+            option = { name = "Fascinating." }
+            option = { name = "Ignore it." }
+        }
+    "#;
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), "module = events".into()),
+        File::new(
+            &db,
+            "src/events.pdx".into(),
+            "output_name = story module = intro".into(),
+        ),
+        File::new(&db, "src/events/intro.pdx".into(), source.into()),
+        File::new(
+            &db,
+            "localisation/shared_l_english.yml".into(),
+            "﻿l_english:\n resonance.shared_desc:0 \"Shared\"".into(),
+        ),
+    ];
+    let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    assert_eq!(
+        rendered.files[Path::new("events/story.txt")],
+        include_bytes!("fixtures/inline.txt")
+    );
+    let path = Path::new("localisation/english/story_l_english.yml");
+    let bytes = &rendered.files[path];
+    assert_eq!(bytes, include_bytes!("fixtures/inline_l_english.yml"));
+    let parsed = pdx_localization::read(path, str::from_utf8(bytes).unwrap());
+    assert!(parsed.diagnostics.is_empty());
+    assert_eq!(parsed.entries.len(), 3);
+}
+
+#[test]
+fn conditional_text_options_and_tooltips_preserve_native_script() {
+    let db = Database::default();
+    let source = r#"country_event = {
+        id = probe.7
+        title = "tech_name"
+        picture = "GFX_evt_space"
+        desc = { trigger = { always = yes } text = "§Y[Root.GetName]§! $VALUE$\n$tech_name$" }
+        desc = { trigger = { always = no } text = "Other" }
+        option = { name = shared }
+        option = {
+            name = "Next"
+            custom_tooltip = "First"
+            custom_tooltip = "Second"
+        }
+    }"#;
+    let files = vec![
+        File::new(&db, "src/mod.pdx".into(), source.into()),
+        File::new(
+            &db,
+            "localisation/shared_l_english.yml".into(),
+            "﻿l_english:\n tech_name:0 \"Technology\"".into(),
+        ),
+    ];
+    let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    let script = str::from_utf8(&rendered.files[Path::new("events/mod.txt")]).unwrap();
+    assert!(script.contains("title = probe.7.name"), "{script}");
+    assert!(script.contains("picture = \"GFX_evt_space\""));
+    assert!(
+        script.contains(
+            "trigger = {\n            always = yes\n        }\n        text = probe.7.desc"
+        )
+    );
+    assert!(script.contains("text = probe.7.desc.2"));
+    assert!(script.contains("name = shared"));
+    assert!(script.contains("name = probe.7.b"));
+    assert!(script.contains("custom_tooltip = probe.7.custom_tooltip\n"));
+    assert!(script.contains("custom_tooltip = probe.7.custom_tooltip.2\n"));
+    let path = Path::new("localisation/english/mod_l_english.yml");
+    let yaml = str::from_utf8(&rendered.files[path]).unwrap();
+    assert_eq!(
+        yaml,
+        concat!(
+            "﻿l_english:\n",
+            r#" probe.7.b:0 "Next"
+ probe.7.custom_tooltip:0 "First"
+ probe.7.custom_tooltip.2:0 "Second"
+ probe.7.desc:0 "§Y[Root.GetName]§! $VALUE$\n$tech_name$"
+ probe.7.desc.2:0 "Other"
+ probe.7.name:0 "tech_name"
+"#
+        )
+    );
+}
+
+#[test]
+fn scripted_effect_keeps_substitutions_in_the_translation() {
+    let db = Database::default();
+    let file = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"scripted_effect explain<country>() {
+    custom_tooltip = "§G$VALUE$§! [Root.GetName]"
+}"#
+        .into(),
+    );
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    let script =
+        str::from_utf8(&rendered.files[Path::new("common/scripted_effects/mod.txt")]).unwrap();
+    assert!(
+        script.contains("custom_tooltip = explain.custom_tooltip"),
+        "{script}"
+    );
+    let yaml = str::from_utf8(&rendered.files[Path::new("localisation/english/mod_l_english.yml")])
+        .unwrap();
+    assert!(yaml.contains("§G$VALUE$§! [Root.GetName]"));
+}
+
+#[test]
+fn only_rule_selected_fields_change_and_templates_apply_to_the_file_key() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[example] = { path = "game/common/example" name_field = key } }
+        example = {
+            key = localisation
+            text = localisation_inline
+            label = scalar
+            label = localisation_synced
+            prefix = localisation|pre_$
+            title = scalar
+        }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"probe: example = {
+        text = "Text" label = "Label" prefix = "Prefixed" title = "Literal"
+    }"#
+        .into(),
+    );
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![script], rules.into());
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let rendered = render(checked);
+    let script = str::from_utf8(&rendered.files[Path::new("common/example/mod.txt")]).unwrap();
+    assert!(script.contains("key = \"probe\""), "{script}");
+    assert!(script.contains("title = \"Literal\""));
+    assert!(script.contains("prefix = probe.prefix"));
+    let yaml = str::from_utf8(&rendered.files[Path::new("localisation/english/mod_l_english.yml")])
+        .unwrap();
+    assert_eq!(
+        yaml,
+        "﻿l_english:\n pre_probe.prefix:0 \"Prefixed\"\n probe.label:0 \"Label\"\n probe.text:0 \"Text\"\n"
+    );
+}
+
+#[test]
+fn typed_block_text_shares_the_callers_numbering_and_native_literals_stay_literal() {
+    let db = Database::default();
+    let source = r#"
+        scripted_effect apply<country>(ACTION: effect<country>) { $ACTION$ }
+        scripted_effect try_create<country>() {
+            custom_tooltip = "First"
+            apply = { ACTION = { custom_tooltip = "Block $VALUE$" } }
+            apply = { ACTION = "custom_tooltip = \"native_key\"" }
+            custom_tooltip = "Last"
+        }
+        scripted_effect make_ship<fleet>() {
+            create_ship = { design = "last_created_design" }
+        }
+        country_event = {
+            id = probe.1
+            hide_window = yes
+            immediate = { create_random_fleet = { size = 1 ship_designs = { { design = "My Design" } } } }
+        }
+    "#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let result = render(checked);
+    let effects =
+        str::from_utf8(&result.files[Path::new("common/scripted_effects/mod.txt")]).unwrap();
+    assert!(
+        effects.contains(r#"ACTION = "custom_tooltip = try_create.custom_tooltip.2""#),
+        "{effects}"
+    );
+    assert!(effects.contains(r#"design = "last_created_design""#));
+    assert!(effects.contains(r#"ACTION = "custom_tooltip = \"native_key\"""#));
+    let yaml =
+        str::from_utf8(&result.files[Path::new("localisation/english/mod_l_english.yml")]).unwrap();
+    assert_eq!(
+        yaml,
+        concat!(
+            "﻿l_english:\n",
+            r#" probe.1.design:0 "My Design"
+ try_create.custom_tooltip:0 "First"
+ try_create.custom_tooltip.2:0 "Block $VALUE$"
+ try_create.custom_tooltip.3:0 "Last"
+"#
+        )
+    );
+}
+
+#[test]
+fn definition_references_select_the_localized_block() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = {
+            type[example] = { path = "game/common/example" }
+            type[first] = { path = "game/common/first" }
+            type[second] = { path = "game/common/second" }
+        }
+        example = {
+            detail = { ref = <first> text = scalar }
+            detail = { ref = <second> text = localisation }
+        }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"
+        target: second = {}
+        probe: example = { detail = { ref = target text = "Hello" } }
+    "#
+        .into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script], rules.into())
+        .complete(true)
+        .new(&db);
+    let checked =
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project)));
+    let result = render(checked);
+    let text = str::from_utf8(&result.files[Path::new("common/example/mod.txt")]).unwrap();
+    assert!(text.contains("text = probe.detail"), "{text}");
+}

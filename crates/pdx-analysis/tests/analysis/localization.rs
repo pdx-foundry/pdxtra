@@ -283,3 +283,141 @@ fn a_selector_uses_the_subtype_of_the_definition_it_names() {
     // An unknown size has its own report and does not also need a name.
     assert_eq!(missing, ["NAME_DEFAULT", "NAME_OPEN"]);
 }
+
+#[test]
+fn inline_keys_resolve_across_files_and_check_only_identifiable_substitutions() {
+    let mut db = Database::default();
+    let source = r#"country_event = {
+        id = probe.1
+        title = "Private §G[Root.GetName]§! $VALUE$ $1$ $shared$ $probe.1.a$ $probe.missing|Y$"
+        desc = resonance.missing
+        picture = GFX_evt_space
+        option = { name = "Next" }
+    }"#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let legacy = File::new(&db, "events/legacy.txt".into(),
+        r#"country_event = { id = probe.2 title = "probe.1.name" desc = "missing_plain" picture = GFX_evt_space }"#.into());
+    let file = french(&db, "test", " shared:0 \"Shared\"");
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![legacy, script, file],
+        pdx_rules::bundled(),
+    )
+    .complete(true)
+    .new(&db);
+    let missing = |db: &Database| {
+        let errors = diagnostics(db, project);
+        assert!(!format!("{errors:?}").contains("Private"));
+        errors
+            .iter()
+            .filter(|d| {
+                d.code == Code::UnknownReference
+                    && d.arguments
+                        .contains(&ExpectedKind("localization_key".into()))
+            })
+            .map(|d| {
+                let file = if &d.location.path == script.path(db) {
+                    script
+                } else {
+                    legacy
+                };
+                file.text(db)[d.location.range.clone()].to_owned()
+            })
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    assert_eq!(
+        missing(&db),
+        ["probe.missing", "resonance.missing", "missing_plain"]
+            .map(String::from)
+            .into()
+    );
+    let exported = facts(&db, project);
+    assert!(exported.localization.usable.contains_key("probe.1.name"));
+    assert!(!format!("{exported:?}").contains("Private"));
+    script.set_text(&mut db).to(source
+        .replace("probe.missing", "shared")
+        .replace("resonance.missing", "probe.1.name")
+        .into());
+    assert_eq!(missing(&db), ["missing_plain".to_owned()].into());
+}
+
+#[test]
+fn hand_written_english_wins_or_conflicts_at_both_sources() {
+    let mut db = Database::default();
+    let source = r#"notify: scripted_effect = { custom_tooltip = "Private" }"#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let file = File::new(
+        &db,
+        "localisation/test_l_english.yml".into(),
+        "﻿l_english:\n notify.custom_tooltip:3 \"Private\"".into(),
+    );
+    let replacement = File::new(
+        &db,
+        "localisation/replace/other_l_english.yml".into(),
+        "﻿l_english:\n notify.custom_tooltip:0 \"Replacement\"".into(),
+    );
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![
+            script,
+            file,
+            replacement,
+            french(&db, "test", " notify.custom_tooltip:0 \"French\""),
+        ],
+        pdx_rules::bundled(),
+    );
+    let checked = pdx_analysis::checked_mod(&db, project).unwrap();
+    assert!(checked.output().localization.files.is_empty());
+    assert_eq!(checked.output().localization.replacements.len(), 1);
+    file.set_text(&mut db)
+        .to("﻿l_english:\n notify.custom_tooltip:0 \"Different\"".into());
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    let conflict = &errors[0];
+    assert_eq!(conflict.code, Code::LocalizationConflict);
+    assert_eq!(&conflict.location.path, script.path(&db));
+    assert_eq!(&source[conflict.location.range.clone()], "\"Private\"");
+    assert_eq!(&conflict.related[0].path, file.path(&db));
+    assert_eq!(conflict.arguments, [Id("notify.custom_tooltip".into())]);
+    assert!(pdx_analysis::checked_mod(&db, project).is_none());
+}
+
+#[test]
+fn localization_output_cannot_overwrite_a_copy() {
+    let db = Database::default();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"notify: scripted_effect = { custom_tooltip = "Hello" }"#.into(),
+    );
+    let mut inventory = pdx_analysis::FileInventory::default();
+    let path = std::path::Path::new("localisation/english/MOD_l_english.yml");
+    inventory.insert(path);
+    let project = Project::builder("src/mod.pdx".into(), vec![script], pdx_rules::bundled())
+        .inventory(inventory)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::OutputConflict);
+    assert_eq!(errors[0].related[0].path, path);
+}
+
+#[test]
+fn a_tooltip_parameter_and_a_literal_dollar_do_not_hide_a_missing_key() {
+    let db = Database::default();
+    let source = r#"notify: scripted_effect = {
+        custom_tooltip_with_params = {
+            description = "$amount$ costs $5,$missing_key$"
+            description_parameters = { amount = 1 }
+        }
+    }"#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::builder("src/mod.pdx".into(), vec![file], pdx_rules::bundled())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+    assert_eq!(&source[errors[0].location.range.clone()], "missing_key");
+}

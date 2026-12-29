@@ -115,6 +115,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
+    inline: Vec<crate::localization::InlineEntry>,
     flow: super::targets::FileFlow,
     saves: crate::SavedTargets,
     calls: Arc<[events::Call]>,
@@ -129,12 +130,61 @@ struct FileFields {
 
 #[salsa::tracked(returns(ref))]
 fn file_fields(db: &dyn Database, project: Project, file: File, complete: bool) -> FileFields {
-    check_bodies(db, project, file, complete, None, None, None)
+    check_bodies(
+        db,
+        project,
+        file,
+        FieldPass::Check(complete),
+        None,
+        None,
+        None,
+    )
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum FieldPass {
+    // Signatures identify block arguments before their translations exist.
+    Signatures,
+    Inline,
+    Check(bool),
+}
+
+impl FieldPass {
+    pub(super) fn complete(self, db: &dyn Database, project: Project) -> bool {
+        match self {
+            Self::Check(complete) => complete,
+            _ => project.checks_references(db),
+        }
+    }
+}
+
+// Use definition references and refined subtypes to select the same forms
+// as validation. Localization itself must wait until all keys are collected.
+#[salsa::tracked(returns(ref))]
+pub(crate) fn inline_entries(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+) -> Vec<crate::localization::InlineEntry> {
+    if !file.text(db).contains('"') {
+        return Vec::new();
+    }
+    check_bodies(db, project, file, FieldPass::Inline, None, None, None).inline
+}
+
+#[salsa::tracked(returns(ref))]
+fn argument_signatures(db: &dyn Database, project: Project) -> scripts::Report {
+    infer_scripts(db, project, true)
 }
 
 // Keep an unrelated field diagnostic from invalidating the script call graph.
 #[salsa::tracked(returns(ref))]
-fn file_scripts(db: &dyn Database, project: Project, file: File) -> Vec<Arc<scripts::Body>> {
+fn script_bodies(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    before_localization: bool,
+) -> Vec<Arc<scripts::Body>> {
     let definitions = &file_definitions(db, project, file).definitions;
     if !definitions
         .index
@@ -143,17 +193,32 @@ fn file_scripts(db: &dyn Database, project: Project, file: File) -> Vec<Arc<scri
     {
         return Vec::new();
     }
+    if before_localization {
+        return check_bodies(db, project, file, FieldPass::Signatures, None, None, None).scripts;
+    }
     file_fields(db, project, file, project.checks_references(db))
         .scripts
         .clone()
 }
 
+fn file_scripts(db: &dyn Database, project: Project, file: File) -> &[Arc<scripts::Body>] {
+    script_bodies(db, project, file, false)
+}
+
 #[salsa::tracked(returns(ref))]
 fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
+    infer_scripts(db, project, false)
+}
+
+fn infer_scripts(
+    db: &dyn Database,
+    project: Project,
+    before_localization: bool,
+) -> scripts::Report {
     let bodies = project
         .files(db)
         .iter()
-        .flat_map(|&file| file_scripts(db, project, file))
+        .flat_map(|&file| script_bodies(db, project, file, before_localization))
         .map(Arc::as_ref)
         .collect();
     scripts::infer(
@@ -269,7 +334,7 @@ fn check_calls(
         db,
         project,
         file,
-        complete,
+        FieldPass::Check(complete),
         script_inference(db, project),
         enum_index(db, project, complete),
         file_targets(db, project, file),
@@ -384,7 +449,15 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
         let fields = if events.is_empty() {
             first
         } else {
-            resolved = check_bodies(db, project, file, true, None, None, Some((events, None)));
+            resolved = check_bodies(
+                db,
+                project,
+                file,
+                FieldPass::Check(true),
+                None,
+                None,
+                Some((events, None)),
+            );
             &resolved
         };
         for (name, entries) in &fields.saves {
@@ -406,7 +479,7 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
                 db,
                 project,
                 file,
-                true,
+                FieldPass::Check(true),
                 local,
                 enum_index(db, project, true),
                 &Default::default(),
@@ -430,7 +503,7 @@ fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets:
             db,
             project,
             file,
-            true,
+            FieldPass::Check(true),
             script_inference(db, project),
             enum_index(db, project, true),
             &Default::default(),
@@ -571,7 +644,7 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
         db,
         project,
         file,
-        complete,
+        FieldPass::Check(complete),
         None,
         None,
         Some((
@@ -585,11 +658,12 @@ fn check_bodies(
     db: &dyn Database,
     project: Project,
     file: File,
-    complete: bool,
+    pass: FieldPass,
     mut sites: Option<&mut Vec<ResolvedReference>>,
     mut scopes: Option<&mut Vec<ScopeSite>>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
+    let complete = pass.complete(db, project);
     // Full analysis only checks supported asset references in asset bodies.
     let asset = project.is_full(db) && crate::is_asset_path(file.path(db));
     if asset && (!complete || scopes.is_some()) {
@@ -618,7 +692,8 @@ fn check_bodies(
     let indexes: Vec<_> = std::iter::once(index(db, project, complete))
         .chain(project.libraries(db).map(|facts| &facts.ids))
         .collect();
-    let localization = complete.then(|| crate::localization::Lookup::new(db, project));
+    let localization = matches!(pass, FieldPass::Check(true))
+        .then(|| crate::localization::Lookup::new(db, project));
     // An unknown name has its own diagnostic and does not rule out a subtype.
     let has_subtype = |kind: &str, subtype: &str, id: &str, unknown: bool| {
         let mut declared = indexes
@@ -637,6 +712,7 @@ fn check_bodies(
 
     let contracts = crate::registry::event_contracts::contracts(db, project);
     let mut event_calls = Vec::new();
+    let localized_values = std::cell::OnceCell::new();
     for (kind, ids) in &part.definitions.index {
         let refine_with = |item: &Arc<Item>, unknown: bool| {
             complete
@@ -719,7 +795,10 @@ fn check_bodies(
                 // A second pass needs the same selector and region walk. Only the
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
+                let call_start = checked.script_calls.len();
+                let mut inline_text = Vec::new();
                 let checker = Checker {
+                    inline_text: &mut inline_text,
                     contracts,
                     db,
                     project,
@@ -771,10 +850,46 @@ fn check_bodies(
                     &mut checked.flow,
                     &mut diagnostics,
                 );
-                if collect_script && let Some(script) = script {
+                let calls = &checked.script_calls[call_start..];
+                if matches!(pass, FieldPass::Inline)
+                    && calls.iter().any(scripts::Call::has_block_argument)
+                {
+                    let nested = scripts::CallInputs::new(
+                        db,
+                        project,
+                        file,
+                        pass,
+                        argument_signatures(db, project),
+                        enums,
+                        &Default::default(),
+                    )
+                    .inline_arguments(calls);
+                    inline_text.extend(nested);
+                }
+                if matches!(pass, FieldPass::Inline) && !inline_text.is_empty() {
+                    super::inline_text::collect(&mut checked.inline, item, kind, id, inline_text);
+                }
+                if collect_script
+                    && !matches!(pass, FieldPass::Inline)
+                    && let Some(script) = script
+                {
+                    // The parameter reader walks all tokens, including nested
+                    // script arguments whose fields are checked at insertion.
+                    let localized = localized_values.get_or_init(|| {
+                        if matches!(pass, FieldPass::Check(_))
+                            && crate::engine::is_augmented(file.path(db))
+                        {
+                            inline_entries(db, project, file)
+                                .iter()
+                                .map(|e| e.location.clone())
+                                .collect()
+                        } else {
+                            Default::default()
+                        }
+                    });
                     checked
                         .scripts
-                        .push(Arc::new(script.finish(kind, id, item, bodies)));
+                        .push(Arc::new(script.finish(kind, id, item, bodies, localized)));
                 }
             }
             if complete && kind == "sprite" {
@@ -1119,7 +1234,7 @@ pub(crate) fn mutation_sites(
             db,
             project,
             file,
-            complete,
+            FieldPass::Check(complete),
             Some(&mut sites),
             None,
             Some((
@@ -1193,7 +1308,7 @@ pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
             db,
             project,
             file,
-            project.checks_references(db),
+            FieldPass::Check(project.checks_references(db)),
             None,
             Some(&mut scopes),
             Some((
