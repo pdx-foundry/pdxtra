@@ -455,3 +455,201 @@ fn known_modifier_id_keeps_its_native_field() {
         str::from_utf8(&rendered.files[Path::new("common/static_modifiers/mod.txt")]).unwrap();
     assert!(script.contains("name = 0.25"), "{script}");
 }
+
+#[test]
+fn translated_event_and_pinned_option_match_golden_files() {
+    let mut db = Database::default();
+    let event = |options: &str| {
+        format!(
+            r#"
+        output_name = story
+        # pdx-ignore-next-line missing-field -- Minimal example omits the picture and description.
+        country_event = {{
+            id = resonance.1
+            title = {{
+                english = "The Hum Returns"
+                french = "Le bourdonnement revient"
+            }}
+            {options}
+        }}
+    "#
+        )
+    };
+    let listen = r#"option = { name = { key = resonance.1.listen english = "Listen." } }"#;
+    let ignore = r#"option = { name = "Ignore it." }"#;
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        event(&format!("{listen} {ignore}")).into(),
+    );
+    let german = File::new(
+        &db,
+        "localisation/german/x_l_german.yml".into(),
+        "﻿l_german:\n resonance.1.name:0 \"Das Summen kehrt zurück\"\n".into(),
+    );
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script, german],
+        pdx_rules::bundled(),
+    );
+    let build = |db: &Database| {
+        render(checked_mod(db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(db, project))))
+    };
+    let rendered = build(&db);
+    assert_eq!(rendered.files.len(), 3);
+    let path = Path::new("events/story.txt");
+    assert_eq!(
+        rendered.files[path],
+        include_bytes!("fixtures/translated.txt")
+    );
+    for (language, expected) in [
+        (
+            "english",
+            include_bytes!("fixtures/translated_l_english.yml").as_slice(),
+        ),
+        (
+            "french",
+            include_bytes!("fixtures/translated_l_french.yml").as_slice(),
+        ),
+    ] {
+        let file = format!("localisation/{language}/story_l_{language}.yml");
+        let bytes = &rendered.files[Path::new(&file)];
+        assert_eq!(bytes, expected);
+        let read = pdx_localization::read(Path::new(&file), str::from_utf8(bytes).unwrap());
+        assert!(read.diagnostics.is_empty());
+    }
+    assert!(
+        pdx_analysis::facts(&db, project).localization.usable["resonance.1.name"]
+            .contains(&("l_german".into(), pdx_localization::Layer::Ordinary))
+    );
+
+    use pdx_analysis::Setter;
+    script
+        .set_text(&mut db)
+        .to(event(&format!("{ignore} {listen}")).into());
+    let reversed = build(&db);
+    let text = str::from_utf8(&reversed.files[path]).unwrap();
+    assert!(
+        text.find("name = resonance.1.a").unwrap()
+            < text.find("name = resonance.1.listen").unwrap()
+    );
+}
+
+#[test]
+fn french_only_blocks_work_in_fixed_fields_conditions_and_script_arguments() {
+    let db = Database::default();
+    let source = r#"
+        tech_x: technology = {
+            name = { french = "Nom" }
+            desc = { french = "Détails" }
+            area = physics tier = 2 category = { particles } cost = 100 weight = 10
+        }
+        country_event = {
+            id = probe.1
+            title = { key = probe.title french = "Titre" }
+            picture = GFX_evt_space
+            desc = {}
+            desc = { trigger = { always = yes } text = { french = "Texte" } }
+            option = { name = shared }
+        }
+        scripted_effect apply<country>(ACTION: effect<country>) { $ACTION$ }
+        scripted_effect explain<country>() {
+            custom_tooltip={key=tip french="§G$VALUE$§!"}log=ok
+            apply = { ACTION = { custom_tooltip = { french = "Autre" } } }
+        }
+    "#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    let result = render(
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project))),
+    );
+    let file = |path: &str| str::from_utf8(&result.files[Path::new(path)]).unwrap();
+    assert!(
+        !result
+            .files
+            .contains_key(Path::new("localisation/english/mod_l_english.yml"))
+    );
+    assert_eq!(
+        file("localisation/french/mod_l_french.yml"),
+        "﻿l_french:\n explain.custom_tooltip:0 \"Autre\"\n probe.1.desc:0 \"Texte\"\n probe.title:0 \"Titre\"\n tech_x:0 \"Nom\"\n tech_x_desc:0 \"Détails\"\n tip:0 \"§G$VALUE$§!\"\n"
+    );
+    let event = file("events/mod.txt");
+    assert!(event.contains("title = probe.title"));
+    assert!(event.contains("trigger = {") && event.contains("text = probe.1.desc"));
+    let tech = file("common/technology/mod.txt");
+    assert!(!tech.contains("name") && !tech.contains("desc"));
+    let script = file("common/scripted_effects/mod.txt");
+    assert!(script.contains("custom_tooltip=tip log=ok"), "{script}");
+    assert!(
+        script.contains(r#"ACTION = "custom_tooltip = explain.custom_tooltip""#),
+        "{script}"
+    );
+}
+
+#[test]
+fn all_reader_languages_round_trip_through_a_localization_alias() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[example] = { path = "game/common/example" } }
+        single_alias[label] = localisation
+        example = { title = single_alias_right[label] }
+    "#,
+    )])
+    .unwrap();
+    let translations = pdx_localization::LANGUAGES
+        .iter()
+        .map(|marker| {
+            let name = marker.strip_prefix("l_").unwrap();
+            format!(r#"{name} = "Text in {name}""#)
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let source = format!("probe: example = {{ title = {{ {translations} }} }}");
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], rules.into());
+    let rendered = render(
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project))),
+    );
+    for marker in pdx_localization::LANGUAGES {
+        let name = marker.strip_prefix("l_").unwrap();
+        let path = format!("localisation/{name}/mod_{marker}.yml");
+        let path = Path::new(&path);
+        let read = pdx_localization::read(path, str::from_utf8(&rendered.files[path]).unwrap());
+        assert!(read.diagnostics.is_empty());
+        assert_eq!(read.entries.len(), 1);
+        assert_eq!(read.entries[0].key.name, "probe.title");
+        assert_eq!(read.entries[0].text, format!("Text in {name}"));
+    }
+}
+
+#[test]
+fn native_name_blocks_keep_their_key_and_variable_strings() {
+    let db = Database::default();
+    let source = r#"notify: scripted_effect = {
+        set_name = { key = existing variable_string = planet }
+        set_name = { key = existing }
+        set_name = { key = pinned french = "Nom" }
+    }"#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let result = render(
+        checked_mod(&db, project).unwrap_or_else(|| panic!("{:?}", diagnostics(&db, project))),
+    );
+    let script =
+        str::from_utf8(&result.files[Path::new("common/scripted_effects/mod.txt")]).unwrap();
+    assert_eq!(script.matches("key = existing").count(), 2);
+    assert!(script.contains("variable_string = planet"));
+    assert!(script.contains("set_name = pinned"));
+    assert_eq!(
+        result.files[Path::new("localisation/french/mod_l_french.yml")],
+        "﻿l_french:\n pinned:0 \"Nom\"\n".as_bytes()
+    );
+}

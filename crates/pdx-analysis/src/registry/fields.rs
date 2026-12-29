@@ -464,6 +464,14 @@ impl<'r> Checker<'r> {
                 return None;
             }
         }
+        // A language block supplies a scalar key. Select it before filtering
+        // by native value shape, alongside quoted inline text.
+        if let Some((rule, slot)) = self.inline_form(&entry, &forms) {
+            self.inline_text.push(slot);
+            return self
+                .check_form(&entry, rule, &[rule], occurrence, true)
+                .map(Frame::Block);
+        }
         if let Some(value) = entry.value() {
             let matching: Vec<_> = forms
                 .iter()
@@ -476,14 +484,6 @@ impl<'r> Checker<'r> {
             } else {
                 forms = matching;
             }
-        }
-        // Quotes select the localization form even when a scalar or a
-        // definition reference could also accept the same spelling.
-        if let Some((rule, slot)) = self.inline_form(&entry, &forms) {
-            self.inline_text.push(slot);
-            return self
-                .check_form(&entry, rule, &[rule], occurrence, true)
-                .map(Frame::Block);
         }
         if forms.len() > 1 {
             let file_form = |rule: &&Rule| matches!(&resolve(self.rules, rule).value, RuleValue::Scalar(e) if references::is_file(e));
@@ -597,7 +597,7 @@ impl<'r> Checker<'r> {
         if let Some(outer) = outer {
             self.scope = outer;
         }
-        self.check_scoped_entry(entry, rule, &name, &span)
+        self.check_scoped_entry(entry, rule, &name, &span, inline)
     }
 
     // Score a form only after all its children have been checked. Prefer a
@@ -799,6 +799,7 @@ impl<'r> Checker<'r> {
         rule: &'r Rule,
         name: &str,
         span: &Span,
+        inline: bool,
     ) -> Option<Block<'r>> {
         if self.targets.is_none()
             || !self.contracts.bodies.is_empty()
@@ -845,10 +846,12 @@ impl<'r> Checker<'r> {
             self.invalid_cast(span.clone());
         }
         self.check_command_scope(rule, name, span);
-        if !matches!(
-            rule.value,
-            RuleValue::Block(_) | RuleValue::Scalar(Expression::SingleAliasRight(_))
-        ) {
+        if inline
+            || !matches!(
+                rule.value,
+                RuleValue::Block(_) | RuleValue::Scalar(Expression::SingleAliasRight(_))
+            )
+        {
             return None;
         }
         let outer = Box::new(self.scope.clone());

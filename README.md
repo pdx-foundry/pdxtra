@@ -488,10 +488,34 @@ placeholders such as `$VALUE$` and positional values such as `$1$` can come
 from the game and pass through unchanged. The checker also leaves names
 supplied by `description_parameters` unchanged.
 
-An identical hand-written English entry in the ordinary layer takes
-precedence. Different text for that key gives a conflict at both sources.
 When moving an event from `.txt` to `.pdx`, remove the quotes around keys
 you want to keep.
+
+### Translations and pinned keys
+
+Use a language block to supply one or more translations. Write each language
+once, without the `l_` prefix, and quote its text. English is optional.
+For example, these fields can replace the title and options above.
+
+```pdx
+title = {
+    english = "The Hum Returns"
+    french = "Le bourdonnement revient"
+}
+option = { name = { key = resonance.1.listen english = "Listen." } }
+option = { name = "Ignore it." }
+```
+
+Use `key` to pin the key written in the script for a title, option or
+tooltip. The pinned option keeps `resonance.1.listen` when moved. It gets
+no position suffix, but it still counts as the first option. The second
+option gets `resonance.1.b`. A pin cannot reuse a key another field generates.
+Native blocks such as `set_name = { key = existing }` keep their meaning.
+
+The build writes only the supplied translations. A hand-written file can
+add another language for the same key. For the same key, language and layer,
+identical text keeps the hand-written entry alone. Different text gives a
+conflict at both sources.
 
 ### Localization by definition ID
 
@@ -517,6 +541,8 @@ The build omits these two added fields from the script. It writes
 key. Generated files use `localisation/<language>/<output name>_l_<language>.yml`.
 Writing `name = tech_resonance` checks that the key exists without
 generating a translation. Omit the field to use the usual rule checks.
+Both added fields accept language blocks, such as `name = { french = "Nom" }`.
+The game fixes their keys, so these blocks cannot contain `key`.
 
 The available fields come from ID patterns on the kind and its matching
 subtypes. Native fields keep their meaning. For example, a decision keeps

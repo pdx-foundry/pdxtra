@@ -48,6 +48,7 @@ macro_rules! diagnostic_codes {
 diagnostic_codes! {
     InvalidSuppression => "invalid-suppression",
     UnusedSuppression => "unused-suppression",
+    DuplicateLocalizationKey => "duplicate-localization-key",
     LocalizationConflict => "conflicting-localization",
     IncompleteLocalization => "incomplete-localization",
     LocalizationMissingBom => "missing-localization-bom",

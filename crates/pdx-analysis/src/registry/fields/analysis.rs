@@ -895,7 +895,15 @@ fn check_bodies(
                             inline_entries(db, project, file)
                                 .entries
                                 .iter()
-                                .map(|e| e.location.clone())
+                                .filter_map(|entry| match &entry.source {
+                                    crate::localization::InlineSource::Text {
+                                        translations,
+                                        ..
+                                    } => Some(translations),
+                                    _ => None,
+                                })
+                                .flatten()
+                                .map(|text| text.location.clone())
                                 .collect()
                         } else {
                             Default::default()
