@@ -144,6 +144,15 @@ pub fn project_paths(
 }
 
 impl Inputs<'_> {
+    fn includes(self, path: &Path) -> bool {
+        let selected = if self.augmented(path) {
+            !self.in_output(path)
+        } else {
+            self.plain(path)
+        };
+        selected && !path.ancestors().skip(1).any(excluded_dir)
+    }
+
     fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<ProjectPaths> {
         let mut paths = ProjectPaths::default();
         collect_files(root, Path::new(""), self, output, &mut paths, &mut |_| {
@@ -335,6 +344,26 @@ pub use check::{
     CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check, watch_files,
 };
 
+fn project_inputs<'a>(db: &'a Database, project: Project, root: &Path) -> Inputs<'a> {
+    Inputs {
+        rules: project.rules(db),
+        full: project.vanilla(db).is_some(),
+        source: project
+            .entry(db)
+            .strip_prefix(root)
+            .ok()
+            .and_then(Path::parent),
+        exclude: project.exclude(db),
+        outputs: project.outputs(db),
+    }
+}
+
+/// Whether changing this path can change a parsed project source.
+pub fn is_source_path(db: &Database, project: Project, root: &Path, relative: &Path) -> bool {
+    let inputs = project_inputs(db, project, root);
+    inputs.includes(relative) && (inputs.augmented(relative) || inputs.reads(relative))
+}
+
 /// Apply one local file change using the same path rules as initial discovery.
 /// Augmented files have absolute paths. Plain files have project-relative paths.
 /// A failed disk read removes stale text from analysis and returns the error.
@@ -347,22 +376,9 @@ pub fn update_file(
 ) -> io::Result<()> {
     use pdx_analysis::Setter;
     let absolute = root.join(relative);
-    let inputs = Inputs {
-        rules: project.rules(db),
-        full: project.vanilla(db).is_some(),
-        source: project
-            .entry(db)
-            .strip_prefix(root)
-            .ok()
-            .and_then(Path::parent),
-        exclude: project.exclude(db),
-        outputs: project.outputs(db),
-    };
+    let inputs = project_inputs(db, project, root);
     let augmented = inputs.augmented(relative);
-    if (augmented && inputs.in_output(relative))
-        || (!augmented && !inputs.plain(relative))
-        || relative.ancestors().skip(1).any(excluded_dir)
-    {
+    if !inputs.includes(relative) {
         return Ok(());
     }
     let present = if overlay.is_some() {

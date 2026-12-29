@@ -149,6 +149,8 @@ fn serve(connection: &Connection) -> Result<()> {
     let plain_files = params["initializationOptions"]["plainGameFiles"] != false;
     let dynamic = plain_files
         && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
+    let definitions =
+        params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
     let mut result = json!({
         "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
         "capabilities": {
@@ -158,6 +160,9 @@ fn serve(connection: &Connection) -> Result<()> {
             "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
         }
     });
+    if !definitions {
+        result["capabilities"]["definitionProvider"] = json!(true);
+    }
     if !dynamic {
         result["capabilities"]["textDocumentSync"] = json!({"openClose":true,"change":2});
     }
@@ -195,14 +200,15 @@ fn serve(connection: &Connection) -> Result<()> {
                 connection.sender.send(request.into())?;
             }
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
-            let session = publish::Session::new(workspace, plain_files);
+            let hides_bom = params["initializationOptions"]["hidesByteOrderMark"] == true;
+            let session = publish::Session::new(workspace, plain_files, hides_bom);
             return server::Server::new(
                 connection,
                 session,
                 encoding,
                 progress,
                 action_literals,
-                dynamic,
+                sync::DocumentSync::new(dynamic, definitions),
             )
             .run();
         }

@@ -479,3 +479,187 @@ fn inline_calls_cannot_supply_output_names() {
     assert_eq!(errors[0].location.path, Path::new("src/mod.pdx"));
     assert!(pdx_analysis::checked_mod(&db, p).is_none());
 }
+
+#[test]
+fn navigation_follows_local_identities_in_reduced_mode() {
+    let db = Database::default();
+    let sources = [
+        (
+            "src/mod.pdx",
+            r#"tech_probe: technology = { name = probe.1.name }
+country_flag = surveyed
+planet_flag = surveyed
+test_condition: scripted_trigger = { $CONDITION$ }
+guarded: scripted_trigger = { [[FLAG] is_ai = $X$ ] [[!FLAG] has_technology = $X$ ] }
+scripted_trigger knows<country>(TECH) { has_technology = $TECH$ }
+scripted_effect greet<country>() { set_country_flag = greeted }
+country_event = { id = test.1 title = "probe.1.name" trigger = {
+    has_country_flag = surveyed has_country_flag = greeted
+    knows = { TECH = tech_probe }
+    guarded = { FLAG = no X = tech_probe }
+    guarded = { FLAG = yes X = tech_probe }
+    test_condition = { CONDITION = "has_technology = tech_probe" }
+    inline_script = check
+} immediate = { greet = yes save_event_target_as = friend event_target:friend = { greet = yes } } }
+country_event = { id = test.2 immediate = { save_event_target_as = friend } }
+country_event = { id = test.3 trigger = { exists = event_target:friend } }
+country_event = { id = test.4 immediate = { clear_global_event_target = home save_global_event_target_as = home event_target:home = { greet = yes } } }
+country_event = { id = test.5 immediate = { save_global_event_target_as = home } }
+"#,
+        ),
+        (
+            "common/inline_scripts/check.txt",
+            "has_technology = tech_probe",
+        ),
+        (
+            "events/legacy.txt",
+            "country_event = { id = legacy.1 title = probe.1.name desc = test.1.name }",
+        ),
+        (
+            "localisation/test_l_english.yml",
+            "\u{feff}l_english:\n probe.1.name:0 \"Test\"\n other:0 \"$probe.1.name|Y$\"",
+        ),
+        (
+            "localisation/test_l_french.yml",
+            "\u{feff}l_french:\n probe.1.name:0 \"Nom\"",
+        ),
+        (
+            "interface/pictures.gfx",
+            r#"spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_child" parent = "GFX_base" } }"#,
+        ),
+        ("sound/test.asset", r#"sound = { name = "GFX_base" }"#),
+    ];
+    let files = sources
+        .iter()
+        .map(|(p, s)| File::new(&db, (*p).into(), (*s).into()))
+        .collect();
+    let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let lookup = |i: usize, context: &str, token: &str| {
+        let (path, text) = sources[i];
+        pdx_analysis::definitions_at(
+            &db,
+            project,
+            Path::new(path),
+            text.find(context).unwrap() + context.find(token).unwrap(),
+        )
+    };
+    let at = |i: usize, token: &str| {
+        let (path, text) = sources[i];
+        let start = text.find(token).unwrap();
+        pdx_analysis::Location {
+            path: path.into(),
+            range: start..start + token.len(),
+        }
+    };
+    for (context, token) in [
+        ("has_country_flag = surveyed", "surveyed"),
+        ("has_country_flag = greeted", "greeted"),
+        ("knows =", "knows"),
+        ("greet =", "greet"),
+        ("TECH = tech_probe", "tech_probe"),
+        ("FLAG = no X = tech_probe", "tech_probe"),
+        ("has_technology = tech_probe", "tech_probe"),
+        ("event_target:friend =", "friend"),
+    ] {
+        let expected = at(0, token);
+        assert_eq!(lookup(0, context, token), [expected], "{context}");
+    }
+    assert!(lookup(0, "FLAG = yes X = tech_probe", "tech_probe").is_empty());
+    let start = sources[0].1.find("home event_target:home").unwrap();
+    assert_eq!(
+        lookup(0, "event_target:home", "home"),
+        [pdx_analysis::Location {
+            path: sources[0].0.into(),
+            range: start..start + 4
+        }]
+    );
+    assert!(lookup(0, "event_target:friend =", "event_target").is_empty());
+    assert!(lookup(0, "exists = event_target:friend", "friend").is_empty());
+    assert!(lookup(0, "title = \"probe.1.name", "probe.1.name").is_empty());
+    assert_eq!(
+        lookup(2, "test.1.name", "test.1.name"),
+        [at(0, "\"probe.1.name\"")]
+    );
+    assert_eq!(lookup(1, "tech_probe", "tech_probe"), [at(0, "tech_probe")]);
+    for (i, context) in [
+        (0, "name = probe.1.name"),
+        (2, "probe.1.name"),
+        (3, "$probe.1.name"),
+    ] {
+        assert_eq!(
+            lookup(i, context, "probe.1.name"),
+            [at(3, "probe.1.name"), at(4, "probe.1.name")]
+        );
+    }
+    assert_eq!(
+        lookup(5, "parent = \"GFX_base", "GFX_base"),
+        [at(5, "GFX_base")]
+    );
+}
+
+#[test]
+fn navigation_resolves_each_active_name_built_from_an_argument() {
+    let db = Database::default();
+    let source = r#"tech_one: technology = {}
+other_one: technology = {}
+probe: scripted_trigger = { has_technology = tech_$ID$ has_technology = other_$ID$ }
+country_event = { id = probe.1 trigger = { probe = { ID = one } } }"#;
+    let p = project(&db, source);
+    let cursor = source.rfind("one").unwrap();
+    let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+    assert_eq!(
+        targets
+            .iter()
+            .map(|t| &source[t.range.clone()])
+            .collect::<Vec<_>>(),
+        ["tech_one", "other_one"]
+    );
+    assert!(
+        !pdx_analysis::mutation_sites(&db, p).iter().any(|s| s
+            .origin
+            .source
+            .range
+            .contains(&cursor))
+    );
+}
+
+#[test]
+fn navigation_uses_the_insertion_scope_for_flag_reads() {
+    let db = Database::default();
+    let source = r#"country_flag = seen
+planet_flag = seen
+probe: scripted_trigger = { capital_scope = { $CONDITION$ } }
+country_event = { id = probe.1 trigger = {
+    probe = { CONDITION = "timed_flag_days_left = { flag = seen value > 0 }" }
+    probe = { CONDITION = { timed_flag_days_left = { flag = seen value > 0 } } }
+} }"#;
+    let p = project(&db, source);
+    let planet = source.find("seen\nprobe").unwrap();
+    for (cursor, _) in source.match_indices("seen value") {
+        let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+        assert_eq!(targets.len(), 1);
+        assert_eq!(targets[0].range, planet..planet + 4);
+    }
+}
+
+#[test]
+fn navigation_shares_alternative_saves_across_target_reads() {
+    let db = Database::default();
+    let branches = "1 = { save_event_target_as = friend } ".repeat(32);
+    let reads = "event_target:friend = { set_country_flag = seen } ".repeat(32);
+    let source = format!(
+        "country_event = {{ id = test.1 immediate = {{ random_list = {{ {branches} }} {reads} }} }}"
+    );
+    let p = project(&db, &source);
+    let saves: Vec<_> = source
+        .match_indices("friend }")
+        .map(|(i, _)| i..i + 6)
+        .collect();
+    for (cursor, _) in source.match_indices("friend =") {
+        let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+        assert_eq!(
+            targets.into_iter().map(|t| t.range).collect::<Vec<_>>(),
+            saves
+        );
+    }
+}

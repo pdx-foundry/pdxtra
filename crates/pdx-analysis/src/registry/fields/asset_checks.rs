@@ -364,6 +364,13 @@ enum FileTarget<'a> {
     Texture { file: &'a str, by_name: bool },
 }
 
+pub(in crate::registry) fn asset_identity(reference: &AssetReference) -> Option<(&str, &str)> {
+    match Link::new(reference, "") {
+        Link::Definition(key) => Some((key.kind, key.name)),
+        Link::File(_) => None,
+    }
+}
+
 impl<'a> Link<'a> {
     fn new(reference: &'a AssetReference, script: &'a str) -> Self {
         use AssetReference::*;

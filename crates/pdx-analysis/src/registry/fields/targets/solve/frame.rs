@@ -187,6 +187,18 @@ impl Frame {
         // Keep only this read's result. Retaining a snapshot of
         // every preceding save at every read costs quadratic space.
         if let Some(site) = site {
+            if let Some(id) = &concrete {
+                let globals = state.window.writes(id);
+                result.record_saves(
+                    site,
+                    state
+                        .reaching_saves(id)
+                        .chain(globals.into_iter().flatten().copied()),
+                );
+                result
+                    .reads
+                    .insert((site, id.to_string(), globals.is_none()));
+            }
             result.bind(site, name, &read);
             if concrete.is_none() {
                 result.mark_unresolved(site);

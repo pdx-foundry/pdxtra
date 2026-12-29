@@ -65,6 +65,7 @@ impl Checks {
 // Only the mutation pass collects successful sites. The analysis cache
 // retains the occurrences needed by readers, without a second set of spans.
 pub(in crate::registry::fields) struct NameSites<'a> {
+    pub navigation: bool,
     pub sources: &'a [&'a names::Sets],
     pub out: &'a mut Vec<ResolvedReference>,
 }
@@ -372,6 +373,8 @@ impl Check<'_, '_> {
         if let Some(sites) = &mut self.sites {
             if write {
                 self.setter_inputs(kind, id);
+            } else if sites.navigation {
+                occurrence.navigation_sites(sites.out);
             } else if occurrence.target.as_ref().map_or_else(
                 || occurrence.matching_set(sites.sources).is_some(),
                 |target| target.can_mutate(),
@@ -459,10 +462,27 @@ impl Check<'_, '_> {
                 id: id.clone(),
                 origin: name.at(self.call).clone(),
             });
-        } else if let Some(sites) = &mut self.sites
-            && let Some(site) = name.site(kind, self.target)
-        {
-            sites.out.push(site);
+        } else if let Some(sites) = &mut self.sites {
+            if sites.navigation {
+                for arg in &self.call.arguments {
+                    if self
+                        .template
+                        .pattern
+                        .parts
+                        .iter()
+                        .any(|part| matches!(part, NamePart::Parameter { name, .. } if name == &arg.name))
+                    {
+                        sites.out.push(ResolvedReference {
+                            family: ReferenceFamily::Definition,
+                            expected: kind.into(),
+                            id: id.clone(),
+                            origin: arg.value.clone(),
+                        });
+                    }
+                }
+            } else if let Some(site) = name.site(kind, self.target) {
+                sites.out.push(site);
+            }
         }
     }
 

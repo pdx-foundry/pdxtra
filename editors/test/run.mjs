@@ -12,7 +12,7 @@ const binaries = resolve(process.env.CARGO_TARGET_DIR ?? "../target", "debug");
 try {
   await mkdir(join(project, "events"), { recursive: true });
   await mkdir(join(project, "interface"));
-  await writeFile(join(project, "interface/probe.gfx"), "spriteTypes = {}");
+  await writeFile(join(project, "interface/probe.gfx"), 'spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_base" } }');
   await writeFile(join(project, "events/owned.txt"), "country_event = {}");
   await writeFile(join(project, "events/another.txt"), "country_event = {}");
   await writeFile(join(project, "credits.txt"), "Credits");

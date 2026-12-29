@@ -14,6 +14,7 @@ use std::{
 };
 
 mod download;
+mod requests;
 use download::Download;
 pub const DOWNLOAD: &str = "pdxtra.downloadRules";
 
@@ -34,6 +35,7 @@ pub struct Server<'a> {
     loading: Option<Receiver<Loaded>>,
     model: Option<Model>,
     check: Option<Check>,
+    requests: requests::Requests,
     due: Option<Instant>,
     reload: bool,
     pending: BTreeSet<PathBuf>,
@@ -55,14 +57,15 @@ impl<'a> Server<'a> {
         encoding: Encoding,
         progress: bool,
         action_literals: bool,
-        dynamic: bool,
+        sync: Option<DocumentSync>,
     ) -> Self {
         Self {
             connection,
             encoding,
             loader: worker::loader(session.workspace.root.clone()),
             session,
-            sync: dynamic.then(DocumentSync::default),
+            sync,
+            requests: Default::default(),
             loading: None,
             model: None,
             check: None,
@@ -82,9 +85,23 @@ impl<'a> Server<'a> {
 
     pub fn run(mut self) -> Result<()> {
         if let Some(sync) = &mut self.sync {
-            sync.update(self.connection, &self.session.workspace, None)?;
+            sync.update(
+                self.connection,
+                &self.session.workspace,
+                None,
+                self.session.plain_files,
+            )?;
         }
         loop {
+            if self.due.is_none() && (self.model.is_some() || self.loading.is_none()) {
+                self.requests.start(
+                    self.connection,
+                    self.model.as_ref(),
+                    &self.session,
+                    self.encoding,
+                )?;
+            }
+            let response = self.requests.receiver();
             let checked = self.check.as_ref().map_or_else(never, |c| c.result.clone());
             // Finish a local pass before promoting even a fast cache hit.
             let loading = if self.check.is_none() && self.due.is_none() {
@@ -92,7 +109,7 @@ impl<'a> Server<'a> {
             } else {
                 never()
             };
-            let timer = if self.check.is_none() {
+            let timer = if self.check.is_none() && self.requests.idle() {
                 self.due.map_or_else(never, at)
             } else {
                 never()
@@ -120,6 +137,7 @@ impl<'a> Server<'a> {
                         return Ok(());
                     }
                 }
+                recv(response) -> result => self.requests.finish(self.connection, result?)?,
                 recv(installed) -> result => self.finish_download(result)?,
                 recv(checked) -> result => self.checked(result?)?,
                 recv(loading) -> event => self.loaded(event?)?,
@@ -143,11 +161,16 @@ impl<'a> Server<'a> {
                 for id in std::mem::take(&mut self.waiters) {
                     self.reply_cancelled(id)?;
                 }
+                self.requests
+                    .invalidate(self.connection, ErrorCode::RequestCanceled)?;
                 self.connection.handle_shutdown(&r)?;
                 return Ok(true);
             }
             Message::Request(r) if r.method == "pdxtra/waitForDiagnostics" => {
                 self.waiters.insert(r.id);
+            }
+            Message::Request(r) if r.method == "textDocument/definition" => {
+                self.requests.enqueue(self.connection, r, &self.session)?
             }
             Message::Request(r) if r.method == "textDocument/codeAction" => {
                 let actions = self.actions(&r.params);
@@ -191,7 +214,7 @@ impl<'a> Server<'a> {
             }
             Message::Notification(n) if n.method == "$/cancelRequest" => {
                 if let Ok(id) = serde_json::from_value::<RequestId>(n.params["id"].clone()) {
-                    if self.waiters.remove(&id) {
+                    if self.waiters.remove(&id) || self.requests.cancel(&id) {
                         self.reply_cancelled(id)?;
                     } else if let Some(job) = &mut self.download
                         && job.id == id
@@ -201,7 +224,7 @@ impl<'a> Server<'a> {
                 }
             }
             Message::Notification(n) => match self.session.apply(self.encoding, n) {
-                Ok(paths) => self.changed(paths),
+                Ok(paths) => self.changed(paths)?,
                 Err(error) => self.error(error.to_string())?,
             },
         }
@@ -218,10 +241,11 @@ impl<'a> Server<'a> {
         Ok(())
     }
 
-    fn changed(&mut self, paths: Vec<PathBuf>) {
+    fn changed(&mut self, paths: Vec<PathBuf>) -> Result<()> {
         if paths.is_empty() {
-            return;
+            return Ok(());
         }
+        let mut source_changed = false;
         if let Some(check) = &self.check {
             check.cancel.cancel();
         }
@@ -237,12 +261,29 @@ impl<'a> Server<'a> {
             {
                 self.reload = true;
             }
+            if let Some(model) = &self.model
+                && let Some(project) = model.project
+            {
+                source_changed |= pdx_project::is_source_path(
+                    &model.db,
+                    project,
+                    &self.session.workspace.root,
+                    &path,
+                );
+            } else {
+                source_changed = true;
+            }
             if self.loading.is_some() {
                 self.during_load.insert(path.clone());
             }
             self.pending.insert(path);
         }
+        if self.reload || source_changed {
+            self.requests
+                .invalidate(self.connection, ErrorCode::ContentModified)?;
+        }
         self.due = Some(Instant::now() + EDIT_DELAY);
+        Ok(())
     }
 
     fn start(&mut self) -> Result<()> {
@@ -287,7 +328,12 @@ impl<'a> Server<'a> {
                 membership_changed |= project.files(&model.db).len() != count;
             }
             if membership_changed && let Some(sync) = &mut self.sync {
-                sync.update(self.connection, &self.session.workspace, Some(model))?;
+                sync.update(
+                    self.connection,
+                    &self.session.workspace,
+                    Some(model),
+                    self.session.plain_files,
+                )?;
             }
         }
         self.pending.clear();
@@ -360,7 +406,12 @@ impl<'a> Server<'a> {
             config: reports,
         };
         if let Some(sync) = &mut self.sync {
-            sync.update(self.connection, &self.session.workspace, Some(&model))?;
+            sync.update(
+                self.connection,
+                &self.session.workspace,
+                Some(&model),
+                self.session.plain_files,
+            )?;
         }
         self.model = Some(model);
         self.pending.extend(self.session.open.keys().cloned());

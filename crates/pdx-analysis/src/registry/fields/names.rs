@@ -112,6 +112,33 @@ pub(super) fn scoped_flag(
 }
 
 impl Occurrence {
+    pub(super) fn navigation_sites(&self, out: &mut Vec<ResolvedReference>) {
+        // Target reads need reaching saves from the flow solver.
+        if self.set == "event_target" {
+            return;
+        }
+        let mut record = |kind: &String| {
+            out.push(ResolvedReference {
+                family: if self.write {
+                    ReferenceFamily::ValueSetter
+                } else {
+                    ReferenceFamily::Value
+                },
+                id: self.name.clone(),
+                expected: kind.clone(),
+                origin: self.origin.clone(),
+            })
+        };
+        if !self.write
+            && let Some(kind) = &self.scoped_flag
+        {
+            record(kind);
+            return;
+        }
+        record(&self.set);
+        self.alternatives.iter().for_each(record);
+    }
+
     pub(super) fn matching_set(&self, sources: &[&Sets]) -> Option<&String> {
         std::iter::once(&self.set)
             .chain(&self.alternatives)

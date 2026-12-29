@@ -151,7 +151,7 @@ async function start(
     outputChannel,
     initializationFailedHandler: () => false,
     workspaceFolder: folder,
-    initializationOptions: { workspaceIsProjectRoot: true, plainGameFiles },
+    initializationOptions: { workspaceIsProjectRoot: true, plainGameFiles, hidesByteOrderMark: true },
     documentSelector: [
       { scheme: "file", pattern: "**/*.pdx" },
       { scheme: "file", pattern: "**/pdx.toml" },

@@ -75,6 +75,8 @@ pub struct TargetFlowFacts {
 pub(super) struct Site {
     pub file: File,
     pub index: usize,
+    // Scope inference uses the full selector. Navigation uses just its name.
+    pub token: usize,
     // An exported flow keeps the fixed type but drops its local diagnostic site.
     from_cast: bool,
 }
@@ -347,6 +349,7 @@ pub(in crate::registry::fields) struct Collector {
 pub(in crate::registry::fields) struct Mark {
     at: usize,
     site: Option<Origin>,
+    token: Option<Origin>,
     from_cast: bool,
     op: Op,
 }
@@ -364,6 +367,7 @@ impl Collector {
         self.marks.push(Mark {
             at,
             site,
+            token: None,
             op,
             from_cast: false,
         });
@@ -390,15 +394,23 @@ impl Collector {
         self.record(at, None, Op::Opaque);
     }
 
-    pub(in crate::registry::fields) fn read(&mut self, at: usize, site: Origin, name: &str) {
-        self.record(
+    pub(in crate::registry::fields) fn read(
+        &mut self,
+        at: usize,
+        site: Origin,
+        token: Origin,
+        name: &str,
+    ) {
+        self.marks.push(Mark {
             at,
-            Some(site),
-            Op::Read {
+            site: Some(site),
+            token: Some(token),
+            from_cast: false,
+            op: Op::Read {
                 name: name.into(),
                 selector: at,
             },
-        );
+        });
     }
 
     pub(in crate::registry::fields) fn save(
@@ -412,6 +424,7 @@ impl Collector {
         self.marks.push(Mark {
             at,
             site: Some(site),
+            token: None,
             from_cast: matches!(slot.origin, SlotOrigin::Cast),
             op: Op::Save {
                 name: name.into(),
@@ -482,14 +495,21 @@ impl Collector {
         for Mark {
             at,
             site,
+            token,
             op,
             from_cast,
         } in self.marks.drain(..)
         {
-            let site = site.map(|origin| Site {
-                file: self.file,
-                index: Arc::make_mut(origins).0.insert_full(origin).0,
-                from_cast,
+            let site = site.map(|origin| {
+                let locations = &mut Arc::make_mut(origins).0;
+                let index = locations.insert_full(origin).0;
+                let token = token.map_or(index, |name| locations.insert_full(name).0);
+                Site {
+                    file: self.file,
+                    index,
+                    token,
+                    from_cast,
+                }
             });
             points.entry(at).or_default().push(Step { site, op });
         }

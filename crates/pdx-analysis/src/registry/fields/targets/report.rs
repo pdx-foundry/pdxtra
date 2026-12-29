@@ -93,6 +93,11 @@ impl Report {
 pub(in crate::registry::fields) struct Solution {
     pub(super) globals: Arc<Globals>,
     files: HashMap<File, Arc<Bindings>>,
+    // Reads after a branch join share the same alternatives. Store one
+    // list of reaching saves per distinct set, not a pair per read and save.
+    readers: HashMap<Vec<Site>, HashSet<Site>>,
+    pub(super) global_writes: HashMap<String, HashSet<Site>>,
+    pub(super) reads: HashSet<(Site, String, bool)>,
     pub(super) warnings: Warnings,
     mismatches: IndexMap<(Site, String), std::collections::BTreeSet<String>>,
     pub(in crate::registry::fields) local_globals: IndexMap<String, ScopeType>,
@@ -113,6 +118,42 @@ impl Solution {
             globals: self.globals.clone(),
             origins,
             bindings: self.files.get(&file).cloned().unwrap_or_default(),
+        }
+    }
+
+    pub(super) fn record_saves(&mut self, read: Site, saves: impl Iterator<Item = Site>) {
+        let saves: Vec<_> = saves.collect();
+        if !saves.is_empty() {
+            self.readers.entry(saves).or_default().insert(read);
+        }
+    }
+
+    pub(in crate::registry::fields) fn destinations<'a>(
+        &self,
+        origins: impl Fn(File) -> &'a Origins,
+        matches: impl Fn(&crate::Location) -> bool,
+        mut visit: impl FnMut(&crate::Location),
+    ) {
+        let source = |site: Site| &origins(site.file).0[site.token].source;
+        for (writes, reads) in &self.readers {
+            if reads.iter().any(|&read| matches(source(read))) {
+                for &write in writes {
+                    visit(source(write));
+                }
+            }
+        }
+        for (read, name, include_globals) in &self.reads {
+            if !matches(source(*read)) {
+                continue;
+            }
+            if let Some(decl) = self.globals.declared.get(name) {
+                visit(&decl.location);
+            }
+            if *include_globals && let Some(writes) = self.global_writes.get(name) {
+                for &write in writes {
+                    visit(source(write));
+                }
+            }
         }
     }
 

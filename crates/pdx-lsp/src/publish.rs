@@ -15,20 +15,36 @@ use std::{
     sync::Arc,
 };
 
-struct Document {
+pub struct Document {
     text: Arc<str>,
     lines: Vec<usize>,
     encoding: Encoding,
 }
 
 impl Document {
-    fn new(text: Arc<str>, encoding: Encoding) -> Self {
+    pub fn new(text: Arc<str>, encoding: Encoding) -> Self {
         let lines = pdx_analysis::line_starts(&text);
         Self {
             text,
             lines,
             encoding,
         }
+    }
+
+    pub fn source(text: Arc<str>, encoding: Encoding, hidden_bom: bool) -> Self {
+        let mut doc = Self::new(text, encoding);
+        if hidden_bom && doc.text.starts_with('\u{feff}') {
+            doc.lines[0] = '\u{feff}'.len_utf8();
+        }
+        doc
+    }
+
+    pub fn cursor(&self, pos: Position) -> Result<usize> {
+        let offset = self.offset(pos)?;
+        if self.position(offset) != pos {
+            return Err("Position outside document".into());
+        }
+        Ok(offset)
     }
 
     fn offset(&self, pos: Position) -> Result<usize> {
@@ -63,12 +79,12 @@ impl Document {
         Position::new(line as u32, column as u32)
     }
 
-    fn range(&self, span: &std::ops::Range<usize>) -> Range {
+    pub fn range(&self, span: &std::ops::Range<usize>) -> Range {
         Range::new(self.position(span.start), self.position(span.end))
     }
 }
 
-fn uri(path: &Path) -> Result<Uri> {
+pub fn uri(path: &Path) -> Result<Uri> {
     Uri::from_file_path(path).map_err(|_| format!("Invalid file path: {}", path.display()).into())
 }
 
@@ -127,16 +143,18 @@ fn hidden_bom(path: &Path, text: &str) -> bool {
 pub struct Session {
     pub workspace: Workspace,
     pub plain_files: bool,
+    pub hides_bom: bool,
     pub hidden_boms: BTreeSet<PathBuf>,
     pub open: BTreeMap<PathBuf, (i32, Arc<str>)>,
     sent: BTreeMap<PathBuf, PublishDiagnosticsParams>,
 }
 
 impl Session {
-    pub fn new(workspace: Workspace, plain_files: bool) -> Self {
+    pub fn new(workspace: Workspace, plain_files: bool, hides_bom: bool) -> Self {
         Self {
             workspace,
             plain_files,
+            hides_bom,
             hidden_boms: BTreeSet::new(),
             open: BTreeMap::new(),
             sent: BTreeMap::new(),
@@ -151,7 +169,7 @@ impl Session {
         Some(text.clone())
     }
 
-    fn relative(&self, uri: Uri) -> Option<PathBuf> {
+    pub fn relative(&self, uri: Uri) -> Option<PathBuf> {
         if uri.scheme() != "file" {
             return None;
         }
@@ -363,10 +381,8 @@ pub fn source_diagnostics(
             reports.entry(root.join(path)).or_default();
         }
         if referenced.contains(path) {
-            let mut document = Document::new(file.text(db).clone(), encoding);
-            if hidden_boms.contains(path) {
-                document.lines[0] = '\u{feff}'.len_utf8();
-            }
+            let document =
+                Document::source(file.text(db).clone(), encoding, hidden_boms.contains(path));
             documents.insert(root.join(path), document);
         }
     }

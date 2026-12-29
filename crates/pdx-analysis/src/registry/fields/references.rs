@@ -47,6 +47,23 @@ fn file_index(db: &dyn Database, project: Project, file: File, complete: bool) -
     if !complete || index.is_empty() {
         return index;
     }
+    visit_swaps(db, project, definitions, |base, _, item, _, id| {
+        index
+            .get_mut(base)
+            .unwrap()
+            .entry(id)
+            .or_default()
+            .extend(item.subtypes.iter().cloned());
+    });
+    index
+}
+
+pub(in crate::registry) fn visit_swaps(
+    db: &dyn Database,
+    project: Project,
+    definitions: &crate::Definitions,
+    mut visit: impl FnMut(&str, &pdx_rules::RegistryKind, &crate::Item, Entry, String),
+) {
     // Named swaps can also be referenced by their base kind.
     for &(base, kind) in &rule_tables(db, project).borrow_dependent().swaps {
         let Some(ids) = definitions.index.get(base) else {
@@ -63,17 +80,11 @@ fn file_index(db: &dyn Database, project: Project, file: File, complete: bool) -
                     && let Some(body) = entry.value().and_then(plain::block)
                     && let Some(id) = plain::id(kind, &key, body.entries())
                 {
-                    index
-                        .get_mut(base)
-                        .unwrap()
-                        .entry(id)
-                        .or_default()
-                        .extend(item.subtypes.iter().cloned());
+                    visit(base, kind, item, entry, id);
                 }
             }
         }
     }
-    index
 }
 
 pub(super) fn matches_subtype(types: &BTreeSet<String>, subtype: Option<&str>) -> bool {
@@ -468,6 +479,17 @@ impl Checker<'_> {
                 Expression::LocalisationTemplate(pattern) => pattern.replace('$', id),
                 _ => id.to_owned(),
             };
+            if self.navigation
+                && let Some(sites) = &mut self.sites
+            {
+                sites.push(crate::ResolvedReference {
+                    family: ReferenceFamily::Localization,
+                    expected: crate::localization::KEY.into(),
+                    id: key,
+                    origin: self.item.origin_at(span),
+                });
+                return None;
+            }
             match lookup.missing(&key) {
                 Some(crate::Code::UnknownReference) => {
                     return Some(Missing {
@@ -544,7 +566,7 @@ impl Checker<'_> {
                     });
                     continue;
                 }
-                if !self.mutations
+                if (!self.mutations || self.navigation)
                     && let Some(uses) = &mut self.sites
                 {
                     uses.push(crate::ResolvedReference {
@@ -691,7 +713,7 @@ impl Checker<'_> {
         category: Option<&str>,
     ) -> Option<Missing> {
         if self.known(name, subtype, id) {
-            if self.mutations || super::asset_checks::is_kind(name) {
+            if self.mutations || self.navigation || super::asset_checks::is_kind(name) {
                 self.record(
                     expected_kind(name, subtype),
                     id,

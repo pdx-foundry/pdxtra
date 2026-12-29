@@ -274,8 +274,15 @@ impl Checker<'_> {
             while let Some((_, tail)) = prefix.split_once(':') {
                 if let Some(name) = crate::scope::target_name(prefix) {
                     if !name.contains([':', ' ']) {
+                        let end = pos + step.len();
+                        let span = end - name.len()..end;
                         if self.targets.is_none() {
-                            self.flow.read(at, site.clone(), name);
+                            self.flow.read(
+                                at,
+                                site.clone(),
+                                self.item.origin_at(span.clone()),
+                                name,
+                            );
                         }
                         if !name.contains('$') || self.targets.is_some_and(|t| t.unresolved(&site))
                         {
@@ -285,8 +292,7 @@ impl Checker<'_> {
                                 .and_then(|names| names.get(name))
                                 .cloned()
                                 .or_else(|| self.targets.map(|t| t.read(&site, name)));
-                            let end = pos + step.len();
-                            self.target_name(name, end - name.len()..end, false, read);
+                            self.target_name(name, span, false, read);
                         }
                     }
                     break;
