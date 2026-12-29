@@ -691,6 +691,22 @@ fn workshop_item_in_a_second_steam_library() {
         "mod/pdx.toml",
         "[dependencies]\npartner = { workshop = '9876543210' }",
     );
+    for dest in [
+        game.join("build"),
+        root.join(".pdx/build"),
+        library.join("steamapps/workshop/content/281990/9876543210/build"),
+    ] {
+        let output = pdx(root)
+            .env("STELLARIS_PATH", &game)
+            .args(["build", "--out"])
+            .arg(&dest)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert!(!dest.exists());
+        assert!(!root.join(".pdx").exists());
+        assert!(!root.join("mod/.pdx").exists());
+    }
     let output = pdx(root)
         .env("STELLARIS_PATH", game)
         .args(["check", "--json"])
@@ -975,4 +991,21 @@ fn project_override_changes_the_caller_without_changing_vanilla() {
         run(root, &["check"], 1)["diagnostics"],
         expected["diagnostics"]
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn linked_cache_cannot_populate_the_destination_before_refusal() {
+    let dir = fixture();
+    let root = dir.path();
+    let out = root.join("mod/out");
+    fs::create_dir(&out).unwrap();
+    fs::create_dir(root.join(".pdx")).unwrap();
+    std::os::unix::fs::symlink(&out, root.join(".pdx/vanilla")).unwrap();
+    for dest in ["out", "../store/build"] {
+        run(root, &["build", "--out", dest], 2);
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
+        assert!(!root.join("mod/.pdx").exists());
+        assert!(!root.join("store").exists());
+    }
 }

@@ -102,9 +102,9 @@ pub(crate) fn parse(
     Ok(specs)
 }
 
-fn steam_libraries(game: &Installation) -> Vec<PathBuf> {
+pub(crate) fn steam_libraries(game: &Path) -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    if let Some(dir) = game.root.ancestors().find(|dir| dir.ends_with("steamapps")) {
+    if let Some(dir) = game.ancestors().find(|dir| dir.ends_with("steamapps")) {
         roots.push(dir.to_owned());
     }
     if let Ok(steam) = crate::installation::default_steam() {
@@ -131,6 +131,22 @@ fn steam_libraries(game: &Installation) -> Vec<PathBuf> {
     libraries
 }
 
+impl Dependency {
+    pub(crate) fn candidates(
+        &self,
+        root: &Path,
+        libraries: &std::cell::LazyCell<Vec<PathBuf>, impl FnOnce() -> Vec<PathBuf>>,
+    ) -> Vec<PathBuf> {
+        match &self.source {
+            Source::Path(path) => vec![root.join(path)],
+            Source::Workshop(id) => libraries
+                .iter()
+                .map(|dir| dir.join("workshop/content/281990").join(id))
+                .collect(),
+        }
+    }
+}
+
 impl Selection {
     pub fn has_dependencies(&self) -> bool {
         !self.dependencies.is_empty()
@@ -148,29 +164,23 @@ impl Selection {
         let mut scripts = pdx_analysis::InlineScripts::new();
         let mut missing = false;
         let mut conflicting_scripts = std::collections::BTreeSet::new();
-        let libraries = std::cell::LazyCell::new(|| steam_libraries(game));
+        let libraries = std::cell::LazyCell::new(|| steam_libraries(&game.root));
         for dep in &self.dependencies {
             let name = &dep.name;
-            let candidates = match &dep.source {
-                Source::Path(path) => {
-                    if path.is_absolute() {
-                        report(ConfigDiagnostic {
-                            code: "absolute-dependency-path",
-                            warning: true,
-                            message: format!(
-                                "Dependency '{name}' uses a machine-specific absolute path: {}",
-                                path.display()
-                            ),
-                            ..dep.entry.clone()
-                        });
-                    }
-                    vec![root.join(path)]
-                }
-                Source::Workshop(id) => libraries
-                    .iter()
-                    .map(|dir| dir.join("workshop/content/281990").join(id))
-                    .collect(),
-            };
+            if let Source::Path(path) = &dep.source
+                && path.is_absolute()
+            {
+                report(ConfigDiagnostic {
+                    code: "absolute-dependency-path",
+                    warning: true,
+                    message: format!(
+                        "Dependency '{name}' uses a machine-specific absolute path: {}",
+                        path.display()
+                    ),
+                    ..dep.entry.clone()
+                });
+            }
+            let candidates = dep.candidates(root, &libraries);
             let Some(dir) = candidates.iter().find(|dir| dir.is_dir()) else {
                 missing = true;
                 let searched = candidates

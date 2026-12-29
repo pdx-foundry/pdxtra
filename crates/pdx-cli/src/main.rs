@@ -34,7 +34,7 @@ enum Command {
     Build {
         #[command(flatten)]
         options: Options,
-        /// Destination (defaults to out/ under the project root).
+        /// Override project.out_dir (default out/). Relative to the current directory.
         #[arg(long)]
         out: Option<PathBuf>,
     },
@@ -107,12 +107,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let (options, destination) = match command {
         Command::Install { .. } => return install::rules(&root, report),
         Command::Check(options) => (options, None),
-        Command::Build { options, out } => {
-            report.operation = Some(output::Operation::new(
-                out.clone().unwrap_or_else(|| root.join("out")),
-            ));
-            (options, out.as_deref())
-        }
+        Command::Build { options, out } => (options, out.as_deref()),
     };
     use pdx_project::{CheckMode, LoadEvent};
     let mode = if options.reduced {
@@ -121,6 +116,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         CheckMode::Strict
     };
     let db = Database::default();
+    let mut previous = None;
     let loaded = pdx_project::load_check(
         &db,
         &root,
@@ -128,6 +124,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         mode,
         options.no_cache,
         |event| match event {
+            LoadEvent::Output(path, old) => {
+                if matches!(command, Command::Build { .. }) {
+                    report.operation = Some(output::Operation::new(path.to_owned()));
+                    previous = old.map(Path::to_owned);
+                }
+            }
             LoadEvent::Config(d) => report.config_diagnostic(&root, d),
             LoadEvent::Warning(code, message) => report.warning(code, message),
             LoadEvent::Reduced(message) => report.reduced(message),
@@ -159,7 +161,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     };
     if let Some(pending) = &report.operation {
         let destination = pending.destination.clone();
-        match output::write(&root, &destination, pdx_emit::render(checked)) {
+        match output::write(
+            &root,
+            &destination,
+            pdx_emit::render(checked),
+            previous.is_some(),
+        ) {
             Ok(operation) => {
                 for refusal in &operation.refused {
                     report.error(
@@ -175,6 +182,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
                 report.operation = Some(operation);
                 if failed {
                     return 4;
+                }
+                if let Some(old) = previous {
+                    report.info(
+                        "previous-output",
+                        format!("Previous build output left at {}", old.display()),
+                    );
                 }
             }
             Err(error) => {

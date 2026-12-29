@@ -71,8 +71,8 @@ Start `pdx-lsp` over standard input and output. After `initialized`, it checks
 the project in the first workspace folder (or `rootUri`). It publishes diagnostics
 with `textDocument/publishDiagnostics` for project scripts, localization files,
 asset scripts, `.pdx` files and `pdx.toml`. It excludes vanilla, dependencies,
-files under `out/` and plain files listed in `project.exclude`. Open documents
-take precedence over disk until closed.
+configured and recorded output directories, `out/` and plain files listed
+in `project.exclude`. Open documents take precedence over disk until closed.
 
 Clients that advertise `textDocument.synchronization.dynamicRegistration`
 receive file patterns for `didOpen`, incremental `didChange` and `didClose`.
@@ -183,34 +183,45 @@ files needs no entry. An explicit entry must exist. If neither an entry nor
 a plain file exists, the command reports `missing-entry` and exits with code 1.
 
 `pdx check` reports diagnostics without writing mod files. `pdx build` writes
-generated scripts and copies plain files to `out/`. Copies keep their paths
-and bytes, including `descriptor.mod`, scripts, localization, assets and files
+generated scripts and copies plain files to `out/` by default. Copies keep their
+paths and bytes, including `descriptor.mod`, scripts, localization, assets and files
 such as `credits.txt`. If a copy and a generated script need the same path,
 both commands report `output-conflict` with both sources before writing files.
 
 Plain file discovery skips the entry directory (normally `src/`), `pdx.toml`,
 hidden directories such as `.git/` and `.pdx/`, version control files, `out/`
-and the current build destination. For an entry at the project root, only
-the `.pdx` sources there are compiler inputs. To omit other files or whole
+and the configured, current and previously recorded build destinations.
+For an entry at the project root, only the `.pdx` sources there are compiler inputs. To omit other files or whole
 directories from plain file checks and copies, list literal project-relative
 paths in `pdx.toml`. Use forward slashes and no wildcards. Exclusions
 and output conflicts ignore differences in case and Unicode composition.
 
 ```toml
 [project]
-exclude = ["notes", "events/draft.txt", "release"]
+out_dir = "dist"
+exclude = ["notes", "events/draft.txt"]
 ```
 
-Use `--out <dir>` to select a path relative to the current directory or an
-absolute path. The first build needs an absent or empty directory. Later builds
+Set `project.out_dir` relative to the project root or use an absolute path.
+For one build, `--out <dir>` overrides this setting. Relative command-line
+paths start at the current directory. Changing destinations leaves the old
+output in place and reports its location.
+
+Keep the destination separate from the source directory, project and user
+`.pdx/` directories, dependencies and Stellaris. A root-level entry allows
+output in a project subdirectory. The compiler resolves symbolic links
+when checking for overlap and rejects a link at the destination or a linked
+directory inside it.
+
+The first build needs an absent or empty directory. Later builds
 use the record in `.pdx/builds/` to update or remove only unchanged output.
 A manual edit or an unowned file that blocks an update stops the entire build.
 Move the conflicting files aside and rebuild. If the record is lost, choose
 an empty destination. The JSON `operation` lists the destination, created,
 replaced and removed paths, the kept file count and refused paths with reasons.
 
-If you build inside the project with `--out release`, include `release`
-in `exclude` as above so later checks and the language server also skip it.
+After a successful `--out release` build, checks, copies and the language
+server skip `release/` using its build record. You can omit it from `exclude`.
 
 Both commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive

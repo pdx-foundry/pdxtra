@@ -123,6 +123,10 @@ pub struct Project {
     pub exclude: Vec<PathBuf>,
     #[default]
     #[returns(ref)]
+    /// Build directories omitted from both plain and augmented discovery.
+    pub outputs: Vec<PathBuf>,
+    #[default]
+    #[returns(ref)]
     /// Supplying vanilla enables reference checks for a mod.
     pub vanilla: Option<Arc<Facts>>,
     #[default]

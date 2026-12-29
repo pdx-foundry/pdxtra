@@ -1,7 +1,8 @@
 //! Ownership and reconciliation of a build destination.
 use pdx_analysis::output_path_key as key;
 use pdx_emit::RenderedMod;
-use serde::{Deserialize, Serialize};
+use pdx_project::{BuildRecord as Record, resolve_destination};
+use serde::Serialize;
 use std::{
     collections::BTreeMap,
     fs::{self, File},
@@ -11,15 +12,6 @@ use std::{
 };
 
 type Files = BTreeMap<PathBuf, String>;
-
-#[derive(Serialize, Deserialize)]
-struct Record {
-    version: u32,
-    destination: PathBuf,
-    build_id: String,
-    time: SystemTime,
-    files: Files,
-}
 
 // Reports can refer to unowned native paths that cannot be stored in a record.
 fn display_path<S: serde::Serializer>(path: &Path, serializer: S) -> Result<S::Ok, S::Error> {
@@ -234,6 +226,14 @@ fn apply(
     sources: &BTreeMap<PathBuf, &PathBuf>,
     temp: &Path,
 ) -> io::Result<()> {
+    // Recheck each affected directory after staging, before changing any file.
+    for path in op.created.iter().chain(&op.replaced).chain(&op.removed) {
+        for parent in path.ancestors().skip(1) {
+            if destination.join(parent).is_symlink() {
+                return Err(io::Error::other("symbolic link in output path"));
+            }
+        }
+    }
     fs::create_dir_all(destination)?;
     for (path, replace) in op
         .created
@@ -275,34 +275,12 @@ fn apply(
     Ok(())
 }
 
-// Resolve existing symlinks before interpreting a later parent component.
-// A missing component followed by ".." need not be created.
-fn resolve_destination(destination: &Path) -> io::Result<PathBuf> {
-    let absolute = std::path::absolute(destination)?;
-    let mut dir = absolute.as_path();
-    while !dir.try_exists()? {
-        dir = dir
-            .parent()
-            .ok_or_else(|| io::Error::other("invalid destination"))?;
-    }
-    let mut resolved = dir.canonicalize()?;
-    for part in absolute.strip_prefix(dir).unwrap().components() {
-        if part == std::path::Component::ParentDir {
-            resolved.pop();
-        } else {
-            resolved.push(part);
-            if resolved.is_symlink() {
-                return Err(io::Error::other("symbolic link in output path"));
-            }
-            if resolved.try_exists()? {
-                resolved = resolved.canonicalize()?;
-            }
-        }
-    }
-    Ok(resolved)
-}
-
-pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Result<Operation> {
+pub fn write(
+    root: &Path,
+    destination: &Path,
+    rendered: RenderedMod,
+    switched: bool,
+) -> io::Result<Operation> {
     let state = root.join(".pdx");
     let records = state.join("builds");
     if destination.is_symlink() || state.is_symlink() || records.is_symlink() {
@@ -316,8 +294,7 @@ pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Resu
     if dest.starts_with(&state) || state.starts_with(&dest) {
         return Err(io::Error::other("destination overlaps project state"));
     }
-    let id = blake3::hash(dest.as_os_str().as_encoded_bytes());
-    let path = records.join(format!("{id}.json"));
+    let path = pdx_project::record_path(root, &dest);
     let previous = match File::open(&path) {
         Ok(file) => {
             let record: Record = serde_json::from_reader(file)?;
@@ -356,7 +333,8 @@ pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Resu
         File::create_new(ignore)?.write_all(b"*\n")?;
     }
     apply(&dest, &op, &rendered, &sources, temp.path())?;
-    if previous.is_none_or(|r| r.files != files)
+    if switched
+        || previous.is_none_or(|r| r.files != files)
         || !op.created.is_empty()
         || !op.replaced.is_empty()
     {
@@ -458,7 +436,7 @@ mod write_tests {
                     .collect(),
                 copies: vec![],
             };
-            assert!(write(root, &out, rendered).is_err());
+            assert!(write(root, &out, rendered, false).is_err());
             assert!(!out.exists());
         }
     }
@@ -472,7 +450,7 @@ mod write_tests {
                 files: BTreeMap::from([("file".into(), vec![1])]),
                 copies: vec![],
             };
-            let op = write(root, &root.join(path), rendered).unwrap();
+            let op = write(root, &root.join(path), rendered, false).unwrap();
             assert!(op.refused.is_empty());
         }
         assert_eq!(fs::read_dir(root.join(".pdx/builds")).unwrap().count(), 1);
@@ -492,7 +470,7 @@ mod write_tests {
             copies: vec![name],
         };
         assert_eq!(
-            write(root, &out, rendered).err().unwrap().kind(),
+            write(root, &out, rendered, false).err().unwrap().kind(),
             io::ErrorKind::InvalidInput
         );
         assert!(!out.exists());

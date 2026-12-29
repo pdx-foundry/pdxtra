@@ -441,8 +441,10 @@ fn build_groups_nested_modules_in_declaration_order_under_their_top_level_name()
             .unwrap();
         }
         let diagnostics = run(root, &["build", "--out", stem], 0);
-        assert_eq!(diagnostics.as_array().unwrap().len(), 1);
         assert_eq!(diagnostics[0]["code"], "outside-build");
+        if stem == "galaxy" {
+            assert_eq!(diagnostics[1]["code"], "previous-output");
+        }
         let dir = root.join(stem).join("common/technology");
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
         let keys = |name: &str| {
@@ -670,7 +672,10 @@ fn project_scope_overrides_follow_the_pin_and_emit_no_script() {
     assert_eq!(warnings[0]["code"], "redundant-rule-override");
     assert_eq!(warnings[0]["severity"], "warning");
     fs::write(&manifest, updated).unwrap();
-    assert_eq!(run(root, &["build", "--out", "out/clean"], 0), json!([]));
+    assert_eq!(
+        run(root, &["build", "--out", "out/clean"], 0)[0]["code"],
+        "previous-output"
+    );
     assert_eq!(
         fs::read_to_string(root.join("out/clean/common/armies/mod.txt")).unwrap(),
         script
@@ -838,4 +843,156 @@ fn rebuild_after_module_rename() {
         unchanged(4)["refused"][0]["reason"],
         "destination is not owned"
     );
+}
+
+#[test]
+fn configured_and_recorded_outputs_stay_out_of_discovery() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let cwd = root.join("work");
+    fs::create_dir(&cwd).unwrap();
+    let manifest = root.join("pdx.toml");
+    fs::rename(root.join("src/mod.pdx"), root.join("mod.pdx")).unwrap();
+    let configure = |dir: &str| {
+        fs::write(
+            &manifest,
+            format!("[project]\nentry = \"mod.pdx\"\nout_dir = \"{dir}\""),
+        )
+        .unwrap()
+    };
+    configure("dist");
+    run(&cwd, &["build"], 0);
+    let dist = root.join("dist");
+    assert_eq!(
+        fs::read(dist.join("common/technology/mod.txt")).unwrap(),
+        GOLDEN
+    );
+    fs::write(dist.join("draft.pdx"), "invalid =").unwrap();
+    let before = snapshot(&dist);
+    assert_eq!(run(root, &["check"], 0), json!([]));
+    let info = run(&cwd, &["build", "--out", "release"], 0);
+    assert_eq!(info[0]["severity"], "info");
+    assert!(info[0]["message"].as_str().unwrap().contains("dist"));
+    let release = cwd.join("release");
+    assert!(release.join("common/technology/mod.txt").is_file());
+    assert!(!release.join("dist").exists());
+    fs::write(release.join("draft.pdx"), "invalid =").unwrap();
+    assert_eq!(run(root, &["check"], 0), json!([]));
+    configure("next");
+    let info = run(root, &["build"], 0);
+    assert!(info[0]["message"].as_str().unwrap().contains("release"));
+    assert_eq!(snapshot(&dist), before);
+    assert!(!root.join("next/work/release").exists());
+    assert!(!root.join("next/dist").exists());
+    configure("dist");
+    assert_eq!(run(root, &["build"], 0)[0]["code"], "previous-output");
+    assert_eq!(run(root, &["build"], 0), json!([]));
+}
+
+#[test]
+fn safe_override_keeps_the_entry_visible() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    fs::write(root.join("pdx.toml"), "[project]\nout_dir = 'src'").unwrap();
+    run(root, &["build", "--out", "release"], 0);
+    assert_eq!(
+        fs::read(root.join("release/common/technology/mod.txt")).unwrap(),
+        GOLDEN
+    );
+}
+
+#[test]
+fn unsafe_destinations_leave_the_project_unchanged() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let manifest = root.join("pdx.toml");
+    fs::write(
+        &manifest,
+        "[dependencies]\nPartner = { path = '../PartnerMod' }",
+    )
+    .unwrap();
+    let before = snapshot(root);
+    for dir in [
+        "src",
+        ".",
+        ".pdx/build",
+        "../PartnerMod",
+        "../PartnerMod/missing",
+        "no-game/build",
+        "missing/../src/generated",
+    ] {
+        let errors = run(root, &["build", "--out", dir], 2);
+        assert_eq!(errors[0]["code"], "invalid-project");
+        assert_eq!(snapshot(root), before);
+    }
+    for value in ["5", "''", "'src'"] {
+        fs::write(&manifest, format!("[project]\n\nout_dir = {value}")).unwrap();
+        let before = snapshot(root);
+        for command in ["check", "build"] {
+            let errors = run(root, &[command], 2);
+            assert_eq!(errors[0]["line"], 3);
+            assert_eq!(snapshot(root), before);
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn output_links_cannot_redirect_writes_or_removals() {
+    use std::os::unix::fs::symlink;
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("keep.txt"), "safe").unwrap();
+    symlink(root.join("src"), root.join("alias")).unwrap();
+    symlink(outside.path(), root.join("link")).unwrap();
+    let before = snapshot(outside.path());
+    for dir in ["alias/new", "link", "missing/../link"] {
+        run(root, &["build", "--out", dir], 2);
+        assert!(!root.join(".pdx").exists());
+        assert!(!root.join("src/new").exists());
+    }
+    fs::create_dir(root.join("events")).unwrap();
+    fs::write(root.join("events/keep.txt"), "safe").unwrap();
+    run(root, &["build"], 0);
+    fs::remove_dir_all(root.join("events")).unwrap();
+    fs::remove_dir_all(root.join("out/events")).unwrap();
+    symlink(outside.path(), root.join("out/events")).unwrap();
+    fs::write(root.join("new.txt"), "new").unwrap();
+    let state = snapshot(&root.join(".pdx"));
+    run(root, &["build"], 2);
+    assert_eq!(snapshot(&root.join(".pdx")), state);
+    assert!(!root.join("out/new.txt").exists());
+    assert_eq!(snapshot(outside.path()), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn linked_source_protects_an_owned_file_from_removal() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    fs::write(root.join("author.txt"), TECHNOLOGY).unwrap();
+    run(root, &["build"], 0);
+    fs::remove_file(root.join("author.txt")).unwrap();
+    fs::remove_file(root.join("src/mod.pdx")).unwrap();
+    std::os::unix::fs::symlink(root.join("out/author.txt"), root.join("src/mod.pdx")).unwrap();
+    let before = snapshot(root);
+    run(root, &["build"], 2);
+    assert_eq!(snapshot(root), before);
+}
+
+#[test]
+fn moved_entry_does_not_reimport_previous_output() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    run(root, &["build", "--out", "dist"], 0);
+    fs::rename(root.join("src"), root.join("dist/code")).unwrap();
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nentry = 'dist/code/mod.pdx'\nout_dir = 'next'",
+    )
+    .unwrap();
+    run(root, &["build"], 0);
+    assert!(root.join("next/common/technology/mod.txt").exists());
+    assert!(!root.join("next/dist").exists());
 }

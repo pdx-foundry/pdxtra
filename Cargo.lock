@@ -914,11 +914,13 @@ dependencies = [
 name = "pdx-project"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "pdx-analysis",
  "pdx-localization",
  "pdx-rules",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=6d81603662ce88272e88acea712b254501ee652e)",
  "postcard",
+ "serde",
  "serde_json",
  "tempfile",
  "toml_edit",

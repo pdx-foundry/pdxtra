@@ -6,6 +6,8 @@ use std::{fs, sync::Arc};
 use pdx_analysis::{Database, File, FileInventory, Project, is_asset_path, output_path_key};
 use pdx_rules::Rules;
 
+mod destination;
+pub use destination::{BuildRecord, record_path, resolve_destination};
 mod dependencies;
 pub use dependencies::Providers;
 mod installation;
@@ -59,35 +61,34 @@ pub fn load_root_with_output(
     output: Option<&Path>,
     providers: Option<Providers>,
 ) -> io::Result<Project> {
-    load_sources(db, root, rules, output, providers, &rules::layout(root)?)
+    let layout = rules::layout(root)?;
+    let outputs = destination::discover(root, &layout, output)?;
+    load_sources(db, root, rules, outputs.directories, providers, &layout)
 }
 
 fn load_sources(
     db: &Database,
     root: &Path,
     rules: Arc<Rules>,
-    output: Option<&Path>,
+    outputs: Vec<PathBuf>,
     providers: Option<Providers>,
     layout: &rules::Layout,
 ) -> io::Result<Project> {
     let root = std::path::absolute(root)?;
-    let entry = layout.entry.as_deref().unwrap_or(Path::new("src/mod.pdx"));
-    let output = match output.map(fs::canonicalize).transpose() {
-        Ok(path) => path,
-        Err(error) if error.kind() == ErrorKind::NotFound => None,
-        Err(error) => return Err(error),
-    };
+    let entry = layout.entry_path();
     let paths = Inputs {
         rules: &rules,
         full: providers.is_some(),
         source: entry.parent(),
         exclude: &layout.exclude,
+        outputs: &outputs,
     }
-    .paths(&root, output.as_deref())?;
+    .paths(&root, None)?;
     let files = read_files(db, &root, entry, paths.scripts)?;
     let mut builder = Project::builder(root.join(entry), files, rules)
         .require_entry(layout.entry.is_some())
         .exclude(layout.exclude.clone())
+        .outputs(outputs)
         .inventory(paths.inventory);
     if let Some(Providers {
         vanilla,
@@ -112,6 +113,7 @@ struct Inputs<'a> {
     full: bool,
     source: Option<&'a Path>,
     exclude: &'a [PathBuf],
+    outputs: &'a [PathBuf],
 }
 
 /// One directory walk supplies both file existence and the subset to parse.
@@ -134,6 +136,7 @@ pub fn project_paths(
         full: true,
         source: None,
         exclude: &[],
+        outputs: &[],
     }
     .paths(root, output)
 }
@@ -164,7 +167,18 @@ impl Inputs<'_> {
         let contains_sources = self
             .source
             .is_some_and(|source| source.starts_with(dir) || dir.starts_with(source));
-        !excluded_dir(dir) && (contains_sources || self.plain(dir))
+        !excluded_dir(dir) && ((contains_sources && !self.in_output(dir)) || self.plain(dir))
+    }
+
+    // A new entry can sit under an old build. Follow its source tree only.
+    fn in_output(self, path: &Path) -> bool {
+        let key = output_path_key(path);
+        self.outputs.iter().any(|dir| {
+            key.starts_with(dir)
+                && !self
+                    .source
+                    .is_some_and(|source| output_path_key(source).starts_with(dir))
+        })
     }
 
     fn plain(self, path: &Path) -> bool {
@@ -173,7 +187,8 @@ impl Inputs<'_> {
             return !path.starts_with("src");
         };
         let path = output_path_key(path);
-        (source.as_os_str().is_empty() || !path.starts_with(output_path_key(source)))
+        !self.outputs.iter().any(|dir| path.starts_with(dir))
+            && (source.as_os_str().is_empty() || !path.starts_with(output_path_key(source)))
             && path != Path::new("pdx.toml")
             && !matches!(
                 path.file_name().and_then(|s| s.to_str()),
@@ -332,9 +347,13 @@ pub fn update_file(
             .ok()
             .and_then(Path::parent),
         exclude: project.exclude(db),
+        outputs: project.outputs(db),
     };
     let augmented = inputs.augmented(relative);
-    if (!augmented && !inputs.plain(relative)) || relative.ancestors().skip(1).any(excluded_dir) {
+    if (augmented && inputs.in_output(relative))
+        || (!augmented && !inputs.plain(relative))
+        || relative.ancestors().skip(1).any(excluded_dir)
+    {
         return Ok(());
     }
     let present = if overlay.is_some() {

@@ -46,7 +46,7 @@ pub fn loader(root: PathBuf) -> Sender<Load> {
             let (job, prepared, config) = scans.try_iter().last().unwrap_or(scan);
             job.run(config, |db, report| {
                 loader
-                    .load_prepared(db, &project_root, None, prepared, false, report)
+                    .load_prepared(db, &project_root, prepared, false, report)
                     .map(|project| (project, None))
             });
         }
@@ -58,7 +58,8 @@ pub fn loader(root: PathBuf) -> Sender<Load> {
             loader.manifest = job.manifest.clone();
             loader.descriptor = job.descriptor.clone();
             let prepared = job.run(vec![], |db, report| {
-                let prepared = loader.prepare(&root, pdx_project::CheckMode::Editor, report)?;
+                let prepared =
+                    loader.prepare(&root, None, pdx_project::CheckMode::Editor, report)?;
                 let project = prepared.local(db, &root)?;
                 Ok((project, prepared.has_installation().then_some(prepared)))
             });
@@ -83,6 +84,7 @@ impl Load {
         let outcome = catch_unwind(AssertUnwindSafe(|| {
             load(&db, &mut |event| {
                 let event = match event {
+                    LoadEvent::Output(..) => return,
                     LoadEvent::Config(d) => return config.push(d),
                     LoadEvent::Game(game, _) => Loaded::Dependencies(game.version.clone()),
                     LoadEvent::Warning(_, message) => Loaded::Warning(message),

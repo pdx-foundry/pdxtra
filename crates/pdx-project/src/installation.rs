@@ -126,7 +126,7 @@ fn parse_label(label: &str) -> Option<(&str, &str, &str)> {
     (!checksum.is_empty()).then_some((label, version, checksum))
 }
 
-fn game_path() -> Result<PathBuf, String> {
+pub(crate) fn game_path() -> Result<PathBuf, String> {
     if let Some(path) = env::var_os("STELLARIS_PATH") {
         return Ok(PathBuf::from(path));
     }

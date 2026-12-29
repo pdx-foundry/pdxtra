@@ -84,7 +84,7 @@ fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<SpannedText>, SpannedTe
     Ok(Some((range, hash.to_ascii_lowercase())))
 }
 
-fn store() -> Option<PathBuf> {
+pub(crate) fn store() -> Option<PathBuf> {
     env::var_os("PDX_RULES_DIR")
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
@@ -114,7 +114,24 @@ fn relative_path(value: &str) -> Option<PathBuf> {
 #[derive(Default)]
 pub(crate) struct Layout {
     pub entry: Option<PathBuf>,
+    pub out_dir: Option<OutputSetting>,
     pub exclude: Vec<PathBuf>,
+}
+
+pub(crate) struct OutputSetting {
+    pub path: PathBuf,
+    pub range: Range<usize>,
+    pub line: usize,
+}
+
+impl Layout {
+    pub fn entry_path(&self) -> &Path {
+        self.entry.as_deref().unwrap_or(Path::new("src/mod.pdx"))
+    }
+
+    pub fn source(&self) -> &Path {
+        self.entry_path().parent().unwrap()
+    }
 }
 
 struct Manifest {
@@ -145,9 +162,9 @@ impl Manifest {
         let Some(project) = doc.get("project") else {
             return Ok(Layout::default());
         };
-        let invalid = |span: Option<Range<usize>>, message: &str| {
+        let diagnostic = |span: Option<Range<usize>>, message: &str| {
             let range = span.unwrap_or_default();
-            vec![ConfigDiagnostic {
+            ConfigDiagnostic {
                 code: "invalid-project",
                 warning: false,
                 missing_rule_revision: None,
@@ -155,12 +172,26 @@ impl Manifest {
                 line: 1 + self.source[..range.start].matches('\n').count(),
                 range,
                 message: message.into(),
-            }]
+            }
         };
+        let invalid = |span, message| vec![diagnostic(span, message)];
         let table = project
             .as_table_like()
             .ok_or_else(|| invalid(project.span(), "Expected a [project] table."))?;
         let mut layout = Layout::default();
+        if let Some(item) = table.get("out_dir") {
+            let message = "Expected [project] out_dir to be a nonempty directory path.";
+            let value = item
+                .as_str()
+                .filter(|s| !s.trim().is_empty() && !s.contains('\0'))
+                .ok_or_else(|| invalid(item.span(), message))?;
+            let range = item.span().unwrap_or_default();
+            layout.out_dir = Some(OutputSetting {
+                path: value.into(),
+                line: 1 + self.source[..range.start].matches('\n').count(),
+                range,
+            });
+        }
         if let Some(item) = table.get("exclude") {
             let message = "Expected [project] exclude to be an array of project-relative file or directory paths.";
             let values = item
