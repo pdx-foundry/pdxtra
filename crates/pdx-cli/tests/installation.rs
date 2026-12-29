@@ -691,6 +691,22 @@ fn workshop_item_in_a_second_steam_library() {
         "mod/pdx.toml",
         "[dependencies]\npartner = { workshop = '9876543210' }",
     );
+    for dest in [
+        game.join("build"),
+        root.join(".pdx/build"),
+        library.join("steamapps/workshop/content/281990/9876543210/build"),
+    ] {
+        let output = pdx(root)
+            .env("STELLARIS_PATH", &game)
+            .args(["build", "--out"])
+            .arg(&dest)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert!(!dest.exists());
+        assert!(!root.join(".pdx").exists());
+        assert!(!root.join("mod/.pdx").exists());
+    }
     let output = pdx(root)
         .env("STELLARIS_PATH", game)
         .args(["check", "--json"])

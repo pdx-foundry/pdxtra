@@ -17,6 +17,7 @@ pub enum CheckMode {
 
 pub enum LoadEvent<'a> {
     Config(ConfigDiagnostic),
+    Output(&'a Path, Option<&'a Path>),
     Warning(&'static str, String),
     Reduced(String),
     Game(&'a Installation, Duration),
@@ -55,6 +56,7 @@ pub struct CheckLoader {
 /// Resolved configuration for a check. Both passes use the same rules and installation.
 pub struct PreparedCheck {
     selection: crate::Selection,
+    outputs: crate::destination::Outputs,
     installation: Option<Installation>,
     mode: CheckMode,
 }
@@ -71,7 +73,7 @@ impl PreparedCheck {
             db,
             root,
             self.selection.rules.clone(),
-            None,
+            self.outputs.directories.clone(),
             None,
             &self.selection.layout,
         )
@@ -89,14 +91,15 @@ impl CheckLoader {
         no_cache: bool,
         mut report: impl FnMut(LoadEvent<'_>),
     ) -> Result<Project, LoadError> {
-        let prepared = self.prepare(root, mode, &mut report)?;
-        self.load_prepared(db, root, output, prepared, no_cache, report)
+        let prepared = self.prepare(root, output, mode, &mut report)?;
+        self.load_prepared(db, root, prepared, no_cache, report)
     }
 
     /// Resolve rules and installation without analyzing the game or dependencies.
     pub fn prepare(
         &self,
         root: &Path,
+        output: Option<&Path>,
         mode: CheckMode,
         mut report: impl FnMut(LoadEvent<'_>),
     ) -> Result<PreparedCheck, LoadError> {
@@ -107,6 +110,14 @@ impl CheckLoader {
                 }
                 LoadError::Configuration
             })?;
+        let outputs = crate::destination::checked(root, &selection, output).map_err(|error| {
+            report(LoadEvent::Config(error));
+            LoadError::Configuration
+        })?;
+        report(LoadEvent::Output(
+            &outputs.destination,
+            outputs.previous.as_deref(),
+        ));
         let installation = if matches!(mode, CheckMode::Reduced) {
             report(LoadEvent::Reduced("Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.".into()));
             None
@@ -133,6 +144,7 @@ impl CheckLoader {
         }
         Ok(PreparedCheck {
             selection,
+            outputs,
             installation,
             mode,
         })
@@ -143,13 +155,13 @@ impl CheckLoader {
         &mut self,
         db: &Database,
         root: &Path,
-        output: Option<&Path>,
         prepared: PreparedCheck,
         no_cache: bool,
         mut report: impl FnMut(LoadEvent<'_>),
     ) -> Result<Project, LoadError> {
         let PreparedCheck {
             selection,
+            outputs,
             installation,
             mode,
         } = prepared;
@@ -179,7 +191,7 @@ impl CheckLoader {
             db,
             root,
             selection.rules,
-            output,
+            outputs.directories,
             providers,
             &selection.layout,
         )

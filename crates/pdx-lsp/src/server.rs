@@ -230,6 +230,8 @@ impl<'a> Server<'a> {
             // Rediscover its files so the editor can send their unsaved changes.
             if path == Path::new("pdx.toml")
                 || path == Path::new("descriptor.mod")
+                || (path.starts_with(".pdx/builds")
+                    && path.extension().is_some_and(|ext| ext == "json"))
                 || (!self.session.open.contains_key(&path)
                     && pdx_project::is_input_directory(&self.session.workspace.root, &path))
             {

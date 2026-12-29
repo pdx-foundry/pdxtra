@@ -312,8 +312,9 @@ class SavedProject(unittest.TestCase):
                                         for path in ("pdx.toml", "src/mod.pdx")])
 
     def test_output_and_excluded_files_stay_out_of_live_reports(self):
-        (self.root / "pdx.toml").write_text('[project]\nexclude = ["events/release"]')
-        paths = [self.root / "out/events/legacy.txt", self.root / "events/release/legacy.txt"]
+        (self.root / "pdx.toml").write_text('[project]\nout_dir = "events/dist"\nexclude = ["events/release"]')
+        paths = [self.root / "out/events/legacy.txt", self.root / "events/release/legacy.txt",
+                 self.root / "events/dist/legacy.txt"]
         for path in paths:
             path.parent.mkdir(parents=True)
             path.write_text("country_event = {")
@@ -323,6 +324,22 @@ class SavedProject(unittest.TestCase):
             doc = dict(uri=path.as_uri(), languageId="plaintext", version=1, text="x =")
             self.step("textDocument/didOpen", {"textDocument": doc})
             self.assertNotIn(path.as_uri(), self.reports)
+
+    def test_live_build_record_excludes_new_output(self):
+        (self.root / "src/mod.pdx").write_text("")
+        (self.root / "events/broken.txt").unlink()
+        (self.root / "credits.txt").write_text("credits")
+        self.start_live()
+        subprocess.run([BIN / "pdx", "build", "--reduced", "--out", "events/release"],
+                       cwd=self.root, env=self.env, check=True, capture_output=True)
+        record, = (self.root / ".pdx/builds").glob("*.json")
+        output = self.root / "events/release/broken.txt"
+        output.write_text("country_event = {")
+        self.step("workspace/didChangeWatchedFiles", {
+            "changes": [{"uri": path.as_uri(), "type": 1} for path in (output, record)],
+        })
+        self.assertNotIn(output.as_uri(), self.reports)
+        self.assertNotIn(("textDocument/didOpen", output.as_posix()), self.selectors.values())
 
     def test_directory_only_watch_registers_new_localization_for_edits(self):
         self.start_live()
