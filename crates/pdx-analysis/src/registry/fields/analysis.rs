@@ -1312,27 +1312,7 @@ fn collect_sites(db: &dyn Database, project: Project, pass: FieldPass) -> Vec<Re
     }
     if navigation {
         for entry in occurrences {
-            if entry.set == "event_target" {
-                continue;
-            }
-            let kinds = match entry.scoped_flag {
-                Some(kind) if !entry.write => vec![kind],
-                _ => std::iter::once(entry.set)
-                    .chain(entry.alternatives)
-                    .collect(),
-            };
-            for expected in kinds {
-                sites.push(ResolvedReference {
-                    family: if entry.write {
-                        crate::ReferenceFamily::ValueSetter
-                    } else {
-                        crate::ReferenceFamily::Value
-                    },
-                    id: entry.name.clone(),
-                    expected,
-                    origin: entry.origin.clone(),
-                });
-            }
+            entry.navigation_sites(&mut sites);
         }
         return sites;
     }

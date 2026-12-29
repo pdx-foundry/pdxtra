@@ -302,18 +302,7 @@ impl<'a> Inputs<'a> {
         if let Some(sites) = sites.filter(|s| s.navigation) {
             sites.out.append(&mut result.names.asset_uses);
             for name in result.names.occurrences() {
-                if name.set != "event_target" {
-                    sites.out.push(crate::ResolvedReference {
-                        family: if name.write {
-                            crate::ReferenceFamily::ValueSetter
-                        } else {
-                            crate::ReferenceFamily::Value
-                        },
-                        id: name.name.clone(),
-                        expected: name.set.clone(),
-                        origin: name.origin.clone(),
-                    });
-                }
+                name.navigation_sites(sites.out);
             }
         }
         result

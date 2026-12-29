@@ -188,17 +188,16 @@ impl Frame {
         // every preceding save at every read costs quadratic space.
         if let Some(site) = site {
             if let Some(id) = &concrete {
-                result
-                    .links
-                    .extend(state.reaching_saves(id).map(|save| (site, save)));
-                if let Some(writes) = state.window.writes(id) {
-                    result
-                        .links
-                        .extend(writes.iter().map(|&write| (site, write)));
-                }
+                let globals = state.window.writes(id);
+                result.record_saves(
+                    site,
+                    state
+                        .reaching_saves(id)
+                        .chain(globals.into_iter().flatten().copied()),
+                );
                 result
                     .reads
-                    .insert((site, id.to_string(), state.window.writes(id).is_none()));
+                    .insert((site, id.to_string(), globals.is_none()));
             }
             result.bind(site, name, &read);
             if concrete.is_none() {

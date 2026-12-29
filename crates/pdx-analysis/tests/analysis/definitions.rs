@@ -596,3 +596,70 @@ country_event = { id = test.5 immediate = { save_global_event_target_as = home }
         [at(5, "GFX_base")]
     );
 }
+
+#[test]
+fn navigation_resolves_each_active_name_built_from_an_argument() {
+    let db = Database::default();
+    let source = r#"tech_one: technology = {}
+other_one: technology = {}
+probe: scripted_trigger = { has_technology = tech_$ID$ has_technology = other_$ID$ }
+country_event = { id = probe.1 trigger = { probe = { ID = one } } }"#;
+    let p = project(&db, source);
+    let cursor = source.rfind("one").unwrap();
+    let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+    assert_eq!(
+        targets
+            .iter()
+            .map(|t| &source[t.range.clone()])
+            .collect::<Vec<_>>(),
+        ["tech_one", "other_one"]
+    );
+    assert!(
+        !pdx_analysis::mutation_sites(&db, p).iter().any(|s| s
+            .origin
+            .source
+            .range
+            .contains(&cursor))
+    );
+}
+
+#[test]
+fn navigation_uses_the_insertion_scope_for_flag_reads() {
+    let db = Database::default();
+    let source = r#"country_flag = seen
+planet_flag = seen
+probe: scripted_trigger = { capital_scope = { $CONDITION$ } }
+country_event = { id = probe.1 trigger = {
+    probe = { CONDITION = "timed_flag_days_left = { flag = seen value > 0 }" }
+    probe = { CONDITION = { timed_flag_days_left = { flag = seen value > 0 } } }
+} }"#;
+    let p = project(&db, source);
+    let planet = source.find("seen\nprobe").unwrap();
+    for (cursor, _) in source.match_indices("seen value") {
+        let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+        assert_eq!(targets.len(), 1);
+        assert_eq!(targets[0].range, planet..planet + 4);
+    }
+}
+
+#[test]
+fn navigation_shares_alternative_saves_across_target_reads() {
+    let db = Database::default();
+    let branches = "1 = { save_event_target_as = friend } ".repeat(32);
+    let reads = "event_target:friend = { set_country_flag = seen } ".repeat(32);
+    let source = format!(
+        "country_event = {{ id = test.1 immediate = {{ random_list = {{ {branches} }} {reads} }} }}"
+    );
+    let p = project(&db, &source);
+    let saves: Vec<_> = source
+        .match_indices("friend }")
+        .map(|(i, _)| i..i + 6)
+        .collect();
+    for (cursor, _) in source.match_indices("friend =") {
+        let targets = pdx_analysis::definitions_at(&db, p, p.entry(&db), cursor);
+        assert_eq!(
+            targets.into_iter().map(|t| t.range).collect::<Vec<_>>(),
+            saves
+        );
+    }
+}
