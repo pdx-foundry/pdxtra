@@ -4,6 +4,7 @@ use std::{
     env, fs,
     io::{self, Read},
     path::{Component, Path},
+    sync::mpsc::{self, RecvTimeoutError},
     time::Duration,
 };
 
@@ -144,17 +145,76 @@ impl Installer {
             .build()
             .into();
         *self.lock_unless_cancelled()? = State::Downloading(agent.clone());
-        let response = agent.get(url).call().map_err(io::Error::other)?;
-        if response.status() != 200 {
-            return Err(io::Error::other(format!("HTTP {}", response.status())));
-        }
-
-        let body = response
-            .into_body()
-            .into_with_config()
-            .limit(MAX_ARCHIVE_BYTES)
-            .reader();
+        // Windows can leave an HTTP read blocked after socket shutdown.
+        // Only the installer owns the staging directory and revision lock.
+        // The network thread can finish independently at the HTTP deadline.
+        let (send, chunks) = mpsc::sync_channel(1);
+        std::thread::Builder::new().spawn(move || {
+            if let Err(error) = stream_archive(agent, url, &send) {
+                let _ = send.send(Err(error));
+            }
+        })?;
+        let body = Download {
+            installer: self,
+            chunks,
+            current: Some(io::Cursor::default()),
+        };
         extract(body, revision, destination)
+    }
+}
+
+fn stream_archive(
+    agent: ureq::Agent,
+    url: String,
+    send: &mpsc::SyncSender<io::Result<Vec<u8>>>,
+) -> io::Result<()> {
+    let response = agent.get(url).call().map_err(io::Error::other)?;
+    if response.status() != 200 {
+        return Err(io::Error::other(format!("HTTP {}", response.status())));
+    }
+    let mut body = response
+        .into_body()
+        .into_with_config()
+        .limit(MAX_ARCHIVE_BYTES)
+        .reader();
+    loop {
+        let mut chunk = vec![0; 64 * 1024];
+        let count = body.read(&mut chunk)?;
+        chunk.truncate(count);
+        if send.send(Ok(chunk)).is_err() || count == 0 {
+            return Ok(());
+        }
+    }
+}
+
+struct Download<'a> {
+    installer: &'a Installer,
+    chunks: mpsc::Receiver<io::Result<Vec<u8>>>,
+    current: Option<io::Cursor<Vec<u8>>>,
+}
+
+impl Read for Download<'_> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        loop {
+            drop(self.installer.lock_unless_cancelled()?);
+            let Some(current) = &mut self.current else {
+                return Ok(0);
+            };
+            let count = current.read(buffer)?;
+            if count != 0 || buffer.is_empty() {
+                return Ok(count);
+            }
+            match self.chunks.recv_timeout(Duration::from_millis(50)) {
+                Ok(chunk) => {
+                    let bytes = chunk?;
+                    self.current = (!bytes.is_empty()).then(|| io::Cursor::new(bytes));
+                }
+                Err(RecvTimeoutError::Timeout) => continue,
+                Err(RecvTimeoutError::Disconnected) => {
+                    return Err(io::Error::other("Download stopped"));
+                }
+            }
+        }
     }
 }
 
@@ -257,6 +317,31 @@ fn portable_name(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancellation_does_not_wait_for_the_network_thread() {
+        let installer = Installer::default();
+        let (sender, chunks) = mpsc::sync_channel(0);
+        let (done, result) = mpsc::channel();
+        let reader = installer.clone();
+        let worker = std::thread::spawn(move || {
+            let mut body = Download {
+                installer: &reader,
+                chunks,
+                current: Some(io::Cursor::default()),
+            };
+            done.send(body.read_exact(&mut [0; 2])).unwrap();
+        });
+        sender.send(Ok(vec![1])).unwrap();
+        installer.cancel();
+        let error = result
+            .recv_timeout(Duration::from_secs(2))
+            .unwrap()
+            .unwrap_err();
+        assert_eq!(error.to_string(), "Installation cancelled");
+        drop(sender);
+        worker.join().unwrap();
+    }
 
     #[test]
     fn cancelled_waiter_leaves_the_owner_lock_intact() {
