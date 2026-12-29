@@ -1,3 +1,4 @@
+mod confirmation;
 mod install;
 mod output;
 mod report;
@@ -37,6 +38,9 @@ enum Command {
         /// Override project.out_dir (default out/). Relative to the current directory.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Ask before discarding edits to owned output files. Requires a terminal.
+        #[arg(long)]
+        discard_edits: bool,
     },
 }
 
@@ -104,11 +108,22 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             return 2;
         }
     };
-    let (options, destination) = match command {
+    let (options, destination, discard_edits) = match command {
         Command::Install { .. } => return install::rules(&root, report),
-        Command::Check(options) => (options, None),
-        Command::Build { options, out } => (options, out.as_deref()),
+        Command::Check(options) => (options, None, false),
+        Command::Build {
+            options,
+            out,
+            discard_edits,
+        } => (options, out.as_deref(), *discard_edits),
     };
+    if discard_edits && !confirmation::interactive() {
+        report.error(
+            "invalid-arguments",
+            "--discard-edits requires a terminal on stdin and stderr".into(),
+        );
+        return 2;
+    }
     use pdx_project::{CheckMode, LoadEvent};
     let mode = if options.reduced {
         CheckMode::Reduced
@@ -181,8 +196,14 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     };
     if let Some(output) = output {
         let destination = output.path.clone();
-        match output.write(&root, pdx_emit::render(checked), previous.is_some()) {
-            Ok(operation) => {
+        let mut confirm = confirmation::discard_edits;
+        let prompt = discard_edits.then_some(&mut confirm as &mut confirmation::Confirm);
+        match output.write(&root, pdx_emit::render(checked), previous.is_some(), prompt) {
+            Ok(None) => {
+                report.info("build-cancelled", "Build cancelled.".into());
+                return 5;
+            }
+            Ok(Some(operation)) => {
                 for refusal in &operation.refused {
                     report.error(
                         "output-failed",

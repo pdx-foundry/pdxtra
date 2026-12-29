@@ -105,7 +105,12 @@ impl Disk {
 }
 
 /// Previous files and the disk inventory are indexed by portable path.
-fn plan(new: &Files, previous: Option<&Files>, disk: &Disk) -> Operation {
+fn plan(
+    new: &Files,
+    previous: Option<&Files>,
+    disk: &Disk,
+    mut edits: Option<&mut Vec<PathBuf>>,
+) -> Operation {
     let mut op = Operation::default();
 
     let wanted: Files = new.iter().map(|(p, h)| (key(p), h.clone())).collect();
@@ -120,6 +125,12 @@ fn plan(new: &Files, previous: Option<&Files>, disk: &Disk) -> Operation {
             op.kept += 1;
             continue;
         } else if old != hash.as_ref() {
+            if hash.is_some()
+                && let Some(paths) = &mut edits
+            {
+                paths.push(path.clone());
+                continue;
+            }
             "owned file was edited"
         } else {
             if next.is_some() {
@@ -237,7 +248,9 @@ fn write(
     rendered: RenderedMod,
     switched: bool,
 ) -> io::Result<Operation> {
-    Destination::open(root, destination)?.write(root, rendered, switched)
+    Destination::open(root, destination)?
+        .write(root, rendered, switched, None)
+        .map(Option::unwrap)
 }
 
 #[cfg(test)]
@@ -253,8 +266,11 @@ mod tests {
             .insert(key(&path), (path.clone(), Some("old".into())));
         let previous = Files::from([(key(&path), "old".into())]);
         let next = Files::from([("events/cafe\u{301}.TXT".into(), "new".into())]);
-        assert_eq!(plan(&next, Some(&previous), &disk).replaced, [path]);
-        assert_eq!(plan(&next, Some(&Files::new()), &disk).refused.len(), 1);
+        assert_eq!(plan(&next, Some(&previous), &disk, None).replaced, [path]);
+        assert_eq!(
+            plan(&next, Some(&Files::new()), &disk, None).refused.len(),
+            1
+        );
     }
 
     proptest! {
@@ -275,7 +291,7 @@ mod tests {
                         else {disk.files.remove(&path);}
                     }
                     _ => {
-                        let op = plan(&new,previous.as_ref(),&disk);
+                        let op = plan(&new,previous.as_ref(),&disk,None);
                         if !op.refused.is_empty() {
                             prop_assert!(op.created.is_empty() && op.removed.is_empty() && op.replaced.is_empty());
                             continue;
