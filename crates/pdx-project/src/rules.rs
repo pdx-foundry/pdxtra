@@ -1,3 +1,5 @@
+mod overrides;
+
 use pdx_rules::Rules;
 use pdxscript::script::{Mode, parse_syntax};
 use std::{
@@ -10,7 +12,12 @@ use std::{
 pub struct Selection {
     pub(crate) layout: Layout,
     pub(crate) dependencies: Vec<crate::dependencies::Dependency>,
+    /// Effective rules for this project, including its scope corrections.
     pub rules: Arc<Rules>,
+    /// Manifest warnings that do not prevent analysis.
+    pub warnings: Vec<ConfigDiagnostic>,
+    /// The unmodified revision used to derive game and dependency facts.
+    pub(crate) base_rules: Arc<Rules>,
     pub(crate) revision: String,
     version: Option<Version>,
 }
@@ -50,7 +57,7 @@ fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<SpannedText>, SpannedTe
         )
     })?;
     for (key, value) in table.iter() {
-        if key != "revision" {
+        if !matches!(key, "revision" | "overrides") {
             let span = table
                 .key(key)
                 .and_then(|k| k.span())
@@ -264,7 +271,7 @@ pub(crate) fn select_with_text(
 ) -> Result<Selection, Vec<ConfigDiagnostic>> {
     let manifest = Manifest::read(root, text)?;
     let (doc, pin) = manifest.resolve_rules()?;
-    let (rules, revision, version) = match pin {
+    let (base_rules, revision, version) = match pin {
         Some(pin) => (
             Arc::new(pin.load(&pin.directory)?),
             pin.revision,
@@ -276,11 +283,15 @@ pub(crate) fn select_with_text(
             version_number(pdx_rules::STELLARIS_VERSION),
         ),
     };
+    let mut rules = base_rules.clone();
+    let warnings = manifest.apply_overrides(&doc, &mut rules)?;
     let dependencies = crate::dependencies::parse(&doc, &manifest.source, &manifest.path)?;
     Ok(Selection {
         layout: manifest.layout(&doc)?,
         dependencies,
         rules,
+        base_rules,
+        warnings,
         revision,
         version,
     })

@@ -38,13 +38,13 @@ pub struct Load {
 // Each queue coalesces replacements. Only the current receiver can publish.
 pub fn loader(root: PathBuf) -> Sender<Load> {
     let (send, jobs) = unbounded::<Load>();
-    let (providers, scans) = unbounded::<(Load, PreparedCheck)>();
+    let (providers, scans) = unbounded::<(Load, PreparedCheck, Vec<ConfigDiagnostic>)>();
     let project_root = root.clone();
     thread::spawn(move || {
         let mut loader = CheckLoader::default();
         while let Ok(scan) = scans.recv() {
-            let (job, prepared) = scans.try_iter().last().unwrap_or(scan);
-            job.run(|db, report| {
+            let (job, prepared, config) = scans.try_iter().last().unwrap_or(scan);
+            job.run(config, |db, report| {
                 loader
                     .load_prepared(db, &project_root, None, prepared, false, report)
                     .map(|project| (project, None))
@@ -57,13 +57,13 @@ pub fn loader(root: PathBuf) -> Sender<Load> {
             let job = jobs.try_iter().last().unwrap_or(job);
             loader.manifest = job.manifest.clone();
             loader.descriptor = job.descriptor.clone();
-            let prepared = job.run(|db, report| {
+            let prepared = job.run(vec![], |db, report| {
                 let prepared = loader.prepare(&root, pdx_project::CheckMode::Editor, report)?;
                 let project = prepared.local(db, &root)?;
                 Ok((project, prepared.has_installation().then_some(prepared)))
             });
-            if let Some(prepared) = prepared {
-                let _ = providers.send((job, prepared));
+            if let Some((prepared, config)) = prepared {
+                let _ = providers.send((job, prepared, config));
             }
         }
     });
@@ -73,12 +73,12 @@ pub fn loader(root: PathBuf) -> Sender<Load> {
 impl Load {
     fn run(
         &self,
+        mut config: Vec<ConfigDiagnostic>,
         load: impl FnOnce(
             &Database,
             &mut dyn FnMut(LoadEvent<'_>),
         ) -> Result<(Project, Option<PreparedCheck>), LoadError>,
-    ) -> Option<PreparedCheck> {
-        let mut config = vec![];
+    ) -> Option<(PreparedCheck, Vec<ConfigDiagnostic>)> {
         let db = Database::default();
         let outcome = catch_unwind(AssertUnwindSafe(|| {
             load(&db, &mut |event| {
@@ -94,7 +94,7 @@ impl Load {
         let event = match outcome {
             Ok(Ok((project, Some(prepared)))) => {
                 self.events.send(Loaded::Local(db, project)).ok()?;
-                return Some(prepared);
+                return Some((prepared, config));
             }
             Ok(Ok((project, None))) => Loaded::Finished(db, Some(project), config),
             Ok(Err(LoadError::Configuration)) => Loaded::Finished(db, None, config),

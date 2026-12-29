@@ -2,7 +2,7 @@ use super::Operator;
 use RuleOption::*;
 use pdxscript::cwt;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum RuleOption {
     Cardinality(Bounds),
     CardinalityMaxDefine(String),

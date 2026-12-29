@@ -609,6 +609,32 @@ under `script-docs/` estimates the target game version. An unknown rule
 version or a major or minor mismatch with `supported_version` in
 `descriptor.mod` gives a warning. Patch differences are accepted.
 
+## Correct a scope for one project
+
+While waiting for a corrected rule revision, add a scope override to
+`pdx.toml`. For example, if your revision gives `FROM` the type `species`
+inside army resources and the game supplies a country, write
+
+```toml
+[rules.overrides]
+"army.resources" = { from = "country" }
+```
+
+Start the quoted path with the exact rule body name. Use `"army"` for
+the whole body or add a dot for each literal field. The path applies to
+every matching declaration and every definition that uses it. Paths do
+not follow aliases or accept wildcards.
+
+Set one or more slots to scope names from the selected rules. You can use
+`this`, `root`, `from`, `prev` and repeated names such as `fromfrom` and
+`prevprev`. Other slots keep their types. Overrides emit no script and
+leave cached vanilla facts unchanged.
+
+An unknown path, slot or scope type is an error. Changing `rules.revision`
+keeps the overrides. Remove an override when the checker warns that all
+its types already match. The bundled rules already supply `country` in
+the example above.
+
 ## Use a local pdxscript-rs checkout
 
 The workspace pins the parser to a Git commit. To test changes in both

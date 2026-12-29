@@ -123,6 +123,9 @@ impl CheckLoader {
                 Err(error) => return Err(LoadError::Installation(error)),
             }
         };
+        for warning in &selection.warnings {
+            report(LoadEvent::Config(warning.clone()));
+        }
         if let Some((code, message)) =
             selection.warning_with_text(root, installation.as_ref(), self.descriptor.as_deref())
         {
@@ -153,7 +156,7 @@ impl CheckLoader {
         let providers = if let Some(game) = installation {
             let start = Instant::now();
             let vanilla = if no_cache {
-                game.analyze(selection.rules.clone())
+                game.analyze(selection.base_rules.clone())
             } else {
                 match &self.vanilla {
                     Some((revision, data)) if revision == &selection.revision => Ok(data.clone()),

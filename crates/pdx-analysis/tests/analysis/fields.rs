@@ -971,3 +971,63 @@ fn scope_values_accept_subscopes_and_other_valid_forms() {
         source.rfind("owner").unwrap()
     );
 }
+
+#[test]
+fn project_overrides_follow_subtypes_and_stay_local_to_the_named_field() {
+    use pdx_analysis::scope::{ScopeSlot, override_rule};
+    use pdx_rules::{RuleSource, ScopeOverride};
+
+    let mut rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        scopes = { country = {} planet = {} }
+        types = {
+            ## replace_scopes = { from = country }
+            type[test] = {
+                path = game/common/test
+                ## replace_scopes = { from = planet }
+                subtype[special] = { special = yes }
+            }
+        }
+        ## replace_scopes = { from = planet }
+        single_alias[shared] = { target = scope[country] }
+        test = {
+            special = bool
+            inherited = scope[country]
+            subtype[special] = {
+                first = single_alias_right[shared]
+                second = single_alias_right[shared]
+                target = scope[planet]
+                sibling = scope[country]
+            }
+        }
+    "#,
+    )])
+    .unwrap();
+    let source = "a: test = { special = yes inherited = from first = { target = from } second = { target = from } target = from sibling = from }";
+    let correct = |rules: &mut Rules, path: &str, ty: &str| {
+        override_rule(
+            rules,
+            path,
+            ScopeOverride {
+                slots: vec![(ScopeSlot::From(1), ty.into())],
+                source: RuleSource {
+                    file: "pdx.toml".into(),
+                    line: 2,
+                },
+            },
+        )
+    };
+    assert_eq!(correct(&mut rules, "test", "country"), Some(true));
+    assert_eq!(correct(&mut rules, "test.first", "planet"), Some(false));
+    assert_eq!(correct(&mut rules, "test.first", "country"), Some(true));
+    assert_eq!(correct(&mut rules, "test.target", "planet"), Some(true));
+    assert_eq!(correct(&mut rules, "test.first.target", "planet"), None);
+    let errors = check("mod.pdx", source, rules.into());
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ScopeMismatch);
+    assert_eq!(
+        errors[0].location.range.start,
+        source.find("second = { target = from").unwrap() + "second = { target = ".len()
+    );
+}

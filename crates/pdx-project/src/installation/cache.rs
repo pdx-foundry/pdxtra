@@ -27,7 +27,7 @@ pub(super) fn load(
     tool_version: &str,
     analyze: impl FnOnce(crate::ProjectPaths) -> io::Result<Vanilla>,
 ) -> io::Result<Vanilla> {
-    let paths = project_paths(&game.root, &selection.rules, None)?;
+    let paths = project_paths(&game.root, &selection.base_rules, None)?;
     let cache = Entry::locate(home, game, selection, tool_version, &paths);
     if let Some(vanilla) = cache.as_ref().and_then(Entry::read) {
         return Ok(vanilla);
@@ -86,7 +86,7 @@ impl Entry {
         // The checksum manifest lists file types. Check the actual sorted input
         // set and replace the same release's file after a local edit.
         CACHE_REVISION.hash(&mut hash);
-        selection.rules.source_fingerprint.hash(&mut hash);
+        selection.base_rules.source_fingerprint.hash(&mut hash);
         paths.inventory.hash(&mut hash);
         hash_inputs(&root, &paths.scripts, &mut hash)?;
         Some(Self {
@@ -161,7 +161,7 @@ mod tests {
         let selection = crate::select_rules(home.path()).ok().unwrap();
         let read = || {
             load(home.path(), &game, &selection, "1", |paths| {
-                game.analyze_files(selection.rules.clone(), paths)
+                game.analyze_files(selection.base_rules.clone(), paths)
             })
             .unwrap()
         };
@@ -202,13 +202,13 @@ mod tests {
         )
         .unwrap();
         let selection = crate::select_rules(home.path()).ok().unwrap();
-        let paths = project_paths(&game.root, &selection.rules, None).unwrap();
+        let paths = project_paths(&game.root, &selection.base_rules, None).unwrap();
         let entry = |game: &Installation, selection: &Selection, tool| {
             Entry::locate(home.path(), game, selection, tool, &paths).unwrap()
         };
         let first = entry(&game, &selection, "1");
         let vanilla = load(home.path(), &game, &selection, "1", |paths| {
-            game.analyze_files(selection.rules.clone(), paths)
+            game.analyze_files(selection.base_rules.clone(), paths)
         })
         .unwrap();
         assert!(!vanilla.facts.script_signatures.is_empty());

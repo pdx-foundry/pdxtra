@@ -1,14 +1,54 @@
 use crate::Rule;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// A scope slot in a rule or script signature. Chain depths start at one.
+#[cfg_attr(
+    feature = "vanilla-cache",
+    derive(serde::Serialize, serde::Deserialize)
+)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ScopeSlot {
+    /// The current scope at the call.
+    This,
+    /// The root of the caller's context.
+    Root,
+    /// A scope in the caller's FROM chain.
+    From(usize),
+    /// A previous scope on the caller's stack.
+    Prev(usize),
+}
+
+impl ScopeSlot {
+    /// Parse a lowercase scope slot name such as `this` or `fromfrom`.
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "" => None,
+            "this" => Some(Self::This),
+            "root" => Some(Self::Root),
+            s if s.trim_start_matches("from").is_empty() => Some(Self::From(s.len() / 4)),
+            s if s.trim_start_matches("prev").is_empty() => Some(Self::Prev(s.len() / 4)),
+            _ => None,
+        }
+    }
+}
+
+/// A project-local correction to the scope entering a rule body.
 #[derive(Debug)]
+pub struct ScopeOverride {
+    /// Slots to replace with canonical type names.
+    pub slots: Vec<(ScopeSlot, String)>,
+    /// Location of the correction in pdx.toml.
+    pub source: crate::RuleSource,
+}
+
+#[derive(Debug, Clone)]
 pub struct Scope {
     pub name: String,
     pub aliases: Vec<String>,
     pub is_subscope_of: Vec<String>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Link {
     pub source: crate::RuleSource,
     pub input_scopes: Vec<String>,
@@ -17,7 +57,7 @@ pub struct Link {
     pub data_source: Option<String>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct ScopeTables {
     // The bundle declares Design twice. Keep declarations in source order.
     pub scopes: Vec<Scope>,
