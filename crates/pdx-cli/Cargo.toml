@@ -11,10 +11,13 @@ path = "src/main.rs"
 [dev-dependencies]
 flate2 = "1"
 tar = { version = "0.4", default-features = false }
-tempfile = "3"
+proptest = "1"
 pdxscript.workspace = true
 
 [dependencies]
+tempfile = "3"
+serde = { version = "1", features = ["derive"] }
+blake3 = "1"
 pdx-install = { path = "../pdx-install" }
 clap = { version = "4", features = ["derive"] }
 pdx-analysis = { path = "../pdx-analysis" }

@@ -741,3 +741,96 @@ fn hello_galaxy_checks_the_flag_and_survey_contract() {
         );
     }
 }
+
+fn snapshot(
+    dir: &Path,
+) -> std::collections::BTreeMap<std::path::PathBuf, (Vec<u8>, std::time::SystemTime)> {
+    let mut result = std::collections::BTreeMap::new();
+    for item in fs::read_dir(dir).unwrap() {
+        let path = item.unwrap().path();
+        let bytes = if path.is_dir() {
+            result.extend(snapshot(&path));
+            vec![]
+        } else {
+            fs::read(&path).unwrap()
+        };
+        result.insert(
+            path.clone(),
+            (bytes, path.metadata().unwrap().modified().unwrap()),
+        );
+    }
+    result
+}
+
+#[test]
+fn rebuild_after_module_rename() {
+    let project = fixture("module = resonance");
+    let root = project.path();
+    let out = root.join("out");
+    let state = root.join(".pdx");
+    let build = |status| report(root, &["build"], status)["operation"].take();
+    fs::write(root.join("src/resonance.pdx"),format!("{TECHNOLOGY}\ncountry_event = {{ id = probe.1 title = probe_title desc = probe_desc picture = GFX_evt_space is_triggered_only = yes }}")).unwrap();
+    fs::write(root.join("descriptor.mod"), "name=\"test\"").unwrap();
+    assert_eq!(build(0)["created"].as_array().unwrap().len(), 3);
+    let unchanged = |status| {
+        let before = (snapshot(&out), snapshot(&state));
+        let op = build(status);
+        assert_eq!(before, (snapshot(&out), snapshot(&state)));
+        op
+    };
+    assert_eq!(unchanged(0)["kept"], 3);
+    assert!(!out.join(".pdx").exists());
+    assert!(
+        Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .args(["status", "--porcelain", "--", ".pdx"])
+            .current_dir(root)
+            .output()
+            .unwrap()
+            .stdout
+            .is_empty()
+    );
+    fs::write(root.join("src/mod.pdx"), "module =").unwrap();
+    unchanged(1);
+    fs::write(root.join("src/mod.pdx"), "module = echo").unwrap();
+    fs::rename(root.join("src/resonance.pdx"), root.join("src/echo.pdx")).unwrap();
+    let edited = out.join("common/technology/resonance.txt");
+    fs::write(&edited, "manual").unwrap();
+    fs::write(out.join("credits.txt"), "author").unwrap();
+    let refusal = unchanged(4);
+    assert_eq!(
+        refusal["refused"][0]["path"],
+        "common/technology/resonance.txt"
+    );
+    assert_eq!(refusal["refused"][0]["reason"], "owned file was edited");
+    let conflict = out.join("events/echo.txt");
+    fs::write(&conflict, "author").unwrap();
+    assert_eq!(unchanged(4)["refused"].as_array().unwrap().len(), 2);
+    fs::remove_file(edited).unwrap();
+    assert_eq!(unchanged(4)["refused"][0]["reason"], "file is not owned");
+    fs::remove_file(&conflict).unwrap();
+    let op = build(0);
+    assert_eq!(op["removed"], json!(["events/resonance.txt"]));
+    assert_eq!(
+        op["created"],
+        json!(["common/technology/echo.txt", "events/echo.txt"])
+    );
+    assert_eq!(fs::read(out.join("credits.txt")).unwrap(), b"author");
+    fs::remove_file(&conflict).unwrap();
+    fs::write(root.join("descriptor.mod"), "name=\"changed\"").unwrap();
+    let op = build(0);
+    assert_eq!(op["created"], json!(["events/echo.txt"]));
+    assert_eq!(op["replaced"], json!(["descriptor.mod"]));
+    fs::remove_dir_all(state.join("builds")).unwrap();
+    assert_eq!(
+        unchanged(4)["refused"][0]["reason"],
+        "destination is not owned"
+    );
+}
