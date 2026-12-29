@@ -63,7 +63,9 @@ impl ScriptEdits<'_> {
     }
 
     fn key(&self, item: &Item, node: &SyntaxNode) -> Option<&str> {
-        if self.keys.is_empty() || node.first_token()?.kind() != Kind::Quoted {
+        if self.keys.is_empty()
+            || (node.kind() != Kind::Block && node.first_token()?.kind() != Kind::Quoted)
+        {
             return None;
         }
         self.keys
@@ -161,6 +163,10 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
                             '\n'
                         });
                     }
+                    Block if let Some(key) = edits.key(item, &node) => {
+                        writeln!(text, "{key}").unwrap();
+                        walk.skip_subtree();
+                    }
                     Block if is_script_block(item, &node, edits) => {
                         write_tokens(text, &node, item, edits, &ScriptDefaults::default());
                         text.push('\n');
@@ -186,7 +192,9 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
                 }
             }
             Leave(node) if matches!(node.kind(), Block | Region) => {
-                if node.kind() == Block && is_script_block(item, &node, edits) {
+                if node.kind() == Block
+                    && (is_script_block(item, &node, edits) || edits.key(item, &node).is_some())
+                {
                     continue;
                 }
                 if body_only && node.parent().as_ref() == Some(&root) {
@@ -232,11 +240,24 @@ fn write_tokens(
     defaults: &ScriptDefaults,
 ) {
     let mut starts = Vec::new();
-    for element in body.descendants_with_tokens() {
+    let mut walk = body.preorder_with_tokens();
+    while let Some(event) = walk.next() {
+        let WalkEvent::Enter(element) = event else {
+            continue;
+        };
         // An unclosed block ends in a zero-width repair node at EOF.
         let (kind, mut raw) = match &element {
             rowan::NodeOrToken::Node(n) if n.kind() == Kind::MissingRBrace => (Kind::RBrace, "}"),
-            rowan::NodeOrToken::Node(_) => continue,
+            rowan::NodeOrToken::Node(node) => {
+                if !matches!(node.kind(), Kind::Scalar | Kind::Block) {
+                    continue;
+                }
+                let Some(key) = edits.key(item, node) else {
+                    continue;
+                };
+                walk.skip_subtree();
+                (node.kind(), key)
+            }
             rowan::NodeOrToken::Token(token) => {
                 if token.kind() == Kind::Whitespace
                     && token
@@ -271,18 +292,23 @@ fn write_tokens(
             starts.push(text.len());
             continue;
         }
-        if kind == Kind::Quoted
-            && let Some(key) = edits.key(item, &parent)
-        {
-            text.push_str(key);
-            continue;
-        }
         let normalized;
         if !starts.is_empty() && kind == Kind::NativeMath && raw.contains(['\r', '\n']) {
             normalized = raw.replace(['\r', '\n'], " ");
             raw = &normalized;
         }
         defaults.write_token(kind, raw, |part| text.push_str(part));
+        // A replaced closing brace or quote may have separated two words.
+        if starts.is_empty()
+            && let rowan::NodeOrToken::Node(node) = element
+            && matches!(kind, Kind::Block | Kind::Scalar)
+            && node
+                .last_token()
+                .and_then(|t| t.next_token())
+                .is_some_and(|t| t.kind() == Kind::Word)
+        {
+            text.push(' ');
+        }
     }
 }
 

@@ -689,3 +689,133 @@ fn link_targets_cannot_change_meaning_inside_dollar_signs() {
         .to("probe: example = { name = shared }".into());
     assert!(diagnostics(&db, project).is_empty());
 }
+
+#[test]
+fn invalid_language_blocks_point_to_the_offending_fields() {
+    let mut db = Database::default();
+    let script = File::new(&db, "src/mod.pdx".into(), "".into());
+    let project = Project::new(
+        &db,
+        "src/mod.pdx".into(),
+        vec![script],
+        pdx_rules::bundled(),
+    );
+    for (body, code, span) in [
+        ("", Code::InvalidValue, "{  }"),
+        ("key = pinned", Code::InvalidValue, "{ key = pinned }"),
+        (r#"klingon = "Text""#, Code::InvalidValue, "klingon"),
+        (
+            r#"english = "X" french = "Y" french = "Z""#,
+            Code::DuplicateField,
+            "french",
+        ),
+        (r#"key = @tip english = "X""#, Code::InvalidValue, "@tip"),
+        (
+            r#"key = prefix_$PARAM$ english = "X""#,
+            Code::InvalidValue,
+            "prefix_$PARAM$",
+        ),
+        ("english = unquoted", Code::InvalidValue, "unquoted"),
+        ("english = {}", Code::InvalidValue, "{}"),
+        (r#"english > "X""#, Code::InvalidOperator, ">"),
+        (
+            r#"key = x key = y french = "Y""#,
+            Code::DuplicateField,
+            "key",
+        ),
+        (r#"key = {} english = "Y""#, Code::InvalidValue, "{}"),
+        (r#"english = "X" stray"#, Code::InvalidValue, "stray"),
+    ] {
+        let source = format!("notify: scripted_effect = {{ custom_tooltip = {{ {body} }} }}");
+        script.set_text(&mut db).to(source.clone().into());
+        let errors = diagnostics(&db, project);
+        assert_eq!(errors.len(), 1, "{body}: {errors:?}");
+        let error = &errors[0];
+        assert_eq!(error.code, code, "{body}");
+        assert_eq!(error.severity, Severity::Error);
+        assert_eq!(&source[error.location.range.clone()], span, "{body}");
+        if code == Code::DuplicateField {
+            assert_eq!(error.related[0].range.start, source.find(span).unwrap());
+            assert_eq!(error.location.range.start, source.rfind(span).unwrap());
+        }
+    }
+    let tech = r#"tech_x: technology = {
+        name = { key = tech_x english = "X" }
+        area = physics tier = 2 category = { particles } cost = 100 weight = 10
+    }"#;
+    script.set_text(&mut db).to(tech.into());
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::ForbiddenField);
+    assert_eq!(&tech[errors[0].location.range.clone()], "key");
+}
+
+#[test]
+fn a_pin_cannot_claim_another_slots_key_even_with_the_same_text() {
+    let mut db = Database::default();
+    let file = File::new(&db, "src/mod.pdx".into(), "".into());
+    let project = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    for other in [r#""X""#, r#"{ key = notify.custom_tooltip english = "X" }"#] {
+        let source = format!(
+            r#"notify: scripted_effect = {{
+            custom_tooltip = {other}
+            custom_tooltip = {{ key = notify.custom_tooltip english = "X" french = "Y" }}
+        }}"#
+        );
+        file.set_text(&mut db).to(source.clone().into());
+        let errors = diagnostics(&db, project);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        let error = &errors[0];
+        assert_eq!(error.code, Code::DuplicateLocalizationKey);
+        assert_eq!(
+            &source[error.location.range.clone()],
+            "notify.custom_tooltip"
+        );
+        assert!(error.related[0].range.start < error.location.range.start);
+    }
+}
+
+#[test]
+fn translated_text_tracks_hand_written_entries_and_reference_ranges() {
+    let mut db = Database::default();
+    let source = r#"notify: scripted_effect = {
+        custom_tooltip = { english = "Hello" french = "Salut $who$" }
+    }"#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let file = french(
+        &db,
+        "manual",
+        " notify.custom_tooltip:0 \"Salut $who$\"\n who:0 \"Toi\"",
+    );
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![script, file],
+        pdx_rules::bundled(),
+    )
+    .complete(true)
+    .new(&db);
+    let checked = pdx_analysis::checked_mod(&db, project).unwrap();
+    let output = &checked.output().localization;
+    assert_eq!(output.files.len(), 1);
+    assert_eq!(output.files.values().next().unwrap().language, "l_english");
+    assert_eq!(output.replacements.len(), 1);
+    file.set_text(&mut db)
+        .to("﻿l_french:\n notify.custom_tooltip:0 \"Autre\"".into());
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    let conflict = errors
+        .iter()
+        .find(|e| e.code == Code::LocalizationConflict)
+        .unwrap();
+    assert_eq!(&source[conflict.location.range.clone()], r#""Salut $who$""#);
+    assert_eq!(&conflict.related[0].path, file.path(&db));
+    assert_eq!(
+        &file.text(&db)[conflict.related[0].range.clone()],
+        "notify.custom_tooltip"
+    );
+    let missing = errors
+        .iter()
+        .find(|e| e.code == Code::UnknownReference)
+        .unwrap();
+    assert_eq!(&source[missing.location.range.clone()], "who");
+}

@@ -1,0 +1,10 @@
+country_event = {
+    id = resonance.1
+    title = resonance.1.name
+    option = {
+        name = resonance.1.listen
+    }
+    option = {
+        name = resonance.1.b
+    }
+}

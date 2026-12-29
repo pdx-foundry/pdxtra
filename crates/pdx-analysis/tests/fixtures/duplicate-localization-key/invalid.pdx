@@ -1,0 +1,4 @@
+notify: scripted_effect = {
+    custom_tooltip = { key = notify.custom_tooltip french = "Bonjour" }
+    custom_tooltip = "Hello"
+}

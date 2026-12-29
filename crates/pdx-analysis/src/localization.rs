@@ -23,8 +23,6 @@ pub struct Localization {
     pub incomplete: Keys,
 }
 
-const ENGLISH: &str = "l_english";
-
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct InlineEntries {
     pub entries: Vec<InlineEntry>,
@@ -35,30 +33,49 @@ pub(crate) struct InlineEntries {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InlineEntry {
     pub location: Location,
-    pub text: String,
-    pub parameters: BTreeSet<String>,
+    pub script: Option<ScriptKey>,
     pub source: InlineSource,
     pub key: String,
 }
 
-impl InlineEntry {
-    fn invalid(&self, expected: &str) -> Diagnostic {
-        Diagnostic {
-            code: Code::InvalidValue,
-            severity: Severity::Error,
-            location: self.location.clone(),
-            arguments: vec![Argument::ExpectedForm(expected.into())],
-            scope_source: None,
-            related: vec![],
-        }
+pub(crate) fn valid_key(key: &str) -> bool {
+    pdxscript::script::is_bare_token(key) && !key.contains(':')
+}
+
+fn invalid(location: &Location, expected: &str) -> Diagnostic {
+    Diagnostic {
+        code: Code::InvalidValue,
+        severity: Severity::Error,
+        location: location.clone(),
+        arguments: vec![Argument::ExpectedForm(expected.into())],
+        scope_source: None,
+        related: vec![],
     }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct ScriptKey {
+    pub value: String,
+    pub pin: Option<Location>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum InlineSource {
-    Native { script_key: String },
-    FixedText,
-    Reference(String),
+    Text {
+        translations: Vec<InlineText>,
+        parameters: BTreeSet<String>,
+    },
+    Reference {
+        target: String,
+        text: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct InlineText {
+    pub language: &'static str,
+    pub location: Location,
+    pub text: String,
 }
 
 /// One generated language section.
@@ -77,7 +94,7 @@ pub struct LocalizationOutput {
     pub files: BTreeMap<PathBuf, LocalizationFile>,
     /// Added fields to omit entirely from the native script.
     pub omitted: HashSet<Location>,
-    /// Script values to write in place of quoted source scalars.
+    /// Script values to write in place of quoted text and language blocks.
     pub replacements: HashMap<Location, String>,
 }
 
@@ -179,6 +196,7 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
         catalog,
         output: LocalizationOutput::default(),
         diagnostics: Vec::new(),
+        owners: BTreeMap::new(),
     };
     let mut links: BTreeMap<&str, Vec<_>> = BTreeMap::new();
     for &file in project.files(db) {
@@ -191,42 +209,9 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
             .omitted
             .extend(inline.omitted.iter().cloned());
         for entry in &inline.entries {
-            if !pdxscript::script::is_bare_token(&entry.key)
-                || entry.key.contains(':')
-                || entry.text.contains(['\r', '\n'])
-            {
-                generated
-                    .diagnostics
-                    .push(entry.invalid("a valid localization key and single-line text"));
-                continue;
+            if let Some(link) = generated.add_entry(file, entry) {
+                links.entry(&entry.key).or_default().push(link);
             }
-            match &entry.source {
-                InlineSource::Native { script_key } => {
-                    generated
-                        .output
-                        .replacements
-                        .insert(entry.location.clone(), script_key.clone());
-                }
-                InlineSource::FixedText => {}
-                InlineSource::Reference(target) => {
-                    if *target == entry.key {
-                        continue;
-                    }
-                    if !pdx_localization::is_reference_key(target) {
-                        generated
-                            .diagnostics
-                            .push(entry.invalid("a key usable in a localization substitution"));
-                        continue;
-                    }
-                    links.entry(&entry.key).or_default().push(Link {
-                        file,
-                        entry,
-                        target,
-                    });
-                    continue;
-                }
-            }
-            generated.register(file, entry, ENGLISH);
         }
     }
     generated.resolve_links(links);
@@ -244,32 +229,122 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
     }
 }
 
+fn pin_collision(first: &InlineEntry, second: &InlineEntry) -> Option<Diagnostic> {
+    let pin = |entry: &InlineEntry| entry.script.as_ref()?.pin.clone();
+    let (location, related) = if let Some(location) = pin(second) {
+        (
+            location,
+            pin(first).unwrap_or_else(|| first.location.clone()),
+        )
+    } else {
+        (pin(first)?, second.location.clone())
+    };
+    Some(Diagnostic {
+        code: Code::DuplicateLocalizationKey,
+        severity: Severity::Error,
+        location,
+        related: vec![related],
+        arguments: vec![Argument::Id(first.key.clone())],
+        scope_source: None,
+    })
+}
+
 struct Link<'a> {
     file: crate::File,
     entry: &'a InlineEntry,
     target: &'a str,
+    text: &'a str,
 }
 
 struct Generated<'a> {
     db: &'a dyn Database,
     project: Project,
     catalog: Catalog<'a>,
+    owners: BTreeMap<&'a str, &'a InlineEntry>,
     output: LocalizationOutput,
     diagnostics: Vec<Diagnostic>,
 }
 
 impl<'a> Generated<'a> {
-    fn register(&mut self, file: crate::File, entry: &'a InlineEntry, language: &'a str) {
-        let location = &entry.location;
+    // Register supplied translations immediately. A link needs the complete
+    // set of languages from its target, which may be in a later module.
+    fn add_entry(&mut self, file: crate::File, entry: &'a InlineEntry) -> Option<Link<'a>> {
+        if !valid_key(&entry.key) {
+            self.diagnostics
+                .push(invalid(&entry.location, "a valid localization key"));
+            return None;
+        }
+        if let Some(script) = &entry.script {
+            self.output
+                .replacements
+                .insert(entry.location.clone(), script.value.clone());
+        }
+        if let InlineSource::Reference { target, .. } = &entry.source {
+            if *target == entry.key {
+                return None;
+            }
+            if !pdx_localization::is_reference_key(target) {
+                self.diagnostics.push(invalid(
+                    &entry.location,
+                    "a key usable in a localization substitution",
+                ));
+                return None;
+            }
+        }
+        // A pin claims the key across languages, even for identical text.
+        let first = *self.owners.entry(&entry.key).or_insert(entry);
+        if first.location != entry.location
+            && let Some(error) = pin_collision(first, entry)
+        {
+            self.diagnostics.push(error);
+            return None;
+        }
+        match &entry.source {
+            InlineSource::Text { translations, .. } => {
+                for translation in translations {
+                    if translation.text.contains(['\r', '\n']) {
+                        self.diagnostics.push(invalid(
+                            &translation.location,
+                            "single-line localization text",
+                        ));
+                        continue;
+                    }
+                    self.register(
+                        file,
+                        &entry.key,
+                        translation.language,
+                        &translation.text,
+                        &translation.location,
+                    );
+                }
+                None
+            }
+            InlineSource::Reference { target, text } => Some(Link {
+                file,
+                entry,
+                target,
+                text,
+            }),
+        }
+    }
+
+    fn register(
+        &mut self,
+        file: crate::File,
+        name: &'a str,
+        language: &'a str,
+        text: &'a str,
+        location: &Location,
+    ) {
         let key = Key {
-            name: &entry.key,
+            name,
             language,
             layer: Layer::Ordinary,
             range: location.range.clone(),
         };
         if !self
             .catalog
-            .register(self.db, file, key, &entry.text, &mut self.diagnostics)
+            .register(self.db, file, key, text, &mut self.diagnostics)
         {
             return;
         }
@@ -296,9 +371,7 @@ impl<'a> Generated<'a> {
                 entries: BTreeMap::new(),
             }
         });
-        section
-            .entries
-            .insert(entry.key.clone(), entry.text.clone());
+        section.entries.insert(name.into(), text.into());
     }
 
     // A generated key may itself be a target. Resolve targets first so
@@ -314,8 +387,10 @@ impl<'a> Generated<'a> {
                 for key in &cycle {
                     for link in &links[key] {
                         if cycle.contains(link.target) {
-                            self.diagnostics
-                                .push(link.entry.invalid("a non-circular localization reference"));
+                            self.diagnostics.push(invalid(
+                                &link.entry.location,
+                                "a non-circular localization reference",
+                            ));
                         }
                     }
                 }
@@ -323,7 +398,13 @@ impl<'a> Generated<'a> {
             }
             for link in &links[group[0]] {
                 for language in self.languages(link.target) {
-                    self.register(link.file, link.entry, language);
+                    self.register(
+                        link.file,
+                        &link.entry.key,
+                        language,
+                        link.text,
+                        &link.entry.location,
+                    );
                 }
             }
         }
@@ -369,33 +450,41 @@ pub(crate) fn check_inline_references(
             continue;
         }
         for entry in &crate::registry::fields::inline_entries(db, project, file).entries {
-            if let InlineSource::Reference(target) = &entry.source {
-                if let Some(code) = lookup.missing(target) {
-                    out.push(lookup.reference_error(target, code, entry.location.clone()));
-                }
-                continue;
-            }
-            let start = entry.location.range.start + 1;
-            for (token, range) in pdx_localization::references(&entry.text, start) {
-                let key = token.split_once('|').map_or(token, |(name, _)| name);
-                if entry.parameters.contains(key) {
+            let (translations, parameters) = match &entry.source {
+                InlineSource::Text {
+                    translations,
+                    parameters,
+                } => (translations, parameters),
+                InlineSource::Reference { target, .. } => {
+                    if let Some(code) = lookup.missing(target) {
+                        out.push(lookup.reference_error(target, code, entry.location.clone()));
+                    }
                     continue;
                 }
-                let Some(code) = lookup.missing(key) else {
-                    continue;
-                };
-                // Bare uppercase placeholders and positional values can be supplied by the game.
-                if code == Code::UnknownReference
-                    && !key.contains('.')
-                    && !key.bytes().any(|b| b.is_ascii_lowercase())
-                {
-                    continue;
+            };
+            for translation in translations {
+                let start = translation.location.range.start + 1;
+                for (token, range) in pdx_localization::references(&translation.text, start) {
+                    let key = token.split_once('|').map_or(token, |(name, _)| name);
+                    if parameters.contains(key) {
+                        continue;
+                    }
+                    let Some(code) = lookup.missing(key) else {
+                        continue;
+                    };
+                    // Bare uppercase placeholders and positional values can be supplied by the game.
+                    if code == Code::UnknownReference
+                        && !key.contains('.')
+                        && !key.bytes().any(|b| b.is_ascii_lowercase())
+                    {
+                        continue;
+                    }
+                    let location = Location {
+                        path: translation.location.path.clone(),
+                        range: range.start..range.start + key.len(),
+                    };
+                    out.push(lookup.reference_error(key, code, location));
                 }
-                let location = Location {
-                    path: entry.location.path.clone(),
-                    range: range.start..range.start + key.len(),
-                };
-                out.push(lookup.reference_error(key, code, location));
             }
         }
     }

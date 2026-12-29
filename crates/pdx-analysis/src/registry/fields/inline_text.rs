@@ -1,23 +1,27 @@
-//! Collect localization from fixed ID fields and quoted native fields.
+//! Collect localization from fixed ID fields and native script values.
 //! Assign suffixes only after the checker has discarded unsuccessful alternatives.
 use super::{Checker, Item, plain, resolve};
 use crate::{
     Argument, Code, Severity,
-    localization::{InlineEntry, InlineSource, derived_key, fixed_rules},
+    localization::{
+        InlineEntry, InlineSource, InlineText, ScriptKey, derived_key, fixed_rules, valid_key,
+    },
 };
 use pdx_rules::{Expression, Rule, RuleValue};
-use pdxscript::script::syntax::{Entry, Kind, Value};
+use pdxscript::script::syntax::{Block, Entry, Kind, SyntaxNode, Value};
 use std::collections::BTreeMap;
 
 pub(super) struct Slot {
     entry: Entry,
     location: crate::Location,
     pattern: Option<String>,
+    pin: Option<ScriptKey>,
+    source: InlineSource,
 }
 
 impl Checker<'_> {
     pub(super) fn inline_form<'r>(
-        &self,
+        &mut self,
         entry: &Entry,
         forms: &[&'r Rule],
     ) -> Option<(&'r Rule, Slot)> {
@@ -28,12 +32,23 @@ impl Checker<'_> {
         {
             return None;
         }
-        let Value::Scalar(value) = entry.value()? else {
-            return None;
-        };
-        if value.syntax().first_token()?.kind() != Kind::Quoted {
-            return None;
+        let value = entry.value()?;
+        match &value {
+            Value::Scalar(s) if s.syntax().first_token()?.kind() == Kind::Quoted => {}
+            Value::Block(_) => {}
+            _ => return None,
         }
+        let rule = *forms.iter().find(|rule| {
+            matches!(
+                resolve(self.rules, rule).value,
+                RuleValue::Scalar(
+                    Expression::Localisation
+                        | Expression::LocalisationInline
+                        | Expression::LocalisationSynced
+                        | Expression::LocalisationTemplate(_)
+                )
+            )
+        })?;
         // An ID can double as a localization key. Replacing the ID would
         // rename the declaration. Synthetic ID fields have no parent.
         let parent = entry.syntax().parent()?;
@@ -47,31 +62,170 @@ impl Checker<'_> {
         if !origin.expansion.is_empty() || !crate::engine::is_augmented(&origin.source.path) {
             return None;
         }
-        if forms.iter().any(|rule| matches!(&resolve(self.rules, rule).value,
-            RuleValue::Scalar(Expression::Literal(word)) if word.eq_ignore_ascii_case(&plain::text(value.syntax())))) {
+        let pattern = match &resolve(self.rules, rule).value {
+            RuleValue::Scalar(Expression::LocalisationTemplate(pattern)) => Some(pattern.clone()),
+            _ => None,
+        };
+        let (translations, pin) = match value {
+            Value::Scalar(scalar) => {
+                let text = plain::text(scalar.syntax());
+                if forms.iter().any(|rule| matches!(&resolve(self.rules, rule).value,
+                    RuleValue::Scalar(Expression::Literal(word)) if word.eq_ignore_ascii_case(&text))) {
+                    return None;
+                }
+                (vec![self.translation("l_english", scalar.syntax())], None)
+            }
+            Value::Block(block) => {
+                // Native blocks can have their own `key` (set_name) or
+                // conditional `text`. Only a language distinguishes a translation.
+                let native_block = forms
+                    .iter()
+                    .any(|rule| matches!(resolve(self.rules, rule).value, RuleValue::Block(_)));
+                if native_block && !has_translation_field(&block) {
+                    return None;
+                }
+                self.language_block(&block, false)
+            }
+            Value::HeadedBlock(_) => return None,
+        };
+        Some((
+            rule,
+            Slot {
+                entry: entry.clone(),
+                location: origin.source,
+                pattern,
+                pin,
+                source: inline_text(entry, translations),
+            },
+        ))
+    }
+
+    fn translation(&self, language: &'static str, node: &SyntaxNode) -> InlineText {
+        InlineText {
+            language,
+            location: self.item.origin_at(node.text_range().into()).source,
+            text: plain::text(node),
+        }
+    }
+
+    fn expected(&mut self, node: &SyntaxNode, form: &str) {
+        self.report(
+            node.text_range().into(),
+            Code::InvalidValue,
+            Severity::Error,
+            vec![Argument::ExpectedForm(form.into())],
+            vec![],
+        );
+    }
+
+    fn language_block(
+        &mut self,
+        block: &Block,
+        fixed: bool,
+    ) -> (Vec<InlineText>, Option<ScriptKey>) {
+        let mut translations = Vec::new();
+        let mut pin = None;
+        let mut seen = BTreeMap::new();
+        let mut invalid = false;
+        for node in block.items() {
+            let Some(entry) = Entry::cast(node.clone()) else {
+                invalid = true;
+                self.expected(&node, "a language and quoted text");
+                continue;
+            };
+            let Some(field) = entry.key() else { continue };
+            let name = plain::text(field.syntax());
+            let span: super::Span = field.syntax().text_range().into();
+            if let Some(first) = seen.insert(name.clone(), self.item.origin_at(span.clone()).source)
+            {
+                self.report(
+                    span,
+                    Code::DuplicateField,
+                    Severity::Error,
+                    vec![Argument::FieldName(name)],
+                    vec![first],
+                );
+                continue;
+            }
+            if name == "key" {
+                if fixed {
+                    invalid = true;
+                    self.report(
+                        span,
+                        Code::ForbiddenField,
+                        Severity::Error,
+                        vec![Argument::FieldName(name)],
+                        vec![],
+                    );
+                    continue;
+                }
+                pin = self.pinned_key(&entry);
+                invalid |= pin.is_none();
+                continue;
+            }
+            let Some(language) = language(&name) else {
+                invalid = true;
+                self.expected(field.syntax(), "a supported localization language");
+                continue;
+            };
+            let Some(value) = self.assignment(&entry) else {
+                invalid = true;
+                continue;
+            };
+            let node = value.syntax();
+            if !matches!(value, Value::Scalar(_))
+                || !node.first_token().is_some_and(|t| t.kind() == Kind::Quoted)
+            {
+                invalid = true;
+                self.expected(node, "quoted localization text");
+                continue;
+            }
+            translations.push(self.translation(language, node));
+        }
+        if translations.is_empty() && !invalid {
+            self.expected(block.syntax(), "at least one language with quoted text");
+        }
+        (translations, pin)
+    }
+
+    fn pinned_key(&mut self, entry: &Entry) -> Option<ScriptKey> {
+        let value = self.assignment(entry)?;
+        let node = value.syntax();
+        let key = node.text().to_string();
+        if !matches!(value, Value::Scalar(_)) || !valid_key(&key) || super::values::deferred(&key) {
+            self.expected(node, "a literal, unquoted localization key");
             return None;
         }
-        forms.iter().find_map(|&rule| {
-            let pattern = match &resolve(self.rules, rule).value {
-                RuleValue::Scalar(
-                    Expression::Localisation
-                    | Expression::LocalisationInline
-                    | Expression::LocalisationSynced,
-                ) => None,
-                RuleValue::Scalar(Expression::LocalisationTemplate(pattern)) => {
-                    Some(pattern.clone())
-                }
-                _ => return None,
-            };
-            Some((
-                rule,
-                Slot {
-                    entry: entry.clone(),
-                    location: origin.source.clone(),
-                    pattern,
-                },
-            ))
+        Some(ScriptKey {
+            value: key,
+            pin: Some(self.item.origin_at(node.text_range().into()).source),
         })
+    }
+}
+
+fn has_translation_field(block: &Block) -> bool {
+    block
+        .entries()
+        .filter_map(|entry| entry.key())
+        .any(|key| language(&plain::text(key.syntax())).is_some())
+}
+
+fn language(name: &str) -> Option<&'static str> {
+    pdx_localization::LANGUAGES
+        .iter()
+        .copied()
+        .find(|marker| marker.strip_prefix("l_") == Some(name))
+}
+
+fn inline_text(entry: &Entry, translations: Vec<InlineText>) -> InlineSource {
+    let parameters = if translations.iter().any(|t| t.text.contains('$')) {
+        parameters(entry)
+    } else {
+        Default::default()
+    };
+    InlineSource::Text {
+        translations,
+        parameters,
     }
 }
 
@@ -165,27 +319,24 @@ pub(super) fn collect(
     slots.dedup_by_key(|slot| slot.location.range.start);
     let mut counts = BTreeMap::new();
     for slot in slots {
-        let suffix = suffix(&slot.entry, event, &options);
-        let count = counts.entry(suffix.clone()).or_insert(0);
-        *count += 1;
-        let mut script_key = format!("{id}.{suffix}");
-        if *count > 1 {
-            script_key.push_str(&format!(".{count}"));
-        }
+        let script = slot.pin.unwrap_or_else(|| {
+            let suffix = suffix(&slot.entry, event, &options);
+            let count = counts.entry(suffix.clone()).or_insert(0);
+            *count += 1;
+            let mut value = format!("{id}.{suffix}");
+            if *count > 1 {
+                value.push_str(&format!(".{count}"));
+            }
+            ScriptKey { value, pin: None }
+        });
         let key = match slot.pattern {
-            Some(pattern) => pattern.replace('$', &script_key),
-            None => script_key.clone(),
+            Some(pattern) => pattern.replace('$', &script.value),
+            None => script.value.clone(),
         };
-        let value = slot.entry.value().unwrap();
         out.push(InlineEntry {
             location: slot.location,
-            parameters: if value.syntax().text().contains_char('$') {
-                parameters(&slot.entry)
-            } else {
-                Default::default()
-            },
-            text: plain::text(value.syntax()),
-            source: InlineSource::Native { script_key },
+            script: Some(script),
+            source: slot.source,
             key,
         });
     }
@@ -270,35 +421,46 @@ impl<'r> Checker<'r> {
                 );
                 continue;
             }
-            let Some(scalar) = self.fixed_value(&entry) else {
+            let Some(value) = self.assignment(&entry) else {
                 continue;
             };
-            let value_span: super::Span = scalar.syntax().text_range().into();
-            let value = plain::text(scalar.syntax());
-            let quoted = scalar
-                .syntax()
-                .first_token()
-                .is_some_and(|t| t.kind() == Kind::Quoted);
-            let (text, parameters, source) = if quoted {
-                let names = if value.contains('$') {
-                    parameters(&entry)
-                } else {
-                    Default::default()
-                };
-                (value, names, InlineSource::FixedText)
-            } else {
-                (
-                    format!("${value}$"),
-                    Default::default(),
-                    InlineSource::Reference(value),
-                )
+            let location = self
+                .item
+                .origin_at(value.syntax().text_range().into())
+                .source;
+            let source = match value {
+                Value::Block(block) => {
+                    let (translations, _) = self.language_block(&block, true);
+                    inline_text(&entry, translations)
+                }
+                Value::Scalar(scalar)
+                    if scalar
+                        .syntax()
+                        .first_token()
+                        .is_some_and(|t| t.kind() == Kind::Quoted) =>
+                {
+                    inline_text(&entry, vec![self.translation("l_english", scalar.syntax())])
+                }
+                Value::Scalar(scalar) => {
+                    let target = plain::text(scalar.syntax());
+                    InlineSource::Reference {
+                        text: format!("${target}$"),
+                        target,
+                    }
+                }
+                Value::HeadedBlock(_) => {
+                    self.expected(
+                        value.syntax(),
+                        "a localization key, quoted text or a language block",
+                    );
+                    continue;
+                }
             };
             for rule in patterns {
                 entries.push(InlineEntry {
-                    location: self.item.origin_at(value_span.clone()).source,
+                    location: location.clone(),
                     key: derived_key(&rule.value_form, id),
-                    text: text.clone(),
-                    parameters: parameters.clone(),
+                    script: None,
                     source: source.clone(),
                 });
             }
@@ -306,7 +468,7 @@ impl<'r> Checker<'r> {
         entries
     }
 
-    fn fixed_value(&mut self, entry: &Entry) -> Option<pdxscript::script::syntax::Scalar> {
+    fn assignment(&mut self, entry: &Entry) -> Option<Value> {
         if let Some(op) = entry.operator()
             && op.syntax().text() != "="
         {
@@ -319,20 +481,6 @@ impl<'r> Checker<'r> {
             );
             return None;
         }
-        let value = entry.value()?;
-        let value_span = value.syntax().text_range().into();
-        let Value::Scalar(scalar) = value else {
-            self.report(
-                value_span,
-                Code::InvalidValue,
-                Severity::Error,
-                vec![Argument::ExpectedForm(
-                    "a localization key or quoted text".into(),
-                )],
-                vec![],
-            );
-            return None;
-        };
-        Some(scalar)
+        entry.value()
     }
 }

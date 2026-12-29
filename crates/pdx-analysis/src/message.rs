@@ -27,6 +27,9 @@ pub fn message(d: &Diagnostic) -> String {
             };
             format!("No suppressible '{code}' diagnostic starts on the next line.")
         }
+        DuplicateLocalizationKey => {
+            "Another field generates this localization key. Choose a different key.".into()
+        }
         LocalizationConflict => {
             "Different translations for the same key, language and layer.".into()
         }
