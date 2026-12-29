@@ -242,7 +242,48 @@ the previous output and ownership record before continuing. It reports
 After a successful `--out release` build, checks, copies and the language
 server skip `release/` using its build record. You can omit it from `exclude`.
 
-Both commands print diagnostics to stderr by default. Use `--json` for one
+### Deploy to Stellaris
+
+Run these commands from the project directory.
+
+```sh
+pdx deploy
+pdx deploy --name echo --mod-dir "/path/to/Stellaris/mod"
+```
+
+Set defaults in `pdx.toml` if needed.
+
+```toml
+[deploy]
+name = "echo"
+mod_dir = "/path/to/Stellaris/mod"
+```
+
+Command options override these settings. Relative paths in the file start at
+the project root. Relative command paths start in the current directory.
+The name defaults to the project directory name and must be one path component.
+By default, the command reads `gameDataPath` from Stellaris
+`launcher-settings.json` and uses the `mod` folder there. To work without
+a game installation, run `pdx deploy --reduced --mod-dir <dir>`.
+
+Deployment runs the normal build first. It copies only the recorded files,
+including the required `descriptor.mod`, to `<mod_dir>/echo/`. It writes
+`<mod_dir>/echo.mod` with the absolute path for the launcher.
+**Enable the mod once in the launcher.** Deployment leaves playsets alone
+and does not start the game.
+
+The folder must be absent or empty on the first deployment and the launcher
+file must be absent. Later deployments use `.pdx/deployments/` to protect
+edits and remove stale files. Changing the name or directory leaves the old
+deployment in place. If installation fails, the new build stays available
+and the previous mod and launcher file are restored together.
+Use `--discard-edits` to review edits in both destinations in one prompt.
+The JSON report lists `operation.build` and `operation.deployment`.
+Deployment paths are relative to the mod directory.
+
+### Command reports
+
+The commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
 end. Analysis diagnostics include an ordered `arguments` array, also available
 as `data.arguments` in the language server. Each argument pairs its kind with

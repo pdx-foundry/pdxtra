@@ -27,6 +27,30 @@ pub struct Vanilla {
 }
 
 impl Installation {
+    /// Resolve the launcher user data directory independently of vanilla analysis.
+    pub fn mod_dir() -> io::Result<PathBuf> {
+        let root = game_path().map_err(io::Error::other)?;
+        let settings: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("launcher-settings.json"))?)?;
+        let raw = settings["gameDataPath"].as_str().unwrap_or_default();
+        let path = if let Some(rest) = raw.strip_prefix("~/") {
+            env::home_dir().map(|home| home.join(rest))
+        } else if let Some(rest) = raw.strip_prefix("%USER_DOCUMENTS%/") {
+            documents().map(|dir| dir.join(rest))
+        } else if let Some(rest) = raw.strip_prefix("%XDG_DATA_HOME%/") {
+            env::var_os("XDG_DATA_HOME")
+                .map(PathBuf::from)
+                .filter(|p| p.is_absolute())
+                .or_else(|| env::home_dir().map(|home| home.join(".local/share")))
+                .map(|dir| dir.join(rest))
+        } else {
+            Some(PathBuf::from(raw))
+        };
+        path.filter(|p| p.is_absolute())
+            .map(|p| p.join("mod"))
+            .ok_or_else(|| io::Error::other("Cannot resolve gameDataPath"))
+    }
+
     /// Use STELLARIS_PATH exclusively when set, otherwise the default Steam library.
     pub fn find() -> io::Result<Self> {
         let root = game_path().map_err(io::Error::other)?;
@@ -149,4 +173,31 @@ pub(super) fn default_steam() -> Result<PathBuf, String> {
         }
     };
     Ok(steam)
+}
+
+#[cfg(not(windows))]
+fn documents() -> Option<PathBuf> {
+    env::home_dir().map(|home| home.join("Documents"))
+}
+
+#[cfg(windows)]
+fn documents() -> Option<PathBuf> {
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt};
+    use windows_sys::Win32::UI::Shell::{CSIDL_PERSONAL, SHGetFolderPathW};
+    let mut buf = [0u16; 260];
+    // SHGetFolderPathW writes at most MAX_PATH units, including the terminator.
+    let status = unsafe {
+        SHGetFolderPathW(
+            std::ptr::null_mut(),
+            CSIDL_PERSONAL as i32,
+            std::ptr::null_mut(),
+            0,
+            buf.as_mut_ptr(),
+        )
+    };
+    if status != 0 {
+        return None;
+    }
+    let len = buf.iter().position(|&c| c == 0)?;
+    Some(OsString::from_wide(&buf[..len]).into())
 }

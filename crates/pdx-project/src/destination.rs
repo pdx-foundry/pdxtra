@@ -92,9 +92,13 @@ pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> i
         exclude(&dir);
     }
     let mut latest = None;
-    for (time, dir) in recorded_destinations(&root)? {
+    for (time, dir) in recorded_destinations(&root, "builds")? {
         exclude(&dir);
         latest = latest.max(Some((time, dir)));
+    }
+    for (_, dir) in recorded_destinations(&root, "deployments")? {
+        exclude(&dir);
+        exclude(&dir.with_added_extension("mod"));
     }
     let previous = latest
         .map(|(_, dir)| dir)
@@ -106,9 +110,9 @@ pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> i
     })
 }
 
-fn recorded_destinations(root: &Path) -> io::Result<Vec<(SystemTime, PathBuf)>> {
+fn recorded_destinations(root: &Path, kind: &str) -> io::Result<Vec<(SystemTime, PathBuf)>> {
     let mut result = Vec::new();
-    let records = root.join(".pdx/builds");
+    let records = root.join(".pdx").join(kind);
     match fs::read_dir(records) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {}
         Err(e) => return Err(e),
@@ -123,7 +127,9 @@ fn recorded_destinations(root: &Path) -> io::Result<Vec<(SystemTime, PathBuf)>> 
                 let Ok(record) = serde_json::from_slice::<BuildRecord>(&fs::read(&path)?) else {
                     continue;
                 };
-                if record.version != 1 || record_path(root, &record.destination) != path {
+                if record.version != 1
+                    || record_path(root, &record.destination).file_name() != path.file_name()
+                {
                     continue;
                 }
                 result.push((record.time, record.destination));
@@ -261,4 +267,27 @@ pub(crate) fn checked(
             }
             Box::new(diagnostic)
         })
+}
+
+/// Validate the two deployment targets against the same protected inputs as a build.
+pub(crate) fn deployment(
+    root: &Path,
+    selection: &Selection,
+    outputs: &Outputs,
+    path: &Path,
+) -> io::Result<Option<PathBuf>> {
+    for target in [path, &path.with_added_extension("mod")] {
+        protect(&outputs.destination, target)?;
+        let deploy = Outputs {
+            destination: target.to_owned(),
+            previous: None,
+            directories: outputs.directories.clone(),
+        };
+        check_inputs(root, selection, &deploy)?;
+    }
+    Ok(recorded_destinations(root, "deployments")?
+        .into_iter()
+        .max()
+        .map(|(_, dir)| dir)
+        .filter(|dir| dir != path && (dir.is_dir() || dir.with_added_extension("mod").exists())))
 }

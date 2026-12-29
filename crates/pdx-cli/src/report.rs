@@ -7,6 +7,7 @@ pub struct Report {
     diagnostics: Vec<Value>,
     pub suppressed: usize,
     reduced: bool,
+    pub deployment: Option<crate::output::Operation>,
     pub operation: Option<crate::output::Operation>,
     game: Option<Value>,
 }
@@ -18,6 +19,7 @@ impl Report {
             diagnostics: Vec::new(),
             suppressed: 0,
             reduced: false,
+            deployment: None,
             operation: None,
             game: None,
         }
@@ -138,7 +140,10 @@ impl Report {
                 "suppressed": self.suppressed,
             });
             if let Some(op) = self.operation {
-                report["operation"] = json!(op);
+                report["operation"] = match self.deployment {
+                    Some(deployment) => json!({"build":op,"deployment":deployment}),
+                    None => json!(op),
+                };
             }
             println!("{report}");
         }

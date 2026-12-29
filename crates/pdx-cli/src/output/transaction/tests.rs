@@ -366,3 +366,125 @@ fn confirmation_expires_when_the_file_changes() {
         );
     }
 }
+
+#[test]
+fn every_failed_install_restores_the_tree_launcher_and_record() {
+    for n in 1.. {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let build = setup(root);
+        let dest = Destination::deployment(root, &root.join("mods/echo")).unwrap();
+        let first = build.previous_record().unwrap().unwrap();
+        dest.install(root, &first, false, None).unwrap();
+        let record = fs::read(&dest.record).unwrap();
+        let launcher = dest.path.with_added_extension("mod");
+        let original = fs::read(&launcher).unwrap();
+        build.write(root, render("echo"), false, None).unwrap();
+        let new = build.previous_record().unwrap().unwrap();
+        let mut index = 0;
+        let result = dest.commit(root, Input::Install(&new), false, None, &mut |phase| {
+            index += 1;
+            if index == n {
+                return Err(io::Error::other(phase));
+            }
+            Ok(())
+        });
+        verify(&build.path, &build.record, "echo", "resonance");
+        if index < n {
+            assert!(result.unwrap().unwrap().refused.is_empty());
+            assert_eq!(
+                dest.previous_record().unwrap().unwrap().build_id,
+                new.build_id
+            );
+            assert_ne!(fs::read(&launcher).unwrap(), original);
+            break;
+        }
+        assert!(result.is_err());
+        assert_eq!(fs::read(&dest.record).unwrap(), record);
+        assert_eq!(fs::read(&launcher).unwrap(), original);
+        assert!(!dest.path.join("events/echo.txt").exists());
+        for (path, bytes) in render("resonance").files {
+            assert_eq!(fs::read(dest.path.join(path)).unwrap(), bytes);
+        }
+    }
+}
+
+#[test]
+fn interrupted_deployment_recovers_the_launcher_and_record() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let build = setup(root);
+    let path = root.join("mods/echo");
+    let dest = Destination::deployment(root, &path).unwrap();
+    let first = build.previous_record().unwrap().unwrap();
+    dest.install(root, &first, false, None).unwrap();
+    let launcher = path.with_added_extension("mod");
+    let original = fs::read(&launcher).unwrap();
+    build.write(root, render("echo"), false, None).unwrap();
+    let new = build.previous_record().unwrap().unwrap();
+    let stop = std::panic::catch_unwind(|| {
+        dest.commit(root, Input::Install(&new), false, None, &mut |phase| {
+            if phase == "commit output" {
+                panic!("simulate interruption");
+            }
+            Ok(())
+        })
+    });
+    assert!(stop.is_err());
+    drop(dest);
+    let recovered = Destination::deployment(root, &path).unwrap();
+    assert!(recovered.recovered);
+    assert_eq!(
+        recovered.previous_record().unwrap().unwrap().build_id,
+        first.build_id
+    );
+    assert_eq!(fs::read(launcher).unwrap(), original);
+    assert!(path.join("events/resonance.txt").exists());
+    assert!(!path.join("events/echo.txt").exists());
+}
+
+#[test]
+fn deployment_reads_the_existing_spelling_of_owned_files() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let build = setup(root);
+    fs::rename(build.path.join("kept.txt"), build.path.join("KEPT.txt")).unwrap();
+    let dest = Destination::deployment(root, &root.join("mods/echo")).unwrap();
+    dest.install(
+        root,
+        &build.previous_record().unwrap().unwrap(),
+        false,
+        None,
+    )
+    .unwrap();
+    assert_eq!(fs::read(dest.path.join("kept.txt")).unwrap(), b"keep");
+}
+
+#[test]
+fn stale_record_cannot_claim_another_projects_identical_deployment() {
+    let project = tempfile::tempdir().unwrap();
+    let other = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let path = root.join("mods/echo");
+    let build = setup(root);
+    let first = build.previous_record().unwrap().unwrap();
+    let deploy = |project: &Path, record: &Record| {
+        Destination::deployment(project, &path)
+            .unwrap()
+            .install(project, record, false, None)
+            .unwrap()
+            .unwrap()
+    };
+    assert!(deploy(root, &first).refused.is_empty());
+    fs::remove_dir_all(&path).unwrap();
+    fs::remove_file(path.with_added_extension("mod")).unwrap();
+    let second = setup(other.path()).previous_record().unwrap().unwrap();
+    assert!(deploy(other.path(), &second).refused.is_empty());
+    build.write(root, render("echo"), false, None).unwrap();
+    assert!(
+        !deploy(root, &build.previous_record().unwrap().unwrap())
+            .refused
+            .is_empty()
+    );
+    assert!(deploy(other.path(), &second).refused.is_empty());
+}

@@ -4,9 +4,15 @@ use serde::Deserialize;
 use std::{collections::BTreeSet, path::Component};
 use tempfile::NamedTempFile;
 
+enum Input<'a> {
+    Build(RenderedMod),
+    Install(&'a Record),
+}
+
 pub struct Destination {
     pub path: PathBuf,
     pub recovered: bool,
+    deployment: bool,
     record: PathBuf,
     work: PathBuf,
     _lock: File,
@@ -75,6 +81,23 @@ impl Destination {
     }
 
     fn open_resolved(root: &Path, path: PathBuf, mounted: bool) -> io::Result<Self> {
+        Self::lock(root, path, mounted, false)
+    }
+
+    pub fn pending(path: &Path) -> bool {
+        path.parent()
+            .unwrap()
+            .join(".pdx-write")
+            .join(path.file_name().unwrap())
+            .join("intent")
+            .exists()
+    }
+
+    pub fn deployment(root: &Path, path: &Path) -> io::Result<Self> {
+        Self::lock(root, resolve_destination(path)?, false, true)
+    }
+
+    fn lock(root: &Path, path: PathBuf, mounted: bool, deployment: bool) -> io::Result<Self> {
         validate_path(&path)?;
         // A subprocess can receive a regular Windows path for a project
         // discovered under its verbatim (canonical) path.
@@ -87,7 +110,14 @@ impl Destination {
         {
             return Err(io::Error::other("unsafe project state or destination"));
         }
-        let record = pdx_project::record_path(&root, &path);
+        let mut record = pdx_project::record_path(&root, &path);
+        if deployment {
+            let dir = state.join("deployments");
+            if dir.is_symlink() {
+                return Err(io::Error::other("unsafe deployment state"));
+            }
+            record = dir.join(record.file_name().unwrap());
+        }
         // Let the filesystem apply its own case and Unicode equivalence to
         // the lock name, even when the destination does not yet exist.
         let area = path
@@ -109,6 +139,7 @@ impl Destination {
             || work.is_symlink()
             || lock_path.is_symlink()
             || work.join("intent").is_symlink()
+            || (deployment && work.join("owner.json").is_symlink())
         {
             return Err(io::Error::other("symbolic link in transaction directory"));
         }
@@ -134,6 +165,7 @@ impl Destination {
         })?;
         ignore_state(&work)?;
         let mut output = Self {
+            deployment,
             path,
             record,
             work,
@@ -167,12 +199,21 @@ impl Destination {
         self.run(root, rendered, switched, confirm, &mut |_| Ok(()))
     }
 
-    fn previous_record(&self) -> io::Result<Option<Record>> {
+    pub fn previous_record(&self) -> io::Result<Option<Record>> {
         match File::open(&self.record) {
             Ok(file) => {
                 let record: Record = serde_json::from_reader(file)?;
                 if record.version != 1 || record.destination != self.path {
                     return Err(io::Error::other("invalid build record"));
+                }
+                if self.deployment {
+                    let owner = self.work.join("owner.json");
+                    if !owner.try_exists()?
+                        || serde_json::from_reader::<_, Intent>(File::open(owner)?)?.record
+                            != self.record
+                    {
+                        return Ok(None);
+                    }
                 }
                 Ok(Some(record))
             }
@@ -189,11 +230,74 @@ impl Destination {
         confirm: Option<&mut Confirm>,
         step: &mut Checkpoint,
     ) -> io::Result<Option<Operation>> {
-        let sources = index_sources(&rendered)?;
-        if self.work.starts_with(&self.path) && sources.keys().any(|p| p.starts_with(".pdx-write"))
-        {
-            return Err(io::Error::other("output overlaps transaction directory"));
+        self.commit(root, Input::Build(rendered), switched, confirm, step)
+    }
+
+    // Deployment paths are relative to the mod directory so the sibling
+    // launcher descriptor participates in the same journal as the tree.
+    pub fn base(&self) -> &Path {
+        if self.deployment {
+            self.path.parent().unwrap()
+        } else {
+            &self.path
         }
+    }
+
+    fn scan(&self, owned: Option<&Files>) -> io::Result<Disk> {
+        let mut disk = Disk::default();
+        let empty = Files::new();
+        let owned = owned.unwrap_or(&empty);
+        if self.path.is_symlink() {
+            return Err(io::Error::other("symbolic link at destination"));
+        }
+        if self.path.try_exists()? {
+            disk.scan(
+                self.base(),
+                &self.work,
+                self.path.strip_prefix(self.base()).unwrap(),
+                owned,
+            )?;
+        }
+        if self.deployment {
+            let launcher = self.path.with_added_extension("mod");
+            let path = launcher.strip_prefix(self.base()).unwrap();
+            if launcher.is_symlink() || (launcher.try_exists()? && !launcher.is_file()) {
+                return Err(io::Error::other(format!(
+                    "invalid launcher descriptor: {}",
+                    launcher.display()
+                )));
+            }
+            if launcher.try_exists()? {
+                let hash = owned
+                    .contains_key(&key(path))
+                    .then(|| hash_file(&launcher))
+                    .transpose()?;
+                disk.files.insert(key(path), (path.into(), hash));
+            }
+        }
+        Ok(disk)
+    }
+
+    pub fn install(
+        &self,
+        root: &Path,
+        build: &Record,
+        switched: bool,
+        confirm: Option<&mut Confirm>,
+    ) -> io::Result<Option<Operation>> {
+        self.commit(root, Input::Install(build), switched, confirm, &mut |_| {
+            Ok(())
+        })
+    }
+
+    fn commit(
+        &self,
+        root: &Path,
+        input: Input,
+        switched: bool,
+        confirm: Option<&mut Confirm>,
+        step: &mut Checkpoint,
+    ) -> io::Result<Option<Operation>> {
         let previous = self.previous_record()?;
         let mut owned = previous.as_ref().map(|r| {
             r.files
@@ -201,29 +305,32 @@ impl Destination {
                 .map(|(p, h)| (key(p), h.clone()))
                 .collect::<Files>()
         });
-        let scan = |owned: Option<&Files>| {
-            let mut disk = Disk::default();
-            if self.path.is_symlink() {
-                return Err(io::Error::other("symbolic link at destination"));
-            }
-            if self.path.try_exists()? {
-                disk.scan(
-                    &self.path,
-                    &self.work,
-                    Path::new(""),
-                    owned.unwrap_or(&Files::new()),
-                )?;
-            }
-            Ok(disk)
-        };
-        let before = scan(owned.as_ref())?;
+        let before = self.scan(owned.as_ref())?;
         step("prepare output")?;
         let temp = tempfile::Builder::new()
             .prefix(".pdx-write-")
             .tempdir_in(&self.work)?;
         let staged = temp.path().join("new");
-        let files = stage(root, &staged, &rendered)
-            .map_err(|e| io::Error::new(e.kind(), format!("prepare output: {e}")))?;
+        let (files, build_id) = match input {
+            Input::Build(rendered) => {
+                let sources = index_sources(&rendered)?;
+                if self.work.starts_with(&self.path)
+                    && sources.keys().any(|p| p.starts_with(".pdx-write"))
+                {
+                    return Err(io::Error::other("output overlaps transaction directory"));
+                }
+                (
+                    stage(root, &staged, &rendered)
+                        .map_err(|e| io::Error::new(e.kind(), format!("prepare output: {e}")))?,
+                    None,
+                )
+            }
+            Input::Install(build) => (
+                super::stage_deployment(&self.path, &staged, build)?,
+                Some(build.build_id.as_str()),
+            ),
+        };
+        let sources: BTreeMap<_, _> = files.keys().map(|path| (key(path), path)).collect();
         let mut edits = Vec::new();
         let mut op = plan(
             &files,
@@ -238,7 +345,7 @@ impl Destination {
         if let Some(ask) = confirm
             && !edits.is_empty()
         {
-            if !ask(&self.path, &edits)? {
+            if !ask(self.base(), &edits)? {
                 return Ok(None);
             }
             // Only this transaction accepts the exact bytes shown for approval.
@@ -249,7 +356,7 @@ impl Destination {
             }
         }
         step("recheck output")?;
-        let disk = scan(owned.as_ref())?;
+        let disk = self.scan(owned.as_ref())?;
         for name in owned.iter().flat_map(|files| files.keys()) {
             if before.files.get(name) != disk.files.get(name) {
                 return Err(io::Error::other(format!(
@@ -262,7 +369,9 @@ impl Destination {
         op.destination = self.path.clone();
         if !op.refused.is_empty()
             || (!switched
-                && previous.as_ref().is_some_and(|r| r.files == files)
+                && previous.as_ref().is_some_and(|r| {
+                    r.files == files && build_id.is_none_or(|id| id == r.build_id)
+                })
                 && op.created.is_empty()
                 && op.replaced.is_empty()
                 && self.path.exists())
@@ -270,16 +379,22 @@ impl Destination {
             return Ok(Some(op));
         }
         let mut dirs = BTreeSet::new();
-        if !self.path.try_exists()? {
+        if !self.base().try_exists()? {
             dirs.insert(PathBuf::new());
         }
+        // The deployment root itself isn't part of the inventory. An empty
+        // mod directory is valid on first use, even without an ownership record.
+        let existing_root = self
+            .path
+            .is_dir()
+            .then(|| self.path.strip_prefix(self.base()).unwrap());
         for path in &op.created {
             for dir in path
                 .ancestors()
                 .skip(1)
                 .filter(|p| !p.as_os_str().is_empty())
             {
-                if !disk.dirs.contains_key(&key(dir)) {
+                if !disk.dirs.contains_key(&key(dir)) && Some(dir) != existing_root {
                     dirs.insert(dir.to_owned());
                 }
             }
@@ -293,7 +408,7 @@ impl Destination {
                 .to_str()
                 .unwrap()
                 .to_owned(),
-            had_record: previous.is_some(),
+            had_record: self.record.try_exists()?,
             installed: op
                 .created
                 .iter()
@@ -315,7 +430,7 @@ impl Destination {
             new_dirs: dirs,
         };
         let next = self
-            .publish_intent(root, &intent, files, step)
+            .publish_intent(root, &intent, files, build_id, step)
             .map_err(|e| io::Error::other(format!("prepare ownership record and intent: {e}")))?;
         let journal = self.work.join("intent");
         let scratch = temp.keep();
@@ -327,7 +442,13 @@ impl Destination {
             next.persist(&self.record)?;
             phase = "commit output";
             step(phase)?;
-            fs::remove_file(&journal)
+            if self.deployment {
+                // Renaming the journal commits the files and the current project
+                // identity together. Another project may have reused an empty slot.
+                fs::rename(&journal, self.work.join("owner.json"))
+            } else {
+                fs::remove_file(&journal)
+            }
         })();
         if let Err(error) = result {
             if let Err(restore) = self.rollback(&intent) {
@@ -348,6 +469,7 @@ impl Destination {
         root: &Path,
         intent: &Intent,
         files: Files,
+        build_id: Option<&str>,
         step: &mut Checkpoint,
     ) -> io::Result<NamedTempFile> {
         step("prepare record")?;
@@ -360,7 +482,7 @@ impl Destination {
             &Record {
                 version: 1,
                 destination: self.path.clone(),
-                build_id: intent.scratch.clone(),
+                build_id: build_id.unwrap_or(&intent.scratch).to_owned(),
                 time: SystemTime::now(),
                 files,
             },
@@ -385,8 +507,8 @@ impl Destination {
             step("prepare backup directory")?;
             fs::create_dir_all(old.parent().unwrap())?;
             step("save file")?;
-            check_parents(&self.path, path)?;
-            fs::rename(self.path.join(path), &old)?;
+            check_parents(self.base(), path)?;
+            fs::rename(self.base().join(path), &old)?;
             step("verify saved file")?;
             if !old.symlink_metadata()?.is_file() || &hash_file(&old)? != digest {
                 return Err(io::Error::other(format!(
@@ -397,13 +519,13 @@ impl Destination {
         }
         for dir in &intent.new_dirs {
             step("create directory")?;
-            check_parents(&self.path, dir)?;
-            fs::create_dir(self.path.join(dir))?;
+            check_parents(self.base(), dir)?;
+            fs::create_dir(self.base().join(dir))?;
         }
         for (path, (source, _)) in &intent.installed {
             step("install file")?;
-            check_parents(&self.path, path)?;
-            move_new(scratch.join("new").join(source), self.path.join(path))?;
+            check_parents(self.base(), path)?;
+            move_new(scratch.join("new").join(source), self.base().join(path))?;
         }
         Ok(())
     }
@@ -417,8 +539,8 @@ impl Destination {
                 .skip(1)
                 .take_while(|p| !p.as_os_str().is_empty())
             {
-                if check_parents(&self.path, dir).is_err()
-                    || fs::remove_dir(self.path.join(dir)).is_err()
+                if check_parents(self.base(), dir).is_err()
+                    || fs::remove_dir(self.base().join(dir)).is_err()
                 {
                     break;
                 }
@@ -442,6 +564,12 @@ impl Destination {
             .chain(intent.saved.keys())
             .chain(&intent.new_dirs)
         {
+            if self.deployment
+                && !(path.starts_with(self.path.file_name().unwrap())
+                    || self.base().join(path) == self.path.with_added_extension("mod"))
+            {
+                return Err(io::Error::other("unsafe deployment recovery path"));
+            }
             if path
                 .components()
                 .any(|c| !matches!(c, Component::Normal(_)))
@@ -458,8 +586,8 @@ impl Destination {
         for (path, (source, digest)) in &intent.installed {
             let staged = scratch.join("new").join(source);
             if !staged.try_exists()? {
-                check_parents(&self.path, path)?;
-                let target = self.path.join(path);
+                check_parents(self.base(), path)?;
+                let target = self.base().join(path);
                 if target.is_symlink() {
                     return Err(io::Error::other("symbolic link at recovery target"));
                 }
@@ -480,15 +608,15 @@ impl Destination {
         for path in intent.saved.keys() {
             let saved = scratch.join("old").join(path);
             if saved.try_exists()? {
-                check_parents(&self.path, path)?;
-                let target = self.path.join(path);
+                check_parents(self.base(), path)?;
+                let target = self.base().join(path);
                 fs::create_dir_all(target.parent().unwrap())?;
                 move_new(saved, target)?;
             }
         }
         for dir in intent.new_dirs.iter().rev() {
-            check_parents(&self.path, dir)?;
-            match fs::remove_dir(self.path.join(dir)) {
+            check_parents(self.base(), dir)?;
+            match fs::remove_dir(self.base().join(dir)) {
                 Ok(()) => (),
                 Err(e)
                     if matches!(
@@ -532,6 +660,74 @@ fn ignore_state(dir: &Path) -> io::Result<()> {
         Ok(mut file) => file.write_all(b"*\n"),
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
         Err(e) => Err(e),
+    }
+}
+
+#[derive(Default)]
+pub struct Approvals(Files);
+
+impl Approvals {
+    pub fn review(
+        &mut self,
+        root: &Path,
+        build: &Destination,
+        deploy: &Destination,
+        rendered: &RenderedMod,
+    ) -> io::Result<bool> {
+        index_sources(rendered)?;
+        let temp = tempfile::tempdir_in(&build.work)?;
+        let files = stage(root, temp.path(), rendered)?;
+        self.collect(build, &files)?;
+        let name = deploy.path.file_name().unwrap();
+        let mut next: Files = files
+            .into_iter()
+            .map(|(p, h)| (Path::new(name).join(p), h))
+            .collect();
+        let launcher =
+            launcher_bytes(&deploy.path, &fs::read(temp.path().join("descriptor.mod"))?)?;
+        next.insert(
+            Path::new(name).with_added_extension("mod"),
+            blake3::hash(&launcher).to_string(),
+        );
+        self.collect(deploy, &next)?;
+        if self.0.is_empty() {
+            return Ok(true);
+        }
+        crate::confirmation::discard_edits(root, &self.0.keys().cloned().collect::<Vec<_>>())
+    }
+
+    fn collect(&mut self, target: &Destination, next: &Files) -> io::Result<()> {
+        let Some(record) = target.previous_record()? else {
+            return Ok(());
+        };
+        let owned = record
+            .files
+            .into_iter()
+            .map(|(p, h)| (key(&p), h))
+            .collect();
+        let disk = target.scan(Some(&owned))?;
+        let mut edits = Vec::new();
+        let op = plan(next, Some(&owned), &disk, Some(&mut edits));
+        if op.refused.is_empty() {
+            for path in edits {
+                let digest = disk.files[&key(&path)].1.clone().unwrap();
+                self.0.insert(target.base().join(path), digest);
+            }
+        }
+        Ok(())
+    }
+
+    pub fn check(&self, base: &Path, paths: &[PathBuf]) -> io::Result<bool> {
+        for path in paths {
+            let file = base.join(path);
+            if self.0.get(&file) != Some(&hash_file(&file)?) {
+                return Err(io::Error::other(format!(
+                    "Edit changed since confirmation: {}",
+                    file.display()
+                )));
+            }
+        }
+        Ok(true)
     }
 }
 
