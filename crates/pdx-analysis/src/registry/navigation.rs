@@ -6,7 +6,8 @@ use crate::{
 use pdxscript::script::syntax::{Entry, Function, Value};
 use salsa::Database;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashSet},
+    ops::Range,
     path::{Path, PathBuf},
 };
 
@@ -69,12 +70,38 @@ pub fn declaration_locations(
     names.declarations
 }
 
+/// A declaration in the selected project. Both byte ranges refer to its author file.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Symbol {
+    /// Game identifier, including names computed from inline arguments.
+    pub name: String,
+    /// Registry kind or typed name set.
+    pub kind: String,
+    /// More specific context such as the language of a translation.
+    pub context: Option<String>,
+    /// Enclosing declaration, or the selection when expansion crosses files.
+    pub range: Range<usize>,
+    /// Source token that supplies the name.
+    pub selection: Range<usize>,
+}
+
+/// Declarations in source order, including active expansions originating in this file.
+pub fn symbols<'db>(db: &'db dyn Database, project: Project, path: &Path) -> &'db [Symbol] {
+    navigation(db, project)
+        .symbols
+        .get(path)
+        .map_or(&[], Vec::as_slice)
+}
+
 type Identity = (String, String);
 
 #[derive(Default, Debug, PartialEq, Eq)]
 struct Navigation {
+    // Provider indexes only need lookup keys, not editor presentation data.
+    local: bool,
+    symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
-    reads: BTreeMap<PathBuf, Vec<(std::ops::Range<usize>, Identity)>>,
+    reads: BTreeMap<PathBuf, Vec<(Range<usize>, Identity)>>,
 }
 
 impl Navigation {
@@ -90,6 +117,48 @@ impl Navigation {
             .entry((kind.into(), id.into()))
             .or_default()
             .push(location);
+    }
+
+    fn symbol(
+        &mut self,
+        kind: &str,
+        name: &str,
+        location: &Location,
+        full: &Location,
+        context: Option<&str>,
+    ) {
+        if !self.local || name.trim().is_empty() {
+            return;
+        }
+        let range = if full.path == location.path
+            && full.range.start <= location.range.start
+            && location.range.end <= full.range.end
+        {
+            full.range.clone()
+        } else {
+            location.range.clone()
+        };
+        self.symbols
+            .entry(location.path.clone())
+            .or_default()
+            .push(Symbol {
+                name: name.into(),
+                kind: kind.into(),
+                context: context.map(str::to_owned),
+                range,
+                selection: location.range.clone(),
+            });
+    }
+
+    fn translation(
+        &mut self,
+        key: &str,
+        location: &Location,
+        full: &Location,
+        language: Option<&str>,
+    ) {
+        self.symbol(KEY, key, location, full, language);
+        self.declare(KEY, key, location.clone());
     }
 
     fn substitutions(
@@ -120,27 +189,28 @@ impl Navigation {
         if pdx_localization::is_localization(path) {
             for entry in pdx_localization::read(path, file.text(db)).entries {
                 self.substitutions(path, entry.text, entry.text_range.start, None);
-                self.declare(
-                    KEY,
-                    entry.key.name,
-                    Location {
-                        path: path.clone(),
-                        range: entry.key.range,
-                    },
-                );
+                let full = Location {
+                    path: path.clone(),
+                    range: entry.range(),
+                };
+                let key = Location {
+                    path: path.clone(),
+                    range: entry.key.range,
+                };
+                self.translation(entry.key.name, &key, &full, Some(entry.key.language));
             }
         } else if crate::engine::is_augmented(path) {
             for entry in &fields::inline_entries(db, project, file).entries {
                 if let InlineSource::Reference { target, .. } = &entry.source {
                     self.read(KEY, target, entry.location.clone());
                     if target != &entry.key {
-                        self.declare(KEY, &entry.key, entry.location.clone());
+                        self.translation(&entry.key, &entry.location, &entry.field, None);
                     }
                     continue;
                 }
                 let pin = entry.script.as_ref().and_then(|s| s.pin.as_ref());
                 if let Some(pin) = pin {
-                    self.declare(KEY, &entry.key, pin.clone());
+                    self.translation(&entry.key, pin, &entry.field, None);
                 }
                 if let InlineSource::Text {
                     translations,
@@ -150,7 +220,12 @@ impl Navigation {
                     for translation in translations {
                         let loc = &translation.location;
                         if pin.is_none() {
-                            self.declare(KEY, &entry.key, loc.clone());
+                            self.translation(
+                                &entry.key,
+                                loc,
+                                &entry.field,
+                                Some(translation.language),
+                            );
                         }
                         self.substitutions(
                             &loc.path,
@@ -172,13 +247,13 @@ fn declaration(item: &Item, kind: &pdx_rules::RegistryKind, id: &str) -> Option<
     if let Some(function) = Function::cast(node.clone()) {
         return Some(item.origin_at(function.name()?.text_range().into()).source);
     }
-    entry_location(item, kind, Entry::cast(node)?, id)
+    entry_location(item, kind, &Entry::cast(node)?, id)
 }
 
 fn entry_location(
     item: &Item,
     kind: &pdx_rules::RegistryKind,
-    entry: Entry,
+    entry: &Entry,
     id: &str,
 ) -> Option<Location> {
     let mut name = entry.key()?.syntax().clone();
@@ -207,19 +282,54 @@ fn entry_location(
     Some(item.origin_at(start..start + id.len()).source)
 }
 
-fn declarations(db: &dyn Database, project: Project, include_reads: bool) -> Navigation {
-    let mut names = Navigation::default();
+fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation {
+    let mut names = Navigation {
+        local,
+        ..Navigation::default()
+    };
     let rules = project.rules(db);
     for &file in project.files(db) {
         db.unwind_if_revision_cancelled();
         names.translations(db, project, file);
-        for flag in &file_definitions(db, project, file).flags {
+        let definitions = file_definitions(db, project, file);
+        if local {
+            for target in &definitions.targets {
+                names.symbol(
+                    "event_target",
+                    &target.name,
+                    &target.location,
+                    &target.full,
+                    Some(&target.scope),
+                );
+            }
+            definitions
+                .variables
+                .visit_declarations(file.path(db), |name, selection, full| {
+                    names.symbol(
+                        "scripted_variable",
+                        &format!("@{name}"),
+                        &selection,
+                        &full,
+                        None,
+                    );
+                });
+        }
+        for flag in &definitions.flags {
+            let full = Location {
+                path: flag.location.path.clone(),
+                range: flag.range.clone(),
+            };
+            names.symbol(&flag.kind, &flag.name, &flag.location, &full, None);
             names.declare(&flag.kind, &flag.name, flag.location.clone());
         }
     }
     let definitions = definitions(db, project);
     fields::visit_swaps(db, project, definitions, |base, kind, item, entry, id| {
-        if let Some(loc) = entry_location(item, kind, entry, &id) {
+        if let Some(loc) = entry_location(item, kind, &entry, &id) {
+            if local {
+                let full = item.origin_at(entry.syntax().text_range().into()).source;
+                names.symbol(base, &id, &loc, &full, Some(&kind.name));
+            }
             names.declare(base, &id, loc.clone());
             for subtype in &item.subtypes {
                 names.declare(&format!("{base}.{subtype}"), &id, loc.clone());
@@ -232,15 +342,40 @@ fn declarations(db: &dyn Database, project: Project, include_reads: bool) -> Nav
         };
         for (id, items) in ids {
             for item in items {
-                if !id.is_empty()
+                if local
+                    && rule.type_per_file
+                    && rule.name_field.is_none()
+                    && item.emission.is_none()
+                {
+                    // A file stem has no token to select inside the document.
+                    let full = &item.origin.source;
+                    let mut start = full.clone();
+                    start.range.end = start.range.start;
+                    names.symbol(kind, id, &start, full, None);
+                } else if !id.is_empty()
                     && let Some(loc) = declaration(item, rule, id)
                 {
+                    if local {
+                        let context = item
+                            .subtypes
+                            .iter()
+                            .map(String::as_str)
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        names.symbol(
+                            kind,
+                            id,
+                            &loc,
+                            &item.origin.source,
+                            (!context.is_empty()).then_some(context.as_str()),
+                        );
+                    }
                     for subtype in &item.subtypes {
                         names.declare(&format!("{kind}.{subtype}"), id, loc.clone());
                     }
                     names.declare(kind, id, loc);
                 }
-                if include_reads && crate::is_asset_kind(rule) {
+                if local && crate::is_asset_kind(rule) {
                     assets::visit_references(kind, item, |reference, span| {
                         if let Some((kind, id)) = fields::asset_identity(&reference) {
                             names.read(kind, id, item.origin_at(span).source);
@@ -258,6 +393,9 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
     let mut names = declarations(db, project, true);
     // Resolve against available facts even in reduced mode. Absence here
     // only means no destination, and never produces a diagnostic.
+    fields::visit_setter_symbols(db, project, |kind, id, source| {
+        names.symbol(kind, id, source, source, None);
+    });
     for site in fields::navigation_sites(db, project) {
         if site.expected == "event_target"
             || matches!(
@@ -275,6 +413,26 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
         } else {
             names.read(&site.expected, &site.id, site.origin.source);
         }
+    }
+    // External inline literals map to the whole call for diagnostics. Only
+    // a distinct author token (including a local argument) declares a symbol.
+    let calls: HashSet<_> = project
+        .files(db)
+        .iter()
+        .flat_map(|&file| &file_definitions(db, project, file).sites)
+        .map(|site| (&site.path, &site.range))
+        .collect();
+    for (path, symbols) in &mut names.symbols {
+        symbols.retain(|symbol| !calls.contains(&(path, &symbol.selection)));
+        symbols.sort_by(|a, b| {
+            (a.selection.start, a.selection.end, &a.kind, &a.name).cmp(&(
+                b.selection.start,
+                b.selection.end,
+                &b.kind,
+                &b.name,
+            ))
+        });
+        symbols.dedup();
     }
     names
 }

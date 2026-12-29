@@ -340,6 +340,9 @@ pub(super) fn collect(
             None => script.value.clone(),
         };
         out.push(InlineEntry {
+            field: item
+                .origin_at(slot.entry.syntax().text_range().into())
+                .source,
             location: slot.location,
             script: Some(script),
             source: slot.source,
@@ -464,6 +467,10 @@ impl<'r> Checker<'r> {
             };
             for rule in patterns {
                 entries.push(InlineEntry {
+                    field: self
+                        .item
+                        .origin_at(entry.syntax().text_range().into())
+                        .source,
                     location: location.clone(),
                     key: derived_key(&rule.value_form, id),
                     script: None,

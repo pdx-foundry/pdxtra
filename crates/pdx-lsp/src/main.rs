@@ -151,11 +151,14 @@ fn serve(connection: &Connection) -> Result<()> {
         && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
     let definitions =
         params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
+    let symbols = &params["capabilities"]["textDocument"]["documentSymbol"];
+    let dynamic_symbols = symbols["dynamicRegistration"] == true;
     let mut result = json!({
         "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
         "capabilities": {
             "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
             "codeActionProvider": action_provider,
+            "workspaceSymbolProvider": true,
             "executeCommandProvider": {"commands":[server::DOWNLOAD]},
             "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
         }
@@ -166,6 +169,9 @@ fn serve(connection: &Connection) -> Result<()> {
     }
     if !definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
+    }
+    if !dynamic_symbols {
+        result["capabilities"]["documentSymbolProvider"] = json!(true);
     }
     if !dynamic {
         result["capabilities"]["textDocumentSync"] = json!({"openClose":true,"change":2});
@@ -205,14 +211,15 @@ fn serve(connection: &Connection) -> Result<()> {
             }
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
             let hides_bom = params["initializationOptions"]["hidesByteOrderMark"] == true;
-            let session = publish::Session::new(workspace, plain_files, hides_bom);
+            let mut session = publish::Session::new(workspace, plain_files, hides_bom);
+            session.hierarchical_symbols = symbols["hierarchicalDocumentSymbolSupport"] == true;
             return server::Server::new(
                 connection,
                 session,
                 encoding,
                 progress,
                 action_literals,
-                sync::DocumentSync::new(dynamic, definitions, project_files),
+                sync::DocumentSync::new(dynamic, definitions, dynamic_symbols, project_files),
             )
             .run();
         }

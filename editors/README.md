@@ -6,6 +6,12 @@ Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
 checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
 
+Use **Outline** or **Go to Symbol in Editor** to list declarations in the
+current file. **Go to Symbol in Workspace** searches the selected project
+by any part of a name, ignoring case. It shows the game kind so you can
+tell a country flag from a planet flag with the same name. Select a result
+to open its source, including declarations from active inline scripts.
+
 Use **Go to Definition** (F12) on a reference to open its source.
 PDXtra uses unsaved edits and shows all matching destinations,
 including translations in different languages. Definitions from the installed

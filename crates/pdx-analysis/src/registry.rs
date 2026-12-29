@@ -11,7 +11,7 @@ use salsa::Database;
 mod assets;
 mod navigation;
 pub use assets::*;
-pub use navigation::{declaration_locations, definition_keys, definitions_at};
+pub use navigation::{Symbol, declaration_locations, definition_keys, definitions_at, symbols};
 pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
@@ -128,6 +128,7 @@ pub struct Definitions {
 
 #[derive(Debug, PartialEq, Eq)]
 struct FlagDeclaration {
+    range: std::ops::Range<usize>,
     name: String,
     kind: String,
     location: Location,
@@ -664,7 +665,12 @@ fn flag_declaration(
     if name.is_empty() {
         return None;
     }
+    let range = entry.syntax().text_range().into();
     Some(FlagDeclaration {
+        range: match map {
+            Some(map) => map.original_span(range),
+            None => range,
+        },
         kind,
         name: name.into(),
         location,

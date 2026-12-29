@@ -36,6 +36,11 @@ pub struct Entry<'a> {
 }
 
 impl<'a> Entry<'a> {
+    /// From the key through the closing quote, excluding trailing comments.
+    pub fn range(&self) -> Range<usize> {
+        self.key.range.start..self.text_range.end + 1
+    }
+
     /// Names and source ranges inside simple dollar-delimited references.
     pub fn references(&self) -> impl Iterator<Item = (&'a str, Range<usize>)> + '_ {
         references(self.text, self.text_range.start)

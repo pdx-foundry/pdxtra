@@ -8,17 +8,21 @@ pub struct DocumentSync {
     project_files: bool,
     sync: bool,
     definitions: bool,
+    symbols: bool,
     paths: BTreeSet<PathBuf>,
     generation: u64,
     pub pending: BTreeSet<RequestId>,
 }
 
 impl DocumentSync {
-    pub fn new(sync: bool, definitions: bool, project_files: bool) -> Option<Self> {
-        (sync || definitions || project_files).then(|| Self {
+    /// Track exact paths for dynamic registrations and project file notifications.
+    /// Returns None when the client requested neither.
+    pub fn new(sync: bool, definitions: bool, symbols: bool, project_files: bool) -> Option<Self> {
+        (sync || definitions || symbols || project_files).then(|| Self {
             project_files,
             sync,
             definitions,
+            symbols,
             ..Default::default()
         })
     }
@@ -71,7 +75,7 @@ impl DocumentSync {
             }
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
-        if self.sync || self.definitions {
+        if self.sync || self.definitions || self.symbols {
             self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
@@ -98,17 +102,15 @@ impl DocumentSync {
                 continue;
             }
             let pattern = literal_glob(&workspace.client_path(path));
-            for method in [
-                "textDocument/didOpen",
-                "textDocument/didChange",
-                "textDocument/didClose",
-                "textDocument/definition",
+            let source = !path.ends_with("pdx.toml");
+            for (method, enabled) in [
+                ("textDocument/didOpen", self.sync),
+                ("textDocument/didChange", self.sync),
+                ("textDocument/didClose", self.sync),
+                ("textDocument/definition", source && self.definitions),
+                ("textDocument/documentSymbol", source && self.symbols),
             ] {
-                if method == "textDocument/definition" {
-                    if !self.definitions || path.ends_with("pdx.toml") {
-                        continue;
-                    }
-                } else if !self.sync {
+                if !enabled {
                     continue;
                 }
                 let mut registration = json!({"id":format!("{method}:{pattern}"),"method":method});
