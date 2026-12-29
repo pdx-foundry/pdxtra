@@ -37,6 +37,18 @@ fn golden(source: &str, files: &[(&str, &str)], identities: &[(&str, &str)]) {
 }
 
 #[test]
+fn section_templates_use_the_ship_section_key() {
+    golden(
+        "hind: section_template = { key = hind entity = whale }",
+        &[(
+            "common/section_templates/mod.txt",
+            "ship_section_template = {\n    key = hind\n    entity = whale\n}\n",
+        )],
+        &[("section_template", "hind")],
+    );
+}
+
+#[test]
 fn sprite_uses_the_first_declared_key_and_the_marker_id() {
     golden(
         r#"GFX_probe_icon: sprite = { texturefile = "gfx/interface/icons/probe.dds" }"#,
@@ -121,6 +133,7 @@ fn invalid_markers_block_the_build_at_the_kind() {
         ("icon", "sprite", "Name = other"),
         ("icon", "sprite", "name != icon"),
         ("icon", "sprite", "name = icon name = other"),
+        ("hind", "section_template", "key = other"),
         ("probe.1", "event", ""),
         ("random_list", "solar_system_initializer", ""),
     ] {

@@ -31,6 +31,60 @@ fn project(db: &Database, source: &str, later: &str, complete: bool) -> (Project
 }
 
 #[test]
+fn scope_links_keep_missing_and_resolved_references_in_full_checks() {
+    let mut db = Database::default();
+    let source = "
+        namespace = probe
+        country_event = {
+            id = probe.1 hide_window = yes is_triggered_only = yes
+            immediate = {
+                stop_mission = { mission = missing_direct status = success }
+                root = { stop_mission = { mission = missing_root status = success } }
+                from = { controller = { prevprev = {
+                    add_mission_counter = { mission = hunt counter = missing_counter amount = 1 }
+                    stop_mission = { mission = missing_nested status = success }
+                } } }
+            }
+        }";
+    let files = vec![
+        File::new(&db, "mod.pdx".into(), source.into()),
+        File::new(
+            &db,
+            "common/missions/missions/test.txt".into(),
+            "hunt = { picture = $PICTURE$ counter = { caught = {} } }".into(),
+        ),
+    ];
+    let p = Project::new(&db, "mod.pdx".into(), files, pdx_rules::bundled());
+    let missing = |db: &Database| {
+        diagnostics(db, p)
+            .iter()
+            .filter(|d| {
+                d.code == Code::UnknownReference
+                    && d.location.path == std::path::Path::new("mod.pdx")
+            })
+            .map(|d| &source[d.location.range.clone()])
+            .collect::<Vec<_>>()
+    };
+    assert!(missing(&db).is_empty());
+    p.set_complete(&mut db).to(true);
+    assert_eq!(
+        missing(&db),
+        [
+            "missing_direct",
+            "missing_root",
+            "missing_counter",
+            "missing_nested"
+        ]
+    );
+    assert!(
+        pdx_analysis::resolved_references(&db, p)
+            .iter()
+            .any(|site| site.expected == "mission"
+                && &source[site.origin.source.range.clone()] == "hunt")
+    );
+}
+
+#[test]
 fn wrong_kind_and_near_spelling_in_a_partially_expanded_block() {
     let source = "probe: test = { prerequisites = { tech_space_science_1 building_capital tech_space_sciense_1 tech_$TIER$ inline_script = missing } }
     building_capital: building = {}";

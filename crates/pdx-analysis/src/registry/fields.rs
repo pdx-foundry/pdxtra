@@ -282,7 +282,7 @@ struct NameCollection<'a> {
     flow_start: usize,
     setters_from: Option<usize>,
     scopes: Option<&'a mut Vec<ScopeSite>>,
-    sites: Option<&'a mut Vec<crate::ResolvedReference>>,
+    site_start: usize,
 }
 
 struct Alternatives<'a> {
@@ -1284,7 +1284,7 @@ impl<'r> Checker<'r> {
         (fields(rules), categories, bare)
     }
 
-    // Scope links also retain scope errors. In a parameter
+    // Scope links retain scope and reference errors. In a parameter
     // block, a literal setter can define a name but a read may never run.
     fn block_names(
         &mut self,
@@ -1306,7 +1306,7 @@ impl<'r> Checker<'r> {
             flow_start: self.flow.marks.len(),
             setters_from: setters_only.then_some(self.names.len()),
             scopes: self.scopes.take(),
-            sites: self.sites.take(),
+            site_start: self.sites.as_ref().map_or(0, |sites| sites.len()),
         }
     }
 
@@ -1358,16 +1358,30 @@ impl<'r> Checker<'r> {
         }
         if check_link {
             let nested = self.out.split_off(collection.problem_start);
-            self.out.extend(
-                nested
-                    .into_iter()
-                    .filter(|p| matches!(p.details, Details::Scope { .. }) || matches!(&p.details, Details::Reference(error) if error.code() == Code::MissingFile)),
-            );
+            self.out
+                .extend(nested.into_iter().filter(|p| match &p.details {
+                    Details::Scope { .. } => true,
+                    Details::Reference(error) => error.is_typed_reference(),
+                    _ => false,
+                }));
+            if self.mutations
+                && let Some(sites) = &mut self.sites
+            {
+                // Only offer mutations for references checked above.
+                sites
+                    .extract_if(collection.site_start.., |site| {
+                        site.family == crate::ReferenceFamily::Localization
+                            || scripts::is_script(&site.expected)
+                    })
+                    .for_each(drop);
+            }
         } else {
             self.calls = collection.calls.take();
             self.scopes = collection.scopes.take();
+            if let Some(sites) = &mut self.sites {
+                sites.truncate(collection.site_start);
+            }
         }
-        self.sites = collection.sites.take();
         None
     }
 
