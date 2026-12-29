@@ -17,7 +17,7 @@ fn render(name: &str) -> RenderedMod {
 
 fn setup(root: &Path) -> Destination {
     let dest = Destination::open(root, &root.join("out")).unwrap();
-    dest.write(root, render("resonance"), false).unwrap();
+    dest.write(root, render("resonance"), false, None).unwrap();
     fs::write(dest.path.join("author.txt"), "author").unwrap();
     dest
 }
@@ -51,7 +51,7 @@ fn every_failed_step_restores_the_previous_build() {
         let record = fs::read(&dest.record).unwrap();
         let untouched = kept(&dest.path);
         let mut index = 0;
-        let result = dest.run(root, render("echo"), false, &mut |phase| {
+        let result = dest.run(root, render("echo"), false, None, &mut |phase| {
             index += 1;
             if index == n {
                 return Err(io::Error::other(phase));
@@ -60,7 +60,7 @@ fn every_failed_step_restores_the_previous_build() {
         });
         assert_eq!(kept(&dest.path), untouched);
         if index < n {
-            assert!(result.unwrap().refused.is_empty());
+            assert!(result.unwrap().unwrap().refused.is_empty());
             verify(&dest.path, &dest.record, "echo", "resonance");
             break;
         }
@@ -78,7 +78,7 @@ fn edit_between_plans_survives() {
         let root = project.path();
         let dest = setup(root);
         let path = dest.path.join("descriptor.mod");
-        let result = dest.run(root, render("echo"), false, &mut |phase| {
+        let result = dest.run(root, render("echo"), false, None, &mut |phase| {
             if phase == checkpoint {
                 fs::write(&path, "echo")?;
             }
@@ -106,7 +106,7 @@ fn writer_process() {
     }
     let mut remaining = action.parse::<usize>().unwrap_or(usize::MAX);
     let dest = Destination::open(&root, &root.join("out")).unwrap();
-    dest.run(&root, render("echo"), false, &mut |phase| {
+    dest.run(&root, render("echo"), false, None, &mut |phase| {
         remaining -= 1;
         if remaining == 0 || phase == action {
             std::process::exit(42);
@@ -181,8 +181,8 @@ fn lock_only_excludes_the_same_destination() {
     assert!(String::from_utf8_lossy(&blocked.stdout).contains(".lock"));
     let other = Destination::open(root, &root.join("dist")).unwrap();
     std::thread::scope(|scope| {
-        scope.spawn(|| other.write(root, render("echo"), false).unwrap());
-        dest.write(root, render("echo"), false).unwrap();
+        scope.spawn(|| other.write(root, render("echo"), false, None).unwrap());
+        dest.write(root, render("echo"), false, None).unwrap();
     });
     for output in [dest, other] {
         verify(&output.path, &output.record, "echo", "resonance");
@@ -216,7 +216,7 @@ fn first_write_failure_removes_new_directories_and_record() {
     let project = tempfile::tempdir().unwrap();
     let root = project.path();
     let dest = Destination::open(root, &root.join("out")).unwrap();
-    let result = dest.run(root, render("echo"), false, &mut |phase| {
+    let result = dest.run(root, render("echo"), false, None, &mut |phase| {
         if phase == "commit output" {
             return Err(io::Error::other("injected"));
         }
@@ -246,12 +246,13 @@ fn mounted_output_keeps_staging_and_backups_on_the_mount() {
     let dest = Destination::open_resolved(root, out.clone(), true).unwrap();
     assert_eq!(dest.work, out.join(".pdx-write"));
     assert!(
-        dest.write(root, render("resonance"), false)
+        dest.write(root, render("resonance"), false, None)
+            .unwrap()
             .unwrap()
             .refused
             .is_empty()
     );
-    let result = dest.run(root, render("echo"), false, &mut |phase| {
+    let result = dest.run(root, render("echo"), false, None, &mut |phase| {
         if phase == "commit output" {
             return Err(io::Error::other("injected"));
         }
@@ -260,10 +261,108 @@ fn mounted_output_keeps_staging_and_backups_on_the_mount() {
     assert!(result.is_err());
     verify(&out, &dest.record, "resonance", "echo");
     assert!(
-        dest.write(root, render("echo"), false)
+        dest.write(root, render("echo"), false, None)
+            .unwrap()
             .unwrap()
             .refused
             .is_empty()
     );
     verify(&out, &dest.record, "echo", "resonance");
+}
+
+#[test]
+fn discard_only_listed_edits_after_confirmation() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let dest = setup(root);
+    let record = fs::read(&dest.record).unwrap();
+    let old = dest.path.join("events/resonance.txt");
+    let descriptor = dest.path.join("descriptor.mod");
+    let new = dest.path.join("events/echo.txt");
+    let never = &mut |_: &Path, _: &[PathBuf]| panic!("unexpected prompt");
+    dest.write(root, render("resonance"), false, Some(never))
+        .unwrap();
+    fs::write(&old, "first").unwrap();
+    fs::write(&descriptor, "second").unwrap();
+    fs::write(&new, "author").unwrap();
+    let refused = dest
+        .write(root, render("echo"), false, Some(never))
+        .unwrap()
+        .unwrap();
+    assert_eq!(refused.refused[0].path, Path::new("events/echo.txt"));
+    assert_eq!(fs::read(&new).unwrap(), b"author");
+    fs::remove_file(&new).unwrap();
+
+    for answer in [false, true] {
+        let result = dest
+            .write(
+                root,
+                render("echo"),
+                false,
+                Some(&mut |dir, paths| {
+                    assert_eq!(dir, dest.path);
+                    assert_eq!(
+                        paths,
+                        [
+                            Path::new("descriptor.mod"),
+                            Path::new("events/resonance.txt")
+                        ]
+                    );
+                    Ok(answer)
+                }),
+            )
+            .unwrap();
+        if answer {
+            assert!(result.unwrap().refused.is_empty());
+            verify(&dest.path, &dest.record, "echo", "resonance");
+        } else {
+            assert!(result.is_none());
+            assert_eq!(fs::read(&old).unwrap(), b"first");
+            assert_eq!(fs::read(&descriptor).unwrap(), b"second");
+            assert!(!new.exists());
+            assert_eq!(fs::read(&dest.record).unwrap(), record);
+        }
+    }
+}
+
+#[test]
+fn confirmation_expires_when_the_file_changes() {
+    for during_prompt in [true, false] {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let dest = setup(root);
+        let record = fs::read(&dest.record).unwrap();
+        let edited = dest.path.join("events/resonance.txt");
+        fs::write(&edited, "approved").unwrap();
+        let error = dest
+            .run(
+                root,
+                render("echo"),
+                false,
+                Some(&mut |_, _| {
+                    if during_prompt {
+                        fs::write(&edited, "new edit")?;
+                    }
+                    Ok(true)
+                }),
+                &mut |phase| {
+                    if !during_prompt && phase == "save file" && edited.exists() {
+                        fs::write(&edited, "new edit")?;
+                    }
+                    Ok(())
+                },
+            )
+            .err()
+            .unwrap();
+        assert!(
+            error.to_string().contains("Run the command again"),
+            "{error}"
+        );
+        assert_eq!(fs::read(&edited).unwrap(), b"new edit");
+        assert_eq!(fs::read(&dest.record).unwrap(), record);
+        assert_eq!(
+            fs::read(dest.path.join("descriptor.mod")).unwrap(),
+            b"resonance"
+        );
+    }
 }

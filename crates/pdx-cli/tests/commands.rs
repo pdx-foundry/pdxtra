@@ -996,3 +996,13 @@ fn moved_entry_does_not_reimport_previous_output() {
     assert!(root.join("next/common/technology/mod.txt").exists());
     assert!(!root.join("next/dist").exists());
 }
+
+#[test]
+fn discard_edits_requires_a_terminal_before_writing() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let before = snapshot(root);
+    let diagnostics = run(root, &["build", "--discard-edits"], 2);
+    assert_eq!(diagnostics[0]["code"], "invalid-arguments");
+    assert_eq!(snapshot(root), before);
+}

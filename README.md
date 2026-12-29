@@ -220,6 +220,13 @@ Move the conflicting files aside and rebuild. If the record is lost, choose
 an empty destination. The JSON `operation` lists the destination, created,
 replaced and removed paths, the kept file count and refused paths with reasons.
 
+Use `pdx build --discard-edits` to review edited output files before replacing
+or removing them. Type `y` or `yes` to confirm. Press Enter to cancel. The build
+asks only when it would discard edits. It still refuses unowned conflicts.
+If a listed file changes, run the command again to review the new edits.
+Standard input and standard error must both be terminals. With `--json`, the
+list and question go to standard error and the report stays on standard output.
+
 Each build locks its destination. A second build for the same destination
 exits with code 4 and names the lock. Builds into different directories can
 run together. The lock file stays on disk after the process releases it.
@@ -243,9 +250,16 @@ its value, for example `{"SuggestedKind":"technology"}`.
 The `complete` field reports whether analysis finished. Full reports
 include `game.version`, `game.checksum` and `game.analysis_seconds`. The time
 covers loading or deriving the vanilla inputs for this run. Reduced
-reports set `game` to `null` and `reduced` to `true`. Exit codes are
-0 for success (including warnings), 1 for blocking diagnostics, 2 for invalid
-arguments or configuration, 3 for analysis failure and 4 for output failure.
+reports set `game` to `null` and `reduced` to `true`.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Success, including warnings |
+| 1 | Blocking diagnostics |
+| 2 | Invalid arguments or configuration, including a missing terminal for `--discard-edits` |
+| 3 | Analysis failure |
+| 4 | Output failure |
+| 5 | The user declined to discard edits |
 
 ### Suppress a finding on the next line
 

@@ -1,4 +1,5 @@
 use super::*;
+use crate::confirmation::Confirm;
 use serde::Deserialize;
 use std::{collections::BTreeSet, path::Component};
 use tempfile::NamedTempFile;
@@ -161,8 +162,9 @@ impl Destination {
         root: &Path,
         rendered: RenderedMod,
         switched: bool,
-    ) -> io::Result<Operation> {
-        self.run(root, rendered, switched, &mut |_| Ok(()))
+        confirm: Option<&mut Confirm>,
+    ) -> io::Result<Option<Operation>> {
+        self.run(root, rendered, switched, confirm, &mut |_| Ok(()))
     }
 
     fn previous_record(&self) -> io::Result<Option<Record>> {
@@ -184,21 +186,22 @@ impl Destination {
         root: &Path,
         rendered: RenderedMod,
         switched: bool,
+        confirm: Option<&mut Confirm>,
         step: &mut Checkpoint,
-    ) -> io::Result<Operation> {
+    ) -> io::Result<Option<Operation>> {
         let sources = index_sources(&rendered)?;
         if self.work.starts_with(&self.path) && sources.keys().any(|p| p.starts_with(".pdx-write"))
         {
             return Err(io::Error::other("output overlaps transaction directory"));
         }
         let previous = self.previous_record()?;
-        let owned = previous.as_ref().map(|r| {
+        let mut owned = previous.as_ref().map(|r| {
             r.files
                 .iter()
                 .map(|(p, h)| (key(p), h.clone()))
                 .collect::<Files>()
         });
-        let scan = || {
+        let scan = |owned: Option<&Files>| {
             let mut disk = Disk::default();
             if self.path.is_symlink() {
                 return Err(io::Error::other("symbolic link at destination"));
@@ -208,12 +211,12 @@ impl Destination {
                     &self.path,
                     &self.work,
                     Path::new(""),
-                    owned.as_ref().unwrap_or(&Files::new()),
+                    owned.unwrap_or(&Files::new()),
                 )?;
             }
             Ok(disk)
         };
-        let before = scan()?;
+        let before = scan(owned.as_ref())?;
         step("prepare output")?;
         let temp = tempfile::Builder::new()
             .prefix(".pdx-write-")
@@ -221,22 +224,41 @@ impl Destination {
         let staged = temp.path().join("new");
         let files = stage(root, &staged, &rendered)
             .map_err(|e| io::Error::new(e.kind(), format!("prepare output: {e}")))?;
-        let mut op = plan(&files, owned.as_ref(), &before);
+        let mut edits = Vec::new();
+        let mut op = plan(
+            &files,
+            owned.as_ref(),
+            &before,
+            confirm.as_ref().map(|_| &mut edits),
+        );
         op.destination = self.path.clone();
         if !op.refused.is_empty() {
-            return Ok(op);
+            return Ok(Some(op));
+        }
+        if let Some(ask) = confirm
+            && !edits.is_empty()
+        {
+            if !ask(&self.path, &edits)? {
+                return Ok(None);
+            }
+            // Only this transaction accepts the exact bytes shown for approval.
+            for path in edits {
+                let name = key(&path);
+                let digest = before.files[&name].1.clone().unwrap();
+                owned.as_mut().unwrap().insert(name, digest);
+            }
         }
         step("recheck output")?;
-        let disk = scan()?;
+        let disk = scan(owned.as_ref())?;
         for name in owned.iter().flat_map(|files| files.keys()) {
             if before.files.get(name) != disk.files.get(name) {
                 return Err(io::Error::other(format!(
-                    "owned file changed during preparation: {}",
+                    "owned file changed during preparation: {}. Run the command again.",
                     name.display()
                 )));
             }
         }
-        op = plan(&files, owned.as_ref(), &disk);
+        op = plan(&files, owned.as_ref(), &disk, None);
         op.destination = self.path.clone();
         if !op.refused.is_empty()
             || (!switched
@@ -245,7 +267,7 @@ impl Destination {
                 && op.replaced.is_empty()
                 && self.path.exists())
         {
-            return Ok(op);
+            return Ok(Some(op));
         }
         let mut dirs = BTreeSet::new();
         if !self.path.try_exists()? {
@@ -318,7 +340,7 @@ impl Destination {
         self.prune(&op.removed);
         let _ = fs::remove_file(self.record.with_extension("old"));
         let _ = fs::remove_dir_all(scratch);
-        Ok(op)
+        Ok(Some(op))
     }
 
     fn publish_intent(
@@ -368,7 +390,7 @@ impl Destination {
             step("verify saved file")?;
             if !old.symlink_metadata()?.is_file() || &hash_file(&old)? != digest {
                 return Err(io::Error::other(format!(
-                    "owned file changed during replacement: {}",
+                    "owned file changed during replacement: {}. Run the command again.",
                     path.display()
                 )));
             }
