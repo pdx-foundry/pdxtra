@@ -11,6 +11,9 @@ use std::{
     time::SystemTime,
 };
 
+mod transaction;
+pub use transaction::Destination;
+
 type Files = BTreeMap<PathBuf, String>;
 
 // Reports can refer to unowned native paths that cannot be stored in a record.
@@ -52,6 +55,13 @@ struct Disk {
     dirs: BTreeMap<PathBuf, PathBuf>,
 }
 
+fn hash_file(path: &Path) -> io::Result<String> {
+    Ok(blake3::Hasher::new()
+        .update_reader(File::open(path)?)?
+        .finalize()
+        .to_string())
+}
+
 impl Disk {
     fn scan(&mut self, root: &Path, dir: &Path, owned: &Files) -> io::Result<()> {
         for entry in fs::read_dir(root.join(dir))? {
@@ -71,12 +81,7 @@ impl Disk {
             } else {
                 // Links and special files never match a recorded digest.
                 let hash = if kind.is_file() && owned.contains_key(&name) {
-                    Some(
-                        blake3::Hasher::new()
-                            .update_reader(File::open(entry.path())?)?
-                            .finalize()
-                            .to_string(),
-                    )
+                    Some(hash_file(&entry.path())?)
                 } else {
                     None
                 };
@@ -161,6 +166,9 @@ fn plan(new: &Files, previous: Option<&Files>, disk: &Disk) -> Operation {
 fn stage(root: &Path, temp: &Path, rendered: &RenderedMod) -> io::Result<Files> {
     let mut files = Files::new();
     for (path, bytes) in &rendered.files {
+        let target = temp.join(path);
+        fs::create_dir_all(target.parent().unwrap())?;
+        File::create_new(target)?.write_all(bytes)?;
         files.insert(path.clone(), blake3::hash(bytes).to_string());
     }
     let mut buffer = [0; 65536];
@@ -219,142 +227,14 @@ fn index_sources(rendered: &RenderedMod) -> io::Result<BTreeMap<PathBuf, &PathBu
     Ok(sources)
 }
 
-fn apply(
-    destination: &Path,
-    op: &Operation,
-    rendered: &RenderedMod,
-    sources: &BTreeMap<PathBuf, &PathBuf>,
-    temp: &Path,
-) -> io::Result<()> {
-    // Recheck each affected directory after staging, before changing any file.
-    for path in op.created.iter().chain(&op.replaced).chain(&op.removed) {
-        for parent in path.ancestors().skip(1) {
-            if destination.join(parent).is_symlink() {
-                return Err(io::Error::other("symbolic link in output path"));
-            }
-        }
-    }
-    fs::create_dir_all(destination)?;
-    for (path, replace) in op
-        .created
-        .iter()
-        .map(|p| (p, false))
-        .chain(op.replaced.iter().map(|p| (p, true)))
-    {
-        let target = destination.join(path);
-        fs::create_dir_all(target.parent().unwrap())?;
-        let source = sources[&key(path)];
-        // Replacing the directory entry leaves other hard links untouched.
-        let mut file = tempfile::NamedTempFile::new_in(target.parent().unwrap())?;
-        if let Some(bytes) = rendered.files.get(source) {
-            file.write_all(bytes)?;
-        } else {
-            io::copy(&mut File::open(temp.join(source))?, &mut file)?;
-        }
-        if replace {
-            file.persist(target)?;
-        } else {
-            file.persist_noclobber(target)?;
-        }
-    }
-    for path in &op.removed {
-        fs::remove_file(destination.join(path))?;
-        for dir in path
-            .ancestors()
-            .skip(1)
-            .take_while(|p| !p.as_os_str().is_empty())
-        {
-            if let Err(err) = fs::remove_dir(destination.join(dir)) {
-                if err.kind() == io::ErrorKind::DirectoryNotEmpty {
-                    break;
-                }
-                return Err(err);
-            }
-        }
-    }
-    Ok(())
-}
-
-pub fn write(
+#[cfg(test)]
+fn write(
     root: &Path,
     destination: &Path,
     rendered: RenderedMod,
     switched: bool,
 ) -> io::Result<Operation> {
-    let state = root.join(".pdx");
-    let records = state.join("builds");
-    if destination.is_symlink() || state.is_symlink() || records.is_symlink() {
-        return Err(io::Error::other(
-            "expected directories without symbolic links",
-        ));
-    }
-    let sources = index_sources(&rendered)?;
-    let dest = resolve_destination(destination)?;
-    validate_path(&dest)?;
-    if dest.starts_with(&state) || state.starts_with(&dest) {
-        return Err(io::Error::other("destination overlaps project state"));
-    }
-    let path = pdx_project::record_path(root, &dest);
-    let previous = match File::open(&path) {
-        Ok(file) => {
-            let record: Record = serde_json::from_reader(file)?;
-            if record.version != 1 || record.destination != dest {
-                return Err(io::Error::other("invalid build record"));
-            }
-            Some(record)
-        }
-        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
-        Err(e) => return Err(e),
-    };
-    let mut disk = Disk::default();
-    let owned = previous.as_ref().map(|r| {
-        r.files
-            .iter()
-            .map(|(p, h)| (key(p), h.clone()))
-            .collect::<Files>()
-    });
-    if dest.try_exists()? {
-        disk.scan(
-            &dest,
-            Path::new(""),
-            owned.as_ref().unwrap_or(&Files::new()),
-        )?;
-    }
-    let temp = tempfile::tempdir()?;
-    let files = stage(root, temp.path(), &rendered)?;
-    let mut op = plan(&files, owned.as_ref(), &disk);
-    op.destination = destination.to_owned();
-    if !op.refused.is_empty() {
-        return Ok(op);
-    }
-    fs::create_dir_all(&records)?;
-    let ignore = state.join(".gitignore");
-    if !ignore.try_exists()? {
-        File::create_new(ignore)?.write_all(b"*\n")?;
-    }
-    apply(&dest, &op, &rendered, &sources, temp.path())?;
-    if switched
-        || previous.is_none_or(|r| r.files != files)
-        || !op.created.is_empty()
-        || !op.replaced.is_empty()
-    {
-        let mut file = tempfile::NamedTempFile::new_in(records)?;
-        let record = Record {
-            version: 1,
-            destination: dest,
-            build_id: temp
-                .path()
-                .file_name()
-                .unwrap()
-                .to_string_lossy()
-                .into_owned(),
-            time: SystemTime::now(),
-            files,
-        };
-        serde_json::to_writer(&mut file, &record)?;
-        file.persist(path)?;
-    }
-    Ok(op)
+    Destination::open(root, destination)?.write(root, rendered, switched)
 }
 
 #[cfg(test)]

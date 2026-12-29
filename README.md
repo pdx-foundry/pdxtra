@@ -220,6 +220,16 @@ Move the conflicting files aside and rebuild. If the record is lost, choose
 an empty destination. The JSON `operation` lists the destination, created,
 replaced and removed paths, the kept file count and refused paths with reasons.
 
+Each build locks its destination. A second build for the same destination
+exits with code 4 and names the lock. Builds into different directories can
+run together. The lock file stays on disk after the process releases it.
+
+Keep the hidden `.pdx-write/<destination name>/` directory beside the output.
+It holds staged files, backups and the recovery instructions. If a build is
+interrupted during replacement, the next build for that destination restores
+the previous output and ownership record before continuing. It reports
+`output-recovered`. Move any conflicting edits aside and retry recovery.
+
 After a successful `--out release` build, checks, copies and the language
 server skip `release/` using its build record. You can omit it from `exclude`.
 

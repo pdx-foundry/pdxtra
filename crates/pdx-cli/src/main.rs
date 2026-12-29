@@ -117,6 +117,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     };
     let db = Database::default();
     let mut previous = None;
+    let mut output = None;
     let loaded = pdx_project::load_check(
         &db,
         &root,
@@ -128,6 +129,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
                 if matches!(command, Command::Build { .. }) {
                     report.operation = Some(output::Operation::new(path.to_owned()));
                     previous = old.map(Path::to_owned);
+                    output = Some(output::Destination::open(&root, path));
                 }
             }
             LoadEvent::Config(d) => report.config_diagnostic(&root, d),
@@ -136,6 +138,24 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             LoadEvent::Game(game, elapsed) => report.game(game, elapsed),
         },
     );
+    let output = match output.transpose() {
+        Ok(output) => output,
+        Err(error) => {
+            report.error("output-failed", error.to_string());
+            return 4;
+        }
+    };
+    if let Some(destination) = &output
+        && destination.recovered
+    {
+        report.info(
+            "output-recovered",
+            format!(
+                "Recovered interrupted write to {}",
+                destination.path.display()
+            ),
+        );
+    }
     let project = match loaded {
         Ok(project) => project,
         Err(pdx_project::LoadError::Configuration) => return 2,
@@ -159,14 +179,9 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let Some(checked) = checked_mod(&db, project) else {
         return 1;
     };
-    if let Some(pending) = &report.operation {
-        let destination = pending.destination.clone();
-        match output::write(
-            &root,
-            &destination,
-            pdx_emit::render(checked),
-            previous.is_some(),
-        ) {
+    if let Some(output) = output {
+        let destination = output.path.clone();
+        match output.write(&root, pdx_emit::render(checked), previous.is_some()) {
             Ok(operation) => {
                 for refusal in &operation.refused {
                     report.error(
