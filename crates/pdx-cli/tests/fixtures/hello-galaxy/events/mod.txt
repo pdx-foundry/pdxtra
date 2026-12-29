@@ -1,0 +1,22 @@
+namespace = hello_galaxy_resonance
+country_event = {
+    id = hello_galaxy_resonance.1
+    title = hello_galaxy_resonance.1.name
+    desc = hello_galaxy_resonance.1.desc
+    picture = GFX_evt_physics_research
+    is_triggered_only = yes
+    trigger = {
+        NOT = {
+            has_country_flag = hello_galaxy_heard_the_hum
+        }
+        from = {
+            is_inside_nebula = yes
+        }
+    }
+    immediate = {
+        set_country_flag = hello_galaxy_heard_the_hum
+    }
+    option = {
+        name = hello_galaxy_resonance.1.a
+    }
+}

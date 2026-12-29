@@ -1,0 +1,58 @@
+country_flag = hello_galaxy_heard_the_hum
+
+hello_galaxy_tech_resonance_theory: technology = {
+	name = "Crystal Resonance Theory"
+	desc = "The lattice hums at frequencies we are only beginning to hear."
+	icon = tech_rare_crystals
+	area = physics
+	tier = 2
+	category = { particles }
+	cost = 2000
+	weight = 80
+	prerequisites = { tech_space_science_1 }
+	potential = {
+		NOT = { is_fallen_empire = yes }
+	}
+	modifier = {
+		country_unity_produces_mult = 0.5
+	}
+	weight_modifier = {
+		modifier = {
+			factor = 2
+			has_civic = civic_technocracy
+		}
+		modifier = {
+			factor = 0.5
+			is_at_war = yes
+		}
+		modifier = {
+			factor = 0
+			NOT = { has_country_flag = hello_galaxy_heard_the_hum }
+		}
+	}
+}
+
+namespace = hello_galaxy_resonance
+
+country_event = {
+	id = hello_galaxy_resonance.1
+	title = "The Hum Returns"
+	desc = "Deep in the lattice, something answers back."
+	from = system
+	picture = GFX_evt_physics_research
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_country_flag = hello_galaxy_heard_the_hum }
+		from = { is_inside_nebula = yes }
+	}
+	immediate = {
+		set_country_flag = hello_galaxy_heard_the_hum
+	}
+	option = {
+		name = "Fascinating."
+	}
+}
+
+on_system_survey = {
+	events = { hello_galaxy_resonance.1 }
+}
