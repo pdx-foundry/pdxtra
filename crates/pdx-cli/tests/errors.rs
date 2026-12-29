@@ -170,6 +170,30 @@ fn error_reports_preserve_destinations() {
                 .open(&script)
                 .unwrap()
         });
+        // Compare the exact native error text, including localized Windows messages.
+        let mut expected = case.report;
+        let message = expected["diagnostics"][0]["message"].as_str().unwrap();
+        if message.contains("{missing-directory}") {
+            let error = fs::read_dir(store.join("missing/config")).unwrap_err();
+            expected["diagnostics"][0]["message"] = message
+                .replace("{missing-directory}", &error.to_string())
+                .into();
+        } else if message.contains("{unreadable-file}") {
+            let error = match fs::read(&script) {
+                Err(error) => error,
+                // Privileged Unix processes can bypass mode 000.
+                #[cfg(unix)]
+                Ok(_) => {
+                    eprintln!("Skipping unreadable-dependency: mode 000 still permits reads");
+                    continue;
+                }
+                #[cfg(not(unix))]
+                Ok(_) => panic!("expected the dependency file to be unreadable"),
+            };
+            expected["diagnostics"][0]["message"] = message
+                .replace("{unreadable-file}", &error.to_string())
+                .into();
+        }
         let destinations = || [&out, &store, &mods, &state].map(|path| snapshot(path));
         let before = destinations();
         let output = run();
@@ -181,20 +205,6 @@ fn error_reports_preserve_destinations() {
         if let Some(seconds) = actual.pointer_mut("/game/analysis_seconds") {
             assert!(seconds.as_f64().unwrap() >= 0.0);
             *seconds = 0.into();
-        }
-        // Compare the exact native error text, including localized Windows messages.
-        let mut expected = case.report;
-        let message = expected["diagnostics"][0]["message"].as_str().unwrap();
-        if message.contains("{missing-directory}") {
-            let error = fs::read_dir(store.join("missing/config")).unwrap_err();
-            expected["diagnostics"][0]["message"] = message
-                .replace("{missing-directory}", &error.to_string())
-                .into();
-        } else if message.contains("{unreadable-file}") {
-            let error = fs::read(script).unwrap_err();
-            expected["diagnostics"][0]["message"] = message
-                .replace("{unreadable-file}", &error.to_string())
-                .into();
         }
         assert_eq!(actual, expected);
     }
