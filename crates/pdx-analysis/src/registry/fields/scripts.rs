@@ -526,7 +526,12 @@ impl<'r> Checker<'r> {
         value: &SyntaxNode,
     ) {
         let name = plain::text(key);
-        let (matched, _) = self.match_entry(block, &name, &name.to_ascii_lowercase());
+        let (matched, _) = self.match_entry(
+            block,
+            &name,
+            &name.to_ascii_lowercase(),
+            super::KeyMatch::Shape,
+        );
         let forms = match matched {
             EntryMatch::Field { index, mut aliases } => {
                 aliases.extend_from_slice(&block.fields[index].alternatives);

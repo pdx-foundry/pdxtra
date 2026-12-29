@@ -493,6 +493,35 @@ precedence. Different text for that key gives a conflict at both sources.
 When moving an event from `.txt` to `.pdx`, remove the quotes around keys
 you want to keep.
 
+### Localization by definition ID
+
+In a marked definition, you can also set keys that the game derives from
+the ID. For example, a technology uses its ID for the name and adds
+`_desc` for the description.
+
+```pdx
+tech_resonance: technology = {
+    name = "Crystal Resonance Theory"
+    desc = tech_resonance_shared_desc
+    area = physics
+    tier = 2
+    category = { particles }
+    cost = 1000
+    weight = 50
+}
+```
+
+The build omits these two added fields from the script. It writes
+`tech_resonance` in English and links `tech_resonance_desc` to
+`$tech_resonance_shared_desc$` in each language that supplies the shared
+key. Generated files use `localisation/<language>/<output name>_l_<language>.yml`.
+Writing `name = tech_resonance` checks that the key exists without
+generating a translation. Omit the field to use the usual rule checks.
+
+The available fields come from ID patterns on the kind and its matching
+subtypes. Native fields keep their meaning. For example, a decision keeps
+`name` and `desc` in the script.
+
 ### Localization checks
 
 In a complete project, localization fields require a usable key in any

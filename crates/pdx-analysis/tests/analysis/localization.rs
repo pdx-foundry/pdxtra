@@ -421,3 +421,271 @@ fn a_tooltip_parameter_and_a_literal_dollar_do_not_hide_a_missing_key() {
     assert_eq!(errors[0].code, Code::UnknownReference);
     assert_eq!(&source[errors[0].location.range.clone()], "missing_key");
 }
+
+#[test]
+fn fixed_name_distinguishes_absence_self_reference_and_inline_text() {
+    let mut db = Database::default();
+    let source = |fields: &str| format!("tech_resonance: technology = {{ {fields} }}");
+    let script = File::new(&db, "src/mod.pdx".into(), source("").into());
+    let file = french(&db, "test", "");
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![script, file],
+        pdx_rules::bundled(),
+    )
+    .complete(true)
+    .new(&db);
+    let missing = |db: &Database| {
+        diagnostics(db, project)
+            .iter()
+            .filter(|d| {
+                d.code == Code::UnknownReference
+                    && d.arguments.first() == Some(&Id("tech_resonance".into()))
+            })
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let absent = missing(&db);
+    assert_eq!(absent.len(), 1);
+    assert_eq!(absent[0].severity, Severity::Warning);
+    assert_eq!(absent[0].location.range.start, 0);
+
+    script
+        .set_text(&mut db)
+        .to(source("name = tech_resonance").into());
+    let explicit = missing(&db);
+    assert_eq!(explicit.len(), 1);
+    assert_eq!(explicit[0].severity, Severity::Error);
+    assert_eq!(
+        explicit[0].location.range.start,
+        script.text(&db).rfind("tech_resonance").unwrap()
+    );
+    file.set_text(&mut db)
+        .to("﻿l_french:\n tech_resonance:0 \"Nom\"".into());
+    assert!(missing(&db).is_empty());
+    file.set_text(&mut db).to("﻿l_french:\n".into());
+    script
+        .set_text(&mut db)
+        .to(source(r#"name = "tech_resonance""#).into());
+    assert!(missing(&db).is_empty());
+    assert_eq!(
+        missing_localization_counts(&db, project)["technology"],
+        [0, 0, 1]
+    );
+}
+
+#[test]
+fn fixed_fields_follow_subtypes_and_validate_explicit_targets() {
+    let mut db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+    types = { type[example] = {
+        path = "game/common/example"
+        subtype[rare] = { rare = yes }
+        localisation = {
+            subtype[rare] = {
+                ## optional
+                label = "prefix_$_label|u"
+            }
+        }
+    } }
+    example = { rare = bool }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "probe: example = { rare = yes label = MISSING }".into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+    assert_eq!(errors[0].arguments[0], Id("MISSING".into()));
+
+    script
+        .set_text(&mut db)
+        .to(r#"probe: example = { rare = yes label = "Hello" }"#.into());
+    assert!(diagnostics(&db, project).is_empty());
+    assert!(
+        facts(&db, project)
+            .localization
+            .usable
+            .contains_key("PREFIX_PROBE_LABEL")
+    );
+    for (fields, code) in [
+        ("rare = no label = key", Code::UnknownField),
+        ("rare = yes label = {}", Code::InvalidValue),
+        ("rare = yes label > key", Code::InvalidOperator),
+        (
+            r#"rare = yes label = "First" label = "Second""#,
+            Code::DuplicateField,
+        ),
+    ] {
+        script
+            .set_text(&mut db)
+            .to(format!("probe: example = {{ {fields} }}").into());
+        let errors = diagnostics(&db, project);
+        assert_eq!(errors.len(), 1, "{fields}: {errors:?}");
+        assert_eq!(errors[0].code, code, "{fields}");
+    }
+}
+
+#[test]
+fn fixed_entries_defer_to_matching_files_and_report_both_conflict_locations() {
+    let mut db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+    types = { type[example] = {
+        path = "game/common/example"
+        localisation = { name = "$" desc = "$_desc" }
+    } }
+    "#,
+    )])
+    .unwrap();
+    let source = r#"probe: example = { name = "Probe" desc = shared }"#;
+    let script = File::new(&db, "src/mod.pdx".into(), source.into());
+    let english = File::new(
+        &db,
+        "localisation/text_l_english.yml".into(),
+        "﻿l_english:\n probe:0 \"Probe\"".into(),
+    );
+    let translated = french(
+        &db,
+        "text",
+        " shared:0 \"Partagé\"\n probe_desc:0 \"$shared$\"",
+    );
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![script, english, translated],
+        rules.into(),
+    )
+    .complete(true)
+    .new(&db);
+    assert!(diagnostics(&db, project).is_empty());
+    let checked = pdx_analysis::checked_mod(&db, project).unwrap();
+    assert!(checked.output().localization.files.is_empty());
+    assert_eq!(checked.output().localization.omitted.len(), 2);
+    english
+        .set_text(&mut db)
+        .to("﻿l_english:\n probe:0 \"Another\"".into());
+    translated
+        .set_text(&mut db)
+        .to("﻿l_french:\n shared:0 \"Partagé\"\n probe_desc:0 \"Autre\"".into());
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    for (file, key, value) in [
+        (english, "probe", r#""Probe""#),
+        (translated, "probe_desc", "shared"),
+    ] {
+        let error = errors
+            .iter()
+            .find(|e| e.arguments == [Id(key.into())])
+            .unwrap();
+        assert_eq!(error.code, Code::LocalizationConflict);
+        assert_eq!(&error.location.path, script.path(&db));
+        assert_eq!(&source[error.location.range.clone()], value);
+        assert_eq!(&error.related[0].path, file.path(&db));
+        assert_eq!(&file.text(&db)[error.related[0].range.clone()], key);
+    }
+}
+
+#[test]
+fn native_enum_fields_take_priority_over_fixed_names() {
+    let db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        enums = { enum[native_field] = { name } }
+        types = { type[example] = {
+            path = "game/common/example"
+            localisation = { name = "$" desc = "$_desc" }
+        } }
+        example = { enum[native_field] = bool }
+    "#,
+    )])
+    .unwrap();
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        r#"probe: example = { name = yes desc = "Added" }"#.into(),
+    );
+    let file = french(&db, "test", " probe:0 \"Probe\"");
+    let project = Project::builder("src/mod.pdx".into(), vec![script, file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert!(errors.is_empty(), "{errors:?}");
+    let checked = pdx_analysis::checked_mod(&db, project).unwrap();
+    let omitted = &checked.output().localization.omitted;
+    assert_eq!(omitted.len(), 1);
+    assert_eq!(
+        &script.text(&db)[omitted.iter().next().unwrap().range.clone()],
+        r#"desc = "Added""#
+    );
+}
+
+#[test]
+fn library_translation_cannot_turn_two_links_into_a_loop() {
+    let db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[example] = { path = "game/common/example" localisation = { name = "$" } } }
+    "#,
+    )])
+    .unwrap();
+    let file = french(&db, "test", " a:0 \"A\"");
+    let vanilla = Project::new(&db, "mod.pdx".into(), vec![file], pdx_rules::bundled());
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "a: example = { name = b } b: example = { name = a }".into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script], rules.into())
+        .vanilla(Some(facts(&db, vanilla).into()))
+        .new(&db);
+    assert!(pdx_analysis::checked_mod(&db, project).is_none());
+    assert!(
+        diagnostics(&db, project)
+            .iter()
+            .any(|d| d.code == Code::InvalidValue)
+    );
+}
+
+#[test]
+fn link_targets_cannot_change_meaning_inside_dollar_signs() {
+    let mut db = Database::default();
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[example] = { path = "game/common/example" localisation = { name = "$" } } }
+    "#,
+    )])
+    .unwrap();
+    let file = french(
+        &db,
+        "test",
+        " shared|Y:0 \"Formatted\"\n shared:0 \"Plain\"",
+    );
+    let script = File::new(
+        &db,
+        "src/mod.pdx".into(),
+        "probe: example = { name = shared|Y }".into(),
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![script, file], rules.into())
+        .complete(true)
+        .new(&db);
+    let errors = diagnostics(&db, project);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidValue);
+    script
+        .set_text(&mut db)
+        .to("probe: example = { name = shared }".into());
+    assert!(diagnostics(&db, project).is_empty());
+}

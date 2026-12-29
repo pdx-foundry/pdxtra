@@ -36,6 +36,7 @@ fn bundled_marker_shapes_round_trip_or_report_an_unsupported_kind() {
             super::ScriptEdits {
                 blocks: &Default::default(),
                 keys: &Default::default(),
+                omitted: &Default::default(),
             },
         );
         let parsed = parse_syntax(&text, Mode::Plain);
