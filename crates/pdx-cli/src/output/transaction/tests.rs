@@ -226,3 +226,44 @@ fn first_write_failure_removes_new_directories_and_record() {
     assert!(!dest.path.exists());
     assert!(!dest.record.exists());
 }
+
+#[test]
+fn record_identity_is_independent_of_project_path_spelling() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path().canonicalize().unwrap();
+    fs::create_dir(root.join("nested")).unwrap();
+    let alias = root.join("nested").join("..");
+    let dest = setup(&alias);
+    assert_eq!(dest.record, pdx_project::record_path(&root, &dest.path));
+}
+
+#[test]
+fn mounted_output_keeps_staging_and_backups_on_the_mount() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let mount = tempfile::tempdir().unwrap();
+    let out = mount.path().canonicalize().unwrap();
+    let dest = Destination::open_resolved(root, out.clone(), true).unwrap();
+    assert_eq!(dest.work, out.join(".pdx-write"));
+    assert!(
+        dest.write(root, render("resonance"), false)
+            .unwrap()
+            .refused
+            .is_empty()
+    );
+    let result = dest.run(root, render("echo"), false, &mut |phase| {
+        if phase == "commit output" {
+            return Err(io::Error::other("injected"));
+        }
+        Ok(())
+    });
+    assert!(result.is_err());
+    verify(&out, &dest.record, "resonance", "echo");
+    assert!(
+        dest.write(root, render("echo"), false)
+            .unwrap()
+            .refused
+            .is_empty()
+    );
+    verify(&out, &dest.record, "echo", "resonance");
+}

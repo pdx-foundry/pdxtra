@@ -27,10 +27,57 @@ struct Intent {
 // step or stop execution without entering the error handler.
 type Checkpoint<'a> = dyn FnMut(&'static str) -> io::Result<()> + 'a;
 
+fn is_mount(path: &Path) -> io::Result<bool> {
+    if !path.is_dir() {
+        return Ok(false);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let Some(parent) = path.parent() else {
+            return Ok(true);
+        };
+        if path.metadata()?.dev() != parent.metadata()?.dev() {
+            return Ok(true);
+        }
+        // Bind mounts can have the same device number but a different mount ID.
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::fd::AsRawFd;
+            fn mount_id(dir: &Path) -> Option<u64> {
+                let file = File::open(dir).ok()?;
+                let info =
+                    fs::read_to_string(format!("/proc/self/fdinfo/{}", file.as_raw_fd())).ok()?;
+                info.lines()
+                    .find_map(|line| line.strip_prefix("mnt_id:")?.trim().parse().ok())
+            }
+            if let (Some(a), Some(b)) = (mount_id(path), mount_id(parent)) {
+                return Ok(a != b);
+            }
+        }
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        Ok(path.symlink_metadata()?.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0)
+    }
+    #[cfg(not(windows))]
+    Ok(false)
+}
+
 impl Destination {
     pub fn open(root: &Path, destination: &Path) -> io::Result<Self> {
         let path = resolve_destination(destination)?;
+        let mounted = is_mount(&path)?;
+        Self::open_resolved(root, path, mounted)
+    }
+
+    fn open_resolved(root: &Path, path: PathBuf, mounted: bool) -> io::Result<Self> {
         validate_path(&path)?;
+        // A subprocess can receive a regular Windows path for a project
+        // discovered under its verbatim (canonical) path.
+        let root = root.canonicalize()?;
         let state = root.join(".pdx");
         if state.is_symlink()
             || state.join("builds").is_symlink()
@@ -39,26 +86,42 @@ impl Destination {
         {
             return Err(io::Error::other("unsafe project state or destination"));
         }
-        let record = pdx_project::record_path(root, &path);
+        let record = pdx_project::record_path(&root, &path);
         // Let the filesystem apply its own case and Unicode equivalence to
         // the lock name, even when the destination does not yet exist.
-        let area = path.parent().unwrap().join(".pdx-write");
+        let area = path
+            .parent()
+            .ok_or_else(|| io::Error::other("invalid destination"))?
+            .join(".pdx-write");
         if key(&path).starts_with(key(&area)) {
             return Err(io::Error::other(
                 "destination overlaps transaction directory",
             ));
         }
-        let work = area.join(path.file_name().unwrap());
+        let work = if mounted {
+            path.join(".pdx-write")
+        } else {
+            area.join(path.file_name().unwrap())
+        };
         let lock_path = work.join("writer.lock");
-        if area.is_symlink()
+        if (!mounted && area.is_symlink())
             || work.is_symlink()
             || lock_path.is_symlink()
             || work.join("intent").is_symlink()
         {
             return Err(io::Error::other("symbolic link in transaction directory"));
         }
+        if mounted
+            && work.try_exists()?
+            && !lock_path.is_file()
+            && fs::read_dir(&work)?.next().is_some()
+        {
+            return Err(io::Error::other(format!(
+                "transaction directory already in use: {}",
+                work.display()
+            )));
+        }
         fs::create_dir_all(&work)?;
-        ignore_state(&work)?;
         let lock = File::options()
             .read(true)
             .write(true)
@@ -68,6 +131,7 @@ impl Destination {
         lock.try_lock().map_err(|e| {
             io::Error::other(format!("destination lock {}: {e}", lock_path.display()))
         })?;
+        ignore_state(&work)?;
         let mut output = Self {
             path,
             record,
@@ -123,6 +187,10 @@ impl Destination {
         step: &mut Checkpoint,
     ) -> io::Result<Operation> {
         let sources = index_sources(&rendered)?;
+        if self.work.starts_with(&self.path) && sources.keys().any(|p| p.starts_with(".pdx-write"))
+        {
+            return Err(io::Error::other("output overlaps transaction directory"));
+        }
         let previous = self.previous_record()?;
         let owned = previous.as_ref().map(|r| {
             r.files
@@ -138,6 +206,7 @@ impl Destination {
             if self.path.try_exists()? {
                 disk.scan(
                     &self.path,
+                    &self.work,
                     Path::new(""),
                     owned.as_ref().unwrap_or(&Files::new()),
                 )?;

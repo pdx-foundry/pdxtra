@@ -225,7 +225,9 @@ exits with code 4 and names the lock. Builds into different directories can
 run together. The lock file stays on disk after the process releases it.
 
 Keep the hidden `.pdx-write/<destination name>/` directory beside the output.
-It holds staged files, backups and the recovery instructions. If a build is
+When the output itself is a mount point, the writer uses `.pdx-write/` inside
+the output so file moves stay on that mount. This directory holds staged
+files, backups and the recovery instructions. If a build is
 interrupted during replacement, the next build for that destination restores
 the previous output and ownership record before continuing. It reports
 `output-recovered`. Move any conflicting edits aside and retry recovery.

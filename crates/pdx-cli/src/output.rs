@@ -63,9 +63,12 @@ fn hash_file(path: &Path) -> io::Result<String> {
 }
 
 impl Disk {
-    fn scan(&mut self, root: &Path, dir: &Path, owned: &Files) -> io::Result<()> {
+    fn scan(&mut self, root: &Path, work: &Path, dir: &Path, owned: &Files) -> io::Result<()> {
         for entry in fs::read_dir(root.join(dir))? {
             let entry = entry?;
+            if entry.path() == work {
+                continue;
+            }
             let path = dir.join(entry.file_name());
             let name = key(&path);
             if self.files.contains_key(&name) || self.dirs.contains_key(&name) {
@@ -77,7 +80,7 @@ impl Disk {
             let kind = entry.file_type()?;
             if kind.is_dir() {
                 self.dirs.insert(name, path.clone());
-                self.scan(root, &path, owned)?;
+                self.scan(root, work, &path, owned)?;
             } else {
                 // Links and special files never match a recorded digest.
                 let hash = if kind.is_file() && owned.contains_key(&name) {
