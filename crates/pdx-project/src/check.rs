@@ -111,7 +111,7 @@ impl CheckLoader {
                 LoadError::Configuration
             })?;
         let outputs = crate::destination::checked(root, &selection, output).map_err(|error| {
-            report(LoadEvent::Config(error));
+            report(LoadEvent::Config(*error));
             LoadError::Configuration
         })?;
         report(LoadEvent::Output(

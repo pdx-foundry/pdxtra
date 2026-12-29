@@ -226,7 +226,7 @@ pub(crate) fn checked(
     root: &Path,
     selection: &Selection,
     option: Option<&Path>,
-) -> Result<Outputs, ConfigDiagnostic> {
+) -> Result<Outputs, Box<ConfigDiagnostic>> {
     discover(root, &selection.layout, option)
         .and_then(|outputs| {
             check_inputs(root, selection, &outputs)?;
@@ -257,6 +257,6 @@ pub(crate) fn checked(
                 diagnostic.range = location.range.clone();
                 diagnostic.line = location.line;
             }
-            diagnostic
+            Box::new(diagnostic)
         })
 }
