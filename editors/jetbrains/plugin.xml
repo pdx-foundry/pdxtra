@@ -1,0 +1,21 @@
+<idea-plugin>
+  <id>pdxtra</id>
+  <name>PDXtra</name>
+  <version>0.1.0</version>
+  <vendor>PDXtra</vendor>
+  <idea-version since-build="261.26222.65"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.lsp</depends>
+  <depends>org.jetbrains.plugins.textmate</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <platform.lsp.integrationProvider implementation="pdxtra.Provider"/>
+    <projectService serviceImplementation="pdxtra.Workspace"/>
+    <textmate.bundleProvider implementation="pdxtra.Syntax"/>
+    <notificationGroup id="PDXtra" displayType="BALLOON"/>
+  </extensions>
+  <actions>
+    <action id="PDXtra.Settings" class="pdxtra.Settings" text="PDXtra Status and Settings…">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

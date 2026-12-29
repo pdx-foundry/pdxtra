@@ -20,6 +20,7 @@ pub struct Model {
 }
 
 pub enum Loaded {
+    Rules(serde_json::Value),
     Local(Database, Project),
     Dependencies(String),
     Warning(String),
@@ -81,18 +82,33 @@ impl Load {
         ) -> Result<(Project, Option<PreparedCheck>), LoadError>,
     ) -> Option<(PreparedCheck, Vec<ConfigDiagnostic>)> {
         let db = Database::default();
+        let mut reduced = None;
         let outcome = catch_unwind(AssertUnwindSafe(|| {
             load(&db, &mut |event| {
                 let event = match event {
+                    LoadEvent::Rules {
+                        revision,
+                        pinned,
+                        overrides,
+                    } => Loaded::Rules(
+                        serde_json::json!({"revision": revision, "pinned": pinned, "overrides": overrides}),
+                    ),
                     LoadEvent::Output(..) => return,
                     LoadEvent::Config(d) => return config.push(d),
                     LoadEvent::Game(game, _) => Loaded::Dependencies(game.version.clone()),
                     LoadEvent::Warning(_, message) => Loaded::Warning(message),
-                    LoadEvent::Reduced(reason) => Loaded::Reduced(reason),
+                    LoadEvent::Reduced(reason) => {
+                        reduced = Some(reason);
+                        return;
+                    }
                 };
                 let _ = self.events.send(event);
             })
         }));
+        // Include warnings from the end of preparation in reduced status too.
+        if let Some(reason) = reduced {
+            self.events.send(Loaded::Reduced(reason)).ok()?;
+        }
         let event = match outcome {
             Ok(Ok((project, Some(prepared)))) => {
                 self.events.send(Loaded::Local(db, project)).ok()?;

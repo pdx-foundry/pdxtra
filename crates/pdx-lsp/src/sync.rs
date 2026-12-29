@@ -5,6 +5,7 @@ use std::{collections::BTreeSet, path::PathBuf};
 
 #[derive(Default)]
 pub struct DocumentSync {
+    project_files: bool,
     sync: bool,
     definitions: bool,
     paths: BTreeSet<PathBuf>,
@@ -13,8 +14,9 @@ pub struct DocumentSync {
 }
 
 impl DocumentSync {
-    pub fn new(sync: bool, definitions: bool) -> Option<Self> {
-        (sync || definitions).then(|| Self {
+    pub fn new(sync: bool, definitions: bool, project_files: bool) -> Option<Self> {
+        (sync || definitions || project_files).then(|| Self {
+            project_files,
             sync,
             definitions,
             ..Default::default()
@@ -40,13 +42,43 @@ impl DocumentSync {
                     paths.insert(workspace.root.join(path));
                 }
             }
-        } else {
+        } else if !self.project_files {
             paths.insert(workspace.root.join("src/mod.pdx"));
         }
         if paths == self.paths {
             return Ok(());
         }
 
+        // Static-sync clients need exact paths, including removals after a reload.
+        if self.project_files {
+            let mut files = Vec::new();
+            for path in &paths {
+                match workspace.client_path(path).into_os_string().into_string() {
+                    Ok(path) => files.push(path),
+                    Err(_) => crate::notify(
+                        connection,
+                        "window/logMessage",
+                        json!({
+                            "type": 2, "message": format!("Cannot synchronize non-Unicode path {}", path.display())
+                        }),
+                    )?,
+                }
+            }
+            crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
+        }
+        if self.sync || self.definitions {
+            self.register_changes(connection, workspace, &paths)?;
+        }
+        self.paths = paths;
+        Ok(())
+    }
+
+    fn register_changes(
+        &mut self,
+        connection: &Connection,
+        workspace: &Workspace,
+        paths: &BTreeSet<PathBuf>,
+    ) -> Result<()> {
         // Give each path independent registrations so a change to the file list
         // never closes another document with an unsaved edit.
         self.generation += 1;
@@ -99,7 +131,6 @@ impl DocumentSync {
             self.pending.insert(request.id.clone());
             connection.sender.send(request.into())?;
         }
-        self.paths = paths;
         Ok(())
     }
 }

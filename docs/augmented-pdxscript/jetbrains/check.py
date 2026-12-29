@@ -34,7 +34,7 @@ def wait_for_reports(run, expected, version):
                     pending.discard(params["uri"].split("/mod/")[-1])
 
 
-def check(run, layout, plain, pls):
+def check(run, layout, plain, pls, production=False):
     if not __debug__:
         raise RuntimeError("Run without Python optimization to enable checks")
     paths = (run / "paths").read_text().splitlines()
@@ -60,8 +60,13 @@ def check(run, layout, plain, pls):
             else:
                 assert state.endswith("original=true"), line
 
+    if production:
+        colored = {line.split()[0] for line in (run / "tokens.log").read_text().splitlines()
+                   if "source.pdxtra" in line}
+        assert colored == expected - {translation} - (scripts if pls else set()), colored
+
     wire = run / "wire.jsonl"
-    if not expected:
+    if not expected and not production:
         assert "PDXtra probe launching server" not in (run / "console").read_text()
         assert not wire.exists(), "Unexpected server start"
         return
@@ -72,7 +77,10 @@ def check(run, layout, plain, pls):
         method = message.get("method")
         params = message.get("params", {})
         if method == "initialize":
-            assert params["initializationOptions"] == {"plainGameFiles": plain, "workspaceIsProjectRoot": True}
+            options = {"plainGameFiles": plain, "workspaceIsProjectRoot": True}
+            if production:
+                options.update(projectFiles=True, hidesByteOrderMark=True)
+            assert params["initializationOptions"] == options
             initialized = True
         elif method in ("textDocument/didOpen", "textDocument/didChange"):
             doc = params["textDocument"]
@@ -97,6 +105,8 @@ def check(run, layout, plain, pls):
     assert initialized
     for path in expected:
         token, code = ('"', "malformed-localization-entry") if path == translation else ("}", "unclosed-at-eof")
+        if path == "src/mod.pdx" and (run / "pin").exists():
+            token, code = "y", "unknown-kind"
         assert events[path] == [
             ("open", 0), ("report", 0, []),
             ("change", 1, ""), ("report", 1, [code]),

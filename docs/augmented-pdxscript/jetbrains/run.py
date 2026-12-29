@@ -43,11 +43,40 @@ plugins.mkdir()
 if len(sys.argv) == 5:
     with zipfile.ZipFile(sys.argv[4]) as archive:
         archive.extractall(plugins)
+lifecycle = os.environ.get("PDXTRA_PLUGIN") == "lifecycle"
+production = lifecycle or os.environ.get("PDXTRA_PLUGIN") == "1"
+if production:
+    import shlex
+    plugin = here.parents[2] / "editors/jetbrains"
+    extra = ["--lifecycle"] if lifecycle else []
+    subprocess.run([sys.executable, plugin / "build.py", ide, plugins, *extra], check=True)
+    if lifecycle:
+        sys.path.insert(0, str(plugin / "test"))
+        from rules import serve
+        rules_env = serve(run)
+        incompatible = run / "incompatible"
+        incompatible.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, str(plugin / "test/incompatible.py")]) + "\n")
+        incompatible.chmod(0o755)
+    relay = run / "server"
+    relay.write_text("#!/bin/sh\nexec " + " ".join(shlex.quote(str(arg)) for arg in
+        [sys.executable, here / "tap.py", bin_dir / "pdx-lsp", run / "wire.jsonl"]) + "\n")
+    relay.chmod(0o755)
+    (root / ".idea").mkdir()
+    (root / ".idea/workspace.xml").write_text(f"""
+<project version="4">
+  <component name="PropertiesComponent"><![CDATA[{{"keyToString": {{
+    "pdxtra.plain": "{plain}"
+  }}}}]]></component>
+</project>
+""")
 classes = run / "classes"
 subprocess.run([ide / "jbr/Contents/Home/bin/javac", "-proc:none", "-cp", ide / "lib/*",
                 "-d", classes, here / "Probe.java"], check=True)
 with zipfile.ZipFile(plugins / "probe.jar", "w") as jar:
-    jar.write(here / "plugin.xml", "META-INF/plugin.xml")
+    xml = (here / "plugin.xml").read_text()
+    if production:
+        xml = xml.replace('<platform.lsp.integrationProvider implementation="probe.Probe"/>', '')
+    jar.writestr("META-INF/plugin.xml", xml)
     for path in classes.rglob("*.class"):
         jar.write(path, path.relative_to(classes))
 
@@ -75,7 +104,7 @@ options.write_text((ide / "bin/idea.vmoptions").read_text() + f"""
 </application>
 """)
 with (run / "console").open("w") as log:
-    app = subprocess.Popen([ide / "MacOS/idea", root], env=dict(os.environ, IDEA_VM_OPTIONS=str(options)),
+    app = subprocess.Popen([ide / "MacOS/idea", root], env=dict(os.environ, IDEA_VM_OPTIONS=str(options), **(rules_env if lifecycle else {})),
                            stdout=log, stderr=log)
 try:
     expected = expected_files(layout, plain == "true")
@@ -92,9 +121,19 @@ try:
         for path, content in originals.items():
             if path.read_bytes() != content:
                 raise RuntimeError(f"IDE saved {path}")
+    if lifecycle:
+        check(run, layout, plain == "true", len(sys.argv) == 5, production)
+        (run / "exercise").touch()
+        deadline = time.monotonic() + 35
+        while not (run / "exercised").exists():
+            if app.poll() is not None or time.monotonic() > deadline:
+                raise RuntimeError(f"Check {run}/status and log/idea.log")
+            time.sleep(.2)
+        assert not (run / "unexpected").exists()
 finally:
     app.terminate()
     app.wait(timeout=30)
 
-check(run, layout, plain == "true", len(sys.argv) == 5)
+if not lifecycle:
+    check(run, layout, plain == "true", len(sys.argv) == 5, production)
 print("PASS", layout, plain, "with PLS" if len(sys.argv) == 5 else "without PLS")

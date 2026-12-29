@@ -182,7 +182,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -204,6 +204,10 @@ class SavedProject(unittest.TestCase):
             }},
             {"method": "initialized", "params": {}},
         ]
+        if static:
+            params = self.init[0]["params"]
+            params["initializationOptions"]["projectFiles"] = True
+            params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] = False
         if definitions:
             self.init[0]["params"]["capabilities"]["textDocument"]["definition"] = {"dynamicRegistration": True}
         for message in self.init:
@@ -241,6 +245,10 @@ class SavedProject(unittest.TestCase):
         return self.fresh_reports[files]
 
     def handle_registration(self, event):
+        if event.get("method") == "pdxtra/projectFiles":
+            self.selected = {Path(path) for path in event["params"]["paths"]}
+        if event.get("method") == "pdxtra/status":
+            self.status = event["params"]
         if event.get("method") == "client/registerCapability":
             for registration in event["params"]["registrations"]:
                 options = registration["registerOptions"]
@@ -402,6 +410,51 @@ class SavedProject(unittest.TestCase):
                     for r in e["params"]["registrations"] if r["method"] == "textDocument/didOpen"]
         self.assertCountEqual(patterns, [(self.root / path).as_posix()
                                         for path in ("pdx.toml", "src/mod.pdx")])
+
+    def test_static_selection_waits_for_configured_entry(self):
+        manifest = self.root / "pdx.toml"
+        manifest.write_text('[project]\nentry = "features/story/start.pdx"')
+        entry = self.root / "features/story/start.pdx"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("")
+        init, *events, _ = session(self.env, [
+            {"method": "initialize", "id": 1, "params": {
+                "rootUri": self.root.as_uri(), "capabilities": {},
+                "initializationOptions": {"projectFiles": True, "plainGameFiles": False},
+            }},
+            {"method": "initialized", "params": {}},
+            {"method": "shutdown", "id": 2}, {"method": "exit"},
+        ])
+        self.assertTrue(init["result"]["capabilities"]["experimental"]["projectFiles"])
+        snapshots = [set(map(Path, event["params"]["paths"])) for event in events
+                     if event.get("method") == "pdxtra/projectFiles"]
+        self.assertEqual(snapshots, [{manifest}, {manifest, entry}])
+
+    def test_static_selection_tracks_project_changes(self):
+        manifest = self.root / "pdx.toml"
+        source = self.root / "events/broken.txt"
+        (self.root / "credits.txt").write_text("credits")
+        output = self.root / "out/events/sample.txt"
+        output.parent.mkdir(parents=True)
+        output.write_text("x = {")
+        self.start_live(static=True)
+        self.assertFalse(self.selectors)
+        self.assertEqual(self.selected, {manifest, self.entry, source})
+        self.assertFalse(self.status["rules"]["pinned"])
+        self.assertEqual(len(self.status["rules"]["revision"]), 40)
+        added = self.root / "events/added.txt"
+        added.write_text("x = {}")
+        self.step("workspace/didChangeWatchedFiles", {"changes": [{"uri": added.as_uri(), "type": 1}]})
+        self.assertIn(added, self.selected)
+        added.unlink()
+        self.step("workspace/didChangeWatchedFiles", {"changes": [{"uri": added.as_uri(), "type": 3}]})
+        self.assertNotIn(added, self.selected)
+        text = '[project]\nexclude = ["events"]'
+        doc = dict(uri=manifest.as_uri(), languageId="toml", version=1, text=text)
+        self.step("textDocument/didOpen", {"textDocument": doc}, (manifest, text))
+        self.assertEqual(self.selected, {manifest, self.entry})
+        self.step("textDocument/didClose", {"textDocument": {"uri": manifest.as_uri()}})
+        self.assertIn(source, self.selected)
 
     def test_output_and_excluded_files_stay_out_of_live_reports(self):
         (self.root / "pdx.toml").write_text('[project]\nout_dir = "events/dist"\nexclude = ["events/release"]')

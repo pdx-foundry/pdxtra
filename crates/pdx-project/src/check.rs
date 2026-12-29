@@ -16,6 +16,11 @@ pub enum CheckMode {
 }
 
 pub enum LoadEvent<'a> {
+    Rules {
+        revision: &'a str,
+        pinned: bool,
+        overrides: bool,
+    },
     Config(ConfigDiagnostic),
     Output(&'a Path, Option<&'a Path>),
     Warning(&'static str, String),
@@ -158,6 +163,11 @@ impl CheckLoader {
                 }
                 LoadError::Configuration
             })?;
+        report(LoadEvent::Rules {
+            revision: &selection.revision,
+            pinned: selection.pinned,
+            overrides: !std::sync::Arc::ptr_eq(&selection.rules, &selection.base_rules),
+        });
         let outputs = crate::destination::checked(root, &selection, output, |outputs| {
             report(LoadEvent::Output(
                 &outputs.destination,
