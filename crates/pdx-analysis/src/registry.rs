@@ -6,7 +6,7 @@ use std::{
 };
 
 use pdx_rules::{Operator, RegistryKind, Rules};
-use pdxscript::script::syntax::{Entry, Function, SyntaxNode};
+use pdxscript::script::syntax::{Entry, Function, SyntaxNode, SyntaxToken};
 use salsa::Database;
 mod assets;
 pub use assets::*;
@@ -519,6 +519,13 @@ fn native_kind<'a>(rules: &'a Rules, key: &str) -> Option<&'a RegistryKind> {
     (candidates.next().is_none() && kind.base_type.is_none()).then_some(kind)
 }
 
+fn registry_marker(node: &SyntaxNode, entry: Option<&Entry>) -> Option<SyntaxToken> {
+    entry
+        .and_then(Entry::marker)
+        .and_then(|m| m.name())
+        .or_else(|| Function::cast(node.clone())?.keyword())
+}
+
 fn augmented_kind<'a>(
     rules: &'a Rules,
     libraries: &[&fields::Index],
@@ -533,11 +540,7 @@ fn augmented_kind<'a>(
         path: path.into(),
         range: node.text_range().into(),
     };
-    let marker = entry
-        .and_then(Entry::marker)
-        .and_then(|m| m.name())
-        .or_else(|| Function::cast(node.clone())?.keyword());
-    let kind = if let Some(name) = marker {
+    let kind = if let Some(name) = registry_marker(node, entry) {
         let base = name.text().split('.').next().unwrap();
         let Some(kind) = kinds.get(base) else {
             let nearest = kinds
@@ -759,10 +762,7 @@ fn augmented(
             .and_then(Entry::value)
             .and_then(plain::block)
             .or_else(|| function.as_ref()?.body());
-        let marker = entry
-            .and_then(|e| e.marker())
-            .and_then(|m| m.name())
-            .or_else(|| function?.keyword());
+        let marker = registry_marker(&node, entry.as_ref());
         let plan = if let (Some(map), Some(name)) = (map, &marker)
             && !map.origin(name.text_range().into()).expansion.is_empty()
         {

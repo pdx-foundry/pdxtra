@@ -183,7 +183,13 @@ impl Checker<'_> {
         }
     }
 
-    pub(super) fn entry_references(&mut self, entry: &Entry, rule: &Rule, forms: &[&Rule]) {
+    pub(super) fn entry_references(
+        &mut self,
+        entry: &Entry,
+        rule: &Rule,
+        forms: &[&Rule],
+        inline: bool,
+    ) {
         if let Some(expr) = &rule.key
             && let Some(key) = entry.key()
             && let Some(error) = self.check_reference(rule, expr, key.syntax(), &[])
@@ -192,6 +198,11 @@ impl Checker<'_> {
         }
         if let Some(Value::Scalar(value)) = entry.value() {
             self.target_value(value.syntax(), forms);
+        }
+        // Only a selected inline translation replaces the value with a generated
+        // key. Quoted IDs, list members and native script arguments stay literal.
+        if inline {
+            return;
         }
         // A design can be a localization key, a definition or a scope. A value
         // that reads as a scope needs neither a key nor a definition.
@@ -449,11 +460,6 @@ impl Checker<'_> {
             if id.is_empty()
                 || values::deferred(id)
                 || (matches!(expr, Expression::LocalisationInline) && is_bracket_command(id))
-                || (quoted
-                    && self.item.external_script(start..start + id.len()).is_none()
-                    && crate::engine::is_augmented(
-                        &self.item.origin_at(start..start + id.len()).source.path,
-                    ))
             {
                 return None;
             }
