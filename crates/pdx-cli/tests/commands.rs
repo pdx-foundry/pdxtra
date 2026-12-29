@@ -676,3 +676,68 @@ fn project_scope_overrides_follow_the_pin_and_emit_no_script() {
         script
     );
 }
+
+const HELLO_GALAXY: &str = include_str!("../../../examples/hello-galaxy/src/mod.pdx");
+
+#[test]
+fn hello_galaxy_build_matches_the_complete_mod() {
+    fn compare_tree(expected: &Path, actual: &Path) {
+        let entries = fs::read_dir(expected).unwrap();
+        let mut count = 0;
+        for entry in entries {
+            let entry = entry.unwrap();
+            let output = actual.join(entry.file_name());
+            if entry.path().is_dir() {
+                compare_tree(&entry.path(), &output);
+            } else {
+                assert_eq!(
+                    fs::read(entry.path()).unwrap(),
+                    fs::read(&output).unwrap(),
+                    "{output:?}"
+                );
+            }
+            count += 1;
+        }
+        assert_eq!(fs::read_dir(actual).unwrap().count(), count, "{actual:?}");
+    }
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = tempfile::tempdir().unwrap();
+    let diagnostics = run(
+        &root.join("../../examples/hello-galaxy"),
+        &["build", "--out", output.path().to_str().unwrap()],
+        0,
+    );
+    assert_eq!(diagnostics, json!([]));
+    compare_tree(&root.join("tests/fixtures/hello-galaxy"), output.path());
+}
+
+#[test]
+fn hello_galaxy_checks_the_flag_and_survey_contract() {
+    for (before, after, code, target) in [
+        (
+            "set_country_flag",
+            "set_planet_flag",
+            "flag-kind-mismatch",
+            "hello_galaxy_heard_the_hum",
+        ),
+        (
+            "from = system",
+            "from = planet",
+            "event-scope-mismatch",
+            "hello_galaxy_resonance.1",
+        ),
+    ] {
+        let source = HELLO_GALAXY.replace(before, after);
+        let project = fixture(&source);
+        let diagnostics = run(project.path(), &["check"], 1);
+        let start = source.rfind(target).unwrap();
+        assert!(
+            diagnostics.as_array().unwrap().iter().any(|d| {
+                d["code"] == code
+                    && d["range"] == json!({"start": start, "end": start + target.len()})
+            }),
+            "{diagnostics}"
+        );
+    }
+}

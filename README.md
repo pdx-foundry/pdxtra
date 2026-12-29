@@ -1,5 +1,23 @@
 # PDXtra
 
+Start with [Hello Galaxy](examples/hello-galaxy/src/mod.pdx). When a country
+surveys a system in a nebula, **The Hum Returns** sets a country flag.
+The flag lets **Crystal Resonance Theory** enter the research draw once
+the other requirements are met.
+
+From the repository root, initialize the rules and build the example with stable Rust.
+
+```sh
+git submodule update --init
+cargo run --bin pdx -- check --project examples/hello-galaxy
+cargo run --bin pdx -- build --project examples/hello-galaxy
+```
+
+Open `examples/hello-galaxy/out/` to see the mod. Without Stellaris,
+add `--reduced` to both commands to skip checks against game files.
+
+## Build and test PDXtra
+
 Run these commands from the workspace root with stable Rust, rustfmt and Clippy.
 Building the compiler and running workspace tests require no game installation.
 PDXtra embeds a pinned revision of

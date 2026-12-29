@@ -1,0 +1,5 @@
+on_system_survey = {
+    events = {
+        hello_galaxy_resonance.1
+    }
+}
