@@ -1,4 +1,5 @@
 mod analysis;
+pub(super) use analysis::visit_setter_symbols;
 pub use analysis::{
     ScopeOperand, ScopeSite, callable_scripts, event_target_coverage, known_event_from_count,
     missing_localization_counts, parallel_diagnostics, scope_sites, script_inference_coverage,

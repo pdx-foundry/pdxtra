@@ -32,6 +32,7 @@ pub(crate) struct InlineEntries {
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct InlineEntry {
+    pub field: Location,
     pub location: Location,
     pub script: Option<ScriptKey>,
     pub source: InlineSource,

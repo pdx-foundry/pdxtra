@@ -7,7 +7,8 @@ use std::{collections::BTreeMap, path::Path};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Declaration {
-    name: String,
+    pub name: String,
+    pub full: Location,
     pub scope: String,
     pub location: Location,
 }
@@ -68,7 +69,7 @@ pub(super) fn parse(
         }
     }
     let (name, range) = name.ok_or_else(|| invalid("a target name"))?;
-    let location = match map {
+    let source = |range| match map {
         Some(map) => map.origin(range).source,
         None => Location {
             path: path.into(),
@@ -77,7 +78,8 @@ pub(super) fn parse(
     };
     Ok(Declaration {
         name,
-        location,
+        location: source(range),
+        full: source(entry.syntax().text_range().into()),
         scope: scope.ok_or_else(|| invalid("a scope type"))?,
     })
 }

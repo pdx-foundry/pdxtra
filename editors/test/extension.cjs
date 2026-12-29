@@ -222,6 +222,18 @@ exports.run = async function () {
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
 
+  const outline = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", tech.uri);
+  assert.deepEqual(outline.map(s => s.name), ["tech_resonance"]);
+  assert.match(outline[0].detail, /technology/);
+  assert.equal(tech.getText(outline[0].range), "tech_resonance: technology = {}");
+  assert.equal(tech.getText(outline[0].selectionRange), "tech_resonance");
+  for (const [name, source] of [["tech_resonance", tech], ["legacy.1", event]]) {
+    const symbols = await vscode.commands.executeCommand("vscode.executeWorkspaceSymbolProvider", name);
+    assert.deepEqual(symbols.map(s => s.name), [name]);
+    assert.equal(symbols[0].location.uri.toString(), source.uri.toString());
+    assert.equal(source.getText(symbols[0].location.range), name);
+  }
+
   // Disabling sync must not turn project destinations into read-only views.
   const config = vscode.workspace.getConfiguration("pdxtra");
   await config.update("plainGameFiles", false, vscode.ConfigurationTarget.Workspace);

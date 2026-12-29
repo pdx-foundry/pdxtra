@@ -507,6 +507,24 @@ impl FileVariables {
         }
     }
 
+    pub(super) fn visit_declarations(
+        &self,
+        path: &Path,
+        mut visit: impl FnMut(&str, Location, Location),
+    ) {
+        for (name, declarations) in &self.declarations {
+            for d in declarations {
+                if d.region.is_some() {
+                    continue;
+                }
+                let start = d.name_start - 1;
+                let end = d.value.start + d.value.text.len();
+                let selection = self.origin(path, start..d.name_start + name.len()).source;
+                visit(name, selection, self.origin(path, start..end).source);
+            }
+        }
+    }
+
     fn origin(&self, path: &Path, range: Range<usize>) -> Origin {
         if let Some(map) = &self.map {
             return map.origin(range);

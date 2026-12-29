@@ -173,9 +173,6 @@ impl<'a> Server<'a> {
             Message::Request(r) if r.method == "pdxtra/waitForDiagnostics" => {
                 self.waiters.insert(r.id);
             }
-            Message::Request(r) if r.method == "textDocument/definition" => {
-                self.requests.enqueue(self.connection, r, &self.session)?
-            }
             Message::Request(r) if r.method == "textDocument/codeAction" => {
                 let actions = self.actions(&r.params);
                 self.connection
@@ -194,11 +191,7 @@ impl<'a> Server<'a> {
                     job.cancel_progress(&n.params["token"]);
                 }
             }
-            Message::Request(r) => {
-                self.connection.sender.send(
-                    Response::new_err(r.id, ErrorCode::MethodNotFound as i32, r.method).into(),
-                )?;
-            }
+            Message::Request(r) => self.requests.enqueue(self.connection, r, &self.session)?,
             Message::Response(r)
                 if self
                     .sync

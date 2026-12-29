@@ -27,7 +27,7 @@ def receive(process):
     return json.loads(stream.read(length))
 
 
-def session(env, script):
+def session(env, script, wait_for=None):
     with subprocess.Popen(
         [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env
     ) as process:
@@ -35,9 +35,16 @@ def session(env, script):
             if message["method"] == "shutdown":
                 send(process, {"method": "pdxtra/waitForDiagnostics", "id": 99})
                 replies = []
-                while (event := receive(process)).get("id") != 99:
-                    replies.append(event)
-                assert "result" in event, event
+                pending = {99}
+                if wait_for is not None:
+                    pending.add(wait_for)
+                while pending:
+                    event = receive(process)
+                    pending.discard(event.get("id"))
+                    if event.get("id") == 99:
+                        assert "result" in event, event
+                    else:
+                        replies.append(event)
             send(process, message)
         replies.append(receive(process))
         assert process.wait(timeout=10) == 0
@@ -102,6 +109,8 @@ class SavedProject(unittest.TestCase):
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
                 "definitionProvider": True,
+                "documentSymbolProvider": True,
+                "workspaceSymbolProvider": True,
                 "executeCommandProvider": {"commands": ["pdxtra.downloadRules"]},
                 "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": True},
             },
@@ -210,7 +219,9 @@ class SavedProject(unittest.TestCase):
             params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] = False
         if definitions:
             self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
-            self.init[0]["params"]["capabilities"]["textDocument"]["definition"] = {"dynamicRegistration": True}
+            text = self.init[0]["params"]["capabilities"]["textDocument"]
+            text["definition"] = {"dynamicRegistration": True}
+            text["documentSymbol"] = {"dynamicRegistration": True, "hierarchicalDocumentSymbolSupport": True}
         for message in self.init:
             self.send(message)
         self.step()
@@ -304,14 +315,139 @@ class SavedProject(unittest.TestCase):
         return changed
 
     def definition(self, path, pos, after=None):
-        self.send({"method": "textDocument/definition", "id": 45, "params": {
+        return self.request("textDocument/definition", {
             "textDocument": {"uri": path.as_uri()}, "position": pos,
-        }})
+        }, after)
+
+    def outline(self, path):
+        return self.request("textDocument/documentSymbol", {"textDocument": {"uri": path.as_uri()}})["result"]
+
+    def search(self, query):
+        return self.request("workspace/symbol", {"query": query})["result"]
+
+    def request(self, method, params, after=None):
+        self.send({"method": method, "id": 45, "params": params})
         if after:
             self.send(after)
         while (event := receive(self.live)).get("id") != 45:
             self.handle_registration(event)
         return event
+
+    def test_symbol_kinds_duplicates_and_origins(self):
+        source = """country_flag = surveyed
+planet_flag = surveyed
+country_flag = surveyed
+country_event = { id = probe.1 title = "Hello" trigger = { has_country_flag = surveyed }
+    immediate = { set_country_flag = surveyed } }
+event_target = { name = signal_world scope = planet }
+@cost = 2000
+"""
+        (self.root / "src/mod.pdx").write_text(source)
+        translation = self.root / "localisation/probe_l_english.yml"
+        translation.parent.mkdir()
+        translation.write_text('\ufeffl_english:\n key:0 "$probe.1.name$"\n')
+        caller = self.root / "common/technology/test.txt"
+        inline = self.root / "common/inline_scripts/jobs/researcher_add.txt"
+        caller.parent.mkdir(parents=True)
+        inline.parent.mkdir(parents=True)
+        caller.write_text('inline_script = { script = jobs/researcher_add FIELDS = "area = physics tier = 1" }')
+        script = "[[FIELDS] tech_present = { $FIELDS$ } ] [[!FIELDS] tech_absent = {} ]"
+        inline.write_text(script)
+        self.start_live(definitions=True)
+
+        flags = self.search("SURVEY")
+        self.assertEqual([s["containerName"] for s in flags], ["country_flag", "planet_flag", "country_flag"])
+        self.assertEqual([s["location"]["range"]["start"]["line"] for s in flags], [0, 1, 2])
+        outline = self.outline(self.entry)
+        self.assertEqual([s["name"] for s in outline], ["surveyed"] * 3 + ["probe.1", "probe.1.name", "signal_world", "@cost"])
+        self.assertEqual(outline[0]["detail"], "country_flag")
+        self.assertEqual(outline[0]["range"]["start"], dict(line=0, character=0))
+        self.assertEqual(outline[0]["selectionRange"], flags[0]["location"]["range"])
+        generated, = self.search("probe.1.name")
+        self.assertEqual(generated["location"], dict(uri=self.entry.as_uri(), range=outline[4]["selectionRange"]))
+        self.assertEqual(outline[4]["selectionRange"]["start"]["character"], source.splitlines()[3].index('"Hello"'))
+        self.assertEqual(outline[4]["range"]["start"]["character"], source.splitlines()[3].index("title"))
+        key, = self.search("key")
+        self.assertIn("l_english", key["containerName"])
+        self.assertEqual(key["location"]["uri"], translation.as_uri())
+        self.assertEqual(key["location"]["range"]["start"], dict(line=1, character=1))
+        tech, = self.search("tech_")
+        self.assertEqual(tech["name"], "tech_present")
+        self.assertEqual(tech["location"]["uri"], inline.as_uri())
+        self.assertEqual(tech["location"]["range"]["start"], dict(line=0, character=script.index("tech_present")))
+        self.assertEqual(self.outline(caller), [])
+        self.assertEqual([s["name"] for s in self.outline(inline)], ["tech_present"])
+        self.assertEqual(self.request("workspace/symbol", {"query": 123})["error"]["code"], -32602)
+        self.assertEqual(self.request("textDocument/documentSymbol", {})["error"]["code"], -32602)
+        self.assertEqual(self.search("missing"), [])
+
+    def test_external_inline_symbols_require_a_project_name(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        template = self.game / "common/inline_scripts/definitions.txt"
+        template.parent.mkdir(parents=True)
+        template.write_text("tech_external = {} $NAME$ = {}")
+        caller = self.root / "common/technology/test.txt"
+        caller.parent.mkdir(parents=True)
+        call = "inline_script = { script = definitions NAME = tech_local }"
+        caller.write_text(call)
+        self.start_live()
+        self.assertEqual(self.search("tech_external"), [])
+        local, = self.outline(caller)
+        self.assertEqual(local["name"], "tech_local")
+        self.assertEqual(local["location"]["range"]["start"], dict(line=0, character=call.index("tech_local")))
+
+    def test_scoped_setter_symbols(self):
+        (self.root / "src/mod.pdx").write_text(
+            "country_event = { id = probe.1 immediate = { set_saved_date = { key = seen } } }")
+        self.start_live()
+        self.assertCountEqual([s["containerName"] for s in self.search("seen")], ["country_flag", "variable"])
+
+    def test_symbols_named_by_file(self):
+        script = self.root / "common/diplomacy_economy/terms.txt"
+        script.parent.mkdir(parents=True)
+        script.write_text("once = {}")
+        self.start_live(definitions=True)
+        symbol, = self.outline(script)
+        self.assertEqual(symbol["name"], "terms")
+        self.assertEqual(symbol["detail"], "diplomacy_economy")
+        self.assertEqual(symbol["range"]["end"], dict(line=0, character=9))
+        self.assertEqual(symbol["selectionRange"]["start"], dict(line=0, character=0))
+
+    def test_unsaved_module_symbols_match_fresh_project(self):
+        entry = self.root / "src/mod.pdx"
+        module = self.root / "src/probe.pdx"
+        entry.write_text("module = probe")
+        module.write_text("tech_old: technology = {}")
+        self.start_live()
+        for path in (entry, module):
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": path.as_uri(), "languageId": "pdx", "version": 1, "text": path.read_text(),
+            }}})
+        self.assertEqual([s["name"] for s in self.search("")], ["tech_old"])
+        draft = "\ntech_new: technology = {}"
+        for path, version, text, connected in [
+            (module, 2, draft, True), (entry, 2, "", False), (entry, 3, "module = probe", True)
+        ]:
+            self.send({"method": "textDocument/didChange", "params": {
+                "textDocument": {"uri": path.as_uri(), "version": version},
+                "contentChanges": [{"text": text}],
+            }})
+            actual = self.search("")
+            self.assertEqual([s["name"] for s in actual], ["tech_new"] if connected else [])
+            self.assertEqual(self.outline(module), actual)
+            saved = {p: p.read_bytes() for p in (entry, module)}
+            try:
+                module.write_text(draft)
+                entry.write_text("module = probe" if connected else "")
+                fresh = session(self.env, self.init + [
+                    {"method": "workspace/symbol", "params": {"query": ""}, "id": 45},
+                    {"method": "shutdown", "id": 2}, {"method": "exit"},
+                ], wait_for=45)
+                self.assertEqual(actual, next(e["result"] for e in fresh if e.get("id") == 45))
+            finally:
+                for p, data in saved.items():
+                    p.write_bytes(data)
 
     def test_definitions_utf8(self):
         self.check_definitions("utf-8")
@@ -351,6 +487,11 @@ class SavedProject(unittest.TestCase):
             return [{"uri": path.as_uri(), "range": {
                 "start": pos(text, token), "end": pos(text, token, len(token.encode())),
             }}]
+
+        for path, text, token in [(tech, source, name), (legacy, event, "legacy.1"), (gfx, sprites, "GFX_base")]:
+            result, = self.search(token)
+            self.assertEqual([result["location"]], location(path, text, token))
+        self.assertEqual([s["name"] for s in self.outline(caller)], ["probe.1"])
 
         cursor = pos(event, name)
         self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, source, name))
@@ -463,9 +604,12 @@ class SavedProject(unittest.TestCase):
                  self.root / "events/dist/legacy.txt"]
         for path in paths:
             path.parent.mkdir(parents=True)
-            path.write_text("country_event = {")
+            path.write_text("country_event = { id = excluded.1 } country_event = {")
         self.start_live(definitions=True)
+        self.assertEqual(self.search("excluded.1"), [])
         for path in paths:
+            self.assertNotIn(("textDocument/documentSymbol", path.as_posix()), self.selectors.values())
+            self.assertEqual(self.outline(path), [])
             self.assertNotIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
             self.assertNotIn(("textDocument/definition", path.as_posix()), self.selectors.values())
             self.assertIsNone(self.definition(path, dict(line=0, character=0))["result"])
@@ -482,10 +626,12 @@ class SavedProject(unittest.TestCase):
                        cwd=self.root, env=self.env, check=True, capture_output=True)
         record, = (self.root / ".pdx/builds").glob("*.json")
         output = self.root / "events/release/broken.txt"
-        output.write_text("country_event = {")
+        output.write_text("country_event = { id = output.1 } country_event = {")
         self.step("workspace/didChangeWatchedFiles", {
             "changes": [{"uri": path.as_uri(), "type": 1} for path in (output, record)],
         })
+        self.assertEqual(self.search("output.1"), [])
+        self.assertEqual(self.outline(output), [])
         self.assertNotIn(("textDocument/definition", output.as_posix()), self.selectors.values())
         self.assertIsNone(self.definition(output, dict(line=0, character=0))["result"])
         self.assertNotIn(output.as_uri(), self.reports)
@@ -534,7 +680,7 @@ class SavedProject(unittest.TestCase):
                     if pattern == path.as_posix()}
 
         self.assertEqual(methods(self.root / "pdx.toml"), expected)
-        expected.add("textDocument/definition")
+        expected.update({"textDocument/definition", "textDocument/documentSymbol"})
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
         new = self.root / "events/added.txt"
@@ -698,6 +844,8 @@ class SavedProject(unittest.TestCase):
         self.start_live(plain=False, definitions=True)
         self.assertIn(script, self.selected)
         self.assertNotIn(("textDocument/definition", script.as_posix()), self.selectors.values())
+        self.assertEqual(self.outline(script), [])
+        self.assertNotIn(("textDocument/documentSymbol", script.as_posix()), self.selectors.values())
         self.assertNotIn(script.as_uri(), self.reports)
         target, = self.definition(self.entry, dict(line=0, character=source.index("local.1")))["result"]
         self.assertEqual(target["uri"], script.as_uri())
@@ -719,6 +867,7 @@ class SavedProject(unittest.TestCase):
         self.start_live()
         for name, path, spelling in [("greeted", setter, "greeted"), ("tech_447", template, "tech_$n$")]:
             with self.subTest(name=name):
+                self.assertEqual(self.search(name), [])
                 result = self.definition(self.entry, dict(line=0, character=source.index(name)))["result"]
                 start = path.read_text().index(spelling)
                 self.assertEqual(result, [{"uri": path.as_uri(), "range": {

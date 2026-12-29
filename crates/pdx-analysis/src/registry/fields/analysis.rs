@@ -1012,6 +1012,34 @@ fn file_names(
         .chain(verified_calls(db, project, file, true).names.occurrences())
 }
 
+// Definition lookup retains all setter alternatives. The outline shows the
+// flag for the current scope and any independent writes, such as a variable.
+pub(in crate::registry) fn visit_setter_symbols(
+    db: &dyn Database,
+    project: Project,
+    mut visit: impl FnMut(&str, &str, &crate::Location),
+) {
+    let flags = flag_declarations(db, project);
+    for &file in project.files(db) {
+        for entry in file_names(db, project, file).filter(|entry| entry.write) {
+            for kind in std::iter::once(&entry.set).chain(&entry.alternatives) {
+                if kind.ends_with("_flag")
+                    && (names::declared_kinds(flags, &entry.name).is_some()
+                        || entry
+                            .scoped_flag
+                            .as_ref()
+                            .is_some_and(|scope| scope != kind))
+                {
+                    continue;
+                }
+                if kind != "event_target" {
+                    visit(kind, &entry.name, &entry.origin.source);
+                }
+            }
+        }
+    }
+}
+
 /// Reuse the complete check that supplied the exported value sets.
 pub(crate) fn setter_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
     let mut sites = Vec::new();

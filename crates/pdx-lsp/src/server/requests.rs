@@ -1,23 +1,79 @@
 use super::*;
 use crate::{
+    Workspace,
     publish::{Document, uri},
     worker::Job,
 };
-use gen_lsp_types::{Location, Position, TextDocumentPositionParams};
+use gen_lsp_types::{
+    BaseSymbolInformation, DocumentSymbol, DocumentSymbolParams, Location, Position,
+    SymbolInformation, SymbolKind, TextDocumentPositionParams, Uri, WorkspaceSymbolParams,
+};
+use pdx_analysis::{Database, File, Project};
 use salsa::Database as _;
 use std::collections::VecDeque;
 
-struct Query {
-    id: RequestId,
-    path: PathBuf,
-    position: Position,
+enum Query {
+    Definition(PathBuf, Position),
+    Outline(PathBuf),
+    Search(String),
+}
+
+impl Query {
+    fn parse(request: Request, session: &Session) -> std::result::Result<Self, Response> {
+        let Request { id, method, params } = request;
+        let invalid = |error: serde_json::Error| {
+            Response::new_err(
+                id.clone(),
+                ErrorCode::InvalidParams as i32,
+                error.to_string(),
+            )
+        };
+        let source = |uri| {
+            session.relative(uri).filter(|path| {
+                session.plain_files || path.extension().is_some_and(|ext| ext == "pdx")
+            })
+        };
+        match method.as_str() {
+            "textDocument/definition" => {
+                let params: TextDocumentPositionParams =
+                    serde_json::from_value(params).map_err(invalid)?;
+                let path = source(params.text_document.uri)
+                    .ok_or_else(|| Response::new_ok(id, Value::Null))?;
+                Ok(Self::Definition(path, params.position))
+            }
+            "textDocument/documentSymbol" => {
+                let params: DocumentSymbolParams =
+                    serde_json::from_value(params).map_err(invalid)?;
+                let path = source(params.text_document.uri)
+                    .ok_or_else(|| Response::new_ok(id, json!([])))?;
+                Ok(Self::Outline(path))
+            }
+            "workspace/symbol" => {
+                let params: WorkspaceSymbolParams =
+                    serde_json::from_value(params).map_err(invalid)?;
+                Ok(Self::Search(params.query.to_lowercase()))
+            }
+            _ => Err(Response::new_err(
+                id,
+                ErrorCode::MethodNotFound as i32,
+                method,
+            )),
+        }
+    }
+
+    fn empty(&self) -> Value {
+        match self {
+            Self::Definition(..) => Value::Null,
+            Self::Outline(_) | Self::Search(_) => json!([]),
+        }
+    }
 }
 
 type Reply = std::result::Result<Response, String>;
 
 #[derive(Default)]
 pub(super) struct Requests {
-    queue: VecDeque<Query>,
+    queue: VecDeque<(RequestId, Query)>,
     active: Option<(Option<RequestId>, Job<Response>)>,
 }
 
@@ -28,25 +84,11 @@ impl Requests {
         request: Request,
         session: &Session,
     ) -> Result<()> {
-        let id = request.id;
-        let params = serde_json::from_value::<TextDocumentPositionParams>(request.params);
-        let response = match params {
-            Err(error) => Response::new_err(id, ErrorCode::InvalidParams as i32, error.to_string()),
-            Ok(params) => {
-                if let Some(path) = session.relative(params.text_document.uri)
-                    && (session.plain_files || path.extension().is_some_and(|ext| ext == "pdx"))
-                {
-                    self.queue.push_back(Query {
-                        id,
-                        path,
-                        position: params.position,
-                    });
-                    return Ok(());
-                }
-                Response::new_ok(id, Value::Null)
-            }
-        };
-        connection.sender.send(response.into())?;
+        let id = request.id.clone();
+        match Query::parse(request, session) {
+            Ok(query) => self.queue.push_back((id, query)),
+            Err(response) => connection.sender.send(response.into())?,
+        }
         Ok(())
     }
 
@@ -64,78 +106,36 @@ impl Requests {
         if !self.idle() {
             return Ok(());
         }
-        while let Some(Query { id, path, position }) = self.queue.pop_front() {
+        while let Some((id, query)) = self.queue.pop_front() {
             let Some((model, project)) = model.and_then(|m| Some((m, m.project?))) else {
                 connection
                     .sender
-                    .send(Response::new_ok(id, Value::Null).into())?;
+                    .send(Response::new_ok(id, query.empty()).into())?;
                 continue;
             };
-            let workspace = session.workspace.clone();
-            let hides_bom = session.hides_bom;
-            let hidden = session.hidden_boms.clone();
+            let sources = Sources {
+                workspace: session.workspace.clone(),
+                encoding,
+                hides_bom: session.hides_bom,
+                hidden: session.hidden_boms.clone(),
+            };
+            let hierarchical = session.hierarchical_symbols;
             let reply_id = id.clone();
-            let job = Job::spawn(model.db.clone(), move |db| {
-                let files = project.files(db);
-                let absolute = workspace.root.join(&path);
-                let Some(file) = files
-                    .iter()
-                    .find(|f| f.path(db) == &absolute || f.path(db) == &path)
-                else {
-                    return Ok(Response::new_ok(reply_id, Value::Null));
-                };
-                let doc = Document::source(
-                    file.text(db).clone(),
-                    encoding,
-                    hides_bom || hidden.contains(&path),
-                );
-                let offset = match doc.cursor(position) {
-                    Ok(offset) => offset,
-                    Err(error) => {
-                        return Ok(Response::new_err(
-                            reply_id,
-                            ErrorCode::InvalidParams as i32,
-                            error.to_string(),
-                        ));
-                    }
-                };
-                let mut locations = Vec::new();
-                for target in pdx_analysis::definitions_at(db, project, file.path(db), offset) {
-                    let Some(file) = files.iter().find(|f| f.path(db) == &target.path) else {
-                        continue;
-                    };
-                    let doc = Document::source(
-                        file.text(db).clone(),
-                        encoding,
-                        hides_bom || hidden.contains(&target.path),
-                    );
-                    let path = workspace.client_path(&workspace.root.join(target.path));
-                    locations.push(Location::new(uri(&path)?, doc.range(&target.range)));
+            let job = Job::spawn(model.db.clone(), move |db| match query {
+                Query::Definition(path, position) => {
+                    sources.definition(db, project, reply_id, path, position)
                 }
-                let keys = pdx_analysis::definition_keys(db, project, file.path(db), offset);
-                for provider in project.libraries(db) {
-                    let Some(index) = &provider.sources else {
-                        continue;
+                Query::Outline(path) => {
+                    let Some(file) = sources.file(db, project, &path) else {
+                        return Ok(Response::new_ok(reply_id, json!([])));
                     };
-                    let mut documents = std::collections::BTreeMap::new();
-                    for key in &keys {
-                        for target in index.declarations.get(key).into_iter().flatten() {
-                            db.unwind_if_revision_cancelled();
-                            let source = documents.entry(&target.path).or_insert_with(|| {
-                                pdx_project::provider_source(provider, &target.path)
-                            });
-                            let Some((path, text)) = source else { continue };
-                            // The hash verifies the source. An expanded ID can
-                            // map back to a differently spelled template token.
-                            if text.get(target.range.clone()).is_none_or(str::is_empty) {
-                                continue;
-                            }
-                            let doc = Document::source(text.clone(), encoding, hides_bom);
-                            locations.push(Location::new(uri(path)?, doc.range(&target.range)));
-                        }
-                    }
+                    let result = sources.symbols(db, project, &[file], "", hierarchical)?;
+                    Ok(Response::new_ok(reply_id, result))
                 }
-                Ok(Response::new_ok(reply_id, locations))
+                Query::Search(query) => {
+                    let result = sources.symbols(db, project, project.files(db), &query, false)?;
+                    Ok(Response::new_ok(reply_id, result))
+                }
             });
             self.active = Some((Some(id), job));
             break;
@@ -171,7 +171,7 @@ impl Requests {
         }
         self.queue
             .iter()
-            .position(|q| &q.id == id)
+            .position(|(queued, _)| queued == id)
             .and_then(|i| self.queue.remove(i))
             .is_some()
     }
@@ -181,11 +181,174 @@ impl Requests {
             job.cancel.cancel();
             id.take()
         });
-        for id in active.into_iter().chain(self.queue.drain(..).map(|q| q.id)) {
+        for id in active
+            .into_iter()
+            .chain(self.queue.drain(..).map(|(id, _)| id))
+        {
             connection
                 .sender
                 .send(Response::new_err(id, code as i32, "Request cancelled".into()).into())?;
         }
         Ok(())
+    }
+}
+
+struct Sources {
+    workspace: Workspace,
+    encoding: Encoding,
+    hides_bom: bool,
+    hidden: BTreeSet<PathBuf>,
+}
+
+impl Sources {
+    fn file(&self, db: &Database, project: Project, path: &Path) -> Option<File> {
+        let absolute = self.workspace.root.join(path);
+        project
+            .files(db)
+            .iter()
+            .copied()
+            .find(|f| f.path(db) == &absolute || f.path(db) == path)
+    }
+
+    fn document(&self, db: &Database, file: File) -> Document {
+        let path = file.path(db);
+        let relative = path.strip_prefix(&self.workspace.root).unwrap_or(path);
+        Document::source(
+            file.text(db).clone(),
+            self.encoding,
+            self.hides_bom || self.hidden.contains(relative),
+        )
+    }
+
+    fn uri(&self, path: &Path) -> Result<Uri> {
+        uri(&self.workspace.client_path(&self.workspace.root.join(path)))
+    }
+
+    fn symbols(
+        &self,
+        db: &Database,
+        project: Project,
+        files: &[File],
+        query: &str,
+        hierarchical: bool,
+    ) -> Result<Vec<Value>> {
+        let mut result = Vec::new();
+        for &file in files {
+            db.unwind_if_revision_cancelled();
+            let path = file.path(db);
+            let mut document = None;
+            for symbol in pdx_analysis::symbols(db, project, path) {
+                if !query.is_empty() && !symbol.name.to_lowercase().contains(query) {
+                    continue;
+                }
+                let doc = document.get_or_insert_with(|| self.document(db, file));
+                result.push(self.symbol_response(path, doc, symbol, hierarchical)?);
+            }
+        }
+        Ok(result)
+    }
+
+    fn symbol_response(
+        &self,
+        path: &Path,
+        doc: &Document,
+        symbol: &pdx_analysis::Symbol,
+        hierarchical: bool,
+    ) -> Result<Value> {
+        let kind = match symbol.kind.as_str() {
+            "scripted_effect" | "scripted_trigger" => SymbolKind::Function,
+            "localization_key" => SymbolKind::String,
+            kind if kind.ends_with("_flag") => SymbolKind::Boolean,
+            "event" => SymbolKind::Event,
+            "scripted_variable" => SymbolKind::Constant,
+            "event_target" => SymbolKind::Variable,
+            _ => SymbolKind::Object,
+        };
+        let detail = match &symbol.context {
+            Some(context) => format!("{} ({context})", symbol.kind),
+            None => symbol.kind.clone(),
+        };
+        let selection = doc.range(&symbol.selection);
+        Ok(if hierarchical {
+            json!(DocumentSymbol::new(
+                symbol.name.clone(),
+                Some(detail),
+                kind,
+                None,
+                None,
+                doc.range(&symbol.range),
+                selection,
+                None
+            ))
+        } else {
+            json!(SymbolInformation::new(
+                None,
+                Location::new(self.uri(path)?, selection),
+                BaseSymbolInformation::new(symbol.name.clone(), kind, None, Some(detail))
+            ))
+        })
+    }
+
+    fn definition(
+        &self,
+        db: &Database,
+        project: Project,
+        reply_id: RequestId,
+        path: PathBuf,
+        position: Position,
+    ) -> Result<Response> {
+        let Some(file) = self.file(db, project, &path) else {
+            return Ok(Response::new_ok(reply_id, Value::Null));
+        };
+        let doc = self.document(db, file);
+        let offset = match doc.cursor(position) {
+            Ok(offset) => offset,
+            Err(error) => {
+                return Ok(Response::new_err(
+                    reply_id,
+                    ErrorCode::InvalidParams as i32,
+                    error.to_string(),
+                ));
+            }
+        };
+        let mut locations = Vec::new();
+        for target in pdx_analysis::definitions_at(db, project, file.path(db), offset) {
+            let Some(&file) = project
+                .files(db)
+                .iter()
+                .find(|f| f.path(db) == &target.path)
+            else {
+                continue;
+            };
+            let doc = self.document(db, file);
+            locations.push(Location::new(
+                self.uri(&target.path)?,
+                doc.range(&target.range),
+            ));
+        }
+        let keys = pdx_analysis::definition_keys(db, project, file.path(db), offset);
+        for provider in project.libraries(db) {
+            let Some(index) = &provider.sources else {
+                continue;
+            };
+            let mut documents = std::collections::BTreeMap::new();
+            for key in &keys {
+                for target in index.declarations.get(key).into_iter().flatten() {
+                    db.unwind_if_revision_cancelled();
+                    let source = documents
+                        .entry(&target.path)
+                        .or_insert_with(|| pdx_project::provider_source(provider, &target.path));
+                    let Some((path, text)) = source else { continue };
+                    // The hash verifies the source. An expanded ID can
+                    // map back to a differently spelled template token.
+                    if text.get(target.range.clone()).is_none_or(str::is_empty) {
+                        continue;
+                    }
+                    let doc = Document::source(text.clone(), self.encoding, self.hides_bom);
+                    locations.push(Location::new(uri(path)?, doc.range(&target.range)));
+                }
+            }
+        }
+        Ok(Response::new_ok(reply_id, locations))
     }
 }
