@@ -81,6 +81,15 @@ exports.run = async function () {
   await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
   const [target] = await definitions(plain, "tech_space_science_1");
   assert.equal(target.uri.scheme, "pdxtra-source");
+  // Peek releases its model before the selected result opens in a tab.
+  await vscode.window.showTextDocument(plain);
+  const cursor = plain.positionAt(plain.getText().indexOf("tech_space_science_1"));
+  await vscode.commands.executeCommand("editor.action.peekLocations", plain.uri, cursor, [target], "peek");
+  const preview = () => vscode.workspace.textDocuments.find(doc => doc.uri.toString() === target.uri.toString());
+  await until(preview, () => "Missing Peek preview");
+  await highlighted(preview());
+  await vscode.commands.executeCommand("closeReferenceSearch");
+  await until(() => !preview(), () => "Peek did not release the document");
   const view = await vscode.workspace.openTextDocument(target.uri);
   const editor = await vscode.window.showTextDocument(view, { preview: false });
   await highlighted(view);

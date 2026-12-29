@@ -92,7 +92,8 @@ async function restorePlainText(output: vscode.LogOutputChannel) {
 }
 
 const sourceScheme = "pdxtra-source";
-// Keep only the latest revision per file. Open editors own their older text.
+// Peek closes its document before opening the selected URI in a tab.
+// Keep the latest snapshot per file across closes until the server restarts.
 const snapshots = new Map<string, { revision: string; text: string }>();
 
 async function snapshot(location: vscode.Location) {
@@ -373,10 +374,6 @@ export async function activate(context: vscode.ExtensionContext) {
   // A language change closes and reopens the same document. A real reopen
   // creates a new document, so a manual choice lasts for this buffer only.
   context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(document => {
-    if (document.uri.scheme === sourceScheme && document.isClosed) {
-      const snapshot = snapshots.get(document.uri.fsPath);
-      if (snapshot?.revision === document.uri.query) snapshots.delete(document.uri.fsPath);
-    }
     languageChoice.set(document, "manual");
   }));
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
