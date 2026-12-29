@@ -47,6 +47,8 @@ pub struct Server<'a> {
     download_token: i32,
     progress: Progress,
     completion: Option<Completion>,
+    warnings: Vec<String>,
+    rules: Option<Value>,
     game_version: Option<String>,
 }
 
@@ -79,6 +81,8 @@ impl<'a> Server<'a> {
             download_token: 0,
             progress: Progress::new(progress),
             completion: None,
+            warnings: Vec::new(),
+            rules: None,
             game_version: None,
         }
     }
@@ -292,6 +296,8 @@ impl<'a> Server<'a> {
             self.reload = false;
             self.completion = None;
             self.game_version = None;
+            self.warnings.clear();
+            self.rules = None;
             self.model = None;
             self.pending.clear();
             self.during_load.clear();
@@ -347,7 +353,12 @@ impl<'a> Server<'a> {
     fn loaded(&mut self, event: Loaded) -> Result<()> {
         let mut reports = Reports::new();
         let (db, project) = match event {
+            Loaded::Rules(rules) => {
+                self.rules = Some(rules);
+                return Ok(());
+            }
             Loaded::Warning(message) => {
+                self.warnings.push(message.clone());
                 return notify(
                     self.connection,
                     "window/logMessage",
@@ -464,7 +475,7 @@ impl<'a> Server<'a> {
         notify(
             self.connection,
             "pdxtra/status",
-            json!({"reduced":reduced,"reason":reason,"gameVersion":self.game_version}),
+            json!({"reduced":reduced,"reason":reason,"gameVersion":self.game_version,"rules":self.rules,"warnings":self.warnings}),
         )
     }
 

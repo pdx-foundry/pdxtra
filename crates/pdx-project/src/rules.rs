@@ -19,6 +19,7 @@ pub struct Selection {
     /// The unmodified revision used to derive game and dependency facts.
     pub(crate) base_rules: Arc<Rules>,
     pub(crate) revision: String,
+    pub(crate) pinned: bool,
     version: Option<Version>,
 }
 
@@ -298,6 +299,7 @@ pub(crate) fn select_with_text(
 ) -> Result<Selection, Vec<ConfigDiagnostic>> {
     let manifest = Manifest::read(root, text)?;
     let (doc, pin) = manifest.resolve_rules()?;
+    let pinned = pin.is_some();
     let (base_rules, revision, version) = match pin {
         Some(pin) => (
             Arc::new(pin.load(&pin.directory)?),
@@ -318,6 +320,7 @@ pub(crate) fn select_with_text(
         dependencies,
         rules,
         base_rules,
+        pinned,
         warnings,
         revision,
         version,

@@ -37,6 +37,11 @@ cargo run --bin pdx -- --help
 
 GitHub Actions runs the checks on Windows. Run them locally on macOS.
 
+## Run the JetBrains plugin from the repository
+
+See the [JetBrains setup and IDE checks](editors/jetbrains/README.md) for
+IntelliJ IDEA 2026.1.4 or later.
+
 ## Run the VS Code extension from the repository
 
 Use Node.js 24, stable Rust and VS Code 1.91 or later. Initialize the submodule as above.

@@ -47,6 +47,9 @@ public final class Probe implements LspIntegrationProvider, StartupActivity.Dumb
     @Override
     public void runActivity(Project project) {
         if (!run.resolve("mod").equals(Path.of(project.getBasePath()))) return;
+        if (Files.exists(run.resolve("server"))) {
+            com.intellij.ide.util.PropertiesComponent.getInstance().setValue("pdxtra.serverPath", run.resolve("server").toString());
+        }
         var files = new ArrayList<VirtualFile>();
         var originals = new HashMap<VirtualFile, String>();
         var documents = FileDocumentManager.getInstance();
@@ -65,13 +68,25 @@ public final class Probe implements LspIntegrationProvider, StartupActivity.Dumb
                     }
                     var observations = new ArrayList<String>();
                     for (var file : files) {
+                        if (phase.equals("break")) {
+                            for (var item : editors.getEditors(file)) {
+                                if (item instanceof TextEditor text) {
+                                    var iterator = text.getEditor().getHighlighter().createIterator(0);
+                                    if (!iterator.atEnd()) Files.writeString(run.resolve("tokens.log"),
+                                        run.resolve("mod").relativize(file.toNioPath()) + " " + iterator.getTokenType() + "\n",
+                                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                                }
+                            }
+                        }
                         var doc = documents.getDocument(file);
                         var type = file.getFileType();
                         if (phase.equals("open")) {
                             editors.openFile(file, true);
                         } else {
                             var original = originals.get(file);
-                            int index = original.stripTrailing().length() - 1;
+                            int index = Files.exists(run.resolve("pin")) && file.getName().equals("mod.pdx")
+                                ? original.indexOf("technology") + 9
+                                : original.stripTrailing().length() - 1;
                             WriteCommandAction.runWriteCommandAction(project, () -> {
                                 if (phase.equals("break")) doc.deleteString(index, index + 1);
                                 else doc.insertString(index, original.substring(index, index + 1));

@@ -160,6 +160,10 @@ fn serve(connection: &Connection) -> Result<()> {
             "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
         }
     });
+    let project_files = params["initializationOptions"]["projectFiles"] == true;
+    if project_files {
+        result["capabilities"]["experimental"]["projectFiles"] = json!(true);
+    }
     if !definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
     }
@@ -208,7 +212,7 @@ fn serve(connection: &Connection) -> Result<()> {
                 encoding,
                 progress,
                 action_literals,
-                sync::DocumentSync::new(dynamic, definitions),
+                sync::DocumentSync::new(dynamic, definitions, project_files),
             )
             .run();
         }

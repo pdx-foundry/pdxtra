@@ -249,6 +249,7 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
     let mut early_target = None;
     let mut loader = pdx_project::CheckLoader::default();
     let mut events = |event: LoadEvent<'_>| match event {
+        LoadEvent::Rules { .. } => (),
         LoadEvent::Output(path, old) => {
             if !matches!(command, Command::Check(_)) {
                 report.operation = Some(output::Operation::new(path.to_owned()));
