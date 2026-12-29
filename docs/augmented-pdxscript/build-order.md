@@ -26,7 +26,9 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M9 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+M1 to M9 and M13 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+
+The owner decided on 2026-12-28 to build step 13 before steps 10 to 12. The purpose is to write an existing mod again in the language, with a fast cycle of deployment and game test. The result gives data for steps 10 to 12. M13 has no ticket for `pdx trace`.
 
 ## Parallel tracks
 
@@ -60,7 +62,7 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 
 ## Open points
 
-The checks do not report what the tool cannot decide. These points are open after the tickets for step 9:
+The checks do not report what the tool cannot decide. These points are open after the tickets for step 13:
 
 - **Libraries are deferred.** The owner decided on 2026-12-27 to read the local installation for now. [Contents of a library in format version 1](https://linear.app/yeager-j/issue/PDX-141) holds the open question and the tickets that wait for it: PDX-146 to PDX-149 and PDX-152 to PDX-154. The local installation supplies each fact and the text of the inline scripts of vanilla, so the 1,310 calls from the three mods expand.
 - **Continuous integration.** A runner has no game. `pdx check` stops there with an error, and the reduced checks run only on request. [Check and build a Stellaris mod in CI](research/08-ci-without-stellaris.md) compares two ways to give a runner its inputs. No step builds either one.
@@ -74,6 +76,10 @@ The checks do not report what the tool cannot decide. These points are open afte
 - **Rule overrides correct scopes only.** No decision covers a project correction of cardinality or of a value form.
 - **Variables have no declaration form.** The decision names flags only.
 - **Quotes inside a script argument.** Step 9 needs a game test before the emitter writes quoted text inside a quoted argument.
+- **`pdx trace` has no ticket.** Its source map belongs to the ownership record of a destination, and the record has a format version for that addition. A trace through a macro needs step 10, and a trace through a recursive macro needs step 12.
+- **Commands that wait for libraries.** `pdx install stellaris` and `pdx library` are in the decision on commands. They wait for [Contents of a library in format version 1](https://linear.app/yeager-j/issue/PDX-141).
+- **Deployment does not enable a mod.** The author enables it one time in the launcher. No step reads or writes the playsets of the launcher.
+- **Choices in step 13 that the owner must confirm.** File discovery skips each recorded destination in the project, so that a one-time `--out release` needs no `exclude` entry. The Stellaris installation is a rejected destination. The tool writes a `.gitignore` file into `.pdx/`. An interrupted write is put back to the old state and not finished. The form of the selection in `pdx clean`.
 - **Optional providers.** Gigastructural Engineering refers to ids of mods that a player possibly has. Its baseline has 485 rows for names of a different mod. Step 7 reads only the dependencies that a project names. [Optional mod content at game load](https://linear.app/yeager-j/issue/PDX-39/optional-mod-content-at-game-load) is not resolved.
 - **Modifier names.** No step checks a modifier name against the modifier table and the modifiers that a kind generates.
 - **Event namespaces.** No step checks that the namespace of an event id is declared.
