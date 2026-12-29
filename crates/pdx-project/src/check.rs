@@ -65,10 +65,12 @@ pub struct PreparedCheck {
 /// pdx.toml and descriptor.mod separately, even when configuration is invalid.
 /// Read destination records on every scan, including builds by other processes.
 /// Discovery must work before validation succeeds so a save can fix a failed load.
+/// Call `visit` with each absolute directory before reading its entries.
 pub fn watch_files(
     root: &Path,
     output: Option<&Path>,
     deployment: Option<&Path>,
+    mut visit: impl FnMut(&Path) -> io::Result<()>,
 ) -> io::Result<Vec<PathBuf>> {
     let layout = crate::rules::layout(root).unwrap_or_default();
     let mut outputs = crate::destination::discover(root, &layout, output)?.directories;
@@ -80,14 +82,15 @@ pub fn watch_files(
         ));
     }
     // Rules only affect which inventory files also appear in scripts.
-    let paths = crate::Inputs {
+    let inputs = crate::Inputs {
         rules: &pdx_rules::bundled(),
         full: false,
         source: Some(layout.source()),
         exclude: &layout.exclude,
         outputs: &outputs,
-    }
-    .paths(root, None)?;
+    };
+    let mut paths = crate::ProjectPaths::default();
+    crate::collect_files(root, Path::new(""), inputs, None, &mut paths, &mut visit)?;
     let mut files = paths.scripts;
     files.extend(paths.inventory.file_paths().map(Path::to_owned));
     Ok(files)

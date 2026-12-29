@@ -15,6 +15,37 @@ use std::{
 };
 
 const QUIET: Duration = Duration::from_millis(100);
+// inotify allocates a descriptor per directory, including ignored trees if
+// asked to recurse. Other backends can subscribe to the whole project.
+const INOTIFY: bool = cfg!(any(target_os = "linux", target_os = "android"));
+
+#[derive(PartialEq, Eq)]
+struct DirectoryId {
+    #[cfg(unix)]
+    device: u64,
+    #[cfg(unix)]
+    inode: u64,
+    #[cfg(not(unix))]
+    created: Option<SystemTime>,
+}
+
+impl DirectoryId {
+    fn read(path: &Path) -> io::Result<Self> {
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+        let meta = path.metadata()?;
+        Ok(Self {
+            #[cfg(unix)]
+            device: meta.dev(),
+            #[cfg(unix)]
+            inode: meta.ino(),
+            #[cfg(not(unix))]
+            created: meta.created().ok(),
+        })
+    }
+}
+
+type Directories = BTreeMap<PathBuf, DirectoryId>;
 type Snapshot = BTreeMap<PathBuf, Stamp>;
 
 #[derive(PartialEq)]
@@ -49,7 +80,8 @@ enum Change {
 pub struct Session {
     watcher: RecommendedWatcher,
     events: Receiver<Option<notify::Result<notify::Event>>>,
-    dependencies: BTreeSet<PathBuf>,
+    directories: Directories,
+    dependencies: Directories,
     configured: Vec<PathBuf>,
     stopped: Arc<AtomicBool>,
     files: Snapshot,
@@ -70,32 +102,55 @@ impl Session {
             let _ = tx.send(Some(event));
         })
         .map_err(io::Error::other)?;
-        watcher
-            .watch(root, RecursiveMode::Recursive)
-            .map_err(io::Error::other)?;
+        if !INOTIFY {
+            watcher
+                .watch(root, RecursiveMode::Recursive)
+                .map_err(io::Error::other)?;
+        }
         let mut session = Self {
             watcher,
             events,
-            dependencies: BTreeSet::new(),
+            directories: Directories::new(),
+            dependencies: Directories::new(),
             configured: vec![],
             stopped,
             files: Snapshot::new(),
         };
-        session.files = Self::snapshot(root, command).unwrap_or_default();
+        session.subscribe(root)?;
+        // Let the first attempt report discovery errors and retry after a
+        // save. A failed subscription would leave part of the tree unwatched.
+        match session.snapshot(root, command) {
+            Ok(files) => session.files = files,
+            Err(error) if error.get_ref().is_some_and(|e| e.is::<notify::Error>()) => {
+                return Err(error);
+            }
+            Err(_) => {}
+        }
         Ok(session)
+    }
+
+    fn subscribe(&mut self, path: &Path) -> io::Result<()> {
+        if INOTIFY && !self.directories.contains_key(path) {
+            let id = DirectoryId::read(path)?;
+            self.watcher
+                .watch(path, RecursiveMode::NonRecursive)
+                .map_err(io::Error::other)?;
+            self.directories.insert(path.to_owned(), id);
+        }
+        Ok(())
     }
 
     // Subscribe before loading providers so saves during analysis remain queued.
     pub fn prepare(&mut self, root: &Path, prepared: &PreparedCheck) -> io::Result<()> {
         self.configured = prepared.selection().path_dependencies(root).collect();
         let deps = self.available_dependencies();
-        for path in self.dependencies.difference(&deps) {
-            if !path.starts_with(root) {
+        for (path, id) in &self.dependencies {
+            if !path.starts_with(root) && deps.get(path) != Some(id) {
                 let _ = self.watcher.unwatch(path);
             }
         }
-        for path in deps.difference(&self.dependencies) {
-            if !path.starts_with(root) {
+        for (path, id) in &deps {
+            if !path.starts_with(root) && self.dependencies.get(path) != Some(id) {
                 self.watcher
                     .watch(path, RecursiveMode::Recursive)
                     .map_err(io::Error::other)?;
@@ -107,13 +162,36 @@ impl Session {
 
     // Native backends can report a whole directory move, duplicate events, or
     // our own writes. Compare only the local inputs, never the large providers.
-    fn snapshot(root: &Path, command: &Command) -> io::Result<Snapshot> {
+    fn snapshot(&mut self, root: &Path, command: &Command) -> io::Result<Snapshot> {
         let (out, deployment) = match command {
             Command::Build { out, .. } => (out.as_deref(), None),
             Command::Deploy { deploy, .. } => (None, deploy.configured_path(root).ok()),
             _ => unreachable!(),
         };
-        let mut paths = pdx_project::watch_files(root, out, deployment.as_deref())?;
+        // Remove stale descriptors before a moved inode is registered at its
+        // new name. Removing it afterwards could cancel the new watch.
+        self.directories.retain(|path, id| {
+            if DirectoryId::read(path).as_ref().ok() == Some(id) {
+                return true;
+            }
+            let _ = self.watcher.unwatch(path);
+            false
+        });
+        let mut visited = BTreeSet::new();
+        let mut paths = pdx_project::watch_files(root, out, deployment.as_deref(), |dir| {
+            if INOTIFY {
+                self.subscribe(dir)?;
+                visited.insert(dir.to_owned());
+            }
+            Ok(())
+        })?;
+        self.directories.retain(|path, _| {
+            if visited.contains(path) {
+                return true;
+            }
+            let _ = self.watcher.unwatch(path);
+            false
+        });
         paths.extend([PathBuf::from("pdx.toml"), PathBuf::from("descriptor.mod")]);
         let mut files = Snapshot::new();
         for path in paths {
@@ -128,15 +206,19 @@ impl Session {
         Ok(files)
     }
 
-    fn available_dependencies(&self) -> BTreeSet<PathBuf> {
+    fn available_dependencies(&self) -> Directories {
         self.configured
             .iter()
-            .filter_map(|path| path.canonicalize().ok())
+            .filter_map(|path| {
+                let path = path.canonicalize().ok()?;
+                let id = DirectoryId::read(&path).ok()?;
+                Some((path, id))
+            })
             .collect()
     }
 
     fn dependency_changed(&self, path: &Path) -> bool {
-        self.dependencies.iter().any(|dep| {
+        self.dependencies.keys().any(|dep| {
             path.strip_prefix(dep).is_ok_and(|relative| {
                 !relative.starts_with("out")
                     && !relative
@@ -190,7 +272,7 @@ impl Session {
             }
             // A rename can invalidate a directory walk. Retry through the
             // normal load path, which reports persistent read failures.
-            let Ok(files) = Self::snapshot(root, command) else {
+            let Ok(files) = self.snapshot(root, command) else {
                 return Change::Reload;
             };
             let changes: BTreeSet<_> = files

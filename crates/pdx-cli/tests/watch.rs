@@ -312,3 +312,66 @@ fn plain_links_and_other_builds_stay_out_of_the_inventory() {
     assert!(!root.join("out/plain.txt").exists());
     assert!(!root.join("out/dist").exists());
 }
+
+#[test]
+fn replacing_a_dependency_keeps_later_saves_visible() {
+    let dir = project();
+    let parent = tempfile::tempdir().unwrap();
+    let dep = parent.path().join("dependency");
+    fs::create_dir(&dep).unwrap();
+    fs::write(
+        dir.path().join("pdx.toml"),
+        format!("[dependencies]\nother={{path='{}'}}", dep.display()),
+    )
+    .unwrap();
+    let watch = Watch::start(dir.path(), &["build"]);
+    watch.attempt(0);
+    fs::rename(&dep, parent.path().join("old")).unwrap();
+    fs::create_dir(&dep).unwrap();
+    watch.attempt(0);
+    fs::write(dep.join("descriptor.mod"), "name=\"Replacement\"").unwrap();
+    watch.attempt(0);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn inotify_only_allocates_watches_for_input_directories() {
+    let dir = project();
+    let root = dir.path();
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nout_dir='release'\nexclude=['notes']",
+    )
+    .unwrap();
+    for path in [".git/objects", "notes/drafts", "src/empty"] {
+        fs::create_dir_all(root.join(path)).unwrap();
+    }
+    assert!(command(root, &["build"]).output().unwrap().status.success());
+    let watch = Watch::start(root, &["build"]);
+    watch.attempt(0);
+    let count = || {
+        fs::read_dir(format!("/proc/{}/fdinfo", watch.child.id()))
+            .unwrap()
+            .filter_map(|entry| fs::read_to_string(entry.ok()?.path()).ok())
+            .map(|info| {
+                info.lines()
+                    .filter(|line| line.starts_with("inotify wd:"))
+                    .count()
+            })
+            .sum::<usize>()
+    };
+    assert_eq!(count(), 3); // root, src, src/empty
+    fs::create_dir_all(root.join("assets/new")).unwrap();
+    fs::write(root.join("assets/new/image.dds"), "first").unwrap();
+    watch.attempt(0);
+    assert_eq!(count(), 5);
+    fs::write(root.join("assets/new/image.dds"), "second").unwrap();
+    watch.attempt(0);
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nout_dir='release'\nexclude=['assets','notes']",
+    )
+    .unwrap();
+    watch.attempt(0);
+    assert_eq!(count(), 3);
+}
