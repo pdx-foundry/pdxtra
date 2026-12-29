@@ -226,10 +226,12 @@ pub(crate) fn checked(
     root: &Path,
     selection: &Selection,
     option: Option<&Path>,
+    before_scan: impl FnOnce(&Outputs),
 ) -> Result<Outputs, Box<ConfigDiagnostic>> {
     discover(root, &selection.layout, option)
         .and_then(|outputs| {
             check_inputs(root, selection, &outputs)?;
+            before_scan(&outputs);
             if outputs.destination.try_exists()? {
                 if !outputs.destination.is_dir() {
                     return Err(io::Error::other(format!(

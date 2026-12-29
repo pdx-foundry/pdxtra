@@ -1,0 +1,269 @@
+use super::*;
+use std::process::Command;
+
+fn render(name: &str) -> RenderedMod {
+    RenderedMod {
+        files: BTreeMap::from([
+            (
+                format!("events/{name}.txt").into(),
+                name.as_bytes().to_vec(),
+            ),
+            ("descriptor.mod".into(), name.as_bytes().to_vec()),
+            ("kept.txt".into(), b"keep".to_vec()),
+        ]),
+        copies: vec![],
+    }
+}
+
+fn setup(root: &Path) -> Destination {
+    let dest = Destination::open(root, &root.join("out")).unwrap();
+    dest.write(root, render("resonance"), false).unwrap();
+    fs::write(dest.path.join("author.txt"), "author").unwrap();
+    dest
+}
+
+fn kept(out: &Path) -> [(Vec<u8>, SystemTime); 2] {
+    ["author.txt", "kept.txt"].map(|name| {
+        let file = out.join(name);
+        (
+            fs::read(&file).unwrap(),
+            file.metadata().unwrap().modified().unwrap(),
+        )
+    })
+}
+
+fn verify(out: &Path, record: &Path, name: &str, other: &str) {
+    let saved: Record = serde_json::from_reader(File::open(record).unwrap()).unwrap();
+    assert!(!out.join(format!("events/{other}.txt")).exists());
+    assert_eq!(saved.files.len(), 3);
+    for (path, bytes) in render(name).files {
+        assert_eq!(fs::read(out.join(&path)).unwrap(), bytes);
+        assert_eq!(saved.files[&path], blake3::hash(&bytes).to_string());
+    }
+}
+
+#[test]
+fn every_failed_step_restores_the_previous_build() {
+    for n in 1.. {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let dest = setup(root);
+        let record = fs::read(&dest.record).unwrap();
+        let untouched = kept(&dest.path);
+        let mut index = 0;
+        let result = dest.run(root, render("echo"), false, &mut |phase| {
+            index += 1;
+            if index == n {
+                return Err(io::Error::other(phase));
+            }
+            Ok(())
+        });
+        assert_eq!(kept(&dest.path), untouched);
+        if index < n {
+            assert!(result.unwrap().refused.is_empty());
+            verify(&dest.path, &dest.record, "echo", "resonance");
+            break;
+        }
+        assert!(result.is_err());
+        assert_eq!(fs::read(&dest.record).unwrap(), record);
+        verify(&dest.path, &dest.record, "resonance", "echo");
+        assert!(!dest.work.join("intent").exists());
+    }
+}
+
+#[test]
+fn edit_between_plans_survives() {
+    for checkpoint in ["recheck output", "prepare record"] {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let dest = setup(root);
+        let path = dest.path.join("descriptor.mod");
+        let result = dest.run(root, render("echo"), false, &mut |phase| {
+            if phase == checkpoint {
+                fs::write(&path, "echo")?;
+            }
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(path).unwrap(), b"echo");
+        assert!(dest.path.join("events/resonance.txt").exists());
+    }
+}
+
+// Exit without unwinding so no destructor can clean up a simulated crash.
+#[test]
+fn writer_process() {
+    let Ok(action) = std::env::var("PDX_TEST_WRITER") else {
+        return;
+    };
+    let root = std::env::current_dir().unwrap();
+    if action == "build" {
+        let cli = <crate::Cli as clap::Parser>::parse_from(["pdx", "build", "--reduced", "--json"]);
+        let mut report = crate::Report::new(true);
+        let status = crate::run(&cli.command, None, &mut report);
+        let _ = report.finish(status);
+        std::process::exit(status.into());
+    }
+    let mut remaining = action.parse::<usize>().unwrap_or(usize::MAX);
+    let dest = Destination::open(&root, &root.join("out")).unwrap();
+    dest.run(&root, render("echo"), false, &mut |phase| {
+        remaining -= 1;
+        if remaining == 0 || phase == action {
+            std::process::exit(42);
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+fn child(root: &Path, action: &str) -> std::process::Output {
+    Command::new(std::env::current_exe().unwrap())
+        .current_dir(root)
+        .args([
+            "--exact",
+            "output::transaction::tests::writer_process",
+            "--nocapture",
+        ])
+        .env("PDX_TEST_WRITER", action)
+        .env("STELLARIS_PATH", "no-game")
+        .env("PDX_RULES_DIR", "store")
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn interrupted_writes_release_lock_and_recover_before_build() {
+    for n in 1.. {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path().canonicalize().unwrap();
+        let dest = setup(&root);
+        let out = dest.path.clone();
+        let record = dest.record.clone();
+        let journal = dest.work.join("intent");
+        let untouched = kept(&out);
+        drop(dest);
+        fs::write(root.join("pdx.toml"), "").unwrap();
+        fs::create_dir(root.join("events")).unwrap();
+        for (path, bytes) in render("echo").files {
+            fs::write(root.join(path), bytes).unwrap();
+        }
+        let stopped = child(&root, &n.to_string());
+        if stopped.status.success() {
+            verify(&out, &record, "echo", "resonance");
+            break;
+        }
+        assert_eq!(stopped.status.code(), Some(42), "{stopped:?}");
+        let pending = journal.exists();
+        if pending {
+            let other = tempfile::tempdir().unwrap();
+            assert!(Destination::open(other.path(), &out).is_err());
+        }
+        let build = child(&root, "build");
+        assert!(build.status.success(), "{build:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&build.stdout).contains("output-recovered"),
+            pending,
+            "{build:?}"
+        );
+        verify(&out, &record, "echo", "resonance");
+        assert_eq!(kept(&out), untouched);
+    }
+}
+
+#[test]
+fn lock_only_excludes_the_same_destination() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    fs::write(root.join("pdx.toml"), "").unwrap();
+    let dest = setup(root);
+    let blocked = child(root, "build");
+    assert_eq!(blocked.status.code(), Some(4), "{blocked:?}");
+    assert!(String::from_utf8_lossy(&blocked.stdout).contains(".lock"));
+    let other = Destination::open(root, &root.join("dist")).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| other.write(root, render("echo"), false).unwrap());
+        dest.write(root, render("echo"), false).unwrap();
+    });
+    for output in [dest, other] {
+        verify(&output.path, &output.record, "echo", "resonance");
+    }
+}
+
+#[test]
+fn recovery_resumes_after_conflicting_edit_is_moved_aside() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path().canonicalize().unwrap();
+    let dest = setup(&root);
+    let out = dest.path.clone();
+    let record = fs::read(&dest.record).unwrap();
+    drop(dest);
+    assert_eq!(child(&root, "commit output").status.code(), Some(42));
+    let edit = out.join("events/echo.txt");
+    fs::write(&edit, "author").unwrap();
+    assert!(Destination::open(&root, &out).is_err());
+    assert_eq!(fs::read(&edit).unwrap(), b"author");
+    // The first recovery already put descriptor.mod back in staging.
+    assert!(!out.join("descriptor.mod").exists());
+    fs::rename(edit, root.join("saved")).unwrap();
+    let dest = Destination::open(&root, &out).unwrap();
+    assert!(dest.recovered);
+    verify(&out, &dest.record, "resonance", "echo");
+    assert_eq!(fs::read(dest.record).unwrap(), record);
+}
+
+#[test]
+fn first_write_failure_removes_new_directories_and_record() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let dest = Destination::open(root, &root.join("out")).unwrap();
+    let result = dest.run(root, render("echo"), false, &mut |phase| {
+        if phase == "commit output" {
+            return Err(io::Error::other("injected"));
+        }
+        Ok(())
+    });
+    assert!(result.is_err());
+    assert!(!dest.path.exists());
+    assert!(!dest.record.exists());
+}
+
+#[test]
+fn record_identity_is_independent_of_project_path_spelling() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path().canonicalize().unwrap();
+    fs::create_dir(root.join("nested")).unwrap();
+    let alias = root.join("nested").join("..");
+    let dest = setup(&alias);
+    assert_eq!(dest.record, pdx_project::record_path(&root, &dest.path));
+}
+
+#[test]
+fn mounted_output_keeps_staging_and_backups_on_the_mount() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let mount = tempfile::tempdir().unwrap();
+    let out = mount.path().canonicalize().unwrap();
+    let dest = Destination::open_resolved(root, out.clone(), true).unwrap();
+    assert_eq!(dest.work, out.join(".pdx-write"));
+    assert!(
+        dest.write(root, render("resonance"), false)
+            .unwrap()
+            .refused
+            .is_empty()
+    );
+    let result = dest.run(root, render("echo"), false, &mut |phase| {
+        if phase == "commit output" {
+            return Err(io::Error::other("injected"));
+        }
+        Ok(())
+    });
+    assert!(result.is_err());
+    verify(&out, &dest.record, "resonance", "echo");
+    assert!(
+        dest.write(root, render("echo"), false)
+            .unwrap()
+            .refused
+            .is_empty()
+    );
+    verify(&out, &dest.record, "echo", "resonance");
+}

@@ -110,14 +110,16 @@ impl CheckLoader {
                 }
                 LoadError::Configuration
             })?;
-        let outputs = crate::destination::checked(root, &selection, output).map_err(|error| {
+        let outputs = crate::destination::checked(root, &selection, output, |outputs| {
+            report(LoadEvent::Output(
+                &outputs.destination,
+                outputs.previous.as_deref(),
+            ));
+        })
+        .map_err(|error| {
             report(LoadEvent::Config(*error));
             LoadError::Configuration
         })?;
-        report(LoadEvent::Output(
-            &outputs.destination,
-            outputs.previous.as_deref(),
-        ));
         let installation = if matches!(mode, CheckMode::Reduced) {
             report(LoadEvent::Reduced("Reduced checks. Skipped reference checks, calls into vanilla and expansion of vanilla inline scripts.".into()));
             None
