@@ -299,6 +299,23 @@ directories only when empty. An edited file blocks its destination. Use
 Keep the writer state in `.pdx-write`. If it is unavailable, cleanup keeps
 the record so you can reconnect the volume and try again.
 
+### Build or deploy on save
+
+Run `pdx build --watch` or `pdx deploy --watch` to start immediately and
+repeat after saves. The command groups rapid saves and queues changes made
+during an attempt. It watches project sources, plain files, assets,
+`descriptor.mod`, `pdx.toml` and path dependencies. It skips destinations,
+hidden directories and excluded paths. Restart to pick up Workshop changes.
+
+A failed check leaves the last good output in place. Fix the source and save
+again. If you edited an output, resolve the edit before the next save.
+You cannot combine `--watch` with `--discard-edits`. Press Ctrl-C to finish
+the active attempt and exit with code 0.
+
+With `--json`, each attempt prints one line with the usual report and an
+`exit_code` field. A zero game analysis time means the attempt reused the
+loaded game data.
+
 ### Command reports
 
 The commands print diagnostics to stderr by default. Use `--json` for one

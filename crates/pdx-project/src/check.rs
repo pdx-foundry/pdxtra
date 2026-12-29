@@ -2,7 +2,7 @@ use crate::{ConfigDiagnostic, Installation, Vanilla, load_sources};
 use pdx_analysis::{Database, Project};
 use std::{
     io,
-    path::Path,
+    path::{Path, PathBuf},
     time::{Duration, Instant},
 };
 
@@ -61,9 +61,52 @@ pub struct PreparedCheck {
     mode: CheckMode,
 }
 
+/// List project-relative inputs, including drafts and assets. The caller tracks
+/// pdx.toml and descriptor.mod separately, even when configuration is invalid.
+/// Read destination records on every scan, including builds by other processes.
+/// Discovery must work before validation succeeds so a save can fix a failed load.
+/// Call `visit` with each absolute directory before reading its entries.
+pub fn watch_files(
+    root: &Path,
+    output: Option<&Path>,
+    deployment: Option<&Path>,
+    mut visit: impl FnMut(&Path) -> io::Result<()>,
+) -> io::Result<Vec<PathBuf>> {
+    let layout = crate::rules::layout(root).unwrap_or_default();
+    let mut outputs = crate::destination::discover(root, &layout, output)?.directories;
+    // The first deployment has no record yet.
+    if let Some(path) = deployment.and_then(|p| p.strip_prefix(root).ok()) {
+        outputs.push(pdx_analysis::output_path_key(path));
+        outputs.push(pdx_analysis::output_path_key(
+            &path.with_added_extension("mod"),
+        ));
+    }
+    // Rules only affect which inventory files also appear in scripts.
+    let inputs = crate::Inputs {
+        rules: &pdx_rules::bundled(),
+        full: false,
+        source: Some(layout.source()),
+        exclude: &layout.exclude,
+        outputs: &outputs,
+    };
+    let mut paths = crate::ProjectPaths::default();
+    crate::collect_files(root, Path::new(""), inputs, None, &mut paths, &mut visit)?;
+    let mut files = paths.scripts;
+    files.extend(paths.inventory.file_paths().map(Path::to_owned));
+    Ok(files)
+}
+
 impl PreparedCheck {
+    pub fn selection(&self) -> &crate::Selection {
+        &self.selection
+    }
+
+    pub fn installation(&self) -> Option<&Installation> {
+        self.installation.as_ref()
+    }
+
     /// Check deployment paths for overlap and report the previous location.
-    pub fn deployment(&self, root: &Path, path: &Path) -> io::Result<Option<std::path::PathBuf>> {
+    pub fn deployment(&self, root: &Path, path: &Path) -> io::Result<Option<PathBuf>> {
         crate::destination::deployment(root, &self.selection, &self.outputs, path)
     }
 

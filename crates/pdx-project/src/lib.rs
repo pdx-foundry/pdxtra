@@ -144,7 +144,9 @@ pub fn project_paths(
 impl Inputs<'_> {
     fn paths(self, root: &Path, output: Option<&Path>) -> io::Result<ProjectPaths> {
         let mut paths = ProjectPaths::default();
-        collect_files(root, Path::new(""), self, output, &mut paths)?;
+        collect_files(root, Path::new(""), self, output, &mut paths, &mut |_| {
+            Ok(())
+        })?;
         paths.scripts.sort_by(|a, b| file_order(a, b));
         Ok(paths)
     }
@@ -284,8 +286,11 @@ fn collect_files(
     inputs: Inputs<'_>,
     output: Option<&Path>,
     paths: &mut ProjectPaths,
+    visit: &mut impl FnMut(&Path) -> io::Result<()>,
 ) -> io::Result<()> {
-    for entry in fs::read_dir(root.join(dir))? {
+    let absolute = root.join(dir);
+    visit(&absolute)?;
+    for entry in fs::read_dir(absolute)? {
         let entry = entry?;
         let name = entry.file_name();
         let path = dir.join(&name);
@@ -301,7 +306,7 @@ fn collect_files(
             if !inputs.visits(&path) || output.is_some_and(|out| entry.path() == out) {
                 continue;
             }
-            collect_files(root, &path, inputs, output, paths)?;
+            collect_files(root, &path, inputs, output, paths, visit)?;
         } else if inputs.augmented(&path)
             && (ty.is_file() || (ty.is_symlink() && entry.path().is_file()))
         {
@@ -324,7 +329,9 @@ mod rules;
 pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
 
 mod check;
-pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check};
+pub use check::{
+    CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check, watch_files,
+};
 
 /// Apply one local file change using the same path rules as initial discovery.
 /// Augmented files have absolute paths. Plain files have project-relative paths.
