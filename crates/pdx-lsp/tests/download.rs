@@ -5,7 +5,7 @@ use lsp_server::Message;
 use serde_json::{Value, json};
 use std::{
     fs,
-    io::BufReader,
+    io::{BufRead, BufReader},
     net::TcpListener,
     process::{Command, Stdio},
     time::{Duration, Instant},
@@ -198,9 +198,8 @@ fn session(case: Case) {
     assert_eq!(begin["params"]["value"]["kind"], "begin");
     assert_eq!(begin["params"]["value"]["cancellable"], true);
     assert_eq!(receive()["params"]["value"]["kind"], "report");
-    let start = Instant::now();
     let _stalled = match case {
-        Case::Success | Case::CommandOnly => None,
+        Case::Success | Case::CommandOnly | Case::CancelBeforeConnect => None,
         Case::Rejected => {
             respond_once(
                 server,
@@ -210,20 +209,32 @@ fn session(case: Case) {
             .unwrap();
             None
         }
-        Case::CancelBeforeConnect => {
-            send(json!({"method":"$/cancelRequest","params":{"id":3}}));
-            None
-        }
         Case::Timeout | Case::Cancel | Case::CancelRequest => {
-            let stream = server.accept().unwrap();
-            if case == Case::CancelRequest {
-                send(json!({"method":"$/cancelRequest","params":{"id":3}}));
-            } else if case == Case::Cancel {
-                send(json!({"method":"window/workDoneProgress/cancel","params":{"token":token}}));
-            }
+            // A TCP accept can precede client setup. Wait for the complete
+            // request before testing cancellation of a stalled response.
+            let (stream, _) = server.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            let mut lines = BufReader::new(&stream).lines();
+            assert_eq!(
+                lines.next().unwrap().unwrap(),
+                format!("GET /rules/{PIN} HTTP/1.1")
+            );
+            while !lines.next().unwrap().unwrap().is_empty() {}
             Some(stream)
         }
     };
+    let start = Instant::now();
+    match case {
+        Case::CancelBeforeConnect | Case::CancelRequest => {
+            send(json!({"method":"$/cancelRequest","params":{"id":3}}));
+        }
+        Case::Cancel => {
+            send(json!({"method":"window/workDoneProgress/cancel","params":{"token":token}}));
+        }
+        _ => {}
+    }
     assert_eq!(receive()["params"]["value"]["kind"], "end");
     if case == Case::Timeout || case == Case::Rejected {
         let error = receive();

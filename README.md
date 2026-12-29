@@ -281,6 +281,24 @@ Use `--discard-edits` to review edits in both destinations in one prompt.
 The JSON report lists `operation.build` and `operation.deployment`.
 Deployment paths are relative to the mod directory.
 
+### Clean recorded outputs
+
+Run `pdx clean --dry-run` to preview the files and directories to remove or
+keep. Add `--json` for the same paths under `operation.destinations`.
+The preview needs no terminal and makes no changes.
+
+Run `pdx clean` in a terminal to remove outputs. Previous destinations are
+selected by default. The current build and deployment use the project
+settings and defaults. If the launcher path is unknown, select deployments
+manually. Type a number to toggle a destination, then press Enter on an
+empty line to review the selection. Answer yes to confirm.
+
+Cleanup removes owned files, including the launcher descriptor, and removes
+directories only when empty. An edited file blocks its destination. Use
+`pdx clean --discard-edits` to review and confirm the edits to discard.
+Keep the writer state in `.pdx-write`. If it is unavailable, cleanup keeps
+the record so you can reconnect the volume and try again.
+
 ### Command reports
 
 The commands print diagnostics to stderr by default. Use `--json` for one
@@ -297,10 +315,10 @@ reports set `game` to `null` and `reduced` to `true`.
 | --- | --- |
 | 0 | Success, including warnings |
 | 1 | Blocking diagnostics |
-| 2 | Invalid arguments or configuration, including a missing terminal for `--discard-edits` |
+| 2 | Invalid arguments or configuration, including a missing terminal for confirmation |
 | 3 | Analysis failure |
 | 4 | Output failure |
-| 5 | The user declined to discard edits |
+| 5 | The user declined confirmation |
 
 ### Suppress a finding on the next line
 

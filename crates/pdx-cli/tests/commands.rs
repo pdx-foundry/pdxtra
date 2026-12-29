@@ -1139,3 +1139,56 @@ fn deploy_defaults_to_launcher_game_data_and_project_name() {
             .is_file()
     );
 }
+
+#[test]
+fn clean_previews_previous_build_without_changing_outputs() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path().canonicalize().unwrap();
+    fs::write(root.join("descriptor.mod"), "name=\"Test\"").unwrap();
+    fs::write(
+        root.join("pdx.toml"),
+        "[deploy]\nname='echo'\nmod_dir='mods'",
+    )
+    .unwrap();
+    report(&root, &["build"], 0);
+    report(&root, &["build", "--out", "release"], 0);
+    report(&root, &["deploy"], 0);
+    let author = root.join("release/notes.txt");
+    fs::write(&author, "keep").unwrap();
+    let clean = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_pdx"))
+            .current_dir(&root)
+            .args(["clean", "--json"])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert_eq!(clean(&[]).status.code(), Some(2));
+    let preview = clean(&["--dry-run"]);
+    assert!(preview.status.success());
+    let json: Value = serde_json::from_slice(&preview.stdout).unwrap();
+    let entries = json["operation"]["destinations"].as_array().unwrap();
+    assert_eq!(entries.len(), 3);
+    assert_eq!(entries[0]["destination"], json!(root.join("release")));
+    assert_eq!(entries[0]["state"], "previous");
+    assert_eq!(entries[0]["selected"], true);
+    assert!(
+        entries[0]["keep"]
+            .as_array()
+            .unwrap()
+            .contains(&json!(author))
+    );
+    for e in &entries[1..] {
+        assert_eq!(e["state"], "current");
+        assert_eq!(e["selected"], false);
+        assert_eq!(e["remove"], json!([]));
+    }
+    assert_eq!(entries[2]["kind"], "deployment");
+    for path in [
+        "release/descriptor.mod",
+        "out/descriptor.mod",
+        "mods/echo.mod",
+    ] {
+        assert!(root.join(path).is_file());
+    }
+}

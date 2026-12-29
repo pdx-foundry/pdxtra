@@ -22,6 +22,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Review and remove recorded builds and deployments.
+    Clean {
+        #[command(flatten)]
+        common: ProjectOptions,
+        /// Preview the default selection without changing files.
+        #[arg(long)]
+        dry_run: bool,
+        /// Include edited owned files in the confirmation.
+        #[arg(long)]
+        discard_edits: bool,
+    },
     /// Download missing pinned project data.
     Install {
         #[command(flatten)]
@@ -88,7 +99,7 @@ fn main() -> ExitCode {
         Err(error) => error.exit(),
     };
     let common = match &cli.command {
-        Command::Install { common, .. } => common,
+        Command::Clean { common, .. } | Command::Install { common, .. } => common,
         Command::Check(options)
         | Command::Build { options, .. }
         | Command::Deploy { options, .. } => &options.common,
@@ -122,6 +133,11 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
         }
     };
     let (options, destination, discard_edits) = match command {
+        Command::Clean {
+            dry_run,
+            discard_edits,
+            ..
+        } => return output::clean(&root, *dry_run, *discard_edits, report),
         Command::Install { .. } => return install::rules(&root, report),
         Command::Deploy {
             options,

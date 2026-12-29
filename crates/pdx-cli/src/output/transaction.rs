@@ -4,7 +4,18 @@ use serde::Deserialize;
 use std::{collections::BTreeSet, path::Component};
 use tempfile::NamedTempFile;
 
+mod clean;
+pub use clean::clean;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Access {
+    Write,
+    Preview,
+    Clean,
+}
+
 enum Input<'a> {
+    Clean(&'a str),
     Build(RenderedMod),
     Install(&'a Record),
 }
@@ -81,7 +92,7 @@ impl Destination {
     }
 
     fn open_resolved(root: &Path, path: PathBuf, mounted: bool) -> io::Result<Self> {
-        Self::lock(root, path, mounted, false)
+        Self::lock(root, path, mounted, false, Access::Write)
     }
 
     pub fn pending(path: &Path) -> bool {
@@ -94,10 +105,16 @@ impl Destination {
     }
 
     pub fn deployment(root: &Path, path: &Path) -> io::Result<Self> {
-        Self::lock(root, resolve_destination(path)?, false, true)
+        Self::lock(root, resolve_destination(path)?, false, true, Access::Write)
     }
 
-    fn lock(root: &Path, path: PathBuf, mounted: bool, deployment: bool) -> io::Result<Self> {
+    fn lock(
+        root: &Path,
+        path: PathBuf,
+        mounted: bool,
+        deployment: bool,
+        access: Access,
+    ) -> io::Result<Self> {
         validate_path(&path)?;
         // A subprocess can receive a regular Windows path for a project
         // discovered under its verbatim (canonical) path.
@@ -139,7 +156,7 @@ impl Destination {
             || work.is_symlink()
             || lock_path.is_symlink()
             || work.join("intent").is_symlink()
-            || (deployment && work.join("owner.json").is_symlink())
+            || work.join("owner.json").is_symlink()
         {
             return Err(io::Error::other("symbolic link in transaction directory"));
         }
@@ -153,17 +170,34 @@ impl Destination {
                 work.display()
             )));
         }
-        fs::create_dir_all(&work)?;
+        // The writer lock survives manual removal of the output. Never
+        // recreate its parent on a potentially disconnected volume.
+        if access == Access::Write {
+            fs::create_dir_all(&work)?;
+        }
         let lock = File::options()
             .read(true)
-            .write(true)
-            .create(true)
+            .write(access != Access::Preview)
+            .create(access == Access::Write)
             .truncate(false)
-            .open(&lock_path)?;
-        lock.try_lock().map_err(|e| {
+            .open(&lock_path)
+            .map_err(|e| {
+                io::Error::new(
+                    e.kind(),
+                    format!(
+                        "Cannot open {}. Check that the volume is connected. {e}",
+                        lock_path.display()
+                    ),
+                )
+            })?;
+        let locked = if access == Access::Preview {
+            lock.try_lock_shared()
+        } else {
+            lock.try_lock()
+        };
+        locked.map_err(|e| {
             io::Error::other(format!("destination lock {}: {e}", lock_path.display()))
         })?;
-        ignore_state(&work)?;
         let mut output = Self {
             deployment,
             path,
@@ -172,6 +206,10 @@ impl Destination {
             _lock: lock,
             recovered: false,
         };
+        if access == Access::Preview {
+            return Ok(output);
+        }
+        ignore_state(&output.work)?;
         let journal = output.work.join("intent");
         if journal.try_exists()? {
             let intent: Intent = serde_json::from_reader(File::open(journal)?)?;
@@ -206,14 +244,15 @@ impl Destination {
                 if record.version != 1 || record.destination != self.path {
                     return Err(io::Error::other("invalid build record"));
                 }
-                if self.deployment {
-                    let owner = self.work.join("owner.json");
-                    if !owner.try_exists()?
-                        || serde_json::from_reader::<_, Intent>(File::open(owner)?)?.record
-                            != self.record
-                    {
+                // Older builds predate owner markers. Deployments always had one.
+                let owner = self.work.join("owner.json");
+                if owner.try_exists()? {
+                    let committed: Intent = serde_json::from_reader(File::open(owner)?)?;
+                    if committed.record != self.record {
                         return Ok(None);
                     }
+                } else if self.deployment {
+                    return Ok(None);
                 }
                 Ok(Some(record))
             }
@@ -299,6 +338,12 @@ impl Destination {
         step: &mut Checkpoint,
     ) -> io::Result<Option<Operation>> {
         let previous = self.previous_record()?;
+        let cleaning = matches!(input, Input::Clean(_));
+        if let Input::Clean(id) = input
+            && previous.as_ref().is_none_or(|r| r.build_id != id)
+        {
+            return Err(io::Error::other("ownership changed during cleanup"));
+        }
         let mut owned = previous.as_ref().map(|r| {
             r.files
                 .iter()
@@ -312,6 +357,7 @@ impl Destination {
             .tempdir_in(&self.work)?;
         let staged = temp.path().join("new");
         let (files, build_id) = match input {
+            Input::Clean(id) => (Files::new(), Some(id)),
             Input::Build(rendered) => {
                 let sources = index_sources(&rendered)?;
                 if self.work.starts_with(&self.path)
@@ -379,7 +425,7 @@ impl Destination {
             return Ok(Some(op));
         }
         let mut dirs = BTreeSet::new();
-        if !self.base().try_exists()? {
+        if !cleaning && !self.base().try_exists()? {
             dirs.insert(PathBuf::new());
         }
         // The deployment root itself isn't part of the inventory. An empty
@@ -442,13 +488,9 @@ impl Destination {
             next.persist(&self.record)?;
             phase = "commit output";
             step(phase)?;
-            if self.deployment {
-                // Renaming the journal commits the files and the current project
-                // identity together. Another project may have reused an empty slot.
-                fs::rename(&journal, self.work.join("owner.json"))
-            } else {
-                fs::remove_file(&journal)
-            }
+            // Commit files and project identity together. Another project
+            // may have reused an empty destination.
+            fs::rename(&journal, self.work.join("owner.json"))
         })();
         if let Err(error) = result {
             if let Err(restore) = self.rollback(&intent) {
@@ -458,10 +500,16 @@ impl Destination {
             }
             return Err(io::Error::other(format!("{phase}: {error}")));
         }
-        self.prune(&op.removed);
+        if !cleaning {
+            self.prune(&op.removed);
+        }
         let _ = fs::remove_file(self.record.with_extension("old"));
         let _ = fs::remove_dir_all(scratch);
         Ok(Some(op))
+    }
+
+    fn forget(&self) -> io::Result<()> {
+        fs::remove_file(&self.record)
     }
 
     fn publish_intent(

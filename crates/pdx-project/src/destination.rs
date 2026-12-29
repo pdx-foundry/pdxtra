@@ -68,14 +68,30 @@ pub fn resolve_destination(path: &Path) -> io::Result<PathBuf> {
     resolve(path)
 }
 
-pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> io::Result<Outputs> {
-    let root = root.canonicalize()?;
-    let configured = root.join(
+fn configured_path(root: &Path, layout: &Layout) -> PathBuf {
+    root.join(
         layout
             .out_dir
             .as_ref()
             .map_or(Path::new("out"), |setting| &setting.path),
-    );
+    )
+}
+
+/// Read the default build path and validated ownership entries without loading game data.
+pub fn clean_destinations(root: &Path) -> io::Result<(PathBuf, Vec<PathBuf>, Vec<PathBuf>)> {
+    let build = resolve_destination(&configured_path(root, &crate::rules::layout(root)?))?;
+    let paths = |kind| -> io::Result<Vec<PathBuf>> {
+        Ok(recorded_destinations(root, kind)?
+            .into_iter()
+            .map(|(_, path)| path)
+            .collect())
+    };
+    Ok((build, paths("builds")?, paths("deployments")?))
+}
+
+pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> io::Result<Outputs> {
+    let root = root.canonicalize()?;
+    let configured = configured_path(&root, layout);
     let destination = resolve_destination(option.unwrap_or(&configured))?;
     let mut directories = Vec::new();
     let mut exclude = |dir: &Path| {

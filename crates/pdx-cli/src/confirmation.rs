@@ -21,10 +21,19 @@ pub fn discard_edits(destination: &Path, paths: &[PathBuf]) -> io::Result<bool> 
     for path in paths {
         writeln!(terminal, "  {}", path.display())?;
     }
-    write!(terminal, "\nDiscard these edits? [y/N] ")?;
+    confirm(&mut terminal, "Discard these edits?")
+}
+
+pub fn question(terminal: &mut impl Write, prompt: &str) -> io::Result<Option<String>> {
+    write!(terminal, "\n{prompt} ")?;
     terminal.flush()?;
     let mut answer = String::new();
-    io::stdin().read_line(&mut answer)?;
+    let read = io::stdin().read_line(&mut answer)?;
+    Ok((read != 0).then_some(answer))
+}
+
+pub fn confirm(terminal: &mut impl Write, prompt: &str) -> io::Result<bool> {
+    let answer = question(terminal, &format!("{prompt} [y/N]"))?.unwrap_or_default();
     Ok(matches!(
         answer.trim().to_ascii_lowercase().as_str(),
         "y" | "yes"
