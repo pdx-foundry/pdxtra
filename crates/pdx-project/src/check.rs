@@ -2,7 +2,7 @@ use crate::{ConfigDiagnostic, Installation, Vanilla, load_sources};
 use pdx_analysis::{Database, Project};
 use std::{
     io,
-    path::Path,
+    path::{Path, PathBuf},
     time::{Duration, Instant},
 };
 
@@ -61,9 +61,59 @@ pub struct PreparedCheck {
     mode: CheckMode,
 }
 
+pub struct WatchInputs {
+    rules: std::sync::Arc<pdx_rules::Rules>,
+    source: PathBuf,
+    exclude: Vec<PathBuf>,
+    outputs: Vec<PathBuf>,
+}
+
+impl WatchInputs {
+    /// Include unparsed assets and drafts as well as analyzed files.
+    pub fn files(&self, root: &Path) -> io::Result<Vec<PathBuf>> {
+        let paths = crate::Inputs {
+            rules: &self.rules,
+            full: false,
+            source: Some(&self.source),
+            exclude: &self.exclude,
+            outputs: &self.outputs,
+        }
+        .paths(root, None)?;
+        let mut files = paths.scripts;
+        files.extend(paths.inventory.file_paths().map(Path::to_owned));
+        Ok(files)
+    }
+}
+
 impl PreparedCheck {
+    /// Inputs for tracking additions and removals with the same filters as a load.
+    pub fn watch_inputs(&self, root: &Path, deployment: Option<&Path>) -> WatchInputs {
+        // The first deployment has no record yet.
+        let mut outputs = self.outputs.directories.clone();
+        if let Some(path) = deployment.and_then(|p| p.strip_prefix(root).ok()) {
+            outputs.push(pdx_analysis::output_path_key(path));
+            outputs.push(pdx_analysis::output_path_key(
+                &path.with_added_extension("mod"),
+            ));
+        }
+        WatchInputs {
+            rules: self.selection.rules.clone(),
+            source: self.selection.layout.source().to_owned(),
+            exclude: self.selection.layout.exclude.clone(),
+            outputs,
+        }
+    }
+
+    pub fn selection(&self) -> &crate::Selection {
+        &self.selection
+    }
+
+    pub fn installation(&self) -> Option<&Installation> {
+        self.installation.as_ref()
+    }
+
     /// Check deployment paths for overlap and report the previous location.
-    pub fn deployment(&self, root: &Path, path: &Path) -> io::Result<Option<std::path::PathBuf>> {
+    pub fn deployment(&self, root: &Path, path: &Path) -> io::Result<Option<PathBuf>> {
         crate::destination::deployment(root, &self.selection, &self.outputs, path)
     }
 

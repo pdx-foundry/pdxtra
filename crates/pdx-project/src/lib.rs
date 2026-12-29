@@ -324,7 +324,9 @@ mod rules;
 pub use rules::{ConfigDiagnostic, RulePin, Selection, rule_pin, select_rules};
 
 mod check;
-pub use check::{CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, load_check};
+pub use check::{
+    CheckLoader, CheckMode, LoadError, LoadEvent, PreparedCheck, WatchInputs, load_check,
+};
 
 /// Apply one local file change using the same path rules as initial discovery.
 /// Augmented files have absolute paths. Plain files have project-relative paths.

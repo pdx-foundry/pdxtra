@@ -136,6 +136,14 @@ impl Report {
     }
 
     pub fn finish(self, status: u8) -> ExitCode {
+        self.print(status, false)
+    }
+
+    pub fn attempt(self, status: u8) {
+        let _ = self.print(status, true);
+    }
+
+    fn print(self, status: u8, watch: bool) -> ExitCode {
         if self.json {
             let mut report = json!({
                 "compiler_version": env!("CARGO_PKG_VERSION"),
@@ -154,7 +162,12 @@ impl Report {
             if let Some(cleanup) = self.cleanup {
                 report["operation"] = cleanup;
             }
+            if watch {
+                report["exit_code"] = json!(status);
+            }
             println!("{report}");
+        } else if watch {
+            eprintln!("Attempt finished with exit code {status}. Watching for changes.");
         }
         ExitCode::from(status)
     }

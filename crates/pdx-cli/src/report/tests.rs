@@ -8,7 +8,15 @@ use std::{fs, path::Path};
 fn run(root: &Path, command: &str, status: u8) -> Vec<Value> {
     let cli = Cli::try_parse_from(["pdx", command, "--reduced", "--json"]).unwrap();
     let mut report = Report::new(true);
-    assert_eq!(crate::run(&cli.command, Some(root), &mut report), status);
+    assert_eq!(
+        crate::run(
+            &cli.command,
+            &root.canonicalize().unwrap(),
+            &mut report,
+            &mut crate::Engine::default()
+        ),
+        status
+    );
     assert!(!root.join("out").exists());
     if status != 2 {
         assert!(report.reduced);

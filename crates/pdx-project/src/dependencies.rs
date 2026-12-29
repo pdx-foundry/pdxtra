@@ -148,6 +148,16 @@ impl Dependency {
 }
 
 impl Selection {
+    /// Local dependencies only. Workshop content stays fixed between saves.
+    pub fn path_dependencies(&self, root: &Path) -> impl Iterator<Item = PathBuf> {
+        self.dependencies
+            .iter()
+            .filter_map(|dep| match &dep.source {
+                Source::Path(path) => Some(root.join(path)),
+                Source::Workshop(_) => None,
+            })
+    }
+
     pub fn has_dependencies(&self) -> bool {
         !self.dependencies.is_empty()
     }

@@ -100,7 +100,12 @@ fn writer_process() {
     if action == "build" {
         let cli = <crate::Cli as clap::Parser>::parse_from(["pdx", "build", "--reduced", "--json"]);
         let mut report = crate::Report::new(true);
-        let status = crate::run(&cli.command, None, &mut report);
+        let status = crate::run(
+            &cli.command,
+            &root,
+            &mut report,
+            &mut crate::Engine::default(),
+        );
         let _ = report.finish(status);
         std::process::exit(status.into());
     }

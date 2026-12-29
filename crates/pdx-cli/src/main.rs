@@ -3,6 +3,7 @@ mod deploy;
 mod install;
 mod output;
 mod report;
+mod watch;
 
 use clap::{Parser, Subcommand};
 use pdx_analysis::{Database, checked_mod, diagnostic_report};
@@ -47,6 +48,9 @@ enum Command {
     Deploy {
         #[command(flatten)]
         options: Options,
+        /// Run again after saved changes until Ctrl-C.
+        #[arg(long, conflicts_with = "discard_edits")]
+        watch: bool,
         #[command(flatten)]
         deploy: deploy::DeployOptions,
         /// Confirm edited build and deployment files together.
@@ -57,6 +61,9 @@ enum Command {
     Build {
         #[command(flatten)]
         options: Options,
+        /// Run again after saved changes until Ctrl-C.
+        #[arg(long, conflicts_with = "discard_edits")]
+        watch: bool,
         /// Override project.out_dir (default out/). Relative to the current directory.
         #[arg(long)]
         out: Option<PathBuf>,
@@ -71,7 +78,7 @@ struct ProjectOptions {
     /// Exact project directory. Otherwise search upwards from the current directory.
     #[arg(long)]
     project: Option<PathBuf>,
-    /// Print a single JSON report to stdout.
+    /// Print one JSON report per attempt to stdout.
     #[arg(long)]
     json: bool,
 }
@@ -105,7 +112,21 @@ fn main() -> ExitCode {
         | Command::Deploy { options, .. } => &options.common,
     };
     let mut report = Report::new(common.json);
-    let status = run(&cli.command, common.project.as_deref(), &mut report);
+    let root = match project_root(common.project.as_deref()) {
+        Ok(root) => root,
+        Err(error) => {
+            let start = common.project.as_deref().unwrap_or(Path::new("."));
+            report.error("invalid-project", format!("{}: {error}", start.display()));
+            return report.finish(2);
+        }
+    };
+    if matches!(
+        cli.command,
+        Command::Build { watch: true, .. } | Command::Deploy { watch: true, .. }
+    ) {
+        return watch::run(&cli.command, &root, common.json);
+    }
+    let status = run(&cli.command, &root, &mut report, &mut Engine::default());
     report.finish(status)
 }
 
@@ -121,24 +142,22 @@ fn project_root(project: Option<&Path>) -> io::Result<PathBuf> {
     Ok(root)
 }
 
-fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
-    let root = match project_root(project) {
-        Ok(root) => root,
-        Err(error) => {
-            report.error(
-                "invalid-project",
-                format!("{}: {error}", project.unwrap_or(Path::new(".")).display()),
-            );
-            return 2;
-        }
-    };
+#[derive(Default)]
+struct Engine {
+    db: Database,
+    project: Option<pdx_analysis::Project>,
+    diagnostics: Vec<pdx_project::ConfigDiagnostic>,
+    watch: Option<watch::Session>,
+}
+
+fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine) -> u8 {
     let (options, destination, discard_edits) = match command {
         Command::Clean {
             dry_run,
             discard_edits,
             ..
-        } => return output::clean(&root, *dry_run, *discard_edits, report),
-        Command::Install { .. } => return install::rules(&root, report),
+        } => return output::clean(root, *dry_run, *discard_edits, report),
+        Command::Install { .. } => return install::rules(root, report),
         Command::Deploy {
             options,
             discard_edits,
@@ -149,6 +168,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             options,
             out,
             discard_edits,
+            ..
         } => (options, out.as_deref(), *discard_edits),
     };
     if discard_edits && !confirmation::interactive() {
@@ -164,13 +184,13 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     } else {
         CheckMode::Strict
     };
-    let db = Database::default();
+
     let mut previous = None;
     let mut output = None;
     let mut deployment = None;
     let mut previous_deployment = None;
     if let Command::Deploy { deploy, .. } = command {
-        match deploy.destination(&root) {
+        match deploy.destination(root) {
             Ok(path) => {
                 report.deployment = Some(output::Operation::new(path.clone()));
                 deployment = Some(path);
@@ -188,26 +208,49 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             if !matches!(command, Command::Check(_)) {
                 report.operation = Some(output::Operation::new(path.to_owned()));
                 previous = old.map(Path::to_owned);
-                output = Some(output::Destination::open(&root, path));
+                output = Some(output::Destination::open(root, path));
             }
         }
-        LoadEvent::Config(d) => report.config_diagnostic(&root, d),
+        LoadEvent::Config(d) => report.config_diagnostic(root, d),
         LoadEvent::Warning(code, message) => report.warning(code, message),
         LoadEvent::Reduced(message) => report.reduced(message),
         LoadEvent::Game(game, elapsed) => report.game(game, elapsed),
     };
     let loaded = loader
-        .prepare(&root, destination, mode, &mut events)
+        .prepare(root, destination, mode, &mut events)
         .and_then(|prepared| {
             if let Some(path) = &deployment {
                 previous_deployment = prepared
-                    .deployment(&root, path)
+                    .deployment(root, path)
                     .map_err(pdx_project::LoadError::Installation)?;
                 if discard_edits || output::Destination::pending(path) {
-                    early_target = Some(output::Destination::deployment(&root, path));
+                    early_target = Some(output::Destination::deployment(root, path));
                 }
             }
-            loader.load_prepared(&db, &root, prepared, options.no_cache, events)
+            if let Some(session) = &mut engine.watch {
+                session
+                    .prepare(root, &prepared, deployment.as_deref())
+                    .map_err(pdx_project::LoadError::Installation)?;
+                if let Some(project) = engine.project {
+                    if let Some(game) = prepared.installation() {
+                        events(LoadEvent::Game(game, std::time::Duration::ZERO));
+                    }
+                    for d in &engine.diagnostics {
+                        events(LoadEvent::Config(d.clone()));
+                    }
+                    return Ok(project);
+                }
+            }
+            engine.diagnostics.clear();
+            let project =
+                loader.load_prepared(&engine.db, root, prepared, options.no_cache, |event| {
+                    if let LoadEvent::Config(d) = &event {
+                        engine.diagnostics.push(d.clone());
+                    }
+                    events(event);
+                })?;
+            engine.project = Some(project);
+            Ok(project)
         });
     let output = match output.transpose() {
         Ok(output) => output,
@@ -250,15 +293,16 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
             return 3;
         }
     };
-    let analysis = diagnostic_report(&db, project);
+    let db = &engine.db;
+    let analysis = diagnostic_report(db, project);
     report.suppressed = analysis.suppressed;
     for diagnostic in &analysis.diagnostics {
-        report.diagnostic(&root, diagnostic);
+        report.diagnostic(root, diagnostic);
     }
-    if *project.missing_dependency(&db) {
+    if *project.missing_dependency(db) {
         return 2;
     }
-    let Some(checked) = checked_mod(&db, project) else {
+    let Some(checked) = checked_mod(db, project) else {
         return 1;
     };
     let Some(output) = output else {
@@ -279,7 +323,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     }
     let mut approvals = output::Approvals::default();
     if discard_edits && let Some(Ok(target)) = &early_target {
-        match approvals.review(&root, &output, target, &rendered) {
+        match approvals.review(root, &output, target, &rendered) {
             Ok(true) => (),
             Ok(false) => return cancelled(report),
             Err(e) => {
@@ -297,12 +341,12 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     } else {
         Some(&mut confirm)
     };
-    let build = output.write(&root, rendered, previous.is_some(), prompt);
+    let build = output.write(root, rendered, previous.is_some(), prompt);
     if let Err(status) = written(report, &output, build, previous, "build") {
         return status;
     }
     let Some(target) = early_target
-        .or_else(|| deployment.map(|path| output::Destination::deployment(&root, &path)))
+        .or_else(|| deployment.map(|path| output::Destination::deployment(root, &path)))
     else {
         return 0;
     };
@@ -316,7 +360,7 @@ fn run(command: &Command, project: Option<&Path>, report: &mut Report) -> u8 {
     let result = output.previous_record().and_then(|record| {
         let build = record.ok_or_else(|| io::Error::other("missing build record"))?;
         let prompt = discard_edits.then_some(&mut approved as &mut confirmation::Confirm);
-        target.install(&root, &build, previous_deployment.is_some(), prompt)
+        target.install(root, &build, previous_deployment.is_some(), prompt)
     });
     written(report, &target, result, previous_deployment, "deployment")
         .err()
