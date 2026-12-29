@@ -1,4 +1,4 @@
-use crate::{ConfigDiagnostic, Installation, Vanilla, load_sources};
+use crate::{ConfigDiagnostic, Installation, load_sources};
 use pdx_analysis::{Database, Project};
 use std::{
     io,
@@ -50,10 +50,8 @@ pub fn load_check(
     CheckLoader::default().load(db, root, output, mode, no_cache, report)
 }
 
-/// Retain game facts across editor configuration changes for the same rule revision.
 #[derive(Default)]
 pub struct CheckLoader {
-    vanilla: Option<(String, Vanilla)>,
     pub manifest: Option<std::sync::Arc<str>>,
     pub descriptor: Option<std::sync::Arc<str>>,
 }
@@ -63,7 +61,6 @@ pub struct PreparedCheck {
     selection: crate::Selection,
     outputs: crate::destination::Outputs,
     installation: Option<Installation>,
-    mode: CheckMode,
 }
 
 /// List project-relative inputs, including drafts and assets. The caller tracks
@@ -206,7 +203,6 @@ impl CheckLoader {
             selection,
             outputs,
             installation,
-            mode,
         })
     }
 
@@ -223,23 +219,14 @@ impl CheckLoader {
             selection,
             outputs,
             installation,
-            mode,
         } = prepared;
         let providers = if let Some(game) = installation {
             let start = Instant::now();
             let vanilla = if no_cache {
                 game.analyze(selection.base_rules.clone())
             } else {
-                match &self.vanilla {
-                    Some((revision, data)) if revision == &selection.revision => Ok(data.clone()),
-                    _ => game
-                        .load_vanilla(&selection, env!("CARGO_PKG_VERSION"))
-                        .inspect(|data| {
-                            if matches!(mode, CheckMode::Editor) {
-                                self.vanilla = Some((selection.revision.clone(), data.clone()));
-                            }
-                        }),
-                }
+                // Revalidate the installation inventory even when only the manifest changed.
+                game.load_vanilla(&selection, env!("CARGO_PKG_VERSION"))
             }
             .map_err(|error| LoadError::Analysis(format!("Cannot analyze Stellaris: {error}")))?;
             report(LoadEvent::Game(&game, start.elapsed()));

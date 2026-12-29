@@ -38,7 +38,12 @@ impl DocumentSync {
             paths.insert(project.entry(&model.db).clone());
             for file in project.files(&model.db) {
                 let path = file.path(&model.db);
-                if plain || path.extension().is_some_and(|ext| ext == "pdx") {
+                // Dynamic definition clients also use projectFiles to distinguish
+                // editable destinations from external files, even when sync is off.
+                if plain
+                    || (self.project_files && self.definitions)
+                    || path.extension().is_some_and(|ext| ext == "pdx")
+                {
                     paths.insert(workspace.root.join(path));
                 }
             }
@@ -67,7 +72,7 @@ impl DocumentSync {
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
         if self.sync || self.definitions {
-            self.register_changes(connection, workspace, &paths)?;
+            self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
         Ok(())
@@ -78,6 +83,7 @@ impl DocumentSync {
         connection: &Connection,
         workspace: &Workspace,
         paths: &BTreeSet<PathBuf>,
+        plain: bool,
     ) -> Result<()> {
         // Give each path independent registrations so a change to the file list
         // never closes another document with an unsaved edit.
@@ -85,6 +91,12 @@ impl DocumentSync {
         let mut add = Vec::new();
         let mut remove = Vec::new();
         for path in paths.symmetric_difference(&self.paths) {
+            if !plain
+                && !path.ends_with("pdx.toml")
+                && path.extension().is_none_or(|ext| ext != "pdx")
+            {
+                continue;
+            }
             let pattern = literal_glob(&workspace.client_path(path));
             for method in [
                 "textDocument/didOpen",

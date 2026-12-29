@@ -79,6 +79,37 @@ exports.run = async function () {
   fix.replace(legacy, typo().range, "tech_space_science_1");
   assert.ok(await vscode.workspace.applyEdit(fix));
   await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
+  const [target] = await definitions(plain, "tech_space_science_1");
+  assert.equal(target.uri.scheme, "pdxtra-source");
+  // Peek releases its model before the selected result opens in a tab.
+  await vscode.window.showTextDocument(plain);
+  const cursor = plain.positionAt(plain.getText().indexOf("tech_space_science_1"));
+  await vscode.commands.executeCommand("editor.action.peekLocations", plain.uri, cursor, [target], "peek");
+  const preview = () => vscode.workspace.textDocuments.find(doc => doc.uri.toString() === target.uri.toString());
+  await until(preview, () => "Missing Peek preview");
+  await highlighted(preview());
+  await vscode.commands.executeCommand("closeReferenceSearch");
+  await until(() => !preview(), () => "Peek did not release the document");
+  const view = await vscode.workspace.openTextDocument(target.uri);
+  const editor = await vscode.window.showTextDocument(view, { preview: false });
+  await highlighted(view);
+  assert.equal(view.getText(target.range), "tech_space_science_1");
+  await vscode.commands.executeCommand("editor.action.nextMatchFindAction");
+  await until(() => editor.selection.isEqual(target.range), () => "Find did not select the technology ID");
+  await vscode.commands.executeCommand("closeFindWidget");
+  const clipboard = await vscode.env.clipboard.readText();
+  try {
+    await vscode.commands.executeCommand("editor.action.clipboardCopyAction");
+    assert.equal(await vscode.env.clipboard.readText(), "tech_space_science_1");
+  } finally {
+    await vscode.env.clipboard.writeText(clipboard);
+  }
+  await vscode.commands.executeCommand("type", { text: "changed" });
+  assert.equal(view.getText(), "tech_space_science_1 = {}");
+  assert.equal(view.isDirty, false);
+  assert.deepEqual(diagnostics(view.uri), []);
+  assert.equal(await readFile(join(game, "common/technology/test.txt"), "utf8"), view.getText());
+  await vscode.window.showTextDocument(plain);
   assert.ok(plain.isDirty);
   assert.equal(plain.languageId, "plaintext");
   assert.match(await readFile(legacy.fsPath, "utf8"), /tech_space_sciense_1/);
@@ -168,7 +199,8 @@ exports.run = async function () {
   await mkdir(moduleDir);
   await mkdir(join(root, "events"));
   await writeFile(join(root, "src/resonance.pdx"), "module = events\nmodule = technologies");
-  await writeFile(join(moduleDir, "technologies.pdx"), "\ufefftech_resonance: technology = {}");
+  const technology = "tech_resonance: technology = {} probe: tecnology = {}";
+  await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
   await writeFile(join(moduleDir, "events.pdx"),
     "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }");
   await writeFile(legacy.fsPath,
@@ -182,8 +214,21 @@ exports.run = async function () {
   const [unopened] = await definitions(event, "tech_resonance");
   assert.equal(unopened.range.start.character, 0);
   const tech = await open("src/resonance/technologies.pdx");
+  // Opening the target can invalidate an in-flight definition request. The
+  // typo moves one column left when the server receives the BOM-free buffer.
+  await until(() => diagnostics(tech.uri).some(d => d.code === "unknown-kind"
+    && d.range.start.character === technology.indexOf("tecnology")),
+    () => JSON.stringify(diagnostics(tech.uri)));
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
+
+  // Disabling sync must not turn project destinations into read-only views.
+  const config = vscode.workspace.getConfiguration("pdxtra");
+  await config.update("plainGameFiles", false, vscode.ConfigurationTarget.Workspace);
+  await restart();
+  await checkError();
+  await jump(caller, "legacy.1", event);
+  await config.update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
 
   await mkdir(game);
   await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');

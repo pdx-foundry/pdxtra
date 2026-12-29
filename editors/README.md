@@ -6,10 +6,11 @@ Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
 checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
 
-Use **Go to Definition** (F12) on a reference to open its source in the
-project. PDXtra uses unsaved edits and shows all matching destinations,
-including translations in different languages. It does not open definitions
-from the game installation or dependencies.
+Use **Go to Definition** (F12) on a reference to open its source.
+PDXtra uses unsaved edits and shows all matching destinations,
+including translations in different languages. Definitions from the installed
+game and named path or Workshop mods open in read-only tabs. You can search
+and copy the text. Use F12 again after a reload to open the current version.
 
 PDXtra selects **PDXScript** for project scripts and assets that open as
 **Plain Text**. It keeps YAML for localization and respects language modes

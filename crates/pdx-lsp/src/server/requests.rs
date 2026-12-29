@@ -4,6 +4,7 @@ use crate::{
     worker::Job,
 };
 use gen_lsp_types::{Location, Position, TextDocumentPositionParams};
+use salsa::Database as _;
 use std::collections::VecDeque;
 
 struct Query {
@@ -110,6 +111,29 @@ impl Requests {
                     );
                     let path = workspace.client_path(&workspace.root.join(target.path));
                     locations.push(Location::new(uri(&path)?, doc.range(&target.range)));
+                }
+                let keys = pdx_analysis::definition_keys(db, project, file.path(db), offset);
+                for provider in project.libraries(db) {
+                    let Some(index) = &provider.sources else {
+                        continue;
+                    };
+                    let mut documents = std::collections::BTreeMap::new();
+                    for key in &keys {
+                        for target in index.declarations.get(key).into_iter().flatten() {
+                            db.unwind_if_revision_cancelled();
+                            let source = documents.entry(&target.path).or_insert_with(|| {
+                                pdx_project::provider_source(provider, &target.path)
+                            });
+                            let Some((path, text)) = source else { continue };
+                            // The hash verifies the source. An expanded ID can
+                            // map back to a differently spelled template token.
+                            if text.get(target.range.clone()).is_none_or(str::is_empty) {
+                                continue;
+                            }
+                            let doc = Document::source(text.clone(), encoding, hides_bom);
+                            locations.push(Location::new(uri(path)?, doc.range(&target.range)));
+                        }
+                    }
                 }
                 Ok(Response::new_ok(reply_id, locations))
             });

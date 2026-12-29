@@ -1,6 +1,6 @@
 //! One level of installed, playable mods. Never load their project configuration.
 use crate::{ConfigDiagnostic, Installation, Selection, Vanilla, project_paths};
-use pdx_analysis::{Database, Facts, Project, facts, inline_scripts};
+use pdx_analysis::{Database, Facts, Project, inline_scripts};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -228,7 +228,10 @@ impl Selection {
                 .vanilla(Some(vanilla.facts.clone()))
                 .external_scripts(vanilla.scripts.clone())
                 .new(&db);
-            dependencies.push((name.clone(), Arc::new(facts(&db, project))));
+            dependencies.push((
+                name.clone(),
+                Arc::new(crate::installation::provider_facts(&db, project, dir)),
+            ));
             for (path, body) in inline_scripts(&db, project) {
                 if scripts.get(&path).is_some_and(|prior| prior != &body) {
                     conflicting_scripts.insert(path);
