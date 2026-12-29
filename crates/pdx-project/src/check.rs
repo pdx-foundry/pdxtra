@@ -62,6 +62,11 @@ pub struct PreparedCheck {
 }
 
 impl PreparedCheck {
+    /// Check deployment paths for overlap and report the previous location.
+    pub fn deployment(&self, root: &Path, path: &Path) -> io::Result<Option<std::path::PathBuf>> {
+        crate::destination::deployment(root, &self.selection, &self.outputs, path)
+    }
+
     /// Whether the local snapshot can be supplemented with provider facts.
     pub fn has_installation(&self) -> bool {
         self.installation.is_some()

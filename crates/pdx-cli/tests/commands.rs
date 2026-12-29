@@ -1006,3 +1006,136 @@ fn discard_edits_requires_a_terminal_before_writing() {
     assert_eq!(diagnostics[0]["code"], "invalid-arguments");
     assert_eq!(snapshot(root), before);
 }
+
+#[test]
+fn deploy_reconciles_only_the_recorded_build() {
+    let project = fixture("module = resonance");
+    let root = project.path();
+    fs::write(root.join("src/resonance.pdx"), TECHNOLOGY).unwrap();
+    fs::write(
+        root.join("descriptor.mod"),
+        "name=\"Test\"\n path = \"old\"",
+    )
+    .unwrap();
+    fs::write(
+        root.join("pdx.toml"),
+        "[deploy]\nname='echo'\nmod_dir='mods'",
+    )
+    .unwrap();
+    let out = root.join("out");
+    let target = root.join("mods/echo");
+    let launcher = root.join("mods/echo.mod");
+    fs::create_dir_all(&target).unwrap();
+    report(root, &["build"], 0);
+    fs::write(out.join("author.txt"), "author").unwrap();
+    let deploy = |status| report(&root.join("src"), &["deploy"], status)["operation"].take();
+    let op = deploy(0);
+    assert_eq!(op["deployment"]["created"].as_array().unwrap().len(), 3);
+    assert_eq!(op["build"]["kept"], 3);
+    assert!(!target.join("author.txt").exists());
+    assert_eq!(
+        fs::read(target.join("descriptor.mod")).unwrap(),
+        fs::read(out.join("descriptor.mod")).unwrap()
+    );
+    let contents = fs::read_to_string(&launcher).unwrap();
+    assert!(contents.starts_with("name=\"Test\"\npath=\""));
+    assert!(!contents.contains("\"old\""));
+    fs::write(target.join("author.txt"), "local").unwrap();
+    let state = || {
+        (
+            snapshot(&out),
+            snapshot(&target),
+            snapshot(&root.join(".pdx")),
+            launcher.metadata().unwrap().modified().unwrap(),
+        )
+    };
+    let before = state();
+    assert_eq!(deploy(0)["deployment"]["kept"], 4);
+    assert_eq!(state(), before);
+    fs::write(root.join("src/mod.pdx"), "module =").unwrap();
+    deploy(1);
+    assert_eq!(state(), before);
+    fs::write(root.join("src/mod.pdx"), "module = new_name").unwrap();
+    fs::rename(
+        root.join("src/resonance.pdx"),
+        root.join("src/new_name.pdx"),
+    )
+    .unwrap();
+    fs::write(&launcher, "manual").unwrap();
+    assert_eq!(deploy(4)["deployment"]["refused"][0]["path"], "echo.mod");
+    assert!(out.join("common/technology/new_name.txt").exists());
+    assert!(target.join("common/technology/resonance.txt").exists());
+    fs::write(&launcher, contents).unwrap();
+    deploy(0);
+    assert!(!target.join("common/technology/resonance.txt").exists());
+    assert_eq!(
+        fs::read(target.join("common/technology/new_name.txt")).unwrap(),
+        GOLDEN
+    );
+    assert_eq!(fs::read(target.join("author.txt")).unwrap(), b"local");
+    let moved = report(
+        root,
+        &["deploy", "--name", "second", "--mod-dir", "other"],
+        0,
+    );
+    assert!(
+        moved["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "previous-output")
+    );
+    assert!(root.join("other/second.mod").is_file());
+    assert!(launcher.exists());
+}
+
+#[test]
+fn deployment_requires_valid_settings_and_refuses_foreign_launcher() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let args = ["deploy", "--name", "echo", "--mod-dir", "mods"];
+    report(root, &args, 2);
+    fs::write(root.join("descriptor.mod"), "name=\"Test\"").unwrap();
+    report(root, &["deploy"], 2);
+    for name in ["../x", "..", ".", "x\\y", "x/y", ""] {
+        report(root, &["deploy", "--mod-dir", "mods", "--name", name], 2);
+    }
+    assert!(!root.join("out").exists());
+    fs::create_dir(root.join("mods")).unwrap();
+    fs::write(root.join("mods/echo.mod"), "foreign").unwrap();
+    report(root, &args, 4);
+    assert_eq!(fs::read(root.join("mods/echo.mod")).unwrap(), b"foreign");
+    assert!(!root.join("mods/echo").exists());
+    assert_eq!(
+        fs::read(root.join("out/mods/echo.mod")).unwrap(),
+        b"foreign"
+    );
+}
+
+#[test]
+fn deploy_defaults_to_launcher_game_data_and_project_name() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    let game = tempfile::tempdir().unwrap();
+    let user = tempfile::tempdir().unwrap();
+    fs::write(root.join("descriptor.mod"), "name=\"Test\"").unwrap();
+    fs::write(
+        game.path().join("launcher-settings.json"),
+        json!({"gameDataPath":user.path()}).to_string(),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_pdx"))
+        .current_dir(root)
+        .env("STELLARIS_PATH", game.path())
+        .args(["deploy", "--reduced"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert!(
+        user.path()
+            .join("mod")
+            .join(root.file_name().unwrap())
+            .join("descriptor.mod")
+            .is_file()
+    );
+}

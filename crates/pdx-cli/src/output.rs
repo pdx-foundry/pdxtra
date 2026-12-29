@@ -12,7 +12,7 @@ use std::{
 };
 
 mod transaction;
-pub use transaction::Destination;
+pub use transaction::{Approvals, Destination};
 
 type Files = BTreeMap<PathBuf, String>;
 
@@ -241,6 +241,100 @@ fn index_sources(rendered: &RenderedMod) -> io::Result<BTreeMap<PathBuf, &PathBu
     Ok(sources)
 }
 
+fn launcher_bytes(path: &Path, descriptor: &[u8]) -> io::Result<Vec<u8>> {
+    let text = std::str::from_utf8(descriptor).map_err(io::Error::other)?;
+    let body = text.trim_start_matches('\u{feff}');
+    let document = pdxscript::script::parse(body, "descriptor.mod").map_err(io::Error::other)?;
+    let mut launcher = text.to_owned();
+    let offset = text.len() - body.len();
+    for item in document.items.into_iter().rev() {
+        if let pdxscript::script::ItemKind::Entry(entry) = item.kind
+            && entry.key == "path"
+            && let Some(span) = item.span
+        {
+            let line = body[..span.start].rfind('\n').map_or(0, |i| i + 1);
+            let end = body[span.end..]
+                .find('\n')
+                .map_or(body.len(), |i| span.end + i + 1);
+            let range = if body[line..span.start].trim().is_empty()
+                && body[span.end..end].trim().is_empty()
+            {
+                line..end
+            } else {
+                span.start..span.end
+            };
+            launcher.replace_range(offset + range.start..offset + range.end, "");
+        }
+    }
+    if launcher.len() > offset && !launcher.ends_with('\n') {
+        launcher.push('\n');
+    }
+    let path = path
+        .to_str()
+        .ok_or_else(|| io::Error::other("invalid launcher path"))?;
+    #[cfg(windows)]
+    let path = if let Some(unc) = path.strip_prefix(r"\\?\UNC\") {
+        format!("//{unc}")
+    } else {
+        path.strip_prefix(r"\\?\").unwrap_or(path).to_owned()
+    }
+    .replace('\\', "/");
+    if path.contains(['"', '\r', '\n']) {
+        return Err(io::Error::other("invalid launcher path"));
+    }
+    launcher.push_str(&format!("path=\"{path}\"\n"));
+    Ok(launcher.into_bytes())
+}
+
+fn stage_deployment(path: &Path, staged: &Path, build: &Record) -> io::Result<Files> {
+    let name = Path::new(path.file_name().unwrap());
+    let mut files = Files::new();
+    // Reconciliation preserves existing casing and Unicode spelling on disk.
+    let mut disk = Disk::default();
+    disk.scan(
+        &build.destination,
+        &build.destination.join(".pdx-write"),
+        Path::new(""),
+        &Files::new(),
+    )?;
+    for (source, digest) in &build.files {
+        if source
+            .components()
+            .any(|part| !matches!(part, std::path::Component::Normal(_)))
+        {
+            return Err(io::Error::other("invalid build path"));
+        }
+        let relative = name.join(source);
+        let target = staged.join(&relative);
+        fs::create_dir_all(target.parent().unwrap())?;
+        let (actual, _) = disk
+            .files
+            .get(&key(source))
+            .ok_or_else(|| io::Error::other(format!("missing build file: {}", source.display())))?;
+        let input = build.destination.join(actual);
+        if !input.symlink_metadata()?.is_file() {
+            return Err(io::Error::other(format!(
+                "invalid build file: {}",
+                input.display()
+            )));
+        }
+        fs::copy(input, &target)?;
+        if hash_file(&target)? != *digest {
+            return Err(io::Error::other(format!(
+                "build changed: {}",
+                source.display()
+            )));
+        }
+        files.insert(relative, digest.clone());
+    }
+    let descriptor = fs::read(staged.join(name).join("descriptor.mod"))?;
+    let launcher = launcher_bytes(path, &descriptor)?;
+    let outer = name.with_added_extension("mod");
+    fs::write(staged.join(&outer), &launcher)?;
+    files.insert(outer, blake3::hash(&launcher).to_string());
+    Ok(files)
+}
+
 #[cfg(test)]
 fn write(
     root: &Path,
@@ -257,6 +351,12 @@ fn write(
 mod tests {
     use super::*;
     use proptest::prelude::*;
+
+    #[test]
+    fn launcher_replaces_only_top_level_paths() {
+        let bytes=launcher_bytes(Path::new("/mods/echo"),b"\xef\xbb\xbfname=\"Test\" path=\"old\" tags={ path=\"nested\" }\r\npath=\"second\" version=\"1\"").unwrap();
+        assert_eq!(bytes, b"\xef\xbb\xbfname=\"Test\"  tags={ path=\"nested\" }\r\n version=\"1\"\npath=\"/mods/echo\"\n");
+    }
 
     #[test]
     fn equivalent_names_use_the_existing_spelling() {
