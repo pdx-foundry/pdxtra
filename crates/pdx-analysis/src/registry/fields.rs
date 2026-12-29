@@ -572,7 +572,7 @@ impl<'r> Checker<'r> {
             );
         }
         if self.complete {
-            self.entry_references(entry, rule, forms);
+            self.entry_references(entry, rule, forms, inline);
         }
         let key = entry.key()?;
         let span = key.syntax().text_range().into();

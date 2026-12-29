@@ -469,6 +469,35 @@ fn escaped_math_is_evaluated_only_in_script_templates() {
 }
 
 #[test]
+fn escaped_math_uses_the_enclosing_declaration_in_a_mixed_module() {
+    let db = Database::default();
+    let source = r"
+        grant: scripted_effect = {
+            inline_script = { script = use_value n = @\[ 1 + 1 ] }
+            inline_script = nested
+        }
+        tech: technology = { inline_script = { script = use_value n = @\[ 1 + 1 ] } }
+    ";
+    let p = project(
+        &db,
+        &[
+            ("src/mod.pdx", source),
+            ("common/inline_scripts/use_value.txt", "cost = $n$"),
+            (
+                "common/inline_scripts/nested.txt",
+                r"inline_script = { script = use_value n = @\[ 2 + 1 ] }",
+            ),
+        ],
+    );
+    let index = &definitions(&db, p).index;
+    let effect = index["scripted_effect"]["grant"][0].syntax().to_string();
+    assert!(effect.contains("cost = 2"), "{effect}");
+    assert!(effect.contains(r"cost = @\[ 2 + 1 ]"), "{effect}");
+    let tech = index["technology"]["tech"][0].syntax().to_string();
+    assert!(tech.contains(r"cost = @\[ 1 + 1 ]"), "{tech}");
+}
+
+#[test]
 fn a_name_in_a_math_argument_keeps_its_source() {
     let mut db = Database::default();
     for (path, argument) in [

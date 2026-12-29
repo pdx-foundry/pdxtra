@@ -58,8 +58,14 @@ impl Checker<'_> {
         {
             return None;
         }
-        let origin = self.item.origin_at(value.syntax().text_range().into());
-        if !origin.expansion.is_empty() || !crate::engine::is_augmented(&origin.source.path) {
+        // External script literals point at the module call for diagnostics,
+        // but the preserved call still supplies native localization keys.
+        let span: super::Span = value.syntax().text_range().into();
+        let origin = self.item.origin_at(span.clone());
+        if !origin.expansion.is_empty()
+            || !crate::engine::is_augmented(&origin.source.path)
+            || self.item.external_script(span).is_some()
+        {
             return None;
         }
         let pattern = match &resolve(self.rules, rule).value {

@@ -1,8 +1,9 @@
 use super::{ExpansionFrame, Origin, plain, variables};
 use crate::{Code, Diagnostic, File, Location, Project, Severity};
+use pdx_rules::Rules;
 use pdxscript::script::{
     Mode, parse_syntax,
-    syntax::{Entry, Root, Value},
+    syntax::{Entry, Kind, Root, Value},
 };
 use rowan::WalkEvent;
 use salsa::Database;
@@ -580,12 +581,40 @@ fn is_script_template(path: &Path) -> bool {
     .any(|folder| path.starts_with(folder))
 }
 
-fn argument(value: Value, map: &TemplateMap) -> Argument {
+// Expansion precedes output planning. A module can mix several destinations,
+// so use the enclosing declaration only for calls written in the module itself.
+fn caller_is_template(source: &TemplateSource, value: &Value, rules: &Rules) -> bool {
+    let TemplateSource::Local(path) = source else {
+        return false;
+    };
+    if !crate::engine::is_augmented(path) {
+        return is_script_template(path);
+    }
+    let Some(node) = value
+        .syntax()
+        .ancestors()
+        .take_while(|n| n.kind() != Kind::Root)
+        .last()
+    else {
+        return false;
+    };
+    let entry = Entry::cast(node.clone());
+    let kind = if let Some(marker) = super::registry_marker(&node, entry.as_ref()) {
+        rules.kinds.get(marker.text().split('.').next().unwrap())
+    } else {
+        entry
+            .and_then(|e| e.key())
+            .and_then(|key| super::native_kind(rules, &plain::text(key.syntax())))
+    };
+    kind.and_then(|kind| kind.paths.first())
+        .is_some_and(|dir| is_script_template(Path::new(dir)))
+}
+
+fn argument(value: Value, map: &TemplateMap, rules: &Rules) -> Argument {
     let mut range: Range<usize> = value.syntax().text_range().into();
     let raw = value.syntax().to_string();
     let math = (raw.starts_with("@[")
-        || (raw.starts_with(r"@\[")
-            && matches!(&map.source, TemplateSource::Local(path) if is_script_template(path))))
+        || (raw.starts_with(r"@\[") && caller_is_template(&map.source, &value, rules)))
         && raw.ends_with(']');
     let variable = raw.starts_with('@') && !raw.contains('[');
     let (text, escapes) = match raw.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
@@ -618,13 +647,13 @@ fn argument(value: Value, map: &TemplateMap) -> Argument {
     }
 }
 
-fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(Argument, Arguments)> {
+fn arguments(entry: &Entry, map: &TemplateMap, rules: &Rules) -> Option<(Argument, Arguments)> {
     if entry.operator()?.syntax().text() != "=" {
         return None;
     }
     let mut args = Arguments::new();
     let path = match entry.value()? {
-        value @ Value::Scalar(_) => argument(value, map),
+        value @ Value::Scalar(_) => argument(value, map, rules),
         Value::Block(block) => {
             for arg in block.entries() {
                 if arg.operator()?.syntax().text() != "=" {
@@ -637,7 +666,7 @@ fn arguments(entry: &Entry, map: &TemplateMap) -> Option<(Argument, Arguments)> 
                 {
                     return None;
                 }
-                args.insert(name, argument(value, map));
+                args.insert(name, argument(value, map, rules));
             }
             args.remove("script")?
         }
@@ -754,7 +783,7 @@ impl<'a> Expander<'a> {
         template: &TemplateMap,
         callers: &[(Frame<'_>, Range<usize>)],
     ) -> Option<ResolvedScript> {
-        let Some((script, args)) = arguments(entry, template) else {
+        let Some((script, args)) = arguments(entry, template, self.project.rules(self.db)) else {
             self.stats.invalid_call += 1;
             return None;
         };
