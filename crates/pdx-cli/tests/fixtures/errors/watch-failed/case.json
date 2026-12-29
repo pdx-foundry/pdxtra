@@ -1,0 +1,23 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--watch",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "watch-failed",
+        "message": "Ctrl-C error: Ctrl-C signal handler already registered",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

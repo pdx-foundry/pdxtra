@@ -330,7 +330,7 @@ fn run(root: &Path, dry: bool, discard: bool, report: &mut Report) -> io::Result
         if let Some(error) = &e.error {
             let msg = format!("{}: {error}", e.destination.display());
             if e.selected {
-                report.error("output-failed", msg);
+                report.error(pdx_project::CommandCode::OutputFailed, msg);
                 status = 4;
             } else {
                 report.warning("output-unavailable", msg);
@@ -363,13 +363,13 @@ fn run(root: &Path, dry: bool, discard: bool, report: &mut Report) -> io::Result
 pub fn clean(root: &Path, dry: bool, discard: bool, report: &mut Report) -> u8 {
     if !dry && !confirmation::interactive() {
         report.error(
-            "invalid-arguments",
+            pdx_project::CommandCode::InvalidArguments,
             "clean requires a terminal on stdin and stderr. Use --dry-run to preview.".into(),
         );
         return 2;
     }
     run(root, dry, discard, report).unwrap_or_else(|e| {
-        report.error("invalid-project", e.to_string());
+        report.error(pdx_project::CommandCode::InvalidProject, e.to_string());
         2
     })
 }

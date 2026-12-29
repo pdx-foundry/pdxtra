@@ -318,8 +318,8 @@ pub fn manifest_diagnostics(
                 data: d
                     .missing_rule_revision
                     .map(|revision| json!({"missingRuleRevision":revision})),
-                code: Some(d.code.to_owned().into()),
-                severity: Some(if d.warning {
+                code: Some(d.code.as_str().to_owned().into()),
+                severity: Some(if d.code.is_warning() {
                     Level::Warning
                 } else {
                     Level::Error

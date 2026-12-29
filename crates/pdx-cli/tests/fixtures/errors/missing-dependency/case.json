@@ -1,0 +1,41 @@
+{
+  "args": [
+    "build",
+    "--no-cache",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "missing-dependency",
+        "line": 2,
+        "message": "Dependency 'partner' is missing. Searched ../partner.",
+        "path": "pdx.toml",
+        "range": {
+          "end": 22,
+          "start": 15
+        },
+        "related": [],
+        "severity": "error"
+      }
+    ],
+    "game": {
+      "analysis_seconds": 0,
+      "checksum": "0abc",
+      "version": "4.6.2"
+    },
+    "operation": {
+      "created": [],
+      "destination": "out",
+      "kept": 0,
+      "refused": [],
+      "removed": [],
+      "replaced": []
+    },
+    "reduced": false,
+    "suppressed": 0
+  }
+}

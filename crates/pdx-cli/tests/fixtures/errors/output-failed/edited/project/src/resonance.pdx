@@ -1,0 +1,2 @@
+tech_resonance: technology = { area = physics tier = 1 category = { computing } cost = 2000 weight = 10 }
+country_event = { id = probe.1 title = probe_title desc = probe_desc picture = GFX_evt_space is_triggered_only = yes }

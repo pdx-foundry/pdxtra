@@ -316,7 +316,25 @@ With `--json`, each attempt prints one line with the usual report and an
 `exit_code` field. A zero game analysis time means the attempt reused the
 loaded game data.
 
-### Command reports
+### Command reference
+
+All commands accept `--project <directory>` and `--json`. Use `pdx --version`
+to print the compiler version or `pdx <command> --help` for usage.
+
+The project settings are `project.entry`, `project.out_dir` and
+`project.exclude`. Analysis also reads `rules.revision`, `[rules.overrides]`
+and `[dependencies]`. Reduced checks validate the dependency declarations
+but skip loading the game and dependency files.
+
+| Command | Additional options | Settings read from `pdx.toml` |
+| --- | --- | --- |
+| `pdx check` | `--reduced`, `--no-cache` | Project and analysis settings |
+| `pdx build` | `--reduced`, `--no-cache`, `--out <directory>`, `--watch`, `--discard-edits` | Project and analysis settings |
+| `pdx deploy` | `--reduced`, `--no-cache`, `--mod-dir <directory>`, `--name <name>`, `--watch`, `--discard-edits` | Project and analysis settings, `deploy.mod_dir`, `deploy.name` |
+| `pdx clean` | `--dry-run`, `--discard-edits` | Project settings and, for recorded deployments, `deploy.mod_dir` and `deploy.name` |
+| `pdx install [rules]` | None | `rules.revision` |
+
+#### Command reports
 
 The commands print diagnostics to stderr by default. Use `--json` for one
 report on stdout. Ranges are zero-based UTF-8 byte offsets with an exclusive
@@ -332,9 +350,9 @@ reports set `game` to `null` and `reduced` to `true`.
 | --- | --- |
 | 0 | Success, including warnings |
 | 1 | Blocking diagnostics |
-| 2 | Invalid arguments or configuration, including a missing terminal for confirmation |
+| 2 | Invalid arguments, project, rules, installation or dependencies, missing terminal for confirmation, or watch startup failure |
 | 3 | Analysis failure |
-| 4 | Output failure |
+| 4 | Build, deployment, cleanup or rule installation failure |
 | 5 | The user declined confirmation |
 
 ### Suppress a finding on the next line

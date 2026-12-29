@@ -3,6 +3,9 @@ mod deploy;
 mod install;
 mod output;
 mod report;
+#[cfg(test)]
+#[path = "../tests/support/snapshot.rs"]
+mod snapshot;
 mod watch;
 
 use clap::{Parser, Subcommand};
@@ -100,7 +103,10 @@ fn main() -> ExitCode {
         Ok(cli) => cli,
         Err(error) if error.use_stderr() && env::args_os().any(|arg| arg == "--json") => {
             let mut report = Report::new(true);
-            report.error("invalid-arguments", error.to_string());
+            report.error(
+                pdx_project::CommandCode::InvalidArguments,
+                error.to_string(),
+            );
             return report.finish(2);
         }
         Err(error) => error.exit(),
@@ -116,7 +122,10 @@ fn main() -> ExitCode {
         Ok(root) => root,
         Err(error) => {
             let start = common.project.as_deref().unwrap_or(Path::new("."));
-            report.error("invalid-project", format!("{}: {error}", start.display()));
+            report.error(
+                pdx_project::CommandCode::InvalidProject,
+                format!("{}: {error}", start.display()),
+            );
             return report.finish(2);
         }
     };
@@ -209,7 +218,7 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
     };
     if discard_edits && !confirmation::interactive() {
         report.error(
-            "invalid-arguments",
+            pdx_project::CommandCode::InvalidArguments,
             "--discard-edits requires a terminal on stdin and stderr".into(),
         );
         return 2;
@@ -232,7 +241,7 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
                 deployment = Some(path);
             }
             Err(e) => {
-                report.error("invalid-deployment", e.to_string());
+                report.error(pdx_project::CommandCode::InvalidDeployment, e.to_string());
                 return 2;
             }
         }
@@ -268,7 +277,10 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
     let output = match output.transpose() {
         Ok(output) => output,
         Err(error) => {
-            report.error("output-failed", format!("build: {error}"));
+            report.error(
+                pdx_project::CommandCode::OutputFailed,
+                format!("build: {error}"),
+            );
             return 4;
         }
     };
@@ -298,11 +310,14 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
         Ok(project) => project,
         Err(pdx_project::LoadError::Configuration) => return 2,
         Err(pdx_project::LoadError::Installation(error)) => {
-            report.error("invalid-installation", error.to_string());
+            report.error(
+                pdx_project::CommandCode::InvalidInstallation,
+                error.to_string(),
+            );
             return 2;
         }
         Err(pdx_project::LoadError::Analysis(message)) => {
-            report.error("analysis-failed", message);
+            report.error(pdx_project::CommandCode::AnalysisFailed, message);
             return 3;
         }
     };
@@ -329,7 +344,7 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
             .any(|p| p == Path::new("descriptor.mod"))
     {
         report.error(
-            "invalid-deployment",
+            pdx_project::CommandCode::InvalidDeployment,
             "Deployment requires descriptor.mod in the build".into(),
         );
         return 2;
@@ -340,7 +355,10 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
             Ok(true) => (),
             Ok(false) => return cancelled(report),
             Err(e) => {
-                report.error("output-failed", format!("Review edits: {e}"));
+                report.error(
+                    pdx_project::CommandCode::OutputFailed,
+                    format!("Review edits: {e}"),
+                );
                 return 4;
             }
         }
@@ -366,7 +384,10 @@ fn run(command: &Command, root: &Path, report: &mut Report, engine: &mut Engine)
     let target = match target {
         Ok(target) => target,
         Err(e) => {
-            report.error("output-failed", format!("deployment: {e}"));
+            report.error(
+                pdx_project::CommandCode::OutputFailed,
+                format!("deployment: {e}"),
+            );
             return 4;
         }
     };
@@ -397,7 +418,7 @@ fn written(
         Ok(Some(op)) => op,
         Err(e) => {
             report.error(
-                "output-failed",
+                pdx_project::CommandCode::OutputFailed,
                 format!("{step} {}: {e}", target.path.display()),
             );
             return Err(4);
@@ -405,7 +426,7 @@ fn written(
     };
     for refusal in &op.refused {
         report.error(
-            "output-failed",
+            pdx_project::CommandCode::OutputFailed,
             format!(
                 "{step} {}: {}",
                 target.base().join(&refusal.path).display(),

@@ -1,0 +1,23 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--discard-edits",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-arguments",
+        "message": "--discard-edits requires a terminal on stdin and stderr",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

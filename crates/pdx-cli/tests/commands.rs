@@ -1,4 +1,7 @@
+#[path = "support/snapshot.rs"]
+mod snapshot;
 use serde_json::{Value, json};
+use snapshot::snapshot;
 use std::{fs, path::Path, process::Command};
 use tempfile::TempDir;
 
@@ -745,26 +748,6 @@ fn hello_galaxy_checks_the_flag_and_survey_contract() {
             "{diagnostics}"
         );
     }
-}
-
-fn snapshot(
-    dir: &Path,
-) -> std::collections::BTreeMap<std::path::PathBuf, (Vec<u8>, std::time::SystemTime)> {
-    let mut result = std::collections::BTreeMap::new();
-    for item in fs::read_dir(dir).unwrap() {
-        let path = item.unwrap().path();
-        let bytes = if path.is_dir() {
-            result.extend(snapshot(&path));
-            vec![]
-        } else {
-            fs::read(&path).unwrap()
-        };
-        result.insert(
-            path.clone(),
-            (bytes, path.metadata().unwrap().modified().unwrap()),
-        );
-    }
-    result
 }
 
 #[test]

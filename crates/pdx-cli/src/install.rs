@@ -35,7 +35,7 @@ pub fn rules(root: &Path, report: &mut Report) -> u8 {
         }
         Err(error) => {
             report.error(
-                "install-failed",
+                pdx_project::CommandCode::InstallFailed,
                 format!("Cannot install rule revision {revision}: {error}"),
             );
             return 4;

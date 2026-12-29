@@ -1,0 +1,29 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-rules",
+        "line": 2,
+        "message": "Cannot load rule revision aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: {missing-directory}. Run pdx install rules.",
+        "path": "pdx.toml",
+        "range": {
+          "end": 61,
+          "start": 19
+        },
+        "related": [],
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

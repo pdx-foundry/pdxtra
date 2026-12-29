@@ -267,8 +267,7 @@ pub(crate) fn checked(
         })
         .map_err(|err| {
             let mut diagnostic = ConfigDiagnostic {
-                code: "invalid-project",
-                warning: false,
+                code: crate::CommandCode::InvalidProject,
                 missing_rule_revision: None,
                 path: root.join("pdx.toml"),
                 range: 0..0,

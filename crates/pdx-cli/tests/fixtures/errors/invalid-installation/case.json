@@ -1,0 +1,30 @@
+{
+  "args": [
+    "build",
+    "--no-cache",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-installation",
+        "message": "Missing Stellaris version or checksum at ../game/launcher-settings.json",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "operation": {
+      "created": [],
+      "destination": "out",
+      "kept": 0,
+      "refused": [],
+      "removed": [],
+      "replaced": []
+    },
+    "reduced": false,
+    "suppressed": 0
+  }
+}

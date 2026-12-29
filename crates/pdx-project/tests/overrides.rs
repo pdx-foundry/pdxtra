@@ -45,7 +45,7 @@ fn malformed_overrides_point_to_the_bad_setting() {
         let text = format!("[rules]\n{setting}");
         fs::write(root.path().join("pdx.toml"), &text).unwrap();
         let errors = select_rules(root.path()).err().unwrap();
-        assert_eq!(errors[0].code, "invalid-rule-override");
+        assert_eq!(errors[0].code.as_str(), "invalid-rule-override");
         assert_eq!(&text[errors[0].range.clone()], bad);
     }
 }

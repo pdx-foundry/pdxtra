@@ -1,0 +1,29 @@
+{
+  "args": [
+    "build",
+    "--reduced",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-project",
+        "line": 2,
+        "message": "Expected [project] entry to be a project-relative .pdx path outside hidden directories and out/.",
+        "path": "pdx.toml",
+        "range": {
+          "end": 19,
+          "start": 18
+        },
+        "related": [],
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}

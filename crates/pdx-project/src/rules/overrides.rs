@@ -7,8 +7,7 @@ use toml_edit::{Document, Item};
 impl Manifest {
     fn override_error(&self, (range, message): SpannedText) -> ConfigDiagnostic {
         ConfigDiagnostic {
-            code: "invalid-rule-override",
-            warning: false,
+            code: crate::CommandCode::InvalidRuleOverride,
             missing_rule_revision: None,
             path: self.path.clone(),
             line: 1 + self.source[..range.start].matches('\n').count(),
@@ -55,19 +54,14 @@ impl Manifest {
                 line,
             };
             let correction = ScopeOverride { slots, source };
-            let (code, warning, message) = match scope::override_rule(
-                Arc::make_mut(rules),
-                path,
-                correction,
-            ) {
+            let (code, message) = match scope::override_rule(Arc::make_mut(rules), path, correction)
+            {
                 None => (
-                    "unknown-rule-path",
-                    false,
+                    crate::CommandCode::UnknownRulePath,
                     format!("No rule matches '{path}'."),
                 ),
                 Some(false) => (
-                    "redundant-rule-override",
-                    true,
+                    crate::CommandCode::RedundantRuleOverride,
                     format!(
                         "Rule '{path}' already supplies these scope types. Remove this override."
                     ),
@@ -76,7 +70,6 @@ impl Manifest {
             };
             diagnostics.push(ConfigDiagnostic {
                 code,
-                warning,
                 message,
                 line,
                 range,
@@ -85,7 +78,7 @@ impl Manifest {
             });
         }
 
-        if diagnostics.iter().any(|d| !d.warning) {
+        if diagnostics.iter().any(|d| !d.code.is_warning()) {
             return Err(diagnostics);
         }
         Ok(diagnostics)
@@ -166,8 +159,11 @@ mod tests {
             let (_, diagnostics) = apply(text);
             assert_eq!(diagnostics.len(), 1);
             let diagnostic = &diagnostics[0];
-            assert_eq!(diagnostic.code, code);
-            assert_eq!(diagnostic.warning, code == "redundant-rule-override");
+            assert_eq!(diagnostic.code.as_str(), code);
+            assert_eq!(
+                diagnostic.code.is_warning(),
+                code == "redundant-rule-override"
+            );
             assert_eq!(diagnostic.line, 2);
             assert_eq!(&text[diagnostic.range.clone()], marked);
         }

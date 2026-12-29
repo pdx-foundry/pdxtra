@@ -264,7 +264,7 @@ fn entry_must_be_a_project_relative_source_path() {
         let text = format!("[project]\nentry = {entry}");
         fs::write(temp.path().join("pdx.toml"), &text).unwrap();
         let errors = pdx_project::select_rules(temp.path()).err().unwrap();
-        assert_eq!(errors[0].code, "invalid-project");
+        assert_eq!(errors[0].code.as_str(), "invalid-project");
         assert_eq!(&text[errors[0].range.clone()], entry);
     }
 }
@@ -375,7 +375,7 @@ fn exclusions_must_be_project_relative_paths() {
         let text = format!("[project]\nexclude = {value}");
         fs::write(temp.path().join("pdx.toml"), &text).unwrap();
         let errors = pdx_project::select_rules(temp.path()).err().unwrap();
-        assert_eq!(errors[0].code, "invalid-project");
+        assert_eq!(errors[0].code.as_str(), "invalid-project");
         assert_eq!(&text[errors[0].range.clone()], invalid);
     }
 }

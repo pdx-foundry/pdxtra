@@ -1,0 +1,24 @@
+{
+  "args": [
+    "deploy",
+    "--mod-dir",
+    "../mods",
+    "--reduced",
+    "--json"
+  ],
+  "status": 2,
+  "report": {
+    "compiler_version": "0.1.0",
+    "complete": false,
+    "diagnostics": [
+      {
+        "code": "invalid-deployment",
+        "message": "Deployment requires descriptor.mod",
+        "severity": "error"
+      }
+    ],
+    "game": null,
+    "reduced": false,
+    "suppressed": 0
+  }
+}
