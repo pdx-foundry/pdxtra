@@ -109,6 +109,7 @@ class SavedProject(unittest.TestCase):
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
                 "definitionProvider": True,
+                "referencesProvider": True,
                 "documentSymbolProvider": True,
                 "workspaceSymbolProvider": True,
                 "executeCommandProvider": {"commands": ["pdxtra.downloadRules"]},
@@ -221,6 +222,7 @@ class SavedProject(unittest.TestCase):
             self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
             text = self.init[0]["params"]["capabilities"]["textDocument"]
             text["definition"] = {"dynamicRegistration": True}
+            text["references"] = {"dynamicRegistration": True}
             text["documentSymbol"] = {"dynamicRegistration": True, "hierarchicalDocumentSymbolSupport": True}
         for message in self.init:
             self.send(message)
@@ -317,6 +319,12 @@ class SavedProject(unittest.TestCase):
     def definition(self, path, pos, after=None):
         return self.request("textDocument/definition", {
             "textDocument": {"uri": path.as_uri()}, "position": pos,
+        }, after)
+
+    def references(self, path, pos, include=False, after=None):
+        return self.request("textDocument/references", {
+            "textDocument": {"uri": path.as_uri()}, "position": pos,
+            "context": {"includeDeclaration": include},
         }, after)
 
     def outline(self, path):
@@ -449,6 +457,72 @@ event_target = { name = signal_world scope = planet }
                 for p, data in saved.items():
                     p.write_bytes(data)
 
+    def test_references_across_unsaved_project_files(self):
+        entry = self.root / "src/mod.pdx"
+        plain = self.root / "events/legacy.txt"
+        name = "echo_heard"
+        event = """country_event = { id = echo.1
+    trigger = { has_country_flag = echo_heard }
+    immediate = { set_country_flag = echo_heard }
+}"""
+        source = """country_flag = echo_heard
+planet_flag = echo_heard
+planet_event = { id = echo.2 trigger = { has_planet_flag = echo_heard } }
+# echo_heard
+country_event = { id = echo.3 title = "echo_heard" }
+""" + event.replace("echo.1", "echo.4")
+        entry.write_text(source)
+        plain.write_text(event)
+        self.start_live(definitions=True)
+        broken = (self.root / "events/broken.txt").as_uri()
+        errors = self.reports[broken]
+        self.assertTrue(errors)
+
+        def hit(path, text, line):
+            start = text.splitlines()[line].index(name)
+            return {"uri": path.as_uri(), "range": {
+                "start": dict(line=line, character=start),
+                "end": dict(line=line, character=start + len(name)),
+            }}
+
+        declaration = hit(entry, source, 0)
+        local = [hit(entry, source, line) for line in (6, 7)]
+        uses = [hit(plain, event, line) for line in (1, 2)] + local
+        for site in [declaration, *uses]:
+            path = entry if site["uri"] == entry.as_uri() else plain
+            for include in (False, True):
+                result = self.references(path, site["range"]["start"], include)["result"]
+                self.assertCountEqual(result, uses + ([declaration] if include else []))
+        for line in (3, 4):
+            self.assertEqual(self.references(entry, hit(entry, source, line)["range"]["start"])["result"], [])
+        cursor = declaration["range"]["start"]
+        self.assertEqual(self.request("textDocument/references", {
+            "textDocument": {"uri": entry.as_uri()}, "position": cursor,
+        })["error"]["code"], -32602)
+        doc = dict(uri=plain.as_uri(), languageId="plaintext", version=1, text=event)
+        self.step("textDocument/didOpen", {"textDocument": doc})
+        added = event.replace("trigger = {", "trigger = { has_country_flag = echo_heard")
+        for version, (text, count) in enumerate([(added, 5), ("", 2), (event, 4)], 2):
+            self.step("textDocument/didChange", {
+                "textDocument": {"uri": plain.as_uri(), "version": version},
+                "contentChanges": [{"text": text}],
+            }, (plain, text))
+            actual = self.references(entry, cursor)["result"]
+            self.assertEqual(len(actual), count)
+            self.assertEqual(self.reports[broken], errors)
+            try:
+                plain.write_text(text)
+                fresh = session(self.env, self.init + [
+                    {"method": "textDocument/references", "id": 45, "params": {
+                        "textDocument": {"uri": entry.as_uri()}, "position": cursor,
+                        "context": {"includeDeclaration": False},
+                    }},
+                    {"method": "shutdown", "id": 2}, {"method": "exit"},
+                ], wait_for=45)
+                self.assertEqual(actual, next(e["result"] for e in fresh if e.get("id") == 45))
+            finally:
+                plain.write_text(event)
+
     def test_definitions_utf8(self):
         self.check_definitions("utf-8")
 
@@ -494,6 +568,7 @@ event_target = { name = signal_world scope = planet }
         self.assertEqual([s["name"] for s in self.outline(caller)], ["probe.1"])
 
         cursor = pos(event, name)
+        self.assertEqual(self.references(tech, pos(source, name))["result"], location(legacy, event, name))
         self.assertEqual(self.definition(legacy, cursor)["result"], location(tech, source, name))
         self.assertEqual(self.definition(caller, pos(call, "legacy.1"))["result"],
                          location(legacy, event, "legacy.1"))
@@ -502,6 +577,7 @@ event_target = { name = signal_world scope = planet }
         for invalid in [dict(line=20, character=0), dict(line=0, character=-1),
                         dict(line=0, character=pos(event, "🌍")["character"] + 1)]:
             self.assertEqual(self.definition(legacy, invalid)["error"]["code"], -32602)
+            self.assertEqual(self.references(legacy, invalid)["error"]["code"], -32602)
         self.assertFalse(self.definition(legacy, pos(event, "# tech", 2))["result"])
 
         def change(path, version, text):
@@ -515,12 +591,13 @@ event_target = { name = signal_world scope = planet }
                 "uri": path.as_uri(), "languageId": "stellaris", "version": 1, "text": text,
             }}})
         cancel = {"method": "$/cancelRequest", "params": {"id": 45}}
+        self.assertEqual(self.references(legacy, cursor, after=cancel)["error"]["code"], -32800)
         self.assertEqual(self.definition(legacy, cursor, cancel)["error"]["code"], -32800)
         watch = {"method": "workspace/didChangeWatchedFiles", "params": {
             "changes": [{"uri": (root / "README.md").as_uri(), "type": 2}],
         }}
         self.assertEqual(self.definition(legacy, cursor, watch)["result"], location(tech, source, name))
-        self.send(change(legacy, 2, event))
+        self.assertEqual(self.references(legacy, cursor, after=change(legacy, 2, event))["error"]["code"], -32801)
         renamed = "\n" + source.replace(name, "tech_new")
         self.assertEqual(self.definition(legacy, cursor, change(tech, 2, renamed))["error"]["code"], -32801)
         self.assertFalse(self.definition(legacy, cursor)["result"])
@@ -612,13 +689,16 @@ event_target = { name = signal_world scope = planet }
             self.assertEqual(self.outline(path), [])
             self.assertNotIn(("textDocument/didOpen", path.as_posix()), self.selectors.values())
             self.assertNotIn(("textDocument/definition", path.as_posix()), self.selectors.values())
+            self.assertNotIn(("textDocument/references", path.as_posix()), self.selectors.values())
+            self.assertIsNone(self.references(path, dict(line=0, character=0))["result"])
             self.assertIsNone(self.definition(path, dict(line=0, character=0))["result"])
             doc = dict(uri=path.as_uri(), languageId="plaintext", version=1, text="x =")
             self.step("textDocument/didOpen", {"textDocument": doc})
             self.assertNotIn(path.as_uri(), self.reports)
 
     def test_live_build_record_excludes_new_output(self):
-        (self.root / "src/mod.pdx").write_text("")
+        source = "country_flag = copied"
+        (self.root / "src/mod.pdx").write_text(source)
         (self.root / "events/broken.txt").unlink()
         (self.root / "credits.txt").write_text("credits")
         self.start_live(definitions=True)
@@ -626,13 +706,17 @@ event_target = { name = signal_world scope = planet }
                        cwd=self.root, env=self.env, check=True, capture_output=True)
         record, = (self.root / ".pdx/builds").glob("*.json")
         output = self.root / "events/release/broken.txt"
-        output.write_text("country_event = { id = output.1 } country_event = {")
+        output.write_text("country_event = { id = output.1 trigger = { has_country_flag = copied } } country_event = {")
         self.step("workspace/didChangeWatchedFiles", {
             "changes": [{"uri": path.as_uri(), "type": 1} for path in (output, record)],
         })
         self.assertEqual(self.search("output.1"), [])
+        cursor = dict(line=0, character=source.index("copied"))
+        self.assertEqual(self.references(self.entry, cursor)["result"], [])
         self.assertEqual(self.outline(output), [])
         self.assertNotIn(("textDocument/definition", output.as_posix()), self.selectors.values())
+        self.assertNotIn(("textDocument/references", output.as_posix()), self.selectors.values())
+        self.assertIsNone(self.references(output, dict(line=0, character=0))["result"])
         self.assertIsNone(self.definition(output, dict(line=0, character=0))["result"])
         self.assertNotIn(output.as_uri(), self.reports)
         self.assertNotIn(("textDocument/didOpen", output.as_posix()), self.selectors.values())
@@ -680,7 +764,7 @@ event_target = { name = signal_world scope = planet }
                     if pattern == path.as_posix()}
 
         self.assertEqual(methods(self.root / "pdx.toml"), expected)
-        expected.update({"textDocument/definition", "textDocument/documentSymbol"})
+        expected.update({"textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
         new = self.root / "events/added.txt"
@@ -844,11 +928,15 @@ event_target = { name = signal_world scope = planet }
         self.start_live(plain=False, definitions=True)
         self.assertIn(script, self.selected)
         self.assertNotIn(("textDocument/definition", script.as_posix()), self.selectors.values())
+        self.assertNotIn(("textDocument/references", script.as_posix()), self.selectors.values())
+        self.assertIsNone(self.references(script, dict(line=0, character=0))["result"])
         self.assertEqual(self.outline(script), [])
         self.assertNotIn(("textDocument/documentSymbol", script.as_posix()), self.selectors.values())
         self.assertNotIn(script.as_uri(), self.reports)
         target, = self.definition(self.entry, dict(line=0, character=source.index("local.1")))["result"]
         self.assertEqual(target["uri"], script.as_uri())
+        results = self.references(self.entry, dict(line=0, character=source.index("local.1")), True)["result"]
+        self.assertCountEqual([r["uri"] for r in results], [script.as_uri(), self.entry.as_uri()])
 
     def test_external_setters_and_inline_definitions(self):
         self.game.mkdir()
@@ -862,13 +950,25 @@ event_target = { name = signal_world scope = planet }
         setter.write_text("mark = { set_country_flag = greeted }")
         template.write_text("tech_$n$ = {}")
         caller.write_text("inline_script = { script = template n = 447 }")
-        source = "probe: scripted_trigger = { has_country_flag = greeted has_technology = tech_447 }"
+        (template.parent / "test.txt").write_text("has_technology = tech_447")
+        source = "probe: scripted_trigger = { has_country_flag = greeted has_technology = tech_447 inline_script = test }"
         (self.root / "src/mod.pdx").write_text(source)
         self.start_live()
+        # External literals have a definition but no project name at the call.
+        call = dict(line=0, character=source.index("inline_script"))
+        self.assertEqual(self.references(self.entry, call)["result"], [])
+        target, = self.definition(self.entry, call)["result"]
+        self.assertEqual(target["uri"], template.as_uri())
         for name, path, spelling in [("greeted", setter, "greeted"), ("tech_447", template, "tech_$n$")]:
             with self.subTest(name=name):
                 self.assertEqual(self.search(name), [])
                 result = self.definition(self.entry, dict(line=0, character=source.index(name)))["result"]
+                pos = dict(line=0, character=source.index(name))
+                self.assertEqual(self.references(self.entry, pos, True)["result"], [{
+                    "uri": self.entry.as_uri(), "range": {
+                        "start": pos, "end": dict(line=0, character=source.index(name) + len(name)),
+                    },
+                }])
                 start = path.read_text().index(spelling)
                 self.assertEqual(result, [{"uri": path.as_uri(), "range": {
                     "start": dict(line=0, character=start),

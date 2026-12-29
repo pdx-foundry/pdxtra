@@ -1012,8 +1012,8 @@ fn file_names(
         .chain(verified_calls(db, project, file, true).names.occurrences())
 }
 
-// Definition lookup retains all setter alternatives. The outline shows the
-// flag for the current scope and any independent writes, such as a variable.
+// The outline omits setters for explicitly declared flags and keeps
+// independent writes, such as a variable saved with a date.
 pub(in crate::registry) fn visit_setter_symbols(
     db: &dyn Database,
     project: Project,
@@ -1299,6 +1299,21 @@ pub(crate) fn target_destinations(
     target_solution(db, project).destinations(
         |file| &file_flow(db, project, file).origins,
         matches,
+        visit,
+    );
+}
+
+pub(crate) fn target_references(
+    db: &dyn Database,
+    project: Project,
+    matches: impl Fn(&crate::Location) -> bool,
+    include_declaration: bool,
+    visit: impl FnMut(&crate::Location),
+) {
+    target_solution(db, project).references(
+        |file| &file_flow(db, project, file).origins,
+        matches,
+        include_declaration,
         visit,
     );
 }

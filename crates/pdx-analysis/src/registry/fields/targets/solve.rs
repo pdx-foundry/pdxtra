@@ -383,6 +383,12 @@ impl Solver<'_> {
                 }
                 Op::Opaque => state.obscure(),
                 Op::ClearGlobal(name) => {
+                    if !state.preview
+                        && let Some(site) = site
+                        && let Some(id) = name.as_ref().and_then(|name| resolve(name, args))
+                    {
+                        self.result.clears.insert((site, id.into_owned()));
+                    }
                     self.clear(&mut state, name.as_deref(), args);
                 }
                 Op::Absent { name: pattern, end } => {

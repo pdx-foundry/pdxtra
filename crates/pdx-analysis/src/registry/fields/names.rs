@@ -118,6 +118,13 @@ impl Occurrence {
             return;
         }
         let mut record = |kind: &String| {
+            // A saved date can also write a variable. Only flag alternatives
+            // compete for the current scope.
+            if kind.ends_with("_flag")
+                && self.scoped_flag.as_ref().is_some_and(|scope| scope != kind)
+            {
+                return;
+            }
             out.push(ResolvedReference {
                 family: if self.write {
                     ReferenceFamily::ValueSetter

@@ -276,6 +276,12 @@ impl Solver<'_> {
         if declared && let Some(site) = site.or_else(|| self.calls.last().copied()) {
             self.result.check_save(self.tables, site, &name, &ty);
         }
+        if !global
+            && provider.is_none()
+            && let Some(site) = site
+        {
+            self.result.local_writes.insert((site, name.to_string()));
+        }
         if global {
             state
                 .window

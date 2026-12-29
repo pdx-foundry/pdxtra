@@ -127,14 +127,7 @@ impl Checker<'_> {
                 let (value, scalar, script) = match entry.value() {
                     Some(value) => {
                         let range: Span = value.syntax().text_range().into();
-                        let mut at = self.item.origin_at(range.clone());
-                        if let Some(location) = self.item.map.as_ref().and_then(|map| {
-                            map.argument(
-                                self.item.offset + range.start..self.item.offset + range.end,
-                            )
-                        }) {
-                            at.source = location;
-                        }
+                        let at = self.item.author_origin(range.clone());
                         match value {
                             Value::Scalar(v) => (
                                 at,
@@ -328,7 +321,7 @@ impl Call {
                     family: crate::ReferenceFamily::Definition,
                     expected: kind.into(),
                     id: id.into(),
-                    origin: arg.value.clone(),
+                    origin: arg.name_origin(),
                 })
             };
             if let Some(checks) = target
@@ -581,6 +574,13 @@ fn argument_ids(ty: &ParameterType, id: &str, record: &mut impl FnMut(&str, &str
 }
 
 impl Supplied {
+    fn name_origin(&self) -> Origin {
+        match &self.script {
+            Some(quoted::Script::Quoted(text)) => text.name_origin(&self.value),
+            _ => self.value.clone(),
+        }
+    }
+
     // Stellaris 4.6.2, common/scripted_effects/99_advanced_documentation.txt.
     // An explicit no supplies the argument but selects the negative region.
     fn enables_region(&self) -> Option<bool> {

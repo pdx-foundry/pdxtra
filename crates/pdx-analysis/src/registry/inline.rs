@@ -367,7 +367,15 @@ impl SourceMap {
     }
 
     /// Map an expanded byte range to its source and outermost-first calls.
-    pub(super) fn origin(&self, mut span: Range<usize>) -> Origin {
+    pub(super) fn origin(&self, span: Range<usize>) -> Origin {
+        self.map_origin(span, false)
+    }
+
+    pub(super) fn author_origin(&self, span: Range<usize>) -> Origin {
+        self.map_origin(span, true)
+    }
+
+    fn map_origin(&self, mut span: Range<usize>, prefer_argument: bool) -> Origin {
         let mut expansion = Vec::new();
         // Decode a nested span through each enclosing quote before looking
         // up the inline call that supplied those bytes.
@@ -400,7 +408,7 @@ impl SourceMap {
                 expansion,
             };
         }
-        if matches!(self, Self::Quoted { .. })
+        if (prefer_argument || matches!(self, Self::Quoted { .. }))
             && let Some(source) = template.argument(range.clone())
         {
             return Origin { source, expansion };

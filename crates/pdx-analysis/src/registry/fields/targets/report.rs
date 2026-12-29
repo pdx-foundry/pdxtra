@@ -96,6 +96,8 @@ pub(in crate::registry::fields) struct Solution {
     // Reads after a branch join share the same alternatives. Store one
     // list of reaching saves per distinct set, not a pair per read and save.
     readers: HashMap<Vec<Site>, HashSet<Site>>,
+    pub(super) clears: HashSet<(Site, String)>,
+    pub(super) local_writes: HashSet<(Site, String)>,
     pub(super) global_writes: HashMap<String, HashSet<Site>>,
     pub(super) reads: HashSet<(Site, String, bool)>,
     pub(super) warnings: Warnings,
@@ -152,6 +154,105 @@ impl Solution {
             if *include_globals && let Some(writes) = self.global_writes.get(name) {
                 for &write in writes {
                     visit(source(write));
+                }
+            }
+        }
+    }
+
+    // Declarations and global saves bind by name. Otherwise, two local saves
+    // of the same name in independent event chains are distinct.
+    fn selected_targets<'a>(
+        &'a self,
+        matches: impl Fn(Site) -> bool,
+        mut names: HashSet<&'a String>,
+    ) -> (HashSet<&'a String>, HashSet<Site>) {
+        let mut saves = HashSet::new();
+        for (write, name) in &self.local_writes {
+            if matches(*write) {
+                saves.insert(*write);
+                if self.globals.declared.contains_key(name) {
+                    names.insert(name);
+                }
+            }
+        }
+        for (site, name) in &self.clears {
+            if matches(*site) {
+                names.insert(name);
+            }
+        }
+        for (read, name, global) in &self.reads {
+            if matches(*read)
+                && (self.globals.declared.contains_key(name)
+                    || (*global && self.globals.types.contains_key(name)))
+            {
+                names.insert(name);
+            }
+        }
+        for (writes, reads) in &self.readers {
+            if reads.iter().copied().any(&matches) {
+                saves.extend(writes);
+            }
+        }
+        for (name, writes) in &self.global_writes {
+            if writes
+                .iter()
+                .any(|site| saves.contains(site) || matches(*site))
+            {
+                names.insert(name);
+            }
+        }
+        (names, saves)
+    }
+
+    pub(in crate::registry::fields) fn references<'a>(
+        &self,
+        origins: impl Fn(File) -> &'a Origins,
+        matches: impl Fn(&crate::Location) -> bool,
+        include_declaration: bool,
+        mut visit: impl FnMut(&crate::Location),
+    ) {
+        let source = |site: Site| &origins(site.file).0[site.token].source;
+        let declared = self
+            .globals
+            .declared
+            .iter()
+            .filter(|(_, decl)| matches(&decl.location))
+            .map(|(name, _)| name)
+            .collect();
+        let (names, mut saves) = self.selected_targets(|site| matches(source(site)), declared);
+        if names.is_empty() && saves.is_empty() {
+            return;
+        }
+        for &name in &names {
+            if include_declaration && let Some(decl) = self.globals.declared.get(name) {
+                visit(&decl.location);
+            }
+            if let Some(writes) = self.global_writes.get(name) {
+                saves.extend(writes);
+            }
+        }
+        for (site, name) in &self.local_writes {
+            if names.contains(name) && self.globals.declared.contains_key(name) {
+                saves.insert(*site);
+            }
+        }
+        for (read, name, global) in &self.reads {
+            if names.contains(name) && (*global || self.globals.declared.contains_key(name)) {
+                visit(source(*read));
+            }
+        }
+        for (site, name) in &self.clears {
+            if names.contains(name) {
+                visit(source(*site));
+            }
+        }
+        for &write in &saves {
+            visit(source(write));
+        }
+        for (writes, reads) in &self.readers {
+            if writes.iter().any(|site| saves.contains(site)) {
+                for &read in reads {
+                    visit(source(read));
                 }
             }
         }

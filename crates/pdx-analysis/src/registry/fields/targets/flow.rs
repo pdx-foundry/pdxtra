@@ -386,8 +386,13 @@ impl Collector {
         self.record(node.text_range().start().into(), None, Op::External(key));
     }
 
-    pub(in crate::registry::fields) fn clear(&mut self, at: usize, name: Option<String>) {
-        self.record(at, None, Op::ClearGlobal(name));
+    pub(in crate::registry::fields) fn clear(
+        &mut self,
+        at: usize,
+        target: Option<(String, Origin)>,
+    ) {
+        let (name, site) = target.unzip();
+        self.record(at, site, Op::ClearGlobal(name));
     }
 
     pub(in crate::registry::fields) fn opaque(&mut self, at: usize) {
@@ -417,6 +422,7 @@ impl Collector {
         &mut self,
         at: usize,
         site: Origin,
+        token: Origin,
         name: &str,
         global: bool,
         slot: &Slot,
@@ -424,7 +430,7 @@ impl Collector {
         self.marks.push(Mark {
             at,
             site: Some(site),
-            token: None,
+            token: Some(token),
             from_cast: matches!(slot.origin, SlotOrigin::Cast),
             op: Op::Save {
                 name: name.into(),

@@ -354,8 +354,12 @@ impl Checker<'_> {
         if spelling.eq_ignore_ascii_case("clear_global_event_target") {
             if let Some(Value::Scalar(value)) = entry.value() {
                 let name = self.target_id(value.syntax());
-                self.flow
-                    .clear(value.syntax().text_range().start().into(), Some(name));
+                let span: super::Span = value.syntax().text_range().into();
+                let raw = value.syntax().to_string();
+                let contents = crate::scalar_contents(&raw);
+                let start = span.start + usize::from(contents.len() != raw.len());
+                let token = self.item.author_origin(start..start + contents.len());
+                self.flow.clear(span.start, Some((name, token)));
             }
             return;
         }

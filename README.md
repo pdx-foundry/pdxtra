@@ -86,6 +86,13 @@ Other clients can use static incremental sync. Set
 `initializationOptions.plainGameFiles` to `false` to limit document sync and
 diagnostics to `.pdx` and `pdx.toml`. Saved plain files still supply project data.
 
+Use `textDocument/references` on a declaration or use. The server returns
+known project locations, including uses of names from the game and mods.
+Set `context.includeDeclaration` to `false` to omit declarations and keep
+writes. An empty list means no known matches. Invalid positions return
+`InvalidParams`. With plain files disabled, requests from `.pdx` files can
+still find uses in saved plain files.
+
 Clients that support dynamic file watches also report project file
 changes on disk. Restart the server after a Stellaris update to refresh game data.
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.

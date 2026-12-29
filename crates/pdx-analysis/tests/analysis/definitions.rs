@@ -663,3 +663,242 @@ fn navigation_shares_alternative_saves_across_target_reads() {
         );
     }
 }
+
+#[test]
+fn references_keep_author_ranges_across_calls_and_expansions() {
+    let db = Database::default();
+    let sources = [
+        (
+            "common/inline_scripts/check.txt",
+            r#"has_country_flag = heard has_country_flag = $FLAG$ knows = { FLAG = "$OTHER$" }"#,
+        ),
+        (
+            "events/legacy.txt",
+            r#"country_event = { id = legacy.1 trigger = {
+    inline_script = { script = check FLAG = heard OTHER = heard }
+    inline_script = { script = check FLAG = heard OTHER = heard }
+    knows = { FLAG = heard }
+} }"#,
+        ),
+        (
+            "interface/pictures.gfx",
+            r#"spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_child" parent = "GFX_base" } }"#,
+        ),
+        (
+            "localisation/test_l_english.yml",
+            "\u{feff}l_english:\n other:0 \"$KEY|Y$\"",
+        ),
+        ("sound/test.asset", r#"sound = { name = "GFX_base" }"#),
+        (
+            "src/mod.pdx",
+            r#"country_flag = heard
+scripted_trigger knows<country>(FLAG: country_flag) { has_country_flag = $FLAG$ }
+country_event = { id = probe.1 title = { key = KEY english = "Hello" } }"#,
+        ),
+    ];
+    let files = sources
+        .iter()
+        .map(|(path, text)| File::new(&db, (*path).into(), (*text).into()))
+        .collect();
+    let p = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
+    let at = |i: usize, name: &str, n: usize| {
+        let (path, text) = sources[i];
+        let (start, _) = text.match_indices(name).nth(n).unwrap();
+        pdx_analysis::Location {
+            path: path.into(),
+            range: start..start + name.len(),
+        }
+    };
+    for (declaration, uses) in [
+        (
+            at(5, "heard", 0),
+            vec![
+                at(0, "heard", 0),
+                at(1, "heard", 0),
+                at(1, "heard", 1),
+                at(1, "heard", 2),
+                at(1, "heard", 3),
+                at(1, "heard", 4),
+            ],
+        ),
+        (
+            at(5, "knows", 0),
+            vec![at(0, "knows", 0), at(1, "knows", 0)],
+        ),
+        (at(5, "KEY", 0), vec![at(3, "KEY", 0)]),
+        (at(2, "GFX_base", 0), vec![at(2, "GFX_base", 1)]),
+    ] {
+        for cursor in std::iter::once(&declaration).chain(&uses) {
+            assert_eq!(
+                pdx_analysis::references_at(&db, p, &cursor.path, cursor.range.start, false),
+                uses,
+                "{cursor:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn target_references_stay_in_the_reaching_event_chain() {
+    let db = Database::default();
+    let source = r#"country_event = { id = test.1 immediate = {
+        save_event_target_as = friend event_target:friend = { set_country_flag = seen }
+    } }
+    country_event = { id = test.2 immediate = {
+        save_event_target_as = friend event_target:friend = { set_country_flag = other }
+    } }"#;
+    let p = project(&db, source);
+    let sites: Vec<_> = source
+        .match_indices("friend")
+        .map(|(start, _)| pdx_analysis::Location {
+            path: p.entry(&db).clone(),
+            range: start..start + 6,
+        })
+        .collect();
+    for pair in sites.chunks(2) {
+        for site in pair {
+            assert_eq!(
+                pdx_analysis::references_at(&db, p, &site.path, site.range.start, false),
+                pair
+            );
+        }
+    }
+}
+
+#[test]
+fn a_scripted_setter_writes_the_argument_not_the_call_name() {
+    let db = Database::default();
+    let source = r#"country_flag = heard
+scripted_effect mark<country>(FLAG: country_flag) { set_country_flag = $FLAG$ }
+country_event = { id = probe.1 immediate = { mark = { FLAG = heard } } }"#;
+    let p = project(&db, source);
+    for name in ["heard", "mark"] {
+        let start = source.rfind(name).unwrap();
+        let expected = pdx_analysis::Location {
+            path: p.entry(&db).clone(),
+            range: start..start + name.len(),
+        };
+        for (cursor, _) in source.match_indices(name) {
+            assert_eq!(
+                pdx_analysis::references_at(&db, p, p.entry(&db), cursor, false),
+                std::slice::from_ref(&expected)
+            );
+        }
+    }
+}
+
+#[test]
+fn flag_references_follow_the_scope_and_skip_script_guards() {
+    let db = Database::default();
+    let source = r#"country_flag = seen
+planet_flag = seen
+mark: scripted_effect = { [[ENABLE] set_country_flag = $FLAG$ ] }
+country_event = { id = probe.1 immediate = {
+    set_saved_date = { key = seen }
+    capital_scope = { set_saved_date = { key = seen } }
+    mark = { ENABLE = yes FLAG = seen }
+} }"#;
+    let p = project(&db, source);
+    let sites: Vec<_> = source
+        .match_indices("seen")
+        .map(|(start, _)| pdx_analysis::Location {
+            path: p.entry(&db).clone(),
+            range: start..start + 4,
+        })
+        .collect();
+    let lookup = |cursor| pdx_analysis::references_at(&db, p, p.entry(&db), cursor, false);
+    assert_eq!(
+        lookup(sites[0].range.start),
+        [sites[2].clone(), sites[4].clone()]
+    );
+    assert_eq!(lookup(sites[1].range.start), &sites[3..4]);
+    assert!(lookup(source.find("yes").unwrap()).is_empty());
+}
+
+#[test]
+fn inline_event_targets_select_the_caller_arguments() {
+    let db = Database::default();
+    let source = r#"country_event = { id = probe.1 immediate = {
+        inline_script = { script = save TARGET = friend }
+        inline_script = { script = use TARGET = friend }
+    } }"#;
+    let entry = Path::new("src/mod.pdx");
+    let mut files = vec![File::new(&db, entry.into(), source.into())];
+    for (script, body) in [
+        ("save", "save_event_target_as = $TARGET$"),
+        ("use", "event_target:$TARGET$ = { set_country_flag = seen }"),
+    ] {
+        files.push(File::new(
+            &db,
+            format!("common/inline_scripts/{script}.txt").into(),
+            body.into(),
+        ));
+    }
+    let p = Project::new(&db, entry.into(), files, pdx_rules::bundled());
+    let sites: Vec<_> = source
+        .match_indices("friend")
+        .map(|(start, _)| pdx_analysis::Location {
+            path: p.entry(&db).clone(),
+            range: start..start + 6,
+        })
+        .collect();
+    for site in &sites {
+        assert_eq!(
+            pdx_analysis::references_at(&db, p, &site.path, site.range.start, false),
+            sites
+        );
+    }
+}
+
+#[test]
+fn a_substitution_selects_the_key_inside_inline_text() {
+    let db = Database::default();
+    let source = r#"country_event = { id = probe.1 title = { key = KEY english = "Hello" } }
+country_event = { id = probe.2 title = "Text $KEY$" }"#;
+    let p = project(&db, source);
+    let sites: Vec<_> = source
+        .match_indices("KEY")
+        .map(|(start, _)| pdx_analysis::Location {
+            path: p.entry(&db).clone(),
+            range: start..start + 3,
+        })
+        .collect();
+    for site in &sites {
+        assert_eq!(
+            pdx_analysis::references_at(&db, p, &site.path, site.range.start, true),
+            sites
+        );
+    }
+}
+
+#[test]
+fn shared_event_types_and_global_target_writes() {
+    let db = Database::default();
+    let source = r#"country_event = { id = probe.2 }
+country_event = { id = probe.1 base = probe.2 immediate = {
+    country_event = { id = probe.2 }
+    save_global_event_target_as = friend
+    event_target:friend = { set_country_flag = seen }
+    clear_global_event_target = friend
+} }"#;
+    let p = project(&db, source);
+    for (name, declarations) in [("probe.2", 1), ("friend", 0)] {
+        let sites: Vec<_> = source
+            .match_indices(name)
+            .map(|(start, _)| pdx_analysis::Location {
+                path: p.entry(&db).clone(),
+                range: start..start + name.len(),
+            })
+            .collect();
+        for site in &sites {
+            for include in [false, true] {
+                let first = if include { 0 } else { declarations };
+                assert_eq!(
+                    pdx_analysis::references_at(&db, p, &site.path, site.range.start, include),
+                    &sites[first..],
+                    "{site:?}"
+                );
+            }
+        }
+    }
+}

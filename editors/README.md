@@ -12,6 +12,12 @@ by any part of a name, ignoring case. It shows the game kind so you can
 tell a country flag from a planet flag with the same name. Select a result
 to open its source, including declarations from active inline scripts.
 
+Use **Find All References** (Shift+F12) on a declaration or use to find
+reads, writes and calls in project files, including unsaved edits. A country
+flag and a planet flag with the same name have separate results. Repeated
+expansions show each source location once. Results can be incomplete when
+files have errors or dependencies are unavailable.
+
 Use **Go to Definition** (F12) on a reference to open its source.
 PDXtra uses unsaved edits and shows all matching destinations,
 including translations in different languages. Definitions from the installed
@@ -26,7 +32,7 @@ choice stays in effect while the document is open.
 If CWTools is active, PDXtra asks once per workspace. **Keep Both** lets
 both extensions report problems. **Turn Off PDXtra for Plain Game Files**
 keeps PDXtra diagnostics and document sync for `.pdx` and `pdx.toml`.
-Go to Definition stays available in `.pdx` files.
+Go to Definition and Find All References stay available in `.pdx` files.
 Change **PDXtra › Plain Game Files** (`pdxtra.plainGameFiles`) at any time
 to change that choice. Turning it off returns scripts that PDXtra highlighted
 automatically to Plain Text. The server restarts automatically. PDXtra

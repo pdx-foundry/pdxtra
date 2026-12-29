@@ -8,6 +8,7 @@ pub struct DocumentSync {
     project_files: bool,
     sync: bool,
     definitions: bool,
+    references: bool,
     symbols: bool,
     paths: BTreeSet<PathBuf>,
     generation: u64,
@@ -17,11 +18,18 @@ pub struct DocumentSync {
 impl DocumentSync {
     /// Track exact paths for dynamic registrations and project file notifications.
     /// Returns None when the client requested neither.
-    pub fn new(sync: bool, definitions: bool, symbols: bool, project_files: bool) -> Option<Self> {
-        (sync || definitions || symbols || project_files).then(|| Self {
+    pub fn new(
+        sync: bool,
+        definitions: bool,
+        references: bool,
+        symbols: bool,
+        project_files: bool,
+    ) -> Option<Self> {
+        (sync || definitions || references || symbols || project_files).then(|| Self {
             project_files,
             sync,
             definitions,
+            references,
             symbols,
             ..Default::default()
         })
@@ -75,7 +83,7 @@ impl DocumentSync {
             }
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
-        if self.sync || self.definitions || self.symbols {
+        if self.sync || self.definitions || self.references || self.symbols {
             self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
@@ -108,6 +116,7 @@ impl DocumentSync {
                 ("textDocument/didChange", self.sync),
                 ("textDocument/didClose", self.sync),
                 ("textDocument/definition", source && self.definitions),
+                ("textDocument/references", source && self.references),
                 ("textDocument/documentSymbol", source && self.symbols),
             ] {
                 if !enabled {

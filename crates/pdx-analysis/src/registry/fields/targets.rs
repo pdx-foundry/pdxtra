@@ -243,6 +243,7 @@ impl Checker<'_> {
             self.flow.save(
                 offset,
                 self.item.origin_at(start..start + width),
+                self.item.author_origin(start..start + width),
                 name,
                 global,
                 &slot,
@@ -280,7 +281,7 @@ impl Checker<'_> {
                             self.flow.read(
                                 at,
                                 site.clone(),
-                                self.item.origin_at(span.clone()),
+                                self.item.author_origin(span.clone()),
                                 name,
                             );
                         }

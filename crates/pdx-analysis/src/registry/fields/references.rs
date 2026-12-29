@@ -179,6 +179,14 @@ pub(super) fn is_file(expr: &Expression) -> bool {
 }
 
 impl Checker<'_> {
+    fn reference_origin(&self, span: Span) -> crate::Origin {
+        if self.navigation {
+            self.item.author_origin(span)
+        } else {
+            self.item.origin_at(span)
+        }
+    }
+
     pub(super) fn reference_key(&self, expr: &Expression) -> bool {
         match expr {
             Expression::Value(_) | Expression::ValueSet(_) => true,
@@ -486,7 +494,7 @@ impl Checker<'_> {
                     family: ReferenceFamily::Localization,
                     expected: crate::localization::KEY.into(),
                     id: key,
-                    origin: self.item.origin_at(span),
+                    origin: self.item.author_origin(span),
                 });
                 return None;
             }
@@ -566,15 +574,16 @@ impl Checker<'_> {
                     });
                     continue;
                 }
-                if (!self.mutations || self.navigation)
-                    && let Some(uses) = &mut self.sites
-                {
-                    uses.push(crate::ResolvedReference {
-                        family: ReferenceFamily::Definition,
-                        expected: "sprite".into(),
-                        id,
-                        origin: self.item.origin_at(span.clone()),
-                    });
+                if !self.mutations || self.navigation {
+                    let origin = self.reference_origin(span.clone());
+                    if let Some(uses) = &mut self.sites {
+                        uses.push(crate::ResolvedReference {
+                            family: ReferenceFamily::Definition,
+                            expected: "sprite".into(),
+                            id,
+                            origin,
+                        });
+                    }
                 }
             }
             return missing;
@@ -638,7 +647,7 @@ impl Checker<'_> {
                             // Other names are errors even on warning-level aliases (PDX-85).
                             Severity::Error
                         }),
-                        origin: self.item.origin_at(start..start + name.len()),
+                        origin: self.reference_origin(start..start + name.len()),
                     });
                 }
                 None
@@ -680,12 +689,13 @@ impl Checker<'_> {
         if !self.mutations && family != ReferenceFamily::Definition {
             return;
         }
+        let origin = self.reference_origin(start..start + id.len());
         if let Some(sites) = &mut self.sites {
             sites.push(crate::ResolvedReference {
                 family,
                 expected,
                 id: id.into(),
-                origin: self.item.origin_at(start..start + id.len()),
+                origin,
             });
         }
     }
