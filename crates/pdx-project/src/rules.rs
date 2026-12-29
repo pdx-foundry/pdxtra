@@ -84,7 +84,7 @@ fn pin(doc: &toml_edit::Document<&str>) -> Result<Option<SpannedText>, SpannedTe
     Ok(Some((range, hash.to_ascii_lowercase())))
 }
 
-fn store() -> Option<PathBuf> {
+pub(crate) fn store() -> Option<PathBuf> {
     env::var_os("PDX_RULES_DIR")
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
@@ -114,8 +114,14 @@ fn relative_path(value: &str) -> Option<PathBuf> {
 #[derive(Default)]
 pub(crate) struct Layout {
     pub entry: Option<PathBuf>,
-    pub out_dir: Option<(PathBuf, ConfigDiagnostic)>,
+    pub out_dir: Option<OutputSetting>,
     pub exclude: Vec<PathBuf>,
+}
+
+pub(crate) struct OutputSetting {
+    pub path: PathBuf,
+    pub range: Range<usize>,
+    pub line: usize,
 }
 
 impl Layout {
@@ -179,7 +185,12 @@ impl Manifest {
                 .as_str()
                 .filter(|s| !s.trim().is_empty() && !s.contains('\0'))
                 .ok_or_else(|| invalid(item.span(), message))?;
-            layout.out_dir = Some((value.into(), diagnostic(item.span(), "")));
+            let range = item.span().unwrap_or_default();
+            layout.out_dir = Some(OutputSetting {
+                path: value.into(),
+                line: 1 + self.source[..range.start].matches('\n').count(),
+                range,
+            });
         }
         if let Some(item) = table.get("exclude") {
             let message = "Expected [project] exclude to be an array of project-relative file or directory paths.";

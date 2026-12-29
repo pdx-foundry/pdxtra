@@ -965,3 +965,34 @@ fn output_links_cannot_redirect_writes_or_removals() {
     assert!(!root.join("out/new.txt").exists());
     assert_eq!(snapshot(outside.path()), before);
 }
+
+#[cfg(unix)]
+#[test]
+fn linked_source_protects_an_owned_file_from_removal() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    fs::write(root.join("author.txt"), TECHNOLOGY).unwrap();
+    run(root, &["build"], 0);
+    fs::remove_file(root.join("author.txt")).unwrap();
+    fs::remove_file(root.join("src/mod.pdx")).unwrap();
+    std::os::unix::fs::symlink(root.join("out/author.txt"), root.join("src/mod.pdx")).unwrap();
+    let before = snapshot(root);
+    run(root, &["build"], 2);
+    assert_eq!(snapshot(root), before);
+}
+
+#[test]
+fn moved_entry_does_not_reimport_previous_output() {
+    let project = fixture(TECHNOLOGY);
+    let root = project.path();
+    run(root, &["build", "--out", "dist"], 0);
+    fs::rename(root.join("src"), root.join("dist/code")).unwrap();
+    fs::write(
+        root.join("pdx.toml"),
+        "[project]\nentry = 'dist/code/mod.pdx'\nout_dir = 'next'",
+    )
+    .unwrap();
+    run(root, &["build"], 0);
+    assert!(root.join("next/common/technology/mod.txt").exists());
+    assert!(!root.join("next/dist").exists());
+}

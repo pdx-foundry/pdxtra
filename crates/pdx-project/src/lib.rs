@@ -167,9 +167,18 @@ impl Inputs<'_> {
         let contains_sources = self
             .source
             .is_some_and(|source| source.starts_with(dir) || dir.starts_with(source));
-        !self.outputs.contains(&output_path_key(dir))
-            && !excluded_dir(dir)
-            && (contains_sources || self.plain(dir))
+        !excluded_dir(dir) && ((contains_sources && !self.in_output(dir)) || self.plain(dir))
+    }
+
+    // A new entry can sit under an old build. Follow its source tree only.
+    fn in_output(self, path: &Path) -> bool {
+        let key = output_path_key(path);
+        self.outputs.iter().any(|dir| {
+            key.starts_with(dir)
+                && !self
+                    .source
+                    .is_some_and(|source| output_path_key(source).starts_with(dir))
+        })
     }
 
     fn plain(self, path: &Path) -> bool {
@@ -178,7 +187,8 @@ impl Inputs<'_> {
             return !path.starts_with("src");
         };
         let path = output_path_key(path);
-        (source.as_os_str().is_empty() || !path.starts_with(output_path_key(source)))
+        !self.outputs.iter().any(|dir| path.starts_with(dir))
+            && (source.as_os_str().is_empty() || !path.starts_with(output_path_key(source)))
             && path != Path::new("pdx.toml")
             && !matches!(
                 path.file_name().and_then(|s| s.to_str()),
@@ -340,8 +350,7 @@ pub fn update_file(
         outputs: project.outputs(db),
     };
     let augmented = inputs.augmented(relative);
-    let key = output_path_key(relative);
-    if inputs.outputs.iter().any(|dir| key.starts_with(dir))
+    if (augmented && inputs.in_output(relative))
         || (!augmented && !inputs.plain(relative))
         || relative.ancestors().skip(1).any(excluded_dir)
     {

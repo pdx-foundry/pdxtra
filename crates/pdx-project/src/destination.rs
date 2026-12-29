@@ -74,22 +74,15 @@ pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> i
         layout
             .out_dir
             .as_ref()
-            .map_or(Path::new("out"), |(dir, _)| dir),
+            .map_or(Path::new("out"), |setting| &setting.path),
     );
     let destination = resolve_destination(option.unwrap_or(&configured))?;
-    let source = output_path_key(layout.source());
     let mut directories = Vec::new();
     let mut exclude = |dir: &Path| {
         if let Ok(relative) = dir.strip_prefix(&root)
             && !relative.as_os_str().is_empty()
         {
-            let key = output_path_key(relative);
-            // An override or a change of entry can turn a former output into source.
-            if source.as_os_str().is_empty()
-                || !(source.starts_with(&key) || key.starts_with(&source))
-            {
-                directories.push(key);
-            }
+            directories.push(output_path_key(relative));
         }
     };
     exclude(&destination);
@@ -99,6 +92,22 @@ pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> i
         exclude(&dir);
     }
     let mut latest = None;
+    for (time, dir) in recorded_destinations(&root)? {
+        exclude(&dir);
+        latest = latest.max(Some((time, dir)));
+    }
+    let previous = latest
+        .map(|(_, dir)| dir)
+        .filter(|dir| dir != &destination && dir.is_dir());
+    Ok(Outputs {
+        destination,
+        previous,
+        directories,
+    })
+}
+
+fn recorded_destinations(root: &Path) -> io::Result<Vec<(SystemTime, PathBuf)>> {
+    let mut result = Vec::new();
     let records = root.join(".pdx/builds");
     match fs::read_dir(records) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {}
@@ -114,24 +123,17 @@ pub(crate) fn discover(root: &Path, layout: &Layout, option: Option<&Path>) -> i
                 let Ok(record) = serde_json::from_slice::<BuildRecord>(&fs::read(&path)?) else {
                     continue;
                 };
-                if record.version != 1 || record_path(&root, &record.destination) != path {
+                if record.version != 1 || record_path(root, &record.destination) != path {
                     continue;
                 }
-                exclude(&record.destination);
-                latest = latest.max(Some((record.time, record.destination)));
+                result.push((record.time, record.destination));
             }
         }
     }
-    let previous = latest
-        .map(|(_, dir)| dir)
-        .filter(|dir| dir != &destination && dir.is_dir());
-    Ok(Outputs {
-        destination,
-        previous,
-        directories,
-    })
+    Ok(result)
 }
 
+/// Return the ownership record for a canonical destination. Its exact path bytes identify it.
 pub fn record_path(root: &Path, destination: &Path) -> PathBuf {
     let id = blake3::hash(destination.as_os_str().as_encoded_bytes());
     root.join(".pdx/builds").join(format!("{id}.json"))
@@ -169,15 +171,45 @@ fn check_directories(dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn check_inputs(root: &Path, selection: &Selection, destination: &Path) -> io::Result<()> {
+// Discovery follows individual .pdx links even outside the entry directory.
+fn check_source_links(root: &Path, dir: &Path, outputs: &Outputs) -> io::Result<()> {
+    for entry in fs::read_dir(root.join(dir))? {
+        let entry = entry?;
+        let path = dir.join(entry.file_name());
+        let kind = entry.file_type()?;
+        if kind.is_symlink()
+            && path.extension().is_some_and(|ext| ext == "pdx")
+            && entry.path().is_file()
+        {
+            protect(&outputs.destination, &entry.path())?;
+        } else if kind.is_dir()
+            && !crate::excluded_dir(&path)
+            && !outputs.directories.contains(&output_path_key(&path))
+        {
+            check_source_links(root, &path, outputs)?;
+        }
+    }
+    Ok(())
+}
+
+fn check_inputs(root: &Path, selection: &Selection, outputs: &Outputs) -> io::Result<()> {
+    let destination = &outputs.destination;
     let source = selection.layout.source();
     // Root-level entries share the plain tree. Discovery prunes all outputs there.
     if !source.as_os_str().is_empty() {
         protect(destination, &root.join(source))?;
     }
+    if root.join(source).is_dir() {
+        check_source_links(root, source, outputs)?;
+    }
     protect(destination, &root.join(".pdx"))?;
+    protect(destination, &root.join(".pdx/builds"))?;
+    if let Some(store) = crate::rules::store() {
+        protect(destination, &store)?;
+    }
     if let Some(home) = std::env::home_dir() {
         protect(destination, &home.join(".pdx"))?;
+        protect(destination, &home.join(".pdx/vanilla"))?;
     }
     let game = crate::installation::game_path().map_err(io::Error::other)?;
     protect(destination, &game)?;
@@ -197,7 +229,7 @@ pub(crate) fn checked(
 ) -> Result<Outputs, ConfigDiagnostic> {
     discover(root, &selection.layout, option)
         .and_then(|outputs| {
-            check_inputs(root, selection, &outputs.destination)?;
+            check_inputs(root, selection, &outputs)?;
             if outputs.destination.try_exists()? {
                 if !outputs.destination.is_dir() {
                     return Err(io::Error::other(format!(
@@ -220,7 +252,7 @@ pub(crate) fn checked(
                 message: err.to_string(),
             };
             if option.is_none()
-                && let Some((_, location)) = &selection.layout.out_dir
+                && let Some(location) = &selection.layout.out_dir
             {
                 diagnostic.range = location.range.clone();
                 diagnostic.line = location.line;

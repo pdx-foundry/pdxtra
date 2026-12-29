@@ -992,3 +992,20 @@ fn project_override_changes_the_caller_without_changing_vanilla() {
         expected["diagnostics"]
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn linked_cache_cannot_populate_the_destination_before_refusal() {
+    let dir = fixture();
+    let root = dir.path();
+    let out = root.join("mod/out");
+    fs::create_dir(&out).unwrap();
+    fs::create_dir(root.join(".pdx")).unwrap();
+    std::os::unix::fs::symlink(&out, root.join(".pdx/vanilla")).unwrap();
+    for dest in ["out", "../store/build"] {
+        run(root, &["build", "--out", dest], 2);
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
+        assert!(!root.join("mod/.pdx").exists());
+        assert!(!root.join("store").exists());
+    }
+}
