@@ -14,7 +14,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 | 6 | Scopes and scripted parameter inference | The scope model, script signatures, saved event targets, and the reference checks that need a script parameter. Seeded mutations for scopes. | Scope diagnostics match the baseline. Inference coverage and verification coverage are reported separately for the current game version. |
 | 7 | Vanilla facts and assets | The facts of vanilla from the local Stellaris installation in `pdx check` and `pdx build`, with a private local cache. Compiler dependencies by path and Workshop id. Asset relationships and asset checks. `pdx install` for a pinned rule revision. | `pdx check` on each corpus mod gives the same diagnostics as the corpus run. A check with no installation stops with a clear error, and the reduced checks run only on request. |
 | 8 | Thin language server and VS Code client | `pdx-lsp` with unsaved documents, cancellation and stale results. Live diagnostics in `.pdx` files and in the plain game files of a project. A choice for an author who also has a different tool. A quick fix for a missing rule pin. The TextMate grammar. | The agreement test, the position test and the scripted sessions pass. |
-| 9 | Authoring features | Modules and output names, pass-through of existing mod files, registry markers, localization next to the definition, flag and event target declarations, scripted trigger and effect declarations, event scope contracts, on-action wiring, scope casts, suppressions and rule overrides. | Each feature has fixtures, and its emitted script matches golden output. |
+| 9 | Authoring features | Modules and output names, pass-through of existing mod files, registry markers, localization next to the definition, flag and event target declarations, scripted trigger and effect declarations, event scope contracts, on-action wiring, scope casts, suppressions and rule overrides. | Each feature has fixtures, and its emitted script matches golden output. The Hello Galaxy example builds to its golden mod, and Stellaris loads it with no entry in `error.log`. |
 | 10 | Basic expansion | Macro declarations, calls, labels, names and visibility, `for!`, `if!` and build settings. | `study!` from [Eleven Seconds Early](echo.pdx), a loop over a list and a build condition expand correctly. An error marks the argument that the author can correct. |
 | 11 | Types and evaluation | Type annotations, inference, records, entries blocks, arithmetic, interpolation and script blocks as arguments. | [Research grants](research-grants.pdx) and [A Signal in the Dust](mapped-event-options.pdx) match golden output. |
 | 12 | Recursion and execution limits | Recursive calls, a maximum call depth and limits on total work and output. | The full `ladder!` in [Eleven Seconds Early](echo.pdx) emits three technologies and matches golden output. A call that never stops gives a diagnostic with a call trace. |
@@ -26,7 +26,7 @@ This is the order in which to build PDXtra. It comes from the decisions on the [
 
 The tickets are in the [v1](https://linear.app/yeager-j/project/v1-2f7e20a8a21d) project in Linear. Each step is a milestone, M1 to M15. One ticket is one pull request with its own acceptance criteria. Blocking relations give the order.
 
-Only M1 to M8 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
+Only M1 to M9 have tickets. Write the tickets for a later milestone when the milestone before it is done, because its results change how the work is divided.
 
 ## Parallel tracks
 
@@ -60,7 +60,7 @@ Steps 1 to 7 are in sequence. After step 7, three tracks can run in parallel.
 
 ## Open points
 
-The checks do not report what the tool cannot decide. These points are open after the tickets for step 8:
+The checks do not report what the tool cannot decide. These points are open after the tickets for step 9:
 
 - **Libraries are deferred.** The owner decided on 2026-12-27 to read the local installation for now. [Contents of a library in format version 1](https://linear.app/yeager-j/issue/PDX-141) holds the open question and the tickets that wait for it: PDX-146 to PDX-149 and PDX-152 to PDX-154. The local installation supplies each fact and the text of the inline scripts of vanilla, so the 1,310 calls from the three mods expand.
 - **Continuous integration.** A runner has no game. `pdx check` stops there with an error, and the reduced checks run only on request. [Check and build a Stellaris mod in CI](research/08-ci-without-stellaris.md) compares two ways to give a runner its inputs. No step builds either one.
@@ -70,6 +70,10 @@ The checks do not report what the tool cannot decide. These points are open afte
 - **Choices in step 8 that the owner must confirm.** Syntax colors for plain files through a language id that the extension sets for project files (the alternative is only the semantic colors of step 14). The targets for the time from an edit to diagnostics (first choice: 100 ms for a small project and 1 s for Gigastructural Engineering).
 - **The engine computes the full project after each edit.** Step 8 measures that time. Finer queries are a follow-up only if the measurement is far above the target.
 - **The analysis of a dependency has no cache.** Gigastructural Engineering as a dependency took 11.6 s. Step 8 loads it in the background.
+- **Choices in step 9 that the owner must confirm.** The form of a rule override: a table in `pdx.toml` or a block in a module. Two decisions differ. Where the scripted variables of a module are emitted (first choice: at the start of each generated file that uses them). How a marker selects the key of a kind with several keys, such as a sprite (first choice: `name: sprite.subtype`). One declaration for local and global saves of an event target. A warning for a scope cast that changes nothing.
+- **Rule overrides correct scopes only.** No decision covers a project correction of cardinality or of a value form.
+- **Variables have no declaration form.** The decision names flags only.
+- **Quotes inside a script argument.** Step 9 needs a game test before the emitter writes quoted text inside a quoted argument.
 - **Optional providers.** Gigastructural Engineering refers to ids of mods that a player possibly has. Its baseline has 485 rows for names of a different mod. Step 7 reads only the dependencies that a project names. [Optional mod content at game load](https://linear.app/yeager-j/issue/PDX-39/optional-mod-content-at-game-load) is not resolved.
 - **Modifier names.** No step checks a modifier name against the modifier table and the modifiers that a kind generates.
 - **Event namespaces.** No step checks that the namespace of an event id is declared.
