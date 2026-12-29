@@ -806,8 +806,8 @@ fn rebuild_after_module_rename() {
     fs::write(out.join("credits.txt"), "author").unwrap();
     let refusal = unchanged(4);
     assert_eq!(
-        refusal["refused"][0]["path"],
-        "common/technology/resonance.txt"
+        Path::new(refusal["refused"][0]["path"].as_str().unwrap()),
+        Path::new("common/technology/resonance.txt")
     );
     assert_eq!(refusal["refused"][0]["reason"], "owned file was edited");
     let conflict = out.join("events/echo.txt");
@@ -817,16 +817,21 @@ fn rebuild_after_module_rename() {
     assert_eq!(unchanged(4)["refused"][0]["reason"], "file is not owned");
     fs::remove_file(&conflict).unwrap();
     let op = build(0);
-    assert_eq!(op["removed"], json!(["events/resonance.txt"]));
+    let paths =
+        |value: &Value| serde_json::from_value::<Vec<std::path::PathBuf>>(value.clone()).unwrap();
+    assert_eq!(paths(&op["removed"]), [Path::new("events/resonance.txt")]);
     assert_eq!(
-        op["created"],
-        json!(["common/technology/echo.txt", "events/echo.txt"])
+        paths(&op["created"]),
+        [
+            Path::new("common/technology/echo.txt"),
+            Path::new("events/echo.txt")
+        ]
     );
     assert_eq!(fs::read(out.join("credits.txt")).unwrap(), b"author");
     fs::remove_file(&conflict).unwrap();
     fs::write(root.join("descriptor.mod"), "name=\"changed\"").unwrap();
     let op = build(0);
-    assert_eq!(op["created"], json!(["events/echo.txt"]));
+    assert_eq!(paths(&op["created"]), [Path::new("events/echo.txt")]);
     assert_eq!(op["replaced"], json!(["descriptor.mod"]));
     fs::remove_dir_all(state.join("builds")).unwrap();
     assert_eq!(

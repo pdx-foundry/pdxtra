@@ -21,8 +21,14 @@ struct Record {
     files: Files,
 }
 
+// Reports can refer to unowned native paths that cannot be stored in a record.
+fn display_path<S: serde::Serializer>(path: &Path, serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.collect_str(&path.display())
+}
+
 #[derive(Default, Serialize)]
 pub struct Operation {
+    #[serde(serialize_with = "display_path")]
     pub destination: PathBuf,
     created: Vec<PathBuf>,
     replaced: Vec<PathBuf>,
@@ -42,6 +48,7 @@ impl Operation {
 
 #[derive(Serialize)]
 pub struct Refusal {
+    #[serde(serialize_with = "display_path")]
     pub path: PathBuf,
     pub reason: &'static str,
 }
@@ -184,18 +191,49 @@ fn stage(root: &Path, temp: &Path, rendered: &RenderedMod) -> io::Result<Files> 
     Ok(files)
 }
 
+fn validate_path(path: &Path) -> io::Result<()> {
+    if path.to_str().is_none() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("output path is not UTF-8: {}", path.display()),
+        ));
+    }
+    Ok(())
+}
+
+// Include directories because even distinct files can create ambiguous parents.
+fn index_sources(rendered: &RenderedMod) -> io::Result<BTreeMap<PathBuf, &PathBuf>> {
+    let mut sources = BTreeMap::new();
+    let mut dirs = BTreeMap::new();
+    for path in rendered.files.keys().chain(&rendered.copies) {
+        validate_path(path)?;
+        let name = key(path);
+        if dirs.contains_key(&name) || sources.insert(name, path).is_some() {
+            return Err(io::Error::other(format!(
+                "ambiguous output path: {}",
+                path.display()
+            )));
+        }
+        for dir in path.ancestors().skip(1) {
+            let name = key(dir);
+            if sources.contains_key(&name) || dirs.insert(name, dir).is_some_and(|old| old != dir) {
+                return Err(io::Error::other(format!(
+                    "ambiguous output directory: {}",
+                    dir.display()
+                )));
+            }
+        }
+    }
+    Ok(sources)
+}
+
 fn apply(
     destination: &Path,
     op: &Operation,
     rendered: &RenderedMod,
+    sources: &BTreeMap<PathBuf, &PathBuf>,
     temp: &Path,
 ) -> io::Result<()> {
-    let sources: BTreeMap<_, _> = rendered
-        .files
-        .keys()
-        .chain(&rendered.copies)
-        .map(|p| (key(p), p))
-        .collect();
     fs::create_dir_all(destination)?;
     for (path, replace) in op
         .created
@@ -237,6 +275,33 @@ fn apply(
     Ok(())
 }
 
+// Resolve existing symlinks before interpreting a later parent component.
+// A missing component followed by ".." need not be created.
+fn resolve_destination(destination: &Path) -> io::Result<PathBuf> {
+    let absolute = std::path::absolute(destination)?;
+    let mut dir = absolute.as_path();
+    while !dir.try_exists()? {
+        dir = dir
+            .parent()
+            .ok_or_else(|| io::Error::other("invalid destination"))?;
+    }
+    let mut resolved = dir.canonicalize()?;
+    for part in absolute.strip_prefix(dir).unwrap().components() {
+        if part == std::path::Component::ParentDir {
+            resolved.pop();
+        } else {
+            resolved.push(part);
+            if resolved.is_symlink() {
+                return Err(io::Error::other("symbolic link in output path"));
+            }
+            if resolved.try_exists()? {
+                resolved = resolved.canonicalize()?;
+            }
+        }
+    }
+    Ok(resolved)
+}
+
 pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Result<Operation> {
     let state = root.join(".pdx");
     let records = state.join("builds");
@@ -245,20 +310,9 @@ pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Resu
             "expected directories without symbolic links",
         ));
     }
-    // Resolve existing ancestors even on the first build.
-    let absolute = std::path::absolute(destination)?;
-    let mut dir = absolute.as_path();
-    while !dir.try_exists()? {
-        dir = dir
-            .parent()
-            .ok_or_else(|| io::Error::other("invalid destination"))?;
-    }
-    let dest = if dir == absolute {
-        dir.canonicalize()?
-    } else {
-        dir.canonicalize()?
-            .join(absolute.strip_prefix(dir).unwrap())
-    };
+    let sources = index_sources(&rendered)?;
+    let dest = resolve_destination(destination)?;
+    validate_path(&dest)?;
     if dest.starts_with(&state) || state.starts_with(&dest) {
         return Err(io::Error::other("destination overlaps project state"));
     }
@@ -282,9 +336,9 @@ pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Resu
             .map(|(p, h)| (key(p), h.clone()))
             .collect::<Files>()
     });
-    if destination.try_exists()? {
+    if dest.try_exists()? {
         disk.scan(
-            destination,
+            &dest,
             Path::new(""),
             owned.as_ref().unwrap_or(&Files::new()),
         )?;
@@ -301,7 +355,7 @@ pub fn write(root: &Path, destination: &Path, rendered: RenderedMod) -> io::Resu
     if !ignore.try_exists()? {
         File::create_new(ignore)?.write_all(b"*\n")?;
     }
-    apply(destination, &op, &rendered, temp.path())?;
+    apply(&dest, &op, &rendered, &sources, temp.path())?;
     if previous.is_none_or(|r| r.files != files)
         || !op.created.is_empty()
         || !op.replaced.is_empty()
@@ -380,5 +434,67 @@ mod tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod write_tests {
+    use super::*;
+
+    #[test]
+    fn reject_ambiguous_sources_before_writing() {
+        for names in [
+            ["README.txt", "readme.txt"],
+            ["Foo/a", "foo/b"],
+            ["Foo", "foo/b"],
+        ] {
+            let project = tempfile::tempdir().unwrap();
+            let root = project.path();
+            let out = root.join("out");
+            let rendered = RenderedMod {
+                files: names
+                    .into_iter()
+                    .map(|name| (name.into(), vec![1]))
+                    .collect(),
+                copies: vec![],
+            };
+            assert!(write(root, &out, rendered).is_err());
+            assert!(!out.exists());
+        }
+    }
+
+    #[test]
+    fn parent_after_missing_component_keeps_ownership() {
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        for path in ["missing/../release", "missing/../release", "release"] {
+            let rendered = RenderedMod {
+                files: BTreeMap::from([("file".into(), vec![1])]),
+                copies: vec![],
+            };
+            let op = write(root, &root.join(path), rendered).unwrap();
+            assert!(op.refused.is_empty());
+        }
+        assert_eq!(fs::read_dir(root.join(".pdx/builds")).unwrap().count(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn reject_non_utf8_copy_before_writing() {
+        use std::os::unix::ffi::OsStrExt;
+        let project = tempfile::tempdir().unwrap();
+        let root = project.path();
+        let out = root.join("out");
+        let name = PathBuf::from(std::ffi::OsStr::from_bytes(b"bad\xff"));
+
+        let rendered = RenderedMod {
+            files: BTreeMap::new(),
+            copies: vec![name],
+        };
+        assert_eq!(
+            write(root, &out, rendered).err().unwrap().kind(),
+            io::ErrorKind::InvalidInput
+        );
+        assert!(!out.exists());
     }
 }
