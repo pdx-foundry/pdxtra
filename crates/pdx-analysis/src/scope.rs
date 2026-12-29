@@ -128,8 +128,14 @@ pub fn override_rule(
             literal_fields(rule, field, &mut fields);
             for child in fields {
                 let mut nested = contexts.clone();
-                for context in &mut nested {
-                    context.apply_field(&rules.scopes, &rules.single_aliases, child);
+                // Scalar values are checked in the enclosing context. Only
+                // entering a block applies the field and alias scope options.
+                let body =
+                    crate::registry::fields::resolve_with(&rules.single_aliases, child, |_| {});
+                if matches!(body.value, RuleValue::Block(_)) {
+                    for context in &mut nested {
+                        context.apply_field(&rules.scopes, &rules.single_aliases, child);
+                    }
                 }
                 children.push((child, nested));
             }

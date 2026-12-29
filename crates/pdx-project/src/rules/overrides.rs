@@ -1,12 +1,11 @@
-use super::{ConfigDiagnostic, Manifest};
+use super::{ConfigDiagnostic, Manifest, SpannedText};
 use pdx_analysis::scope::{self, ScopeSlot};
 use pdx_rules::{RuleSource, Rules, ScopeOverride};
-use std::{ops::Range, sync::Arc};
+use std::sync::Arc;
 use toml_edit::{Document, Item};
 
 impl Manifest {
-    fn override_error(&self, span: Option<Range<usize>>, message: String) -> ConfigDiagnostic {
-        let range = span.unwrap_or_default();
+    fn override_error(&self, (range, message): SpannedText) -> ConfigDiagnostic {
         ConfigDiagnostic {
             code: "invalid-rule-override",
             warning: false,
@@ -27,10 +26,10 @@ impl Manifest {
             return Ok(vec![]);
         };
         let Some(table) = item.as_table_like() else {
-            return Err(vec![self.override_error(
-                item.span(),
+            return Err(vec![self.override_error((
+                item.span().unwrap_or_default(),
                 "Expected a [rules.overrides] table.".into(),
-            )]);
+            ))]);
         };
 
         // Resolve parent scopes before checking whether a child repeats an inherited type.
@@ -38,10 +37,10 @@ impl Manifest {
         entries.sort_by_key(|(path, _)| path.matches('.').count());
         let mut diagnostics = Vec::new();
         for (path, item) in entries {
-            let slots = match self.slots(item, rules) {
+            let slots = match parse_slots(item, rules) {
                 Ok(slots) => slots,
                 Err(error) => {
-                    diagnostics.push(error);
+                    diagnostics.push(self.override_error(error));
                     continue;
                 }
             };
@@ -91,40 +90,36 @@ impl Manifest {
         }
         Ok(diagnostics)
     }
+}
 
-    fn slots(
-        &self,
-        item: &Item,
-        rules: &Rules,
-    ) -> Result<Vec<(ScopeSlot, String)>, ConfigDiagnostic> {
-        let Some(table) = item.as_table_like().filter(|t| !t.is_empty()) else {
-            return Err(self.override_error(
-                item.span(),
-                "Expected one or more scope slots, such as { from = \"country\" }.".into(),
+fn parse_slots(item: &Item, rules: &Rules) -> Result<Vec<(ScopeSlot, String)>, SpannedText> {
+    let Some(table) = item.as_table_like().filter(|t| !t.is_empty()) else {
+        return Err((
+            item.span().unwrap_or_default(),
+            "Expected one or more scope slots, such as { from = \"country\" }.".into(),
+        ));
+    };
+    let mut slots = Vec::new();
+    for (name, value) in table.iter() {
+        let Some(slot) = ScopeSlot::from_name(name) else {
+            let span = table.key(name).and_then(|key| key.span());
+            let message = format!(
+                "Unknown scope slot '{name}'. Use this, root, from, prev or a repeated from or prev."
+            );
+            return Err((span.unwrap_or_default(), message));
+        };
+        let Some(ty) = value
+            .as_str()
+            .and_then(|ty| scope::declared_type(&rules.scopes, ty))
+        else {
+            return Err((
+                value.span().unwrap_or_default(),
+                format!("Expected a known scope type for '{name}'."),
             ));
         };
-        let mut slots = Vec::new();
-        for (name, value) in table.iter() {
-            let Some(slot) = ScopeSlot::from_name(name) else {
-                let span = table.key(name).and_then(|key| key.span());
-                let message = format!(
-                    "Unknown scope slot '{name}'. Use this, root, from, prev or a repeated from or prev."
-                );
-                return Err(self.override_error(span, message));
-            };
-            let Some(ty) = value
-                .as_str()
-                .and_then(|ty| scope::declared_type(&rules.scopes, ty))
-            else {
-                return Err(self.override_error(
-                    value.span(),
-                    format!("Expected a known scope type for '{name}'."),
-                ));
-            };
-            slots.push((slot, ty));
-        }
-        Ok(slots)
+        slots.push((slot, ty));
     }
+    Ok(slots)
 }
 
 #[cfg(test)]

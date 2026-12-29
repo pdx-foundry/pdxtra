@@ -991,20 +991,32 @@ fn project_overrides_follow_subtypes_and_stay_local_to_the_named_field() {
         }
         ## replace_scopes = { from = planet }
         single_alias[shared] = { target = scope[country] }
+        ## replace_scopes = { from = planet }
+        single_alias[scalar_target] = scope[planet]
         test = {
             special = bool
             inherited = scope[country]
             subtype[special] = {
                 first = single_alias_right[shared]
                 second = single_alias_right[shared]
+                ## replace_scopes = { from = planet }
                 target = scope[planet]
+                via_alias = single_alias_right[scalar_target]
                 sibling = scope[country]
             }
         }
     "#,
     )])
     .unwrap();
-    let source = "a: test = { special = yes inherited = from first = { target = from } second = { target = from } target = from sibling = from }";
+    let source = r#"a: test = {
+        special = yes
+        inherited = from
+        first = { target = from }
+        second = { target = from }
+        target = from
+        via_alias = from
+        sibling = from
+    }"#;
     let correct = |rules: &mut Rules, path: &str, ty: &str| {
         override_rule(
             rules,
@@ -1021,7 +1033,10 @@ fn project_overrides_follow_subtypes_and_stay_local_to_the_named_field() {
     assert_eq!(correct(&mut rules, "test", "country"), Some(true));
     assert_eq!(correct(&mut rules, "test.first", "planet"), Some(false));
     assert_eq!(correct(&mut rules, "test.first", "country"), Some(true));
-    assert_eq!(correct(&mut rules, "test.target", "planet"), Some(true));
+    for path in ["test.target", "test.via_alias"] {
+        assert_eq!(correct(&mut rules, path, "country"), Some(false), "{path}");
+        assert_eq!(correct(&mut rules, path, "planet"), Some(true), "{path}");
+    }
     assert_eq!(correct(&mut rules, "test.first.target", "planet"), None);
     let errors = check("mod.pdx", source, rules.into());
     assert_eq!(errors.len(), 1, "{errors:?}");
