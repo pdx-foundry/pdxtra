@@ -2976,6 +2976,81 @@
     },
     {
       "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 802,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_create_enigmapolis"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 803,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_enigmapolis_stellarite"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 804,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_enigmapolis_forge"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 805,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_enigmapolis_fortress"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
+      "line": 806,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_enigmapolis_silo"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "common/decisions/giga_birch_decisions.txt",
       "line": 874,
       "code": "unknown-reference",
       "arguments": [
@@ -3284,6 +3359,21 @@
         },
         {
           "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/decisions/giga_decisions.txt",
+      "line": 1335,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.006"
+        },
+        {
+          "expected-kind": "event.scopeless"
         }
       ],
       "class": "input-defect",
@@ -11336,6 +11426,36 @@
       "link": null
     },
     {
+      "path": "common/megastructures/zz_e_kaiser_moon.txt",
+      "line": 259,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "origin_eawafkaiser"
+        },
+        {
+          "expected-kind": "civic_or_origin.origin"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/megastructures/zz_e_kaiser_moon.txt",
+      "line": 261,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "kaiser_moon_upkeep_reduction"
+        },
+        {
+          "expected-kind": "static_modifier"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
       "path": "common/megastructures/zz_e_lunar_speculorefractor_disco.txt",
       "line": 339,
       "code": "unknown-reference",
@@ -11955,6 +12075,24 @@
     },
     {
       "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
+      "line": 450,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "d_hab_nanites_1"
+        },
+        {
+          "expected-kind": "deposit"
+        },
+        {
+          "suggested-id": "d_hab_nanites_3"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/megastructures/zz_e_stellar_ring_habitat.txt",
       "line": 459,
       "code": "invalid-token",
       "arguments": [],
@@ -12311,6 +12449,21 @@
       ],
       "class": "unresolved",
       "link": "https://linear.app/yeager-j/issue/PDX-138"
+    },
+    {
+      "path": "common/megastructures/zz_i_lunar_macroreplicator.txt",
+      "line": 544,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_tech_planetary_matter_harvesting"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "common/megastructures/zz_i_matrioshka_brain_revised.txt",
@@ -15982,6 +16135,21 @@
         },
         {
           "expected-kind": "colony_type"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/script_values/giga_frameworld_outpost_values.txt",
+      "line": 429,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "d_portal_research_zone_gestalt"
+        },
+        {
+          "expected-kind": "deposit"
         }
       ],
       "class": "input-defect",
@@ -21637,6 +21805,36 @@
         },
         {
           "expected-kind": "localization_key"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 1143,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_planark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/scripted_effects/giga_katzen_effects.txt",
+      "line": 1159,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_lunark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
         }
       ],
       "class": "input-defect",
@@ -42992,6 +43190,21 @@
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
+      "line": 1150,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_dm_psg"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
       "line": 1172,
       "code": "unknown-reference",
       "arguments": [
@@ -43007,6 +43220,21 @@
     },
     {
       "path": "events/!_giga_overwritten_events.txt",
+      "line": 1179,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_dm_psg"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
       "line": 1208,
       "code": "unknown-reference",
       "arguments": [
@@ -43015,6 +43243,21 @@
         },
         {
           "expected-kind": "star_class"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://steamcommunity.com/sharedfiles/filedetails/?id=1419304439"
+    },
+    {
+      "path": "events/!_giga_overwritten_events.txt",
+      "line": 1215,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_dm_psg"
+        },
+        {
+          "expected-kind": "technology"
         }
       ],
       "class": "other-mod",
@@ -44681,6 +44924,21 @@
     },
     {
       "path": "events/giga_007_fallen_empire.txt",
+      "line": 3835,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_giga_pcc_science"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_007_fallen_empire.txt",
       "line": 3925,
       "code": "unknown-reference",
       "arguments": [
@@ -45440,6 +45698,36 @@
     },
     {
       "path": "events/giga_012_katzen.txt",
+      "line": 5332,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_lunark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 5334,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_planark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
       "line": 5346,
       "code": "scope-mismatch",
       "arguments": [
@@ -45473,6 +45761,36 @@
       ],
       "class": "tool-defect",
       "link": "https://linear.app/yeager-j/issue/PDX-139"
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 5359,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_lunark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_012_katzen.txt",
+      "line": 5361,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "carks_planark_nomad"
+        },
+        {
+          "expected-kind": "ship_size"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
     },
     {
       "path": "events/giga_012_katzen.txt",
@@ -45871,6 +46189,36 @@
         },
         {
           "expected-kind": "event_target"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_017_aeternum.txt",
+      "line": 1682,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_interstellar_ringworld_habitable"
+        },
+        {
+          "expected-kind": "planet_class"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_017_aeternum.txt",
+      "line": 1684,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "pc_interstellar_shrouded_ringworld_habitable"
+        },
+        {
+          "expected-kind": "planet_class"
         }
       ],
       "class": "input-defect",
@@ -48649,6 +48997,156 @@
       "link": "https://linear.app/yeager-j/issue/PDX-138"
     },
     {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 129,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "col_rural"
+        },
+        {
+          "expected-kind": "colony_type"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 154,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 158,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 171,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_farming_uncapped"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 208,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 215,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 225,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 229,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_industrial"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 230,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "district_farming_uncapped"
+        },
+        {
+          "expected-kind": "district"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_207_origins_elysium.txt",
+      "line": 238,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "giga_elysium.100"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "events/giga_208_origins_squareworld.txt",
       "line": 18,
       "code": "scope-mismatch",
@@ -49633,6 +50131,156 @@
         },
         {
           "suggested-id": "giga_log.500.desc"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 49,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 50,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 51,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 52,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 53,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 106,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 107,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 108,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 109,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "events/giga_999_cheat.txt",
+      "line": 110,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "gun_battery"
+        },
+        {
+          "expected-kind": "starbase_module"
         }
       ],
       "class": "input-defect",

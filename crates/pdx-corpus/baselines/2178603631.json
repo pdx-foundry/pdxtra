@@ -6,6 +6,21 @@
   ],
   "rows": [
     {
+      "path": "common/armies/z_aot_assault_armies_override.txt",
+      "line": 484,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "trait_limited_cybernetic"
+        },
+        {
+          "expected-kind": "trait"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/bombardment_stances/aot_bombardment_stances.txt",
       "line": 58,
       "code": "scope-mismatch",
@@ -1308,6 +1323,51 @@
       "link": null
     },
     {
+      "path": "common/inline_scripts/shared/aot_zone_possible_trigger.txt",
+      "line": 8,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_ae_commercial_megaplex"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/shared/aot_zone_possible_trigger.txt",
+      "line": 8,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_dm_commercial_megaplex"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/inline_scripts/shared/aot_zone_possible_trigger.txt",
+      "line": 15,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "tech_acot_ae_commercial_megaplex"
+        },
+        {
+          "expected-kind": "technology"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
       "path": "common/inline_scripts/shared/normal_buildings_base.txt",
       "line": 11,
       "code": "unknown-field",
@@ -2350,6 +2410,21 @@
     },
     {
       "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
+      "line": 81,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "sas_xxtitan_warship"
+        },
+        {
+          "expected-kind": "ship_size.starbase"
+        }
+      ],
+      "class": "other-mod",
+      "link": "https://linear.app/yeager-j/issue/PDX-114"
+    },
+    {
+      "path": "common/scripted_triggers/z_aot_scripted_triggers_override.txt",
       "line": 130,
       "code": "unknown-reference",
       "arguments": [
@@ -2985,6 +3060,36 @@
         },
         {
           "expected-kind": "scripted_effect"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 138,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_alpha_matter_events.9003"
+        },
+        {
+          "expected-kind": "event.scopeless"
+        }
+      ],
+      "class": "input-defect",
+      "link": null
+    },
+    {
+      "path": "common/special_projects/aot_alpha_projects.txt",
+      "line": 280,
+      "code": "unknown-reference",
+      "arguments": [
+        {
+          "id": "acot_alpha_matter_events.9003"
+        },
+        {
+          "expected-kind": "event.scopeless"
         }
       ],
       "class": "input-defect",
