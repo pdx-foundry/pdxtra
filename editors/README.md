@@ -67,7 +67,9 @@ The [linked pd icons](icons/) identify `.pdx` files in both editors. VS Code
 file icon themes can override language icons. JetBrains uses the same
 file ownership check for the icon and syntax highlighting.
 
-After building `pdx-lsp`, run the tests with Node.js 24 from this directory.
+After building `pdx-lsp`, run the tests with Node.js 24 and Python 3.9 or
+later from this directory. Use the default Cargo target directory or set
+`CARGO_TARGET_DIR` to its absolute path.
 The integration test runs on macOS and Linux. It downloads VS Code and opens a temporary mod in an
 isolated profile. On a headless Linux machine use `xvfb-run -a npm test`.
 
@@ -76,6 +78,11 @@ npm ci
 npm run build
 npm test
 ```
+
+The tests use VS Code 1.109.5. They open the [shared editor projects](../README.md#build-and-test-pdxtra)
+and test unsaved edits and undo in scripts, localization and assets. A separate
+profile requests a missing rule revision from a local server. Both editors
+check the same unique and ambiguous spelling corrections with those rules.
 
 Run only the grammar tests with `node --test test/grammar.test.mjs`.
 After an intentional change, run `node --test --test-update-snapshots test/grammar.test.mjs` and

@@ -3,6 +3,7 @@ const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const vscode = require("vscode");
+const { quickFix } = require("./checks.cjs");
 
 exports.run = async function () {
   const root = vscode.workspace.workspaceFolders[0].uri.fsPath;
@@ -48,32 +49,12 @@ exports.run = async function () {
   invalid.insert(use.uri, new vscode.Position(0, 0), "inline_script = missing\n");
   assert.ok(await vscode.workspace.applyEdit(invalid));
   const before = [entry.getText(), use.getText()];
-  await assert.rejects(rename(entry));
+  for (const doc of [entry, use]) await assert.rejects(rename(doc));
   assert.deepEqual([entry.getText(), use.getText()], before);
   assert.deepEqual(await Promise.all([entry, use].map(file => readFile(file.fileName, "utf8"))), original);
   await vscode.commands.executeCommand("undo");
   assert.deepEqual([entry.getText(), use.getText()], original);
   assert.equal((await rename(entry)).size, 2);
-
-  async function quickFix(document, code) {
-    const deadline = Date.now() + 15000;
-    const diagnostic = () => vscode.languages.getDiagnostics(document.uri).find(d => d.code === code);
-    let action;
-    while (!action) {
-      if (Date.now() > deadline) assert.fail(JSON.stringify(vscode.languages.getDiagnostics(document.uri)));
-      await delay(100);
-      if (!diagnostic()) continue;
-      const actions = await vscode.commands.executeCommand("vscode.executeCodeActionProvider",
-        document.uri, diagnostic().range, "quickfix");
-      action = actions.find(item => item.command?.command === "pdxtra.applyFix");
-    }
-    await vscode.commands.executeCommand(action.command.command, ...action.command.arguments);
-    while (diagnostic()) {
-      if (Date.now() > deadline) assert.fail(code);
-      await delay(50);
-    }
-    assert.ok(document.isDirty);
-  }
 
   await mkdir(join(root, "common/technology"), { recursive: true });
   const tech = "tech_test = { arez = physics # keep\n tier = 1 category = { computing } }";

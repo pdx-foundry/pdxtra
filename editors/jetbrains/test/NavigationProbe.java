@@ -55,6 +55,10 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var workspace = project.getService(Workspace.class);
         Files.writeString(run.resolve("status"), phase + " " + workspace.status);
         if (!workspace.status.startsWith("Full")) return;
+        if (Files.exists(run.resolve("expected.json"))) {
+            features(workspace);
+            return;
+        }
         source = file("src/mod.pdx");
         if (Navigation.client(project, source) == null) return;
         if (phase == Phase.RENAME) {
@@ -186,7 +190,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             workspace.restart();
         } else if (plain) {
             WriteCommandAction.runWriteCommandAction(project, () -> {
-                document(source).setText("country_flag = surveyed\nplanet_flag = surveyed\n# surveyed");
+                document(source).setText("country_flag = surveyed\nplanet_flag = surveyed\ncountry_flag = taken\n# surveyed");
                 document(file("events/legacy.txt")).setText("country_event = { id = test.1 trigger = { has_country_flag = surveyed } }");
             });
             phase = Phase.RENAME;
@@ -194,6 +198,115 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             timer.stop();
             Files.createFile(run.resolve("exercised"));
         }
+    }
+
+    private final java.util.Map<String, Object> answers = new java.util.TreeMap<>();
+    private enum Feature { START, ORIGINAL, MISSING, RESTORED, CHANGED }
+    private Feature feature = Feature.START;
+
+    private void features(Workspace workspace) throws Exception {
+        Files.writeString(run.resolve("status"), feature.toString());
+        boolean mixed = Files.exists(run.resolve("mod/src/mod.pdx"));
+        var tech = file(mixed ? "src/resonance/technologies.pdx" : "common/technology/technologies.txt");
+        var caller = file(mixed ? "src/resonance/events.pdx" : "events/caller.txt");
+        var event = file("events/legacy.txt");
+        var editors = FileEditorManager.getInstance(project);
+        if (feature == Feature.START) {
+            require(!workspace.scopeHints && hints(caller, 0), "Visible hints at startup");
+            editors.openFile(caller, true);
+            workspace.setScopeHints(true);
+            feature = Feature.ORIGINAL;
+            return;
+        }
+        if (feature == Feature.ORIGINAL && !hints(caller, 1)) return;
+        if (feature == Feature.CHANGED && !hints(caller, 1)) return;
+        var app = ApplicationManager.getApplication();
+        timer.stop();
+        app.executeOnPooledThread(() -> {
+            try {
+                ProgressManager.getInstance().runProcess(() -> ReadAction.run(() -> {
+                    var client = Navigation.client(project, event);
+                    if (feature == Feature.MISSING) {
+                        var targets = new Navigation.Definition().request(client, event, at(event, "tech_resonance", false));
+                        require(targets.isEmpty(), targets);
+                        return;
+                    }
+                    if (feature == Feature.RESTORED) {
+                        require(definition(event, "tech_resonance").file().equals(tech), tech);
+                        return;
+                    }
+                    if (feature == Feature.ORIGINAL) {
+                        checkJump(event, "tech_resonance", tech);
+                        checkJump(caller, "legacy.1", event);
+                        hover(event, "title_key", "Échos 🌍");
+                        hover(caller, "title_key", "Échos 🌍");
+                        answers.put("legacy/trigger", completionLabels(event, "has_technology"));
+                    }
+                    boolean changed = feature == Feature.CHANGED;
+                    hover(caller, "owner", "Current scope: " + (changed ? "country" : "colony"));
+                    if (!mixed) return;
+                    String scope = changed ? "country" : "system";
+                    hover(caller, "save_event_target_as", "Current scope: " + scope);
+                    for (var name : List.of("save_event_target_as", "is_inside_nebula")) {
+                        answers.put(scope + "/" + name, completionLabels(caller, name));
+                    }
+                }), new EmptyProgressIndicator());
+                app.invokeLater(() -> {
+                    try {
+                        switch (feature) {
+                            case ORIGINAL -> {
+                                editors.openFile(tech, true);
+                                WriteCommandAction.runWriteCommandAction(project, () ->
+                                    document(tech).replaceString(0, "tech_resonance".length(), "tech_changed"));
+                                feature = Feature.MISSING;
+                            }
+                            case MISSING -> {
+                                com.intellij.openapi.command.undo.UndoManager.getInstance(project).undo(editors.getSelectedEditor(tech));
+                                feature = Feature.RESTORED;
+                            }
+                            case RESTORED -> {
+                                editors.openFile(caller, true);
+                                var doc = document(caller);
+                                var changed = Files.readString(run.resolve("changed.txt")).replace("\r\n", "\n");
+                                WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(changed));
+                                feature = Feature.CHANGED;
+                            }
+                            case CHANGED -> {
+                                Files.writeString(run.resolve("answers.json"), new com.google.gson.Gson().toJson(answers));
+                                Files.createFile(run.resolve("exercised"));
+                                return;
+                            }
+                        }
+                        timer.start();
+                    } catch (Throwable error) {
+                        fail(error);
+                    }
+                });
+            } catch (Throwable error) {
+                fail(error);
+            }
+        });
+    }
+
+    private List<String> completionLabels(VirtualFile file, String name) {
+        var client = Navigation.client(project, file);
+        var params = new CompletionParams(client.getDocumentIdentifier(file), at(file, name, false));
+        var items = client.sendRequestSync(10000, server -> server.getTextDocumentService().completion(params));
+        return items.getLeft().stream().map(item -> item.getLabel()).sorted().toList();
+    }
+
+    private void checkJump(VirtualFile from, String name, VirtualFile to) {
+        var target = definition(from, name);
+        var start = target.range().getStart();
+        require(target.file().equals(to) && start.equals(at(to, name, false)), target);
+        answers.put(name, List.of(run.resolve("mod").relativize(to.toNioPath()).toString(), start.getLine(), start.getCharacter()));
+        var client = Navigation.client(project, to);
+        var uses = new Navigation.References().request(client, to, start);
+        require(uses.size() == 1 && uses.getFirst().file().equals(from) &&
+            uses.getFirst().range().getStart().equals(at(from, name, false)), uses);
+        var outline = new Navigation.Outline().request(client, to, start);
+        require(outline.stream().anyMatch(t -> t.range().equals(target.range())), outline);
+        require(search(name).stream().anyMatch(s -> s.startsWith(name + " — ")), name);
     }
 
     private void rename() {
@@ -206,6 +319,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             try {
                 var edit = ReadAction.compute(() -> {
+                    org.eclipse.lsp4j.WorkspaceEdit changes = null;
                     for (var file : List.of(source, event)) {
                         var impl = (com.intellij.platform.lsp.impl.LspClientImpl) client;
                         require(impl.supportsRename$intellij_platform_lsp_impl(file), file);
@@ -215,10 +329,17 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                         var prepare = new org.eclipse.lsp4j.PrepareRenameParams(id, start);
                         var range = client.sendRequestSync(10000, server -> server.getTextDocumentService().prepareRename(prepare));
                         require(range != null && range.getFirst().getStart().equals(start), range);
+                        var unsafe = new org.eclipse.lsp4j.RenameParams(id, start, "taken");
+                        var refused = client.sendRequestSync(10000, server -> server.getTextDocumentService().rename(unsafe)
+                            .handle((result, error) -> result == null && error != null && error.getMessage().contains("already used")));
+                        require(Boolean.TRUE.equals(refused), unsafe);
+                        require(before.equals(List.of(entry.getText(), use.getText())), "Partial rename");
+                        var safe = new org.eclipse.lsp4j.RenameParams(id, start, "explored");
+                        var proposed = client.sendRequestSync(10000, server -> server.getTextDocumentService().rename(safe));
+                        require(changes == null || changes.equals(proposed), proposed);
+                        changes = proposed;
                     }
-                    var params = new org.eclipse.lsp4j.RenameParams(client.getDocumentIdentifier(event),
-                        at(event, "surveyed", false), "explored");
-                    return client.sendRequestSync(10000, server -> server.getTextDocumentService().rename(params));
+                    return changes;
                 });
                 ApplicationManager.getApplication().invokeLater(() -> {
                     try {
@@ -251,6 +372,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var editor = ((TextEditor) FileEditorManager.getInstance(project).getEditors(file)[0]).getEditor();
         var text = editor.getDocument().getText();
         for (var key : List.of("capital_scope = {", "owner = {")) {
+            if (key.startsWith("capital_scope") && text.contains("root = {")) key = "root = {";
             int offset = text.indexOf(key) + key.length();
             var hints = editor.getInlayModel().getInlineElementsInRange(offset, offset);
             if (hints.size() != expected) return false;

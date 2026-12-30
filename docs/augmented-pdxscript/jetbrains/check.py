@@ -95,7 +95,7 @@ def check(run, layout, plain, pls, production=False):
         elif method == "textDocument/publishDiagnostics":
             path = params["uri"].split("/mod/")[-1]
             assert sender == "pdx-lsp" and path in expected, line
-            if params.get("version") is None and not events[path]:
+            if params.get("version") is None and events[path] in ([], [("open", 0)]):
                 continue  # Disk report before didOpen.
             codes = [d["code"] for d in params["diagnostics"]]
             events[path].append(("report", params.get("version"), codes))

@@ -1,6 +1,9 @@
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { createInterface } from "node:readline";
+import { execFileSync, spawn } from "node:child_process";
 import { runTests } from "@vscode/test-electron";
 
 const root = await mkdtemp(join(tmpdir(), "pdxtra-test-"));
@@ -56,6 +59,19 @@ try {
     });
     await rm(join(project, ".vscode"), { recursive: true, force: true });
   }
+  for (const layout of ["mixed", "descriptor"]) {
+    const run = join(root, layout);
+    execFileSync("python3", ["-B", "test/project.py", run, layout], {
+      env: { ...process.env, CARGO_TARGET_DIR: dirname(binaries) },
+    });
+    await runTests({
+      version: "1.109.5",
+      extensionDevelopmentPath: extension,
+      extensionTestsEnv: { STELLARIS_PATH: join(run, "game"), PDX_LAYOUT: layout },
+      extensionTestsPath: resolve("test/features.cjs"),
+      launchArgs: [join(run, "mod"), "--disable-extensions", "--user-data-dir", join(run, "profile")],
+    });
+  }
   const rename = join(root, "rename");
   const game = join(root, "rename-game");
   await mkdir(game);
@@ -72,6 +88,37 @@ try {
     extensionTestsPath: resolve("test/rename.cjs"),
     launchArgs: [rename, "--disable-extensions", "--user-data-dir", join(root, "rename-profile")],
   });
+
+  const run = join(root, "pinned");
+  const mod = join(run, "mod");
+  await mkdir(join(mod, "src"), { recursive: true });
+  await mkdir(join(mod, "common/custom"), { recursive: true });
+  const fields = " = { enabled = yes # keep\n choice = yes }";
+  await writeFile(join(mod, "src/mod.pdx"), "probe: custom" + fields);
+  await writeFile(join(mod, "common/custom/test.txt"), "other" + fields);
+  const mirror = spawn("python3", [resolve("jetbrains/test/rules.py"), run],
+    { stdio: ["pipe", "pipe", "inherit"] });
+  const startup = setTimeout(() => mirror.kill(), 10000);
+  mirror.on("error", error => mirror.stdout.destroy(error));
+  const lines = createInterface({ input: mirror.stdout });
+  try {
+    const message = await lines[Symbol.asyncIterator]().next();
+    clearTimeout(startup);
+    assert.ok(!message.done, "Rule server stopped before startup");
+    const pin = await readFile(join(run, "pin"), "utf8");
+    await writeFile(join(mod, "pdx.toml"), '[rules]\nrevision = "' + pin + '"\n');
+    await runTests({
+      version: "1.109.5",
+      extensionDevelopmentPath: extension,
+      extensionTestsEnv: { ...JSON.parse(message.value), STELLARIS_PATH: game },
+      extensionTestsPath: resolve("test/pin.cjs"),
+      launchArgs: [mod, "--disable-extensions", "--user-data-dir", join(run, "profile")],
+    });
+  } finally {
+    clearTimeout(startup);
+    lines.close();
+    mirror.stdin.end();
+  }
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 3 });
 }

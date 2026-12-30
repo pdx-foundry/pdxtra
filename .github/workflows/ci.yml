@@ -82,6 +82,6 @@ jobs:
       - name: Run tests
         if: matrix.task == 'test'
         run: cargo +stable test --workspace --locked
-      - name: Compare saved-project language server sessions with pdx check
+      - name: Check editor answers and compare saved projects with pdx check
         if: matrix.task == 'test'
         run: python crates/pdx-lsp/tests/sessions.py
