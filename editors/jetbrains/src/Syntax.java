@@ -17,6 +17,7 @@ import org.jetbrains.plugins.textmate.language.syntax.highlighting.TextMateEdito
 import java.util.List;
 
 public final class Syntax implements TextMateBundleProvider {
+    static final String GRAMMAR_EXTENSION = "pdxtra-syntax";
     private static final Key<Boolean> WATCHING = Key.create("pdxtra.watching");
     private static final Key<EditorHighlighter> OWN = Key.create("pdxtra.syntax");
 
@@ -29,7 +30,7 @@ public final class Syntax implements TextMateBundleProvider {
     static void refresh(Workspace workspace) {
         var app = ApplicationManager.getApplication();
         app.executeOnPooledThread(() -> {
-            if (TextMateService.getInstance().getLanguageDescriptorByExtension("pdxtra-syntax") == null) return;
+            if (TextMateService.getInstance().getLanguageDescriptorByExtension(GRAMMAR_EXTENSION) == null) return;
             app.invokeLater(() -> apply(workspace));
         });
     }
@@ -65,7 +66,7 @@ public final class Syntax implements TextMateBundleProvider {
                         && editor.getUserData(OWN) != event.getNewValue()) refresh(workspace);
                 }, item);
             }
-            var grammar = new LightVirtualFile("script.pdxtra-syntax", TextMateFileType.INSTANCE, "");
+            var grammar = new LightVirtualFile("script." + GRAMMAR_EXTENSION, TextMateFileType.INSTANCE, "");
             var highlighter = new TextMateEditorHighlighterProvider().getEditorHighlighter(
                 workspace.project, TextMateFileType.INSTANCE, grammar, editor.getColorsScheme());
             editor.putUserData(OWN, highlighter);

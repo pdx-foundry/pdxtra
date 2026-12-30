@@ -6,11 +6,19 @@ import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.execution.process.BaseProcessHandler;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.vfs.VfsUtilCore;
+import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.util.Key;
+import java.io.IOException;
+import java.lang.ref.WeakReference;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.platform.lsp.api.*;
 import com.intellij.platform.lsp.impl.LspClientImpl;
+import com.intellij.platform.lsp.api.customization.*;
+import com.intellij.navigation.NavigationItem;
+import org.eclipse.lsp4j.services.TextDocumentService;
 import org.eclipse.lsp4j.*;
 import org.eclipse.lsp4j.jsonrpc.services.JsonNotification;
 import org.eclipse.lsp4j.services.LanguageServer;
@@ -26,6 +34,70 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     private final boolean marked;
     private final boolean plain;
     private volatile boolean accepted;
+    private final Definitions definitions = new Definitions();
+    private record SavedRevision(long stamp, WeakReference<ReadOnlyTab> view) {}
+    private static final Key<SavedRevision> SAVED = Key.create("pdxtra.savedRevision");
+
+    @Override
+    public ClientCapabilities getClientCapabilities() {
+        var capabilities = super.getClientCapabilities();
+        capabilities.getTextDocument().getDefinition().setLinkSupport(false);
+        // Dynamic definition clients receive all project destinations, even
+        // when plain files are excluded from document synchronization.
+        if (!plain) capabilities.getTextDocument().getDefinition().setDynamicRegistration(true);
+        return capabilities;
+    }
+
+    @Override
+    public VirtualFile findFileByUri(String uri) {
+        if (uri.startsWith(Definitions.PREFIX)) return definitions.snapshot(uri);
+        var file = super.findFileByUri(uri);
+        if (plain || file == null || workspace.selected(file) ||
+                !FileDocumentManager.getInstance().isFileModified(file)) return file;
+
+        // Unsynced destinations have server ranges in the saved revision.
+        long stamp = file.getModificationStamp();
+        var cached = file.getUserData(SAVED);
+        if (cached != null && cached.stamp() == stamp) {
+            var view = cached.view().get();
+            if (view != null) return view;
+        }
+
+        try {
+            var saved = new ReadOnlyTab(file.getName() + " (saved)", file.getPath(),
+                VfsUtilCore.loadText(file));
+            saved.setOriginalFile(file);
+            file.putUserData(SAVED, new SavedRevision(stamp, new WeakReference<>(saved)));
+            return saved;
+        } catch (IOException error) {
+            Logger.getInstance(Session.class).warn("Cannot load " + file, error);
+            return null;
+        }
+    }
+
+    private final LspCustomization navigation = new LspCustomization() {
+        private final LspWorkspaceSymbolSupport search = new LspWorkspaceSymbolSupport() {
+            @Override
+            public NavigationItem createNavigationItem(LspClient client, WorkspaceSymbol symbol) {
+                // IDEA's default presentation only shows the name and file.
+                var start = symbol.getLocation().getLeft().getRange().getStart();
+                var label = symbol.getName() + " — " + symbol.getContainerName()
+                    + " (" + (start.getLine() + 1) + ":" + (start.getCharacter() + 1) + ")";
+                var display = new WorkspaceSymbol(label, symbol.getKind(), symbol.getLocation());
+                return super.createNavigationItem(client, display);
+            }
+        };
+
+        @Override
+        public LspWorkspaceSymbolSupport getWorkspaceSymbolCustomizer() {
+            return search;
+        }
+    };
+
+    @Override
+    public LspCustomization getLspCustomization() {
+        return navigation;
+    }
 
     Session(Workspace workspace, Path root, boolean marked) {
         super(workspace.project, "PDXtra");
@@ -69,21 +141,34 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     }
 
     // Validate before the built-in client sends initialized or accepts document traffic.
-    LanguageServer checkProtocol(LanguageServer server) {
+    LanguageServer wrap(LanguageServer server) {
+        var service = server.getTextDocumentService();
+        var documents = (TextDocumentService) Proxy.newProxyInstance(TextDocumentService.class.getClassLoader(),
+            new Class<?>[]{TextDocumentService.class}, (proxy, method, args) -> {
+                if (method.getName().equals("definition")) {
+                    return definitions.lookup(service, (DefinitionParams) args[0]);
+                }
+                return invoke(service, method, args);
+            });
         return (LanguageServer) Proxy.newProxyInstance(LanguageServer.class.getClassLoader(),
             new Class<?>[]{LanguageServer.class}, (proxy, method, args) -> {
                 if (method.getName().equals("initialize")) {
-                    return server.initialize((InitializeParams) args[0]).thenApply(this::validate);
+                    return server.initialize((InitializeParams) args[0]).thenApply(this::finishInitialization);
                 }
-                try {
-                    return method.invoke(server, args);
-                } catch (InvocationTargetException error) {
-                    throw error.getCause();
-                }
+                if (method.getName().equals("getTextDocumentService")) return documents;
+                return invoke(server, method, args);
             });
     }
 
-    private InitializeResult validate(InitializeResult result) {
+    private static Object invoke(Object service, java.lang.reflect.Method method, Object[] args) throws Throwable {
+        try {
+            return method.invoke(service, args);
+        } catch (InvocationTargetException error) {
+            throw error.getCause();
+        }
+    }
+
+    private InitializeResult finishInitialization(InitializeResult result) {
         if (workspace.session != this) throw new java.util.concurrent.CancellationException();
         var info = result.getServerInfo();
         workspace.version = info == null ? "unknown" : info.getVersion();
@@ -98,6 +183,9 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
                 (protocol == null ? "unknown" : protocol) + ".");
             throw new IllegalStateException(workspace.status);
         }
+        // IDEA 261 checks only static support for Go to Declaration. The
+        // projectFiles selection below enforces the server's dynamic selectors.
+        if (!plain) result.getCapabilities().setDefinitionProvider(true);
         accepted = true;
         return result;
     }
@@ -107,6 +195,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         if (workspace.session != this) return;
         if (accepted) workspace.status = "Stopped " + executable;
         accepted = false;
+        definitions.projectFiles(Set.of());
         workspace.paths = Set.of();
         later(() -> Syntax.refresh(workspace));
     }
@@ -131,6 +220,8 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         public void files(JsonObject params) {
             var paths = new HashSet<String>();
             for (var path : params.getAsJsonArray("paths")) paths.add(FileUtil.toSystemIndependentName(path.getAsString()));
+            definitions.projectFiles(paths);
+            if (!plain) paths.removeIf(path -> !path.endsWith(".pdx") && !path.endsWith("/pdx.toml"));
             later(() -> {
                 if (!accepted) return;
                 workspace.paths = Set.copyOf(paths);

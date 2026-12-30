@@ -14,6 +14,13 @@
     <notificationGroup id="PDXtra" displayType="BALLOON"/>
   </extensions>
   <actions>
+    <group id="PDXtra.Navigation" text="PDXtra" popup="true">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <add-to-group group-id="GoToMenu" anchor="last"/>
+      <action id="PDXtra.Definition" class="pdxtra.Navigation$Definition" text="Go to PDXtra Definition"/>
+      <action id="PDXtra.References" class="pdxtra.Navigation$References" text="Find PDXtra References"/>
+      <action id="PDXtra.Outline" class="pdxtra.Navigation$Outline" text="PDXtra File Outline"/>
+    </group>
     <action id="PDXtra.Settings" class="pdxtra.Settings" text="PDXtra Status and Settings…">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>

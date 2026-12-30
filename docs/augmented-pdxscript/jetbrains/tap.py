@@ -6,7 +6,7 @@ import sys
 import threading
 
 server, trace = sys.argv[1:]
-env = dict(os.environ, HOME=os.getcwd(), STELLARIS_PATH=os.path.abspath("missing"))
+env = dict(os.environ, HOME=os.getcwd(), STELLARIS_PATH=os.path.abspath("../game"))
 process = subprocess.Popen([server], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
 

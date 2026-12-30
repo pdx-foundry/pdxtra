@@ -34,6 +34,15 @@ for name, text in files.items():
     path.write_text(text + "\n")
 (root / "descriptor.mod").write_text('name = "Probe"\n')
 subprocess.run([bin_dir / "pdx", "build", "--project", root, "--reduced"], check=True)
+plugin = here.parents[2] / "editors/jetbrains"
+mode = os.environ.get("PDXTRA_PLUGIN")
+navigation = mode == "navigation"
+lifecycle = mode == "lifecycle"
+production = mode in ("1", "lifecycle", "navigation")
+if navigation:
+    sys.path.insert(0, str(plugin / "test"))
+    from navigation import prepare, verify
+    prepare(run)
 paths = ["out/events/legacy.txt", *files]
 (run / "paths").write_text("\n".join(paths))
 originals = {root / name: (root / name).read_bytes() for name in paths}
@@ -43,12 +52,9 @@ plugins.mkdir()
 if len(sys.argv) == 5:
     with zipfile.ZipFile(sys.argv[4]) as archive:
         archive.extractall(plugins)
-lifecycle = os.environ.get("PDXTRA_PLUGIN") == "lifecycle"
-production = lifecycle or os.environ.get("PDXTRA_PLUGIN") == "1"
 if production:
     import shlex
-    plugin = here.parents[2] / "editors/jetbrains"
-    extra = ["--lifecycle"] if lifecycle else []
+    extra = ["--" + mode] if lifecycle or navigation else []
     subprocess.run([sys.executable, plugin / "build.py", ide, plugins, *extra], check=True)
     if lifecycle:
         sys.path.insert(0, str(plugin / "test"))
@@ -108,7 +114,8 @@ with (run / "console").open("w") as log:
                            stdout=log, stderr=log)
 try:
     expected = expected_files(layout, plain == "true")
-    for version, phase in enumerate(["open", "break", "restore"]):
+    phases = ["open"] if navigation else ["open", "break", "restore"]
+    for version, phase in enumerate(phases):
         (run / phase).touch()
         result = run / (phase + ".log")
         deadline = time.monotonic() + 100
@@ -121,12 +128,13 @@ try:
         for path, content in originals.items():
             if path.read_bytes() != content:
                 raise RuntimeError(f"IDE saved {path}")
-    if lifecycle:
-        check(run, layout, plain == "true", len(sys.argv) == 5, production)
+    if lifecycle or navigation:
+        if lifecycle:
+            check(run, layout, plain == "true", len(sys.argv) == 5, production)
         (run / "exercise").touch()
         deadline = time.monotonic() + 35
         while not (run / "exercised").exists():
-            if app.poll() is not None or time.monotonic() > deadline:
+            if app.poll() is not None or time.monotonic() > deadline or (run / "unexpected").exists():
                 raise RuntimeError(f"Check {run}/status and log/idea.log")
             time.sleep(.2)
         assert not (run / "unexpected").exists()
@@ -134,6 +142,8 @@ finally:
     app.terminate()
     app.wait(timeout=30)
 
-if not lifecycle:
+if navigation:
+    verify(run, bin_dir, plain == "true", len(sys.argv) == 5, originals)
+elif not lifecycle:
     check(run, layout, plain == "true", len(sys.argv) == 5, production)
 print("PASS", layout, plain, "with PLS" if len(sys.argv) == 5 else "without PLS")

@@ -27,7 +27,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
         settings = PropertiesComponent.getInstance(project);
         LspClientManager.getInstance(project).addLsp4jServerWrapper((client, server) -> {
             if (((com.intellij.platform.lsp.api.LspClient) client).getDescriptor() instanceof Session pdx) {
-                return pdx.checkProtocol(server);
+                return pdx.wrap(server);
             }
             return server;
         }, this);

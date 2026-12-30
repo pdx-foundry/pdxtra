@@ -34,6 +34,30 @@ sources for project analysis. The plugin only highlights unclaimed scripts,
 leaves localization alone and never changes a file association. A competing
 `.pdx` association produces a dismissible warning.
 
+## Navigate a project
+
+Use **Navigate → Symbol** to search the project by name. Results include
+the game kind and source position. For example, search for `surveyed` to
+distinguish country flags from planet flags.
+
+In the editor, use **Navigate → PDXtra** or right-click and choose **PDXtra**.
+These actions use the current server session even when another plugin owns
+the file.
+
+- **Go to PDXtra Definition** opens the declaration or lists all matches.
+- **Find PDXtra References** lists known uses in project sources.
+- **PDXtra File Outline** lists declarations in the current file.
+
+Type in a list to filter it. With plain files off, you can still reach
+their saved declarations and uses from a `.pdx` file or project search.
+PDXtra does not send their unsaved edits to the server. If the destination
+has unsaved changes, navigation opens a read-only copy of the saved text
+so the result still points to the correct line.
+
+Definitions in Stellaris or a named mod open as read-only snapshots.
+Use Find and Copy as in any editor tab. After changing a provider, reload
+the project and follow the definition again to see the new source.
+
 ## Verify in IDEA
 
 Use the [attachment fixture](../../docs/augmented-pdxscript/jetbrains/README.md)
@@ -47,6 +71,10 @@ for layout in descriptor mixed; do
     PDXTRA_PLUGIN=1 python3 -B "$probe" "$IDEA" "$layout" "$plain"
     PDXTRA_PLUGIN=1 python3 -B "$probe" "$IDEA" "$layout" "$plain" "$pls"
   done
+done
+for plain in true false; do
+  PDXTRA_PLUGIN=navigation python3 -B "$probe" "$IDEA" mixed "$plain"
+  PDXTRA_PLUGIN=navigation python3 -B "$probe" "$IDEA" mixed "$plain" "$pls"
 done
 PDXTRA_PLUGIN=lifecycle python3 -B "$probe" "$IDEA" mixed true
 python3 crates/pdx-lsp/tests/sessions.py
@@ -62,12 +90,20 @@ plugin release, breaks and restores a registry marker, then requests the
 missing-pin quick fix and installs a test revision from a loopback server.
 The test checks the effective revision and the unchanged manifest.
 
+The navigation case moves a technology declaration without saving and
+compares project requests with a standalone server. It checks both flag
+kinds, duplicate declarations, translation and sprite links, and competing
+game and mod targets. It tests Find, Copy, highlighting, edit refusal and
+Save in a game tab, then replaces the provider and opens a fresh snapshot.
+
 ## Protocol
 
 The plugin requests `initializationOptions.projectFiles` and requires protocol
 1 with `experimental.projectFiles`. The server sends `pdxtra/projectFiles`
 with an absolute `paths` array whenever membership changes. Each snapshot
-replaces the previous one. The server uses the same selection as dynamic
-document registrations. IDEA 261 caches unsupported paths and has no public
+replaces the previous one. With plain files off, the plugin requests dynamic
+definition registration to get every project destination. It limits document
+sync to `.pdx` files and `pdx.toml`. IDEA 261 checks static definition support
+and caches unsupported paths. It has no public
 API to refresh open documents after selection changes. Retest the integration
 in `Session.refreshDocuments` on IDE upgrades.
