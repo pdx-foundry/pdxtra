@@ -1046,3 +1046,38 @@ fn project_overrides_follow_subtypes_and_stay_local_to_the_named_field() {
         source.find("second = { target = from").unwrap() + "second = { target = ".len()
     );
 }
+
+#[test]
+fn field_fixes_require_agreement_and_keep_tokens_separate() {
+    let fixes = |body: &str, source: &str| {
+        let rules = Rules::load(&[(
+            "test.cwt",
+            &format!(
+                "types = {{ type[test] = {{ path = game/common/test }} }}\ntest = {{ {body} }}"
+            ),
+        )])
+        .unwrap();
+        let db = Database::default();
+        let file = File::new(&db, "src/mod.pdx".into(), source.into());
+        let project = Project::new(&db, file.path(&db).clone(), vec![file], rules.into());
+        pdx_analysis::field_fixes(&db, project, file).clone()
+    };
+    let nested = "a: test = { option = {} }";
+    for rules in [
+        "option = { enabled = yes } option = { enabled = no extra = yes }",
+        "option = { enabled = no extra = yes } option = { enabled = yes }",
+        "option = { enabled = bool }",
+        "option = { enabled = yes enabled = no }",
+    ] {
+        assert!(fixes(rules, nested).is_empty(), "{rules}");
+    }
+    assert!(fixes("enabled = yes Enabled = no", "a: test = { enablez = no }").is_empty());
+    let compact = "a: test = {tier = 1}";
+    let edits = fixes("enabled = yes tier = int", compact);
+    let [edit] = edits.as_slice() else {
+        panic!("{edits:?}")
+    };
+    let mut after = compact.to_owned();
+    after.replace_range(edit.range.clone(), &edit.replacement);
+    assert_eq!(after, "a: test = { enabled = yes tier = 1}");
+}

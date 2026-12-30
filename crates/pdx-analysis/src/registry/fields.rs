@@ -722,11 +722,10 @@ impl<'r> Checker<'r> {
                 if let (Some(cursors), Some(cursor)) = (&mut choices.cursor, &mut self.cursor) {
                     let best = &mut cursors.best;
                     let current = std::mem::replace(*cursor, cursor.fresh());
-                    match choices.best.as_ref().map(|prior| score.cmp(&prior.score)) {
-                        None | Some(std::cmp::Ordering::Less) => *best = current,
-                        Some(std::cmp::Ordering::Equal) => best.merge_tied(current),
-                        Some(std::cmp::Ordering::Greater) => (),
-                    }
+                    best.consider_form(
+                        current,
+                        choices.best.as_ref().map(|prior| score.cmp(&prior.score)),
+                    );
                 }
                 if choices
                     .best
@@ -1009,20 +1008,43 @@ impl<'r> Checker<'r> {
         let crate::scope::ScopeType::Types(types) = found.ty else {
             return;
         };
+        let mut arguments = vec![
+            Argument::FieldName(name.into()),
+            Argument::ExpectedForm(expected.join(", ")),
+        ];
+        let mut related = Vec::new();
+        // Only cite slots the event actually declares and that still have
+        // their declared type here. The author chooses which target to use.
+        if let Some(slots) = self.contracts.bodies.get(&self.item.origin) {
+            for (&index, slot) in slots {
+                if self
+                    .scope
+                    .from
+                    .get(index)
+                    .is_some_and(|active| active.ty == crate::scope::ScopeType::single(&slot.scope))
+                    && expected
+                        .iter()
+                        .any(|ty| self.rules.scopes.accepts(ty, &slot.scope))
+                {
+                    arguments.push(Argument::ScopeSlot("FROM".repeat(index + 1)));
+                    arguments.push(Argument::ScopeType(slot.scope.clone()));
+                    related.push(slot.location.clone());
+                }
+            }
+        }
+        arguments.push(
+            found
+                .origin
+                .scope_argument(types.into_iter().collect::<Vec<_>>().join(", ")),
+        );
         self.out.push(Problem {
             severity,
             details: Details::Scope {
                 span,
-                arguments: vec![
-                    Argument::FieldName(name.into()),
-                    Argument::ExpectedForm(expected.join(", ")),
-                    found
-                        .origin
-                        .scope_argument(types.into_iter().collect::<Vec<_>>().join(", ")),
-                ],
+                arguments,
                 source: found.source,
                 code: Code::ScopeMismatch,
-                related: vec![],
+                related,
             },
         });
     }
@@ -1649,6 +1671,7 @@ impl<'r> Checker<'r> {
                 return Some(next);
             }
         }
+        self.collect_fixes(block);
         if let Some(cursor) = &mut self.cursor {
             cursor.block(block, self.rules, self.aliases, &self.scope);
         }

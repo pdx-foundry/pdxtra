@@ -1,6 +1,6 @@
 use crate::{
     Encoding,
-    publish::{Reports, Session, source_diagnostics},
+    publish::{Fix, Reports, Session, source_diagnostics},
 };
 use crossbeam_channel::{Receiver, Sender, unbounded};
 use pdx_analysis::{Database, Project};
@@ -125,9 +125,10 @@ impl Load {
     }
 }
 
-pub type Checked = Result<Reports, String>;
+type Publication = (Reports, Vec<Fix>);
+pub type Checked = Result<Publication, String>;
 
-pub type Check = Job<Reports>;
+pub type Check = Job<Publication>;
 
 pub struct Job<T> {
     pub cancel: CancellationToken,
@@ -138,22 +139,30 @@ impl Check {
     pub fn start(model: &Model, session: &Session, encoding: Encoding) -> Self {
         let workspace = session.workspace.clone();
         let plain_files = session.plain_files;
-        let hidden_boms = session.hidden_boms.clone();
+        let documents = session
+            .open
+            .iter()
+            .map(|(path, (version, _))| {
+                (path.clone(), (*version, session.hidden_boms.contains(path)))
+            })
+            .collect();
         let project = model.project;
         let mut reports = model.config.clone();
         Self::spawn(model.db.clone(), move |db| {
-            if let Some(project) = project {
+            let fixes = if let Some(project) = project {
                 source_diagnostics(
                     db,
                     project,
                     &workspace,
                     plain_files,
-                    &hidden_boms,
+                    &documents,
                     encoding,
                     &mut reports,
-                )?;
-            }
-            Ok(reports)
+                )?
+            } else {
+                vec![]
+            };
+            Ok((reports, fixes))
         })
     }
 }

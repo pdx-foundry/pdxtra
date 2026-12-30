@@ -108,7 +108,9 @@ pub fn message(d: &Diagnostic) -> String {
             _ => "Unknown registry kind.".into(),
         },
         MissingField => match d.arguments.first() {
-            Some(Argument::FieldName(name)) => format!("Missing field '{name}'."),
+            Some(Argument::FieldName(name)) => format!(
+                "Missing field '{name}'. Choose a value allowed by the rules for this block."
+            ),
             _ => "Missing field.".into(),
         },
         DuplicateField => "Field specified more than once.".into(),
@@ -247,11 +249,27 @@ pub fn message(d: &Diagnostic) -> String {
             [
                 Argument::FieldName(name),
                 Argument::ExpectedForm(expected),
+                slots @ ..,
                 Argument::ScopeType(found) | Argument::ScopeCast(found),
-            ] => format!("Mismatched scope for {name}. Expected {expected}, found {found}{cast}."),
+            ] => {
+                let mut message = format!(
+                    "Mismatched scope for {name}. Expected {expected}, found {found}{cast}."
+                );
+                for pair in slots.as_chunks::<2>().0 {
+                    if let [Argument::ScopeSlot(slot), Argument::ScopeType(ty)] = pair {
+                        message.push_str(&format!(" This event declares {slot} as {ty}."));
+                    }
+                }
+                message
+            }
             _ => "Mismatched scope.".into(),
         },
-        UnknownField => "Unknown field.".into(),
+        UnknownField => match arguments {
+            [Argument::FieldName(name)] => format!(
+                "Unknown field '{name}'. Check the spelling and the fields allowed in this block."
+            ),
+            _ => "Unknown field.".into(),
+        },
         MissingModule => match arguments {
             [Argument::Id(path)] => format!("Cannot read module file '{path}'."),
             _ => "Missing module file.".into(),

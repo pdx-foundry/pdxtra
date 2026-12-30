@@ -7,6 +7,7 @@ use std::{collections::BTreeSet, path::PathBuf};
 pub struct DocumentSync {
     pub project_files: bool,
     pub sync: bool,
+    pub actions: bool,
     pub completion: bool,
     pub hover: bool,
     pub inlay_hints: bool,
@@ -30,6 +31,7 @@ impl DocumentSync {
         let dynamic = |feature: &str| text[feature]["dynamicRegistration"] == true;
         Self {
             sync: plain && dynamic("synchronization"),
+            actions: dynamic("codeAction"),
             completion: dynamic("completion"),
             hover: dynamic("hover"),
             inlay_hints: dynamic("inlayHint"),
@@ -51,6 +53,7 @@ impl DocumentSync {
 
     fn dynamic(&self) -> bool {
         self.sync
+            || self.actions
             || self.completion
             || self.hover
             || self.inlay_hints
@@ -141,6 +144,7 @@ impl DocumentSync {
                 ("textDocument/didOpen", self.sync),
                 ("textDocument/didChange", self.sync),
                 ("textDocument/didClose", self.sync),
+                ("textDocument/codeAction", self.actions),
                 ("textDocument/hover", source && self.hover),
                 ("textDocument/inlayHint", source && self.inlay_hints),
                 ("textDocument/completion", source && self.completion),
@@ -164,6 +168,9 @@ impl DocumentSync {
                         json!({})
                     };
                     options["documentSelector"] = json!([{"scheme":"file","pattern":pattern}]);
+                    if method == "textDocument/codeAction" {
+                        options["codeActionKinds"] = json!(["quickfix"]);
+                    }
                     if method == "textDocument/rename" {
                         options["prepareProvider"] = json!(true);
                     }

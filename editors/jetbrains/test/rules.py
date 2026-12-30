@@ -11,7 +11,7 @@ def serve(run):
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode="w:gz") as archive:
         for name, content in [
-            ("config/nested/test.cwt", b"types = { type[custom] = { path = game/common/custom } }"),
+            ("config/nested/test.cwt", b"types = { type[custom] = { path = game/common/custom } }\ncustom = { enabled = yes }"),
             ("script-docs/v4.6.0/effects.log", b"test"),
         ]:
             entry = tarfile.TarInfo(f"cwtools-stellaris-config-{pin}/{name}")

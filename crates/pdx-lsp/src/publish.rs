@@ -145,6 +145,7 @@ pub struct Session {
     pub plain_files: bool,
     pub sync_failed: bool,
     pub versioned_edits: bool,
+    pub apply_fixes: bool,
     pub hides_bom: bool,
     pub tokens: Option<crate::tokens::Legend>,
     pub refresh_tokens: bool,
@@ -162,6 +163,7 @@ impl Session {
             plain_files,
             sync_failed: false,
             versioned_edits: false,
+            apply_fixes: false,
             hides_bom,
             tokens: None,
             refresh_tokens: false,
@@ -215,6 +217,7 @@ impl Session {
                 {
                     return Ok(vec![]);
                 }
+                self.hidden_boms.remove(&path);
                 if hidden_bom(&self.workspace.root.join(&path), &doc.text) {
                     self.hidden_boms.insert(path.clone());
                 }
@@ -255,6 +258,9 @@ impl Session {
                             next.into()
                         }
                     };
+                }
+                if updated.starts_with('\u{feff}') {
+                    self.hidden_boms.remove(&path);
                 }
                 *text = updated;
                 *version = doc.version;
@@ -364,16 +370,27 @@ pub fn manifest_diagnostics(
     }
 }
 
+#[derive(Debug)]
+pub struct Fix {
+    pub path: PathBuf,
+    pub version: i32,
+    pub diagnostic: Diagnostic,
+    pub title: String,
+    pub edit: gen_lsp_types::TextEdit,
+}
+
 pub fn source_diagnostics(
     db: &Database,
     project: pdx_analysis::Project,
     workspace: &Workspace,
     plain_files: bool,
-    hidden_boms: &BTreeSet<PathBuf>,
+    open: &BTreeMap<PathBuf, (i32, bool)>,
     encoding: Encoding,
     reports: &mut Reports,
-) -> Result<()> {
+) -> Result<Vec<Fix>> {
+    let mut fixes = Vec::new();
     let root = &workspace.root;
+    let mut files = BTreeMap::new();
     let mut documents = BTreeMap::new();
     let diagnostics = diagnostics(db, project);
     let referenced: BTreeSet<_> = diagnostics
@@ -396,8 +413,10 @@ pub fn source_diagnostics(
             reports.entry(root.join(path)).or_default();
         }
         if referenced.contains(path) {
-            let document =
-                Document::source(file.text(db).clone(), encoding, hidden_boms.contains(path));
+            let relative = path.strip_prefix(root).unwrap_or(path);
+            let hidden = open.get(relative).is_some_and(|(_, hidden)| *hidden);
+            files.insert(path, file);
+            let document = Document::source(file.text(db).clone(), encoding, hidden);
             documents.insert(root.join(path), document);
         }
     }
@@ -415,7 +434,17 @@ pub fn source_diagnostics(
             .entry(path)
             .or_insert_with(|| Document::new("".into(), encoding));
         let range = document.range(&d.location.range);
-        items.push(Diagnostic {
+        let relative = d
+            .location
+            .path
+            .strip_prefix(root)
+            .unwrap_or(&d.location.path);
+        let fix = open.get(relative).and_then(|(version, _)| {
+            let file = *files.get(&d.location.path)?;
+            let (title, edit) = proposed_edit(db, project, file, d, document)?;
+            Some((*version, title, edit))
+        });
+        let diagnostic = Diagnostic {
             range,
             code: Some(d.code.as_str().to_owned().into()),
             severity: Some(match d.severity {
@@ -427,9 +456,62 @@ pub fn source_diagnostics(
             data: Some(json!({"arguments": d.arguments})),
             related_information: related_locations(workspace, d, &mut documents, encoding)?,
             ..Default::default()
-        });
+        };
+        if let Some((version, title, edit)) = fix {
+            fixes.push(Fix {
+                path: relative.into(),
+                version,
+                diagnostic: diagnostic.clone(),
+                title,
+                edit,
+            });
+        }
+        items.push(diagnostic);
     }
-    Ok(())
+    Ok(fixes)
+}
+
+fn proposed_edit(
+    db: &Database,
+    project: pdx_analysis::Project,
+    file: pdx_analysis::File,
+    d: &pdx_analysis::Diagnostic,
+    document: &Document,
+) -> Option<(String, gen_lsp_types::TextEdit)> {
+    use pdx_analysis::{Argument, Code};
+    if !d.related.is_empty() {
+        return None;
+    }
+    if d.code == Code::LocalizationMissingBom {
+        return Some((
+            "Add UTF-8 byte-order mark".into(),
+            gen_lsp_types::TextEdit::new(document.range(&(0..0)), "\u{feff}".into()),
+        ));
+    }
+    if !matches!(d.code, Code::UnknownField | Code::MissingField) {
+        return None;
+    }
+    let [Argument::FieldName(name)] = d.arguments.as_slice() else {
+        return None;
+    };
+    let mut matches = pdx_analysis::field_fixes(db, project, file)
+        .iter()
+        .filter(|fix| {
+            fix.code == d.code && fix.diagnostic == d.location.range && fix.field == *name
+        });
+    let fix = matches.next()?;
+    if matches.next().is_some() {
+        return None;
+    }
+    let title = if d.code == Code::UnknownField {
+        format!("Change '{name}' to '{}'", fix.replacement)
+    } else {
+        format!("Insert '{}'", fix.replacement.trim())
+    };
+    Some((
+        title,
+        gen_lsp_types::TextEdit::new(document.range(&fix.range), fix.replacement.clone()),
+    ))
 }
 
 #[test]

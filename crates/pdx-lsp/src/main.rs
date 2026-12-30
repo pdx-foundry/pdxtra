@@ -152,6 +152,7 @@ fn serve(connection: &Connection) -> Result<()> {
     let tokens = tokens::Legend::negotiate(&text["semanticTokens"]);
     let versioned_edits =
         params["capabilities"]["workspace"]["workspaceEdit"]["documentChanges"] == true;
+    let apply_fixes = versioned_edits && params["capabilities"]["workspace"]["applyEdit"] == true;
     let mut sync = sync::DocumentSync::new(
         text,
         plain_files,
@@ -163,12 +164,18 @@ fn serve(connection: &Connection) -> Result<()> {
         "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
         "capabilities": {
             "positionEncoding": match encoding { Encoding::Utf8 => "utf-8", Encoding::Utf16 => "utf-16" },
-            "codeActionProvider": action_provider,
             "workspaceSymbolProvider": true,
             "executeCommandProvider": {"commands":[server::DOWNLOAD]},
             "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
         }
     });
+    if !sync.actions {
+        result["capabilities"]["codeActionProvider"] = action_provider;
+    }
+    if apply_fixes {
+        result["capabilities"]["executeCommandProvider"]["commands"] =
+            json!([server::DOWNLOAD, server::APPLY_FIX]);
+    }
     if let Some(legend) = &tokens
         && sync.tokens.is_none()
     {
@@ -238,6 +245,7 @@ fn serve(connection: &Connection) -> Result<()> {
             let hides_bom = params["initializationOptions"]["hidesByteOrderMark"] == true;
             let mut session = publish::Session::new(workspace, plain_files, hides_bom);
             session.versioned_edits = versioned_edits;
+            session.apply_fixes = apply_fixes;
             session.tokens = tokens;
             session.refresh_tokens = session.tokens.is_some()
                 && params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"] == true;

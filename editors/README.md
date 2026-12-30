@@ -11,6 +11,11 @@ keys in analyzed files. VS Code uses the current theme and the
 `editor.semanticHighlighting.enabled` setting. Set it to `false` to keep
 only syntax colors.
 
+Use **Quick Fix** (Ctrl+.) on a diagnostic to correct a field name, insert a
+required field with a single known value, or add a missing UTF-8 byte-order
+mark to a localization file. PDXtra edits the open document. Save it when
+you are ready. If several values or targets are possible, choose one yourself.
+
 Hover over a command to see its current scope. Run **PDXtra: Toggle Scope
 Hints** in the Command Palette to show or hide known scopes after opening
 braces. Hints start off in each window and respect VS Code’s inlay hint controls.

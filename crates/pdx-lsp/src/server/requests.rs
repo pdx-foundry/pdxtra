@@ -202,6 +202,12 @@ impl Requests {
                 encoding,
                 hides_bom: session.hides_bom,
                 hidden: session.hidden_boms.clone(),
+                visible: session
+                    .open
+                    .iter()
+                    .filter(|(_, (_, text))| text.starts_with('\u{feff}'))
+                    .map(|(path, _)| path.clone())
+                    .collect(),
             };
             let hierarchical = session.hierarchical_symbols;
             let reply_id = id.clone();
@@ -325,6 +331,7 @@ struct Sources {
     encoding: Encoding,
     hides_bom: bool,
     hidden: BTreeSet<PathBuf>,
+    visible: BTreeSet<PathBuf>,
 }
 
 impl Sources {
@@ -343,7 +350,7 @@ impl Sources {
         Document::source(
             file.text(db).clone(),
             self.encoding,
-            self.hides_bom || self.hidden.contains(relative),
+            (self.hides_bom && !self.visible.contains(relative)) || self.hidden.contains(relative),
         )
     }
 

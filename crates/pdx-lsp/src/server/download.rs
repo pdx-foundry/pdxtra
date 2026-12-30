@@ -1,5 +1,4 @@
 use super::*;
-use gen_lsp_types::{Range, Uri};
 use pdx_install::{Install, Installer};
 use pdx_project::RulePin;
 
@@ -82,7 +81,7 @@ impl Download {
 impl Server<'_> {
     // Resolve from the editor overlay again at execution time. A command may
     // outlive its diagnostic, and its arguments must never select a store path.
-    fn missing_pin(&self) -> Option<(RulePin, &gen_lsp_types::Diagnostic)> {
+    pub(super) fn missing_pin(&self) -> Option<(RulePin, &gen_lsp_types::Diagnostic)> {
         if self.reload || self.download.is_some() {
             return None;
         }
@@ -98,38 +97,6 @@ impl Server<'_> {
             return None;
         }
         Some((pin, diagnostic))
-    }
-
-    pub(super) fn actions(&self, params: &Value) -> Value {
-        let context = &params["context"];
-        if context["only"]
-            .as_array()
-            .is_some_and(|kinds| !kinds.iter().any(|k| k == "quickfix"))
-        {
-            return json!([]);
-        }
-        let workspace = &self.session.workspace;
-        let Ok(uri) = Uri::from_file_path(workspace.client_root.join("pdx.toml")) else {
-            return json!([]);
-        };
-        if params["textDocument"]["uri"] != json!(uri) {
-            return json!([]);
-        }
-        let Ok(range) = serde_json::from_value::<Range>(params["range"].clone()) else {
-            return json!([]);
-        };
-        let Some((pin, diagnostic)) = self.missing_pin() else {
-            return json!([]);
-        };
-        if range.end < diagnostic.range.start || range.start > diagnostic.range.end {
-            return json!([]);
-        }
-        let title = "Download this rule revision";
-        let command = json!({"title":title,"command":DOWNLOAD,"arguments":[pin.revision]});
-        if !self.action_literals {
-            return json!([command]);
-        }
-        json!([{"title":title,"kind":"quickfix","diagnostics":[diagnostic],"command":command}])
     }
 
     pub(super) fn execute(&mut self, request: Request) -> Result<()> {

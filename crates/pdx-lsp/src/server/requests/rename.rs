@@ -56,14 +56,7 @@ impl Snapshot {
             let path = &group[0].path;
             let absolute = root.join(path);
             let relative = absolute.strip_prefix(root)?;
-            if !pdx_project::is_source_path(db, project, root, relative)
-                || absolute.canonicalize()? != absolute
-                || !writable(&absolute)?
-                || project
-                    .libraries(db)
-                    .filter_map(|lib| lib.sources.as_ref())
-                    .any(|provider| absolute.starts_with(&provider.root))
-            {
+            if !editable_source(db, project, root, relative)? {
                 return Err(
                     format!("Not a writable project source: {}", relative.display()).into(),
                 );
@@ -159,17 +152,4 @@ impl Snapshot {
         }
         Ok(())
     }
-}
-
-// Opening without create or truncate checks the effective user and ACLs.
-// A hard link could also be an installed file or a second project document.
-fn writable(path: &Path) -> std::io::Result<bool> {
-    let metadata = path.metadata()?;
-    #[cfg(unix)]
-    if std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 {
-        return Ok(false);
-    }
-    Ok(metadata.is_file()
-        && !metadata.permissions().readonly()
-        && std::fs::File::options().write(true).open(path).is_ok())
 }
