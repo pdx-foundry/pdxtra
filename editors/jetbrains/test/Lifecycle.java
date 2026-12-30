@@ -29,11 +29,16 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                 switch (step) {
                     case 0 -> {
                         if (!workspace.status.contains("(bundled)")) return;
+                        workspace.settings.setValue(Workspace.SEMANTIC, false, true);
                         workspace.settings.setValue(Workspace.PLAIN, "false");
                     }
                     case 1 -> {
                         if (!workspace.status.contains("(bundled)") || workspace.paths.isEmpty()) return;
                         if (workspace.paths.stream().anyMatch(path -> path.endsWith("legacy.txt"))) return;
+                        if (!colored(project)) return;
+                        var session = workspace.session;
+                        if (session == null || session.getClientCapabilities().getTextDocument().getSemanticTokens() != null) return;
+                        workspace.settings.setValue(Workspace.SEMANTIC, true, true);
                         workspace.user.setValue(Workspace.SERVER, run.resolve("missing").toString());
                     }
                     case 2 -> {

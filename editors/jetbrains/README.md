@@ -30,9 +30,14 @@ the current pin again before installation and rechecks after success.
 
 With Paradox Language Support, choose **Keep both** or **Turn off for plain
 files**. Change that choice in the same dialog. The server still reads plain
-sources for project analysis. The plugin only highlights unclaimed scripts,
-leaves localization alone and never changes a file association. A competing
-`.pdx` association produces a dismissible warning.
+sources for project analysis. The plugin applies the shared syntax grammar
+only to unclaimed scripts. It keeps existing file associations and warns
+if another plugin claims `.pdx`.
+
+By default, the IDE uses its color scheme to highlight names, parameters
+and localization keys in analyzed files, including YAML. To keep only
+syntax colors, clear **Use semantic colors** in **Tools → PDXtra Status
+and Settings** and select **Apply and Restart**.
 
 ## Navigate a project
 

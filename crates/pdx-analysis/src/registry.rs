@@ -12,8 +12,8 @@ mod assets;
 mod navigation;
 pub use assets::*;
 pub use navigation::{
-    Symbol, declaration_locations, definition_keys, definitions_at, provider_declarations,
-    references_at, symbols,
+    Highlight, HighlightKind, Symbol, declaration_locations, definition_keys, definitions_at,
+    highlights, provider_declarations, references_at, symbols,
 };
 pub(crate) mod fields;
 pub use fields::completion::{Completion, Hover, completions, hover};

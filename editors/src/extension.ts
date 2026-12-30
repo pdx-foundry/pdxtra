@@ -195,6 +195,12 @@ async function start(
       },
     },
     middleware: {
+      provideDocumentSemanticTokens(document, token, next) {
+        const language = document.languageId;
+        const localization = language === "yaml" && document.uri.path.endsWith(".yml");
+        if (!localization && !["pdxtra", scriptLanguage, "stellaris"].includes(language)) return null;
+        return next(document, token);
+      },
       async provideDefinition(document, position, token, next) {
         const result = await next(document, position, token);
         if (!client.initializeResult?.capabilities.experimental?.projectFiles) return result;

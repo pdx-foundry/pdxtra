@@ -6,6 +6,11 @@ Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
 checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
 
+PDXtra supplies semantic colors for names, parameters and localization
+keys in analyzed files. VS Code uses the current theme and the
+`editor.semanticHighlighting.enabled` setting. Set it to `false` to keep
+only syntax colors.
+
 Use **Outline** or **Go to Symbol in Editor** to list declarations in the
 current file. **Go to Symbol in Workspace** searches the selected project
 by any part of a name, ignoring case. It shows the game kind so you can

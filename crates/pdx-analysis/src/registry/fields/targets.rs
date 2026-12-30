@@ -311,6 +311,9 @@ impl Checker<'_> {
     }
 
     fn target_name(&mut self, name: &str, span: super::Span, write: bool, target: Option<Read>) {
+        if write || matches!(target, Some(Read::Known { .. })) {
+            self.highlight(span.clone(), crate::HighlightKind::Variable, write);
+        }
         self.names.push(Occurrence {
             target,
             set: "event_target".into(),

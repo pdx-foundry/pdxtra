@@ -1,3 +1,6 @@
+mod highlighting;
+pub use highlighting::{Highlight, HighlightKind, highlights};
+
 use super::{Item, assets, definitions, fields, file_definitions, plain};
 use crate::{
     Location, Project, ReferenceFamily,
@@ -439,6 +442,22 @@ fn entry_location(
 }
 
 fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation {
+    collect_declarations(
+        db,
+        project,
+        project.files(db),
+        definitions(db, project),
+        local,
+    )
+}
+
+fn collect_declarations(
+    db: &dyn Database,
+    project: Project,
+    files: &[crate::File],
+    definitions: &crate::Definitions,
+    local: bool,
+) -> Navigation {
     let mut names = Navigation {
         local,
         ..Navigation::default()
@@ -446,14 +465,14 @@ fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation 
     // External inline literals have the whole call as their diagnostic
     // location. Only distinct project tokens can be symbols or references.
     if local {
-        for &file in project.files(db) {
+        for &file in files {
             names
                 .inline_calls
                 .extend(file_definitions(db, project, file).sites.iter().cloned());
         }
     }
     let rules = project.rules(db);
-    for &file in project.files(db) {
+    for &file in files {
         db.unwind_if_revision_cancelled();
         names.translations(db, project, file);
         let definitions = file_definitions(db, project, file);
@@ -488,7 +507,6 @@ fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation 
             names.declare(&flag.kind, &flag.name, flag.location.clone());
         }
     }
-    let definitions = definitions(db, project);
     fields::visit_swaps(db, project, definitions, |base, kind, item, entry, id| {
         if let Some(loc) = entry_location(item, kind, &entry, &id) {
             if local {
@@ -629,7 +647,7 @@ fn file_translations(db: &dyn Database, project: Project, file: crate::File) -> 
         index
             .inline_calls
             .extend(file_definitions(db, project, file).sites.iter().cloned());
-        for site in fields::file_navigation_sites(db, project, file) {
+        for site in fields::file_navigation_sites(db, project, file, None) {
             if site.expected == KEY && site.origin.source.path == *file.path(db) {
                 index.read(KEY, &site.id, site.origin.source);
             }

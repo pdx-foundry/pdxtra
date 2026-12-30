@@ -36,6 +36,7 @@ pub struct Server<'a> {
     model: Option<Model>,
     check: Option<Check>,
     requests: requests::Requests,
+    token_refresh: u64,
     due: Option<Instant>,
     reload: bool,
     pending: BTreeSet<PathBuf>,
@@ -68,6 +69,7 @@ impl<'a> Server<'a> {
             session,
             sync,
             requests: Default::default(),
+            token_refresh: 0,
             loading: None,
             model: None,
             check: None,
@@ -438,6 +440,16 @@ impl<'a> Server<'a> {
         match result {
             Ok(reports) => {
                 self.session.publish(self.connection, reports)?;
+                // A definition or rule change can affect colors in other open files.
+                if self.session.refresh_tokens && !self.session.open.is_empty() {
+                    self.token_refresh += 1;
+                    let request = Request::new(
+                        format!("tokens-{}", self.token_refresh).into(),
+                        "workspace/semanticTokens/refresh".into(),
+                        Value::Null,
+                    );
+                    self.connection.sender.send(request.into())?;
+                }
                 match self.completion.take() {
                     Some(Completion::Full) => self.status(false, "Full checks complete.")?,
                     Some(Completion::InvalidConfiguration) => self.status(

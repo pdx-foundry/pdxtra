@@ -1,46 +1,58 @@
 use crate::{Result, Workspace, literal_glob, worker::Model};
 use lsp_server::{Connection, Request, RequestId};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::{collections::BTreeSet, path::PathBuf};
 
 #[derive(Default)]
 pub struct DocumentSync {
-    project_files: bool,
-    sync: bool,
-    completion: bool,
-    hover: bool,
-    definitions: bool,
-    references: bool,
-    symbols: bool,
+    pub project_files: bool,
+    pub sync: bool,
+    pub completion: bool,
+    pub hover: bool,
+    pub definitions: bool,
+    pub references: bool,
+    pub symbols: bool,
     paths: BTreeSet<PathBuf>,
     generation: u64,
+    pub tokens: Option<Value>,
     pub pending: BTreeSet<RequestId>,
 }
 
 impl DocumentSync {
-    /// Track exact paths for dynamic registrations and project file notifications.
-    /// Returns None when the client requested neither.
     pub fn new(
-        sync: bool,
-        completion: bool,
-        hover: bool,
-        definitions: bool,
-        references: bool,
-        symbols: bool,
+        text: &Value,
+        plain: bool,
         project_files: bool,
-    ) -> Option<Self> {
-        (sync || completion || hover || definitions || references || symbols || project_files).then(
-            || Self {
-                project_files,
-                sync,
-                completion,
-                hover,
-                definitions,
-                references,
-                symbols,
-                ..Default::default()
-            },
-        )
+        tokens: Option<&crate::tokens::Legend>,
+    ) -> Self {
+        let dynamic = |feature: &str| text[feature]["dynamicRegistration"] == true;
+        Self {
+            sync: plain && dynamic("synchronization"),
+            completion: dynamic("completion"),
+            hover: dynamic("hover"),
+            definitions: dynamic("definition"),
+            references: dynamic("references"),
+            symbols: dynamic("documentSymbol"),
+            project_files,
+            tokens: tokens
+                .filter(|_| dynamic("semanticTokens"))
+                .map(|legend| legend.options()),
+            ..Default::default()
+        }
+    }
+
+    pub fn enabled(&self) -> bool {
+        self.project_files || self.dynamic()
+    }
+
+    fn dynamic(&self) -> bool {
+        self.sync
+            || self.completion
+            || self.hover
+            || self.definitions
+            || self.references
+            || self.symbols
+            || self.tokens.is_some()
     }
 
     pub fn update(
@@ -91,13 +103,7 @@ impl DocumentSync {
             }
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
-        if self.sync
-            || self.completion
-            || self.hover
-            || self.definitions
-            || self.references
-            || self.symbols
-        {
+        if self.dynamic() {
             self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
@@ -134,14 +140,22 @@ impl DocumentSync {
                 ("textDocument/definition", source && self.definitions),
                 ("textDocument/references", source && self.references),
                 ("textDocument/documentSymbol", source && self.symbols),
+                (
+                    "textDocument/semanticTokens",
+                    source && self.tokens.is_some(),
+                ),
             ] {
                 if !enabled {
                     continue;
                 }
                 let mut registration = json!({"id":format!("{method}:{pattern}"),"method":method});
                 if paths.contains(path) {
-                    let mut options =
-                        json!({"documentSelector":[{"scheme":"file","pattern":pattern}]});
+                    let mut options = if method == "textDocument/semanticTokens" {
+                        self.tokens.clone().unwrap()
+                    } else {
+                        json!({})
+                    };
+                    options["documentSelector"] = json!([{"scheme":"file","pattern":pattern}]);
                     if method == "textDocument/didChange" {
                         options["syncKind"] = json!(2);
                     }

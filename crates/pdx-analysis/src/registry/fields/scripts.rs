@@ -56,6 +56,12 @@ pub(super) struct Body {
 }
 
 impl Body {
+    pub(super) fn parameter_uses(&self) -> impl Iterator<Item = &crate::Location> {
+        self.parameters
+            .values()
+            .flat_map(|parameter| parameter.uses.iter().map(|site| &site.origin.source))
+    }
+
     fn written(&self, name: &str) -> Option<&declaration::Parameter> {
         self.declaration.as_ref()?.parameters.get(name)
     }

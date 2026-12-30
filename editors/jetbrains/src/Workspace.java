@@ -11,6 +11,7 @@ import java.util.Set;
 
 public final class Workspace implements com.intellij.openapi.Disposable {
     static final String SERVER = "pdxtra.serverPath";
+    static final String SEMANTIC = "pdxtra.semanticColors";
     static final String PLAIN = "pdxtra.plain";
     final Project project;
     final PropertiesComponent settings;
@@ -38,6 +39,10 @@ public final class Workspace implements com.intellij.openapi.Disposable {
 
     String executable() {
         return user.getValue(Workspace.SERVER, "pdx-lsp");
+    }
+
+    boolean semanticColors() {
+        return settings.getBoolean(SEMANTIC, true);
     }
 
     boolean plain() {

@@ -534,6 +534,7 @@ impl Insertion {
         let collect = fields.flow.is_some();
         let mut checker = Checker {
             cursor: None,
+            highlights: None,
             added_fields: Default::default(),
             inline_text: &mut fields.inline_text,
             contracts: crate::registry::event_contracts::contracts(inputs.db, inputs.project),

@@ -23,6 +23,7 @@ enum Lookup {
 enum Query {
     At(PathBuf, Position, Lookup),
     Outline(PathBuf),
+    Tokens(PathBuf, crate::tokens::Legend),
     Search(String),
 }
 
@@ -67,6 +68,14 @@ impl Query {
                     },
                 ))
             }
+            "textDocument/semanticTokens/full" if session.tokens.is_some() => {
+                let params: gen_lsp_types::SemanticTokensParams =
+                    serde_json::from_value(params).map_err(invalid)?;
+                let path = source(params.text_document.uri)
+                    .filter(|path| session.open.contains_key(path))
+                    .ok_or_else(|| Response::new_ok(id, json!({"data":[]})))?;
+                Ok(Self::Tokens(path, session.tokens.clone().unwrap()))
+            }
             "textDocument/documentSymbol" => {
                 let params: DocumentSymbolParams =
                     serde_json::from_value(params).map_err(invalid)?;
@@ -90,6 +99,7 @@ impl Query {
     fn empty(&self) -> Value {
         match self {
             Self::At(..) => Value::Null,
+            Self::Tokens(..) => json!({"data":[]}),
             Self::Outline(_) | Self::Search(_) => json!([]),
         }
     }
@@ -150,6 +160,14 @@ impl Requests {
             let job = Job::spawn(model.db.clone(), move |db| match query {
                 Query::At(path, position, lookup) => {
                     sources.lookup(db, project, reply_id, path, position, lookup)
+                }
+                Query::Tokens(path, legend) => {
+                    let Some(file) = sources.file(db, project, &path) else {
+                        return Ok(Response::new_ok(reply_id, json!({"data":[]})));
+                    };
+                    let highlights = pdx_analysis::highlights(db, project, file);
+                    let result = legend.encode(&sources.document(db, file), highlights);
+                    Ok(Response::new_ok(reply_id, result))
                 }
                 Query::Outline(path) => {
                     let Some(file) = sources.file(db, project, &path) else {
