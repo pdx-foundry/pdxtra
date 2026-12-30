@@ -11,6 +11,10 @@ keys in analyzed files. VS Code uses the current theme and the
 `editor.semanticHighlighting.enabled` setting. Set it to `false` to keep
 only syntax colors.
 
+Hover over a command to see its current scope. Run **PDXtra: Toggle Scope
+Hints** in the Command Palette to show or hide known scopes after opening
+braces. Hints start off in each window and respect VS Code’s inlay hint controls.
+
 Use **Outline** or **Go to Symbol in Editor** to list declarations in the
 current file. **Go to Symbol in Workspace** searches the selected project
 by any part of a name, ignoring case. It shows the game kind so you can

@@ -39,6 +39,10 @@ and localization keys in analyzed files, including YAML. To keep only
 syntax colors, clear **Use semantic colors** in **Tools → PDXtra Status
 and Settings** and select **Apply and Restart**.
 
+Hover over a command to see its current scope. Choose **Navigate → PDXtra →
+Show Current Scope Hints** to show or hide known scopes after opening braces.
+Hints start off each time you open the project.
+
 ## Navigate a project
 
 Use **Navigate → Symbol** to search the project by name. Results include

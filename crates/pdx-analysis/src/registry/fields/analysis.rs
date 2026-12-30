@@ -661,9 +661,9 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
     )
 }
 
-// Hover keeps the original token and offsets, so it can use the already
+// Hover and hints keep the original tokens and offsets and use the already
 // resolved event chains and saved targets, even for a mismatched command.
-pub(super) fn inspect_hover(
+pub(super) fn inspect_source(
     db: &dyn Database,
     project: Project,
     file: File,

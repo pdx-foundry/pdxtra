@@ -47,7 +47,7 @@ impl Document {
         Ok(offset)
     }
 
-    fn offset(&self, pos: Position) -> Result<usize> {
+    pub fn offset(&self, pos: Position) -> Result<usize> {
         let line = pos.line as usize;
         let Some(&start) = self.lines.get(line) else {
             return Ok(self.text.len());
@@ -68,7 +68,7 @@ impl Document {
         Ok(start + content.len())
     }
 
-    fn position(&self, offset: usize) -> Position {
+    pub fn position(&self, offset: usize) -> Position {
         let offset = self.text.floor_char_boundary(offset.max(self.lines[0]));
         let line = self.lines.partition_point(|&start| start <= offset) - 1;
         let prefix = self.text[self.lines[line]..offset].trim_end_matches('\r');
@@ -146,6 +146,7 @@ pub struct Session {
     pub hides_bom: bool,
     pub tokens: Option<crate::tokens::Legend>,
     pub refresh_tokens: bool,
+    pub refresh_hints: bool,
     pub hierarchical_symbols: bool,
     pub hidden_boms: BTreeSet<PathBuf>,
     pub open: BTreeMap<PathBuf, (i32, Arc<str>)>,
@@ -160,6 +161,7 @@ impl Session {
             hides_bom,
             tokens: None,
             refresh_tokens: false,
+            refresh_hints: false,
             hierarchical_symbols: false,
             hidden_boms: BTreeSet::new(),
             open: BTreeMap::new(),

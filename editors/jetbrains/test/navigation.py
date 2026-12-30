@@ -22,10 +22,10 @@ country_flag = surveyed
 tech_resonance: technology = { prerequisites = { game_te } }
 probe: scripted_trigger = { has_technology = shared_tech has_country_flag = surveyed }
 country_event = { id = probe.2 title = "title_key" } # title_key
-country_event = { id = probe.1 desc = "🌍" title = title_key immediate = { country_event = { id = legacy.1 } } }
+country_event = { id = probe.1 desc = "🌍" title = title_key immediate = { country_event = { id = legacy.1 } capital_scope = { owner = { } } } }
 """ + echo.read_text())
     (root / "events/legacy.txt").write_text(
-        'country_event = { id = legacy.1 desc = "🌍" title = title_key trigger = { has_technology = tech_resonance } }')
+        'country_event = { id = legacy.1 desc = "🌍" title = title_key trigger = { has_technology = tech_resonance } immediate = { capital_scope = { owner = { } } } }')
     (root / "interface/probe.gfx").write_text(
         'spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_base" } }')
     (root / "localisation/test_l_english.yml").write_text('\ufeffl_english:\n key:0 "Test"\n title_key:0 "Échos 🌍"\n other:0 "🌍 $title_key$ $key$"')
@@ -132,7 +132,7 @@ def verify(run, bin_dir, plain, pls, originals):
     # Replay the first client's project queries, before the provider replacement.
     env = dict(os.environ, HOME=str(run), STELLARIS_PATH=str(run / "game"))
     with subprocess.Popen([bin_dir / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as server:
-        methods = {"textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references",
+        methods = {"textDocument/inlayHint", "textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references",
                    "textDocument/documentSymbol", "workspace/symbol"}
         requests = {}
         compared = set()

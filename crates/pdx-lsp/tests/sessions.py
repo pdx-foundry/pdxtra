@@ -214,7 +214,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False, hints=False):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -236,6 +236,11 @@ class SavedProject(unittest.TestCase):
             }},
             {"method": "initialized", "params": {}},
         ]
+        if hints:
+            self.hint_refreshes = 0
+            caps = self.init[0]["params"]["capabilities"]
+            caps["workspace"]["inlayHint"] = {"refreshSupport": True}
+            caps["textDocument"]["inlayHint"] = {"dynamicRegistration": not static}
         if tokens:
             self.refreshes = 0
             self.init[0]["params"]["capabilities"]["workspace"]["semanticTokens"] = {"refreshSupport": True}
@@ -292,9 +297,13 @@ class SavedProject(unittest.TestCase):
 
     def handle_registration(self, event):
         if event.get("id") == 1 and "result" in event:
+            self.inlay_provider = event["result"]["capabilities"].get("inlayHintProvider")
             provider = event["result"]["capabilities"].get("semanticTokensProvider")
             if provider:
                 self.legend = provider["legend"]
+        if event.get("method") == "workspace/inlayHint/refresh":
+            self.hint_refreshes += 1
+            self.send({"id": event["id"], "result": None})
         if event.get("method") == "workspace/semanticTokens/refresh":
             self.refreshes += 1
             self.send({"id": event["id"], "result": None})
@@ -370,6 +379,74 @@ class SavedProject(unittest.TestCase):
         self.assertEqual(result["range"], span)
         self.assertEqual(result["contents"]["kind"], "plaintext")
         return result["contents"]["value"]
+
+    def hints(self, path, source, encoding="utf-16", start=0, end=None):
+        data = source.encode()
+        return self.request("textDocument/inlayHint", {
+            "textDocument": {"uri": path.as_uri()},
+            "range": {"start": position(data, start, encoding),
+                      "end": position(data, len(data) if end is None else end, encoding)},
+        })["result"]
+
+    def test_scope_hints(self):
+        entry = self.root / "src/mod.pdx"
+        plain = self.root / "events/legacy.txt"
+        source = ('country_event = { id = test.1 desc = "🌍" immediate = { capital_scope = { '
+                  'set_planet_flag = seen owner = { set_country_flag = seen } } } }')
+        plain.write_text(source)
+        entry.write_text(source.replace("test.1", "test.2"))
+        for encoding in ("utf-8", "utf-16"):
+            static = encoding == "utf-16"
+            self.start_live(encoding, static=static, hints=True)
+            self.assertEqual(self.inlay_provider, True if static else None)
+            for path in (entry, plain):
+                if not static:
+                    self.assertIn(("textDocument/inlayHint", path.as_posix()), self.selectors.values())
+                text = path.read_text()
+                self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                    "uri": path.as_uri(), "version": 1, "languageId": "pdxtra", "text": text}}})
+                for version in (1, 2):
+                    if version == 2:
+                        text = "# unsaved\n" + text
+                        self.send({"method": "textDocument/didChange", "params": {
+                            "textDocument": {"uri": path.as_uri(), "version": version},
+                            "contentChanges": [{"text": text}]}})
+                    data = text.encode()
+                    capital, owner = [data.index(key) + len(key) for key in (b"capital_scope = {", b"owner = {")]
+                    expected = [{"position": position(data, offset, encoding), "label": label, "paddingLeft": True}
+                                for offset, label in [(capital, "colony"), (owner, "country")]]
+                    self.assertEqual(self.hints(path, text, encoding), expected)
+                    self.assertEqual(self.hints(path, text, encoding, capital, owner), expected[:1])
+                    self.assertEqual(self.hints(path, text, encoding, owner, owner), [])
+                    self.assertIn("Current scope: colony", self.hover(path, "set_planet_flag", encoding, text))
+                    self.assertIn("Current scope: country", self.hover(path, "set_country_flag", encoding, text))
+                self.send({"method": "textDocument/didClose", "params": {"textDocument": {"uri": path.as_uri()}}})
+                self.assertEqual(self.hints(path, text, encoding), [])
+
+    def test_previous_scope_override_does_not_change_current_scope(self):
+        source = "country_event = { id = test.1 immediate = { set_country_flag = seen } }"
+        (self.root / "src/mod.pdx").write_text(source)
+        (self.root / "pdx.toml").write_text('[rules.overrides]\n"event.immediate" = { prev = "species" }')
+        self.start_live(hints=True)
+        self.step("textDocument/didOpen", {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source}})
+        self.assertIn("Current scope: country", self.hover(self.entry, "set_country_flag"))
+        self.assertEqual(self.hints(self.entry, source), [])
+
+    def test_scope_hint_contract(self):
+        source = "ship_event = { id = test.1 from = system trigger = { from = { is_inside_nebula = yes } } }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live(hints=True)
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source}}})
+        for version, scope in enumerate(("system", "country", "unknown"), 1):
+            text = source.replace("from = system", "" if scope == "unknown" else "from = " + scope)
+            if version > 1:
+                self.send({"method": "textDocument/didChange", "params": {
+                    "textDocument": {"uri": self.entry.as_uri(), "version": version},
+                    "contentChanges": [{"text": text}]}})
+            self.assertIn("Current scope: " + scope, self.hover(self.entry, "is_inside_nebula", source=text))
+            self.assertEqual([h["label"] for h in self.hints(self.entry, text)], [] if scope == "unknown" else [scope])
 
     def tokens(self, path, source, encoding="utf-16"):
         response = self.request("textDocument/semanticTokens/full", {"textDocument": {"uri": path.as_uri()}})
@@ -454,11 +531,13 @@ country_event = { id = test.1 immediate = {
         self.assertEqual(self.tokens(self.entry, source), [])
 
     def test_semantic_tokens_plain_disabled(self):
-        self.start_live(plain=False, tokens=True)
+        self.start_live(plain=False, tokens=True, hints=True)
         plain = self.root / "events/broken.txt"
         self.assertNotIn(("textDocument/semanticTokens", plain.as_posix()), self.selectors.values())
         self.assertIn(("textDocument/semanticTokens", self.entry.as_posix()), self.selectors.values())
         self.assertEqual(self.tokens(plain, ""), [])
+        self.assertNotIn(("textDocument/inlayHint", plain.as_posix()), self.selectors.values())
+        self.assertEqual(self.hints(plain, ""), [])
 
     def test_hover_scope_and_signature(self):
         source = Path(__file__).with_name("echo.pdx").read_text()
@@ -1159,7 +1238,9 @@ country_event = { id = echo.3 title = "echo_heard" }
             pos = position(source.encode(), source.rindex("is_ai"), "utf-16")
             return "country_only" in [i["label"] for i in self.completion(self.entry, pos)["result"]]
 
-        self.start_live()
+        self.start_live(hints=True)
+        self.step("textDocument/didOpen", {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source}})
         error, = self.reports[self.entry.as_uri()]
         self.assertEqual(error["code"], "scope-mismatch")
         doc = dict(uri=manifest.as_uri(), languageId="toml", version=1, text="")
@@ -1173,11 +1254,15 @@ country_event = { id = echo.3 title = "echo_heard" }
             return self.reports[manifest.as_uri()]
 
         self.assertIn("Current scope: species", self.hover(self.entry, "is_ai"))
+        self.assertEqual(self.hints(self.entry, source)[-1]["label"], "species")
+        refreshes = self.hint_refreshes
         self.assertFalse(offered())
         override = '[rules.overrides]\n"army.potential" = { from = "country" }'
         self.assertEqual(edit(2, override), [])
         self.assertTrue(offered())
         self.assertIn("Current scope: country", self.hover(self.entry, "is_ai"))
+        self.assertGreater(self.hint_refreshes, refreshes)
+        self.assertEqual(self.hints(self.entry, source)[-1]["label"], "country")
         self.assertEqual(self.reports[self.entry.as_uri()], [])
         warning, = edit(3, override.replace("country", "species"))
         self.assertFalse(offered())

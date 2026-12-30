@@ -572,12 +572,13 @@ impl Context {
         tables: &ScopeTables,
         aliases: &'a std::collections::BTreeMap<String, Rule>,
         rule: &'a Rule,
-    ) -> &'a Rule {
+    ) -> (&'a Rule, bool) {
+        let mut pushed = false;
         let body = crate::registry::fields::resolve_with(aliases, rule, |layer| {
-            self.apply(tables, &layer.options, layer.into(), false);
+            pushed |= self.apply(tables, &layer.options, layer.into(), false);
         });
         self.apply_override(tables, rule);
-        body
+        (body, pushed)
     }
 
     fn supplies(&self, tables: &ScopeTables, correction: &ScopeOverride) -> bool {
@@ -597,13 +598,16 @@ impl Context {
         }
     }
 
+    // Report actual pushes. A PREV override can grow the stack without
+    // changing THIS, and repeated links can push identical slots.
     pub fn apply(
         &mut self,
         tables: &ScopeTables,
         options: &[RuleOption],
         source: RuleSource,
         initial: bool,
-    ) {
+    ) -> bool {
+        let mut pushed = false;
         for option in options {
             match option {
                 RuleOption::PushScope(name) => {
@@ -613,6 +617,7 @@ impl Context {
                         self.this = slot;
                     } else {
                         self.push(slot);
+                        pushed = true;
                     }
                 }
                 RuleOption::ReplaceScopes(pairs) | RuleOption::ReplaceScope(pairs) => {
@@ -638,6 +643,7 @@ impl Context {
                 _ => (),
             }
         }
+        pushed
     }
 
     pub fn evaluate<'a>(

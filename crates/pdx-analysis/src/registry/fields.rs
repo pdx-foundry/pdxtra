@@ -294,7 +294,7 @@ struct NameCollection<'a> {
 }
 
 struct Alternatives<'a> {
-    cursor: Option<Box<completion::Cursor>>,
+    cursor: Option<Box<CursorAlternatives>>,
     entry: Entry,
     forms: Vec<&'a Rule>,
     occurrence: Option<Occurrences>,
@@ -310,6 +310,11 @@ struct Alternatives<'a> {
     site_start: usize,
     highlight_start: usize,
     best: Option<Alternative>,
+}
+
+struct CursorAlternatives {
+    preceding: completion::Cursor,
+    best: completion::Cursor,
 }
 
 struct Alternative {
@@ -502,8 +507,8 @@ impl<'r> Checker<'r> {
                 // which overload the author meant.
                 if forms.len() > 1
                     && let Some(cursor) = &mut self.cursor
-                    && cursor.hover.is_some()
-                    && cursor.inside(self.item, &entry)
+                    && cursor.inspecting_source()
+                    && cursor.inspects_forms(self.item, &entry)
                 {
                     return None;
                 }
@@ -549,9 +554,14 @@ impl<'r> Checker<'r> {
         Some(Frame::Alternatives(Box::new(Alternatives {
             cursor: self
                 .cursor
-                .as_ref()
-                .filter(|cursor| cursor.inside(self.item, &entry))
-                .map(|cursor| Box::new(cursor.fresh())),
+                .as_deref_mut()
+                .filter(|cursor| cursor.inspects_forms(self.item, &entry))
+                .map(|cursor| {
+                    Box::new(CursorAlternatives {
+                        preceding: std::mem::replace(cursor, cursor.fresh()),
+                        best: cursor.fresh(),
+                    })
+                }),
             entry,
             forms,
             occurrence: occurrence.cloned(),
@@ -707,11 +717,12 @@ impl<'r> Checker<'r> {
                 });
                 // Keep equally good completions, but discard offers from forms
                 // contradicted by the other fields in the block.
-                if let (Some(best), Some(cursor)) = (&mut choices.cursor, &mut self.cursor) {
+                if let (Some(cursors), Some(cursor)) = (&mut choices.cursor, &mut self.cursor) {
+                    let best = &mut cursors.best;
                     let current = std::mem::replace(*cursor, cursor.fresh());
                     match choices.best.as_ref().map(|prior| score.cmp(&prior.score)) {
-                        None | Some(std::cmp::Ordering::Less) => **best = current,
-                        Some(std::cmp::Ordering::Equal) => best.merge(current),
+                        None | Some(std::cmp::Ordering::Less) => *best = current,
+                        Some(std::cmp::Ordering::Equal) => best.merge_tied(current),
                         Some(std::cmp::Ordering::Greater) => (),
                     }
                 }
@@ -752,8 +763,9 @@ impl<'r> Checker<'r> {
                 return Some(block);
             }
         }
-        if let (Some(best), Some(cursor)) = (choices.cursor.take(), &mut self.cursor) {
-            cursor.merge(*best);
+        if let (Some(cursors), Some(cursor)) = (choices.cursor.take(), &mut self.cursor) {
+            **cursor = cursors.preceding;
+            cursor.merge(cursors.best);
         }
         if let Some(best) = choices.best.take() {
             self.inline_text.extend(best.inline_text);
@@ -934,10 +946,13 @@ impl<'r> Checker<'r> {
             return None;
         }
         let outer = Box::new(self.scope.clone());
-        if scope_key && let Some(steps) = crate::scope::parse(&self.rules.scopes, name) {
-            self.push_expression(entry, &steps, span.clone(), self.severity(rule, false));
+        let selector = scope_key
+            .then(|| crate::scope::parse(&self.rules.scopes, name))
+            .flatten();
+        if let Some(steps) = &selector {
+            self.push_expression(entry, steps, span.clone(), self.severity(rule, false));
         }
-        let body = self.scoped_body(rule);
+        let (body, pushed) = self.scoped_body(rule);
         if let Some(mut block) = self.entry_block(entry, body) {
             if let Some(Expression::Alias {
                 category, spelling, ..
@@ -956,6 +971,15 @@ impl<'r> Checker<'r> {
                     self.check_switch(&block.node);
                 }
             }
+            if let Some(cursor) = &mut self.cursor {
+                let changed = selector.is_some() || pushed || self.scope.this != outer.this;
+                cursor.scope_hint(
+                    self.item,
+                    &block.node,
+                    self.rules,
+                    changed.then_some(&self.scope.this.ty),
+                );
+            }
             block.outer_scope = Some(outer);
             Some(block)
         } else {
@@ -964,7 +988,7 @@ impl<'r> Checker<'r> {
         }
     }
 
-    fn scoped_body<'a>(&mut self, rule: &'a Rule) -> &'a Rule
+    fn scoped_body<'a>(&mut self, rule: &'a Rule) -> (&'a Rule, bool)
     where
         'r: 'a,
     {
@@ -1138,7 +1162,10 @@ impl<'r> Checker<'r> {
             }
         }
         if let Some(clause) = clause {
-            let clause = self.scoped_body(clause);
+            let (clause, _) = self.scoped_body(clause);
+            if let Some(cursor) = &mut self.cursor {
+                cursor.scope_hint(self.item, node, self.rules, Some(&self.scope.this.ty));
+            }
             if self.supplied_script {
                 // The insertion fixes the script category, even when a
                 // parameter in an event target leaves its type unknown.

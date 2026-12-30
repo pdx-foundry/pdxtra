@@ -135,3 +135,65 @@ fn quoted_keys_and_chained_links_use_the_checkers_context() {
     assert!(link.contains("Required scope (this): country"), "{link}");
     assert!(link.contains("Scope mismatch"), "{link}");
 }
+
+#[test]
+fn scope_hints_keep_only_definite_block_scopes() {
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = { path = game/common/test } }
+        test = {
+            ## push_scope = planet
+            home = { enabled = bool }
+            color = colour_field
+            ## push_scope = country
+            color = { int }
+            ## push_scope = country
+            ambiguous = { enabled = bool }
+            ## push_scope = ship
+            ambiguous = { enabled = bool }
+            ## push_scope = country
+            agreed = { enabled = bool }
+            ## push_scope = country
+            agreed = { enabled = bool }
+        }
+        "#,
+    )])
+    .unwrap();
+    let source = "a: test = {
+        home = { enabled = yes }
+        color = rgb { 1 2 3 }
+        ambiguous = { enabled = yes }
+        agreed = { enabled = yes }
+    }";
+    let db = Database::default();
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(&db, file.path(&db).clone(), vec![file], Arc::new(rules));
+    let hints = pdx_analysis::scope_hints(&db, project, file);
+    let expected = [("home = {", "planet"), ("agreed = {", "country")];
+    assert_eq!(hints.len(), expected.len(), "{hints:?}");
+    for (hint, (block, scope)) in hints.iter().zip(expected) {
+        assert_eq!(hint.offset, source.find(block).unwrap() + block.len());
+        assert_eq!(hint.label, scope);
+    }
+}
+
+#[test]
+fn scope_hints_include_repeated_links_to_the_same_type() {
+    let source = "country_event = { id = test.1 immediate = { overlord = { overlord = { } } } }";
+    let db = Database::default();
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::new(
+        &db,
+        file.path(&db).clone(),
+        vec![file],
+        pdx_rules::bundled(),
+    );
+    let hints = pdx_analysis::scope_hints(&db, project, file);
+    let offsets: Vec<_> = source
+        .match_indices("overlord = {")
+        .map(|(i, key)| i + key.len())
+        .collect();
+    assert_eq!(hints.iter().map(|h| h.offset).collect::<Vec<_>>(), offsets);
+    assert!(hints.iter().all(|hint| hint.label == "country"));
+}

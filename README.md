@@ -112,6 +112,12 @@ by language. Replacement text takes precedence for its language. Conflicting
 text in the same layer is omitted. The preview preserves game markup and
 uses unsaved project edits.
 
+Use `textDocument/inlayHint` to request current scopes in a range of an
+open `.pdx` file or plain project script. A hint follows the opening brace
+of a block that changes scope. The server omits uncertain scopes. Both
+editors start with hints off. Use **PDXtra: Toggle Scope Hints** in VS Code
+or **Navigate → PDXtra → Show Current Scope Hints** in JetBrains.
+
 Use `textDocument/references` on a declaration or use. The server returns
 known project locations, including uses of names from the game and mods.
 Set `context.includeDeclaration` to `false` to omit declarations and keep

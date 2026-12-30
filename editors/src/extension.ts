@@ -8,6 +8,7 @@ import { CancellationToken, InitializeResult, LanguageClient, Message, State } f
 const protocolVersion = 1;
 const scriptLanguage = "pdxscript";
 const languageChoice = new WeakMap<vscode.TextDocument, "automatic" | "manual">();
+let showScopeHints = false;
 const restartCommand = "pdxtra.restartServer";
 const install = "Build pdx-lsp with cargo build -p pdx-lsp, set pdxtra.serverPath to its absolute path and run PDXtra: Restart Language Server.";
 
@@ -195,6 +196,11 @@ async function start(
       },
     },
     middleware: {
+      async provideInlayHints(document, range, token, next) {
+        if (!showScopeHints) return [];
+        const hints = await next(document, range, token);
+        return showScopeHints ? hints : [];
+      },
       provideDocumentSemanticTokens(document, token, next) {
         const language = document.languageId;
         const localization = language === "yaml" && document.uri.path.endsWith(".yml");
@@ -289,6 +295,14 @@ async function start(
     return;
   }
 
+  const toggleHints = vscode.commands.registerCommand("pdxtra.toggleScopeHints", () => {
+    showScopeHints = !showScopeHints;
+    const feature = client.getFeature("textDocument/inlayHint");
+    for (const document of vscode.workspace.textDocuments) {
+      feature.getProvider(document)?.onDidChangeInlayHints.fire();
+    }
+  });
+
   client.onDidChangeState(({ newState }) => {
     if (newState === State.Stopped) {
       cwtools?.dispose();
@@ -297,6 +311,7 @@ async function start(
   });
   render();
   return async () => {
+    toggleHints.dispose();
     cwtools?.dispose();
     try {
       await client.dispose();

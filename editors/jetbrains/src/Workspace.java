@@ -17,6 +17,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     final PropertiesComponent settings;
     final PropertiesComponent user = PropertiesComponent.getInstance();
     volatile Session session;
+    volatile boolean scopeHints;
     volatile Set<String> paths = Set.of();
     volatile String status = "Stopped";
     volatile String version = "unknown";
@@ -51,6 +52,12 @@ public final class Workspace implements com.intellij.openapi.Disposable {
 
     boolean selected(VirtualFile file) {
         return file.isInLocalFileSystem() && paths.contains(file.getPath());
+    }
+
+    void setScopeHints(boolean enabled) {
+        scopeHints = enabled;
+        var current = session;
+        if (current != null) current.refreshScopeHints();
     }
 
     void restart() {
