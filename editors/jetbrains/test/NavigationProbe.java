@@ -71,6 +71,13 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                 try {
                     var edit = ReadAction.compute(() -> {
                         var client = Navigation.client(project, source);
+                        for (var name : List.of("is_inside_nebula", "save_event_target_as")) {
+                            var request = new CompletionParams(client.getDocumentIdentifier(source), at(source, name, false));
+                            var items = client.sendRequestSync(10000, server -> server.getTextDocumentService().completion(request));
+                            var labels = items.getLeft().stream().map(item -> item.getLabel()).toList();
+                            var other = name.equals("is_inside_nebula") ? "save_event_target_as" : "is_inside_nebula";
+                            require(labels.contains(name) && !labels.contains(other) && !labels.contains("set_country_flag"), name);
+                        }
                         var params = new CompletionParams(client.getDocumentIdentifier(source), at(source, "game_te", false));
                         var result = client.sendRequestSync(10000, server -> server.getTextDocumentService().completion(params));
                         return result.getLeft().stream().filter(item -> item.getLabel().equals("game_tech") &&

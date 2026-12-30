@@ -91,7 +91,17 @@ impl Checker<'_> {
     // Apply declarations on both passes. The first pass forwards fixed types
     // to downstream events, while undeclared slots keep their symbolic inputs.
     pub(super) fn apply_event_contract(&mut self) {
-        let Some(slots) = self.contracts.bodies.get(&self.item.origin) else {
+        // The cursor marker changes the event's source range. Read its
+        // contract from the same parse instead of looking up the old range.
+        let mut local;
+        let contracts = if self.cursor.is_some() {
+            local = crate::registry::event_contracts::Contracts::default();
+            local.collect(&self.rules.scopes, self.item);
+            &local
+        } else {
+            self.contracts
+        };
+        let Some(slots) = contracts.bodies.get(&self.item.origin) else {
             return;
         };
         self.scope.from.resize_with(DEPTH, Slot::default);

@@ -677,7 +677,7 @@ pub(super) fn inspect_cursor(
         Some(Inspection::Cursor(part, cursor)),
         None,
     );
-    if cursor.targets.is_empty() && !cursor.target_names {
+    if !cursor.needs_scope() && !cursor.target_names {
         return;
     }
     let flow = with_arguments(db, project, file, fields.flow, &fields.script_calls);
@@ -694,9 +694,9 @@ pub(super) fn inspect_cursor(
         bodies,
         predefined_values(db, project).get("event_target"),
     );
-    // Incoming slots and earlier target selectors can restrict callable
-    // scripts. Use origins from this parse, since the marker shifts offsets.
-    if !cursor.scripts.is_empty() {
+    // Incoming slots and earlier target selectors can restrict scoped
+    // suggestions. Use origins from this parse, since the marker shifts offsets.
+    if cursor.needs_scope() {
         let targets = solution.file(file, flow.origins);
         let mut resolved = cursor.fresh();
         check_bodies(
@@ -708,7 +708,7 @@ pub(super) fn inspect_cursor(
             Some(Inspection::Cursor(part, &mut resolved)),
             Some((file_event_scopes(db, project, file, true), Some(&targets))),
         );
-        cursor.scripts = resolved.scripts;
+        cursor.take_scopes(resolved);
     }
     cursor.reachable = solution.reachable;
 }

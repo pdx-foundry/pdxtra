@@ -383,6 +383,30 @@ class SavedProject(unittest.TestCase):
             self.assertCountEqual(techs, ["tech_space_science_1", "tech_probe", "next", "unfinished"])
             self.assertNotIn("building_capital", [i["label"] for i in offers])
 
+    def test_completion_in_ship_event(self):
+        source = Path(__file__).with_name("echo.pdx").read_text()
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+
+        def labels(text, key):
+            data = text.encode()
+            pos = position(data, data.index(key.encode()), "utf-16")
+            return {item["label"] for item in self.completion(self.entry, pos)["result"]}
+
+        trigger = labels(source, "is_inside_nebula")
+        self.assertIn("is_inside_nebula", trigger)
+        self.assertTrue(trigger.isdisjoint({"save_event_target_as", "set_country_flag", "echo_can_listen"}))
+        effect = labels(source, "save_event_target_as")
+        self.assertIn("save_event_target_as", effect)
+        self.assertTrue(effect.isdisjoint({"set_country_flag", "is_inside_nebula"}))
+
+        edited = source.replace("from = system", "from = country")
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": edited,
+        }}})
+        self.assertIn("set_country_flag", labels(edited, "save_event_target_as"))
+        self.assertIn("echo_can_listen", labels(edited, "is_inside_nebula"))
+
     def test_completion_tracks_names_and_target_flow(self):
         source = """country_flag = heard
 planet_flag = unrelated
