@@ -125,6 +125,20 @@ writes. An empty list means no known matches. Invalid positions return
 `InvalidParams`. With plain files disabled, requests from `.pdx` files can
 still find uses in saved plain files.
 
+Clients that support `workspace.workspaceEdit.documentChanges` can use
+`textDocument/prepareRename` and `textDocument/rename` on a project ID.
+Preparation returns the exact range. Rename repeats the check, validates
+the replacement and analyzes the result in memory. It returns one workspace
+edit with the current version of each open buffer and a null version for
+each checked file on disk. Apply the edit as one operation. If a version
+changed, discard the entire edit and request it again.
+
+Rename needs full checks and synchronized project sources. It refuses
+uncertain uses, computed names, linked localization keys and conflicts with
+the game or a dependency. Event IDs must keep their namespace. Files outside
+the build, unavailable dependencies and suppressed diagnostics can prevent
+a complete check. Rename never moves files.
+
 Clients that support dynamic file watches also report project file
 changes on disk. Restart the server after a Stellaris update to refresh game data.
 The default position encoding is UTF-16. Clients that offer UTF-8 get UTF-8.

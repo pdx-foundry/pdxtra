@@ -67,7 +67,7 @@ pub(super) fn sources<'a>(
 
 /// The setter name behind a flag such as `host_0`. The game replaces the
 /// scope in `host_@this` with a number.
-fn numeric_family(name: &str) -> Option<&str> {
+pub(in crate::registry) fn numeric_family(name: &str) -> Option<&str> {
     let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
     (prefix.len() < name.len() && prefix.ends_with('_')).then_some(prefix)
 }

@@ -12,6 +12,7 @@ pub struct DocumentSync {
     pub inlay_hints: bool,
     pub definitions: bool,
     pub references: bool,
+    pub rename: bool,
     pub symbols: bool,
     paths: BTreeSet<PathBuf>,
     generation: u64,
@@ -34,6 +35,7 @@ impl DocumentSync {
             inlay_hints: dynamic("inlayHint"),
             definitions: dynamic("definition"),
             references: dynamic("references"),
+            rename: dynamic("rename"),
             symbols: dynamic("documentSymbol"),
             project_files,
             tokens: tokens
@@ -54,6 +56,7 @@ impl DocumentSync {
             || self.inlay_hints
             || self.definitions
             || self.references
+            || self.rename
             || self.symbols
             || self.tokens.is_some()
     }
@@ -143,6 +146,7 @@ impl DocumentSync {
                 ("textDocument/completion", source && self.completion),
                 ("textDocument/definition", source && self.definitions),
                 ("textDocument/references", source && self.references),
+                ("textDocument/rename", source && self.rename),
                 ("textDocument/documentSymbol", source && self.symbols),
                 (
                     "textDocument/semanticTokens",
@@ -160,6 +164,9 @@ impl DocumentSync {
                         json!({})
                     };
                     options["documentSelector"] = json!([{"scheme":"file","pattern":pattern}]);
+                    if method == "textDocument/rename" {
+                        options["prepareProvider"] = json!(true);
+                    }
                     if method == "textDocument/didChange" {
                         options["syncKind"] = json!(2);
                     }

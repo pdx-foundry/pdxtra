@@ -675,7 +675,11 @@ pub(crate) fn derived_key(pattern: &str, id: &str) -> String {
 /// The game's `InternalGetTraitLoc` (4.5.2) looks up the exact key first. It
 /// then strips only `_2` or `_3` and appends `tier_2_suffix` or `tier_3_suffix`
 /// to the basic text. Version 4.6.2 still has both suffix texts.
-fn basic_leader_trait<'a>(kind: &RegistryKind, id: &'a str, item: &Item) -> Option<&'a str> {
+pub(crate) fn basic_leader_trait<'a>(
+    kind: &RegistryKind,
+    id: &'a str,
+    item: &Item,
+) -> Option<&'a str> {
     if kind.name != "trait" || !item.subtypes.contains("leader_trait") {
         return None;
     }

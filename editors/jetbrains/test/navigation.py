@@ -118,7 +118,12 @@ def verify(run, bin_dir, plain, pls, originals):
     game = run / "game/common/technology/game.txt"
     assert game.read_text() == "# replacement\n\n  game_tech = {}"
     frames = [json.loads(line) for line in (run / "wire.jsonl").read_text().splitlines()]
-    verify_colors(frames, plain)
+    # Rename replaces the navigation fixture with a pair of unsaved buffers.
+    boundary = next((i for i, (sender, msg) in enumerate(frames)
+                     if sender == "IDE" and msg.get("method") == "textDocument/didChange"
+                     and msg["params"]["textDocument"]["uri"].endswith("/mod.pdx")
+                     and msg["params"]["textDocument"]["version"] == 3), len(frames))
+    verify_colors(frames[:boundary], plain)
     versions = []
     for sender, message in frames:
         if sender != "IDE" or not message.get("method", "").startswith("textDocument/"):
@@ -127,7 +132,7 @@ def verify(run, bin_dir, plain, pls, originals):
         assert "/mod/" in uri and (plain or uri.endswith(".pdx")), message
         if uri.endswith("/mod.pdx") and message["method"] in ("textDocument/didOpen", "textDocument/didChange"):
             versions.append(message["params"]["textDocument"]["version"])
-    assert versions == [0, 1, 2, 2], versions
+    assert versions == ([0, 1, 2, 2, 3, 4] if plain else [0, 1, 2, 2]), versions
 
     # Replay the first client's project queries, before the provider replacement.
     env = dict(os.environ, HOME=str(run), STELLARIS_PATH=str(run / "game"))

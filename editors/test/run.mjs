@@ -56,6 +56,22 @@ try {
     });
     await rm(join(project, ".vscode"), { recursive: true, force: true });
   }
+  const rename = join(root, "rename");
+  const game = join(root, "rename-game");
+  await mkdir(game);
+  await writeFile(join(game, "launcher-settings.json"), '{"version":"Test v4.6.2 (0abc)"}');
+  await mkdir(join(rename, "src"), { recursive: true });
+  await mkdir(join(rename, "events"));
+  await writeFile(join(rename, "pdx.toml"), "");
+  await writeFile(join(rename, "src/mod.pdx"), "country_flag = surveyed\nplanet_flag = surveyed\n# surveyed");
+  await writeFile(join(rename, "events/use.txt"), "country_event = { id = test.1 immediate = { set_country_flag = surveyed } }");
+  await runTests({
+    version: "1.109.5",
+    extensionDevelopmentPath: extension,
+    extensionTestsEnv: { STELLARIS_PATH: game },
+    extensionTestsPath: resolve("test/rename.cjs"),
+    launchArgs: [rename, "--disable-extensions", "--user-data-dir", join(root, "rename-profile")],
+  });
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 3 });
 }

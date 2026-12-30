@@ -11,12 +11,13 @@ pub(crate) use analysis::{
     script_argument_checks, script_blocks, script_name_templates, setter_sites,
     target_destinations, target_flow, target_references,
 };
-pub(super) use analysis::{file_navigation_sites, visit_setter_symbols};
+pub(super) use analysis::{file_navigation_sites, predefined_values, visit_setter_symbols};
 mod asset_checks;
 pub(super) use asset_checks::asset_identity;
 mod events;
 mod inline_text;
 mod names;
+pub(super) use names::numeric_family;
 mod references;
 mod targets;
 pub(super) use references::visit_swaps;
@@ -113,7 +114,7 @@ fn fields(rules: Vec<&Rule>) -> Vec<Field<'_>> {
 
 #[derive(Default)]
 pub(super) struct Aliases<'a> {
-    literal: BTreeMap<String, Vec<&'a Rule>>,
+    pub(super) literal: BTreeMap<String, Vec<&'a Rule>>,
     computed: Vec<(&'a Expression, &'a Rule)>,
 }
 
@@ -226,6 +227,7 @@ struct Checker<'a> {
     scopes: Option<&'a mut Vec<ScopeSite>>,
     mutations: bool,
     navigation: bool,
+    ambiguous: &'a mut BTreeSet<(String, String)>,
     sites: Option<&'a mut Vec<crate::ResolvedReference>>,
 }
 

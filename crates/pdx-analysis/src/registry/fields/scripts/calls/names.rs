@@ -68,6 +68,22 @@ pub(in crate::registry::fields) struct NameSites<'a> {
     pub navigation: bool,
     pub sources: &'a [&'a names::Sets],
     pub out: &'a mut Vec<ResolvedReference>,
+    pub ambiguous: &'a mut BTreeSet<(String, String)>,
+}
+
+impl NameSites<'_> {
+    fn reference_arguments(&mut self, call: &Call, pattern: &NamePattern, kind: &str, id: &str) {
+        for arg in &call.arguments {
+            if pattern.uses_parameter(&arg.name) {
+                self.out.push(ResolvedReference {
+                    family: ReferenceFamily::Definition,
+                    expected: kind.into(),
+                    id: id.into(),
+                    origin: arg.name_origin(),
+                });
+            }
+        }
+    }
 }
 
 impl Source {
@@ -479,16 +495,7 @@ impl Check<'_, '_> {
             });
         } else if let Some(sites) = &mut self.sites {
             if sites.navigation {
-                for arg in &self.call.arguments {
-                    if self.template.pattern.uses_parameter(&arg.name) {
-                        sites.out.push(ResolvedReference {
-                            family: ReferenceFamily::Definition,
-                            expected: kind.into(),
-                            id: id.clone(),
-                            origin: arg.name_origin(),
-                        });
-                    }
-                }
+                sites.reference_arguments(self.call, &self.template.pattern, kind, id);
             } else if let Some(site) = name.site(kind, self.target) {
                 sites.out.push(site);
             }
@@ -553,6 +560,9 @@ impl Check<'_, '_> {
             id: id.clone(),
         };
         if let Some(script) = self.inputs.signature(&target) {
+            if let Some(sites) = self.sites.as_mut().filter(|sites| sites.navigation) {
+                sites.reference_arguments(self.call, &self.template.pattern, kind, id);
+            }
             let command = Call {
                 target,
                 origin: at.clone(),

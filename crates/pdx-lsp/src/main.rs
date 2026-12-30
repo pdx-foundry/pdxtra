@@ -150,12 +150,15 @@ fn serve(connection: &Connection) -> Result<()> {
     let plain_files = params["initializationOptions"]["plainGameFiles"] != false;
     let text = &params["capabilities"]["textDocument"];
     let tokens = tokens::Legend::negotiate(&text["semanticTokens"]);
-    let sync = sync::DocumentSync::new(
+    let versioned_edits =
+        params["capabilities"]["workspace"]["workspaceEdit"]["documentChanges"] == true;
+    let mut sync = sync::DocumentSync::new(
         text,
         plain_files,
         params["initializationOptions"]["projectFiles"] == true,
         tokens.as_ref(),
     );
+    sync.rename &= versioned_edits;
     let mut result = json!({
         "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
         "capabilities": {
@@ -188,6 +191,9 @@ fn serve(connection: &Connection) -> Result<()> {
     }
     if !sync.references {
         result["capabilities"]["referencesProvider"] = json!(true);
+    }
+    if versioned_edits && !sync.rename {
+        result["capabilities"]["renameProvider"] = json!({"prepareProvider":true});
     }
     if !sync.symbols {
         result["capabilities"]["documentSymbolProvider"] = json!(true);
@@ -231,6 +237,7 @@ fn serve(connection: &Connection) -> Result<()> {
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
             let hides_bom = params["initializationOptions"]["hidesByteOrderMark"] == true;
             let mut session = publish::Session::new(workspace, plain_files, hides_bom);
+            session.versioned_edits = versioned_edits;
             session.tokens = tokens;
             session.refresh_tokens = session.tokens.is_some()
                 && params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"] == true;

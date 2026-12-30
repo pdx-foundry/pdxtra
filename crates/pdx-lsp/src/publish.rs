@@ -143,6 +143,8 @@ fn hidden_bom(path: &Path, text: &str) -> bool {
 pub struct Session {
     pub workspace: Workspace,
     pub plain_files: bool,
+    pub sync_failed: bool,
+    pub versioned_edits: bool,
     pub hides_bom: bool,
     pub tokens: Option<crate::tokens::Legend>,
     pub refresh_tokens: bool,
@@ -158,6 +160,8 @@ impl Session {
         Self {
             workspace,
             plain_files,
+            sync_failed: false,
+            versioned_edits: false,
             hides_bom,
             tokens: None,
             refresh_tokens: false,
@@ -225,10 +229,13 @@ impl Session {
                     return Ok(vec![]);
                 };
                 let Some((version, text)) = self.open.get_mut(&path) else {
+                    if self.plain_files || path.extension().is_some_and(|ext| ext == "pdx") {
+                        return Err("Received a change for an unsynchronized document".into());
+                    }
                     return Ok(vec![]);
                 };
                 if doc.version <= *version {
-                    return Ok(vec![]);
+                    return Err("The editor sent an out-of-order document version".into());
                 }
                 let mut updated = text.clone();
                 for change in params.content_changes {
