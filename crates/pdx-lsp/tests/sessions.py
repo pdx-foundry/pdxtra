@@ -62,6 +62,26 @@ def position(data, offset, encoding):
     return {"line": prefix.count("\n"), "character": units}
 
 
+def decode_tokens(source, data, legend, encoding="utf-16"):
+    """Validate relative positions against visible lines and decode each name."""
+    assert len(data) % 5 == 0
+    codec, scale = ("utf-8", 1) if encoding == "utf-8" else ("utf-16-le", 2)
+    lines = [line.encode(codec) for line in source.splitlines()]
+    line = column = end = 0
+    tokens = []
+    for i in range(0, len(data), 5):
+        rows, delta, length, kind, modifiers = data[i:i+5]
+        line += rows
+        column = delta if rows else column + delta
+        assert column >= (0 if rows else end)
+        end = column + length
+        assert length > 0 and end * scale <= len(lines[line])
+        text = lines[line][column * scale:end * scale].decode(codec)
+        assert modifiers < 1 << len(legend["tokenModifiers"])
+        tokens.append((text, legend["tokenTypes"][kind], modifiers))
+    return tokens
+
+
 class SavedProject(unittest.TestCase):
     maxDiff = None
 
@@ -194,7 +214,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -216,6 +236,14 @@ class SavedProject(unittest.TestCase):
             }},
             {"method": "initialized", "params": {}},
         ]
+        if tokens:
+            self.refreshes = 0
+            self.init[0]["params"]["capabilities"]["workspace"]["semanticTokens"] = {"refreshSupport": True}
+            self.init[0]["params"]["capabilities"]["textDocument"]["semanticTokens"] = {
+                "dynamicRegistration": not static, "requests": {"full": True}, "formats": ["relative"],
+                "tokenTypes": ["function", "type", "parameter", "property", "variable", "enumMember"],
+                "tokenModifiers": ["declaration"],
+            }
         if static:
             params = self.init[0]["params"]
             params["initializationOptions"]["projectFiles"] = True
@@ -263,6 +291,13 @@ class SavedProject(unittest.TestCase):
         return self.fresh_reports[files]
 
     def handle_registration(self, event):
+        if event.get("id") == 1 and "result" in event:
+            provider = event["result"]["capabilities"].get("semanticTokensProvider")
+            if provider:
+                self.legend = provider["legend"]
+        if event.get("method") == "workspace/semanticTokens/refresh":
+            self.refreshes += 1
+            self.send({"id": event["id"], "result": None})
         if event.get("method") == "pdxtra/projectFiles":
             self.selected = {Path(path) for path in event["params"]["paths"]}
         if event.get("method") == "pdxtra/status":
@@ -275,6 +310,8 @@ class SavedProject(unittest.TestCase):
                     self.registered = True
                     self.glob = options["watchers"][0]["globPattern"]
                     continue
+                if method == "textDocument/semanticTokens":
+                    self.legend = options["legend"]
                 selector, = options["documentSelector"]
                 self.assertEqual(set(selector), {"scheme", "pattern"})
                 self.assertEqual(selector["scheme"], "file")
@@ -333,6 +370,95 @@ class SavedProject(unittest.TestCase):
         self.assertEqual(result["range"], span)
         self.assertEqual(result["contents"]["kind"], "plaintext")
         return result["contents"]["value"]
+
+    def tokens(self, path, source, encoding="utf-16"):
+        response = self.request("textDocument/semanticTokens/full", {"textDocument": {"uri": path.as_uri()}})
+        return decode_tokens(source, response["result"]["data"], self.legend, encoding)
+
+    def test_semantic_tokens(self):
+        entry = self.root / "src/mod.pdx"
+        loc = self.root / "localisation/test_l_english.yml"
+        gfx = self.root / "interface/probe.gfx"
+        plain = self.root / "events/event.txt"
+        script = Path(__file__).with_name("echo.pdx").read_text()
+        source = ('country_event = { id = probe.1 desc = "Échos 🌍" title = title_key }\r\n'
+                  '# title_key $title_key$\r\n' + script.replace("\n", "\r\n"))
+        files = {
+            entry: source,
+            plain: "country_event = { id = probe.2 title = title_key }",
+            loc: 'l_english:\r\n title_key:0 "Échos 🌍"\r\n other:0 "Échos 🌍 $title_key$"',
+            gfx: 'spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_base" } }',
+        }
+        for path, content in files.items():
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(content.encode("utf-8-sig" if path == loc else "utf-8"))
+        for encoding in ("utf-8", "utf-16"):
+            self.start_live(encoding, tokens=True, static=encoding == "utf-16")
+            for path, content in files.items():
+                self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                    "uri": path.as_uri(), "version": 1, "languageId": "pdxtra", "text": content,
+                }}})
+            tokens = self.tokens(entry, source, encoding)
+            self.assertIn(("echo_can_listen", "function", 1), tokens)
+            self.assertIn(("echo_can_listen", "function", 0), tokens)
+            self.assertIn(("FLAG", "parameter", 1), tokens)
+            self.assertIn(("FLAG", "parameter", 0), tokens)
+            self.assertIn(("title", "property", 0), tokens)
+            self.assertEqual([t for t in tokens if t[0] == "title_key"], [("title_key", "enumMember", 0)])
+            self.assertIn(("title_key", "enumMember", 0), self.tokens(plain, files[plain], encoding))
+            self.assertIn(("GFX_base", "type", 0), self.tokens(gfx, files[gfx], encoding))
+            self.assertEqual(self.tokens(loc, files[loc], encoding), [
+                ("title_key", "enumMember", 1), ("other", "enumMember", 1), ("title_key", "enumMember", 0)])
+            self.request("pdxtra/waitForDiagnostics", {})
+            refreshes = self.refreshes
+            edited = source.replace("title_key", '"title_key"', 1)
+            self.send({"method": "textDocument/didChange", "params": {
+                "textDocument": {"uri": entry.as_uri(), "version": 2}, "contentChanges": [{"text": edited}]}})
+            self.assertEqual(self.tokens(entry, edited, encoding), [t for t in tokens if t[0] != "title_key"])
+            self.request("pdxtra/waitForDiagnostics", {})
+            self.assertGreater(self.refreshes, refreshes)
+
+    def test_semantic_tokens_expansions_and_targets(self):
+        inline = self.root / "common/inline_scripts/check.txt"
+        inline.parent.mkdir(parents=True)
+        check = "has_technology = tech_probe"
+        inline.write_text(check)
+        source = """tech_probe: technology = { name = shared }
+probe: scripted_trigger = { inline_script = check }
+event_target = { name = friend scope = country }
+country_event = { id = test.1 immediate = {
+    save_event_target_as = friend
+    event_target:friend = { set_country_flag = seen }
+} }"""
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live(tokens=True)
+        for path, text in [(inline, check), (self.entry, source)]:
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": path.as_uri(), "version": 1, "languageId": "pdxtra", "text": text,
+            }}})
+        self.assertEqual(self.tokens(inline, check), [
+            ("has_technology", "function", 0), ("tech_probe", "type", 0)])
+        tokens = self.tokens(self.entry, source)
+        self.assertIn(("shared", "enumMember", 0), tokens)
+        self.assertEqual([t for t in tokens if t[0] == "friend"], [
+            ("friend", "variable", 1), ("friend", "variable", 1), ("friend", "variable", 0)])
+
+    def test_semantic_tokens_close(self):
+        self.start_live(tokens=True)
+        source = "tech_echo: technology = {}"
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+        }}})
+        self.assertIn(("tech_echo", "type", 1), self.tokens(self.entry, source))
+        self.send({"method": "textDocument/didClose", "params": {"textDocument": {"uri": self.entry.as_uri()}}})
+        self.assertEqual(self.tokens(self.entry, source), [])
+
+    def test_semantic_tokens_plain_disabled(self):
+        self.start_live(plain=False, tokens=True)
+        plain = self.root / "events/broken.txt"
+        self.assertNotIn(("textDocument/semanticTokens", plain.as_posix()), self.selectors.values())
+        self.assertIn(("textDocument/semanticTokens", self.entry.as_posix()), self.selectors.values())
+        self.assertEqual(self.tokens(plain, ""), [])
 
     def test_hover_scope_and_signature(self):
         source = Path(__file__).with_name("echo.pdx").read_text()

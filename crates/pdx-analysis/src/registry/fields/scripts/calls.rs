@@ -99,7 +99,8 @@ impl Checker<'_> {
             });
             return;
         }
-        if self.mutations {
+        self.highlight(span.clone(), crate::HighlightKind::Function, false);
+        if self.mutations && self.highlights.is_none() {
             return;
         }
         if self.targets.is_none() {
@@ -143,6 +144,20 @@ impl Checker<'_> {
                 if name == "inline_script" || deferred(&name) {
                     call.dynamic = true;
                     return;
+                }
+                if self.highlights.is_some()
+                    && let Some(script) = super::super::analysis::script_inference(
+                        self.db,
+                        self.project,
+                    )
+                    .callable(kind, id, self.libraries)
+                    && script.signature.parameters.contains_key(&name)
+                {
+                    self.highlight(
+                        key.syntax().text_range().into(),
+                        crate::HighlightKind::Parameter,
+                        false,
+                    );
                 }
                 let key = self.item.origin_at(key.syntax().text_range().into());
                 let (value, scalar, script) = match entry.value() {

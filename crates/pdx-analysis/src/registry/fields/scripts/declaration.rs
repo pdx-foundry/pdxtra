@@ -53,6 +53,11 @@ impl Checker<'_> {
             let Some(name) = parameter.name() else {
                 continue;
             };
+            self.highlight(
+                name.text_range().into(),
+                crate::HighlightKind::Parameter,
+                true,
+            );
             let mut insertion_scopes = BTreeMap::new();
             let ty = parameter
                 .ty()

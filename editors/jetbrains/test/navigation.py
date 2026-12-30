@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "crates/pdx-lsp/tests"))
-from sessions import send, receive
+from sessions import decode_tokens, send, receive
 
 
 def prepare(run):
@@ -21,13 +21,14 @@ planet_flag = surveyed
 country_flag = surveyed
 tech_resonance: technology = { prerequisites = { game_te } }
 probe: scripted_trigger = { has_technology = shared_tech has_country_flag = surveyed }
+country_event = { id = probe.2 title = "title_key" } # title_key
 country_event = { id = probe.1 desc = "🌍" title = title_key immediate = { country_event = { id = legacy.1 } } }
 """ + echo.read_text())
     (root / "events/legacy.txt").write_text(
         'country_event = { id = legacy.1 desc = "🌍" title = title_key trigger = { has_technology = tech_resonance } }')
     (root / "interface/probe.gfx").write_text(
         'spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_base" } }')
-    (root / "localisation/test_l_english.yml").write_text('\ufeffl_english:\n key:0 "Test"\n title_key:0 "Échos 🌍"\n other:0 "$key$"')
+    (root / "localisation/test_l_english.yml").write_text('\ufeffl_english:\n key:0 "Test"\n title_key:0 "Échos 🌍"\n other:0 "🌍 $title_key$ $key$"')
     game = run / "game"
     (game / "common/technology").mkdir(parents=True)
     (game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
@@ -44,6 +45,69 @@ def request_result(server, request):
     return reply["result"]
 
 
+def apply_edits(text, changes):
+    for change in changes:
+        if "range" not in change:
+            text = change["text"]
+            continue
+        lines = text.splitlines(keepends=True)
+        def offset(position):
+            prefix = "".join(lines[:position["line"]])
+            return len(prefix.encode("utf-16-le")) + position["character"] * 2
+        start = offset(change["range"]["start"])
+        end = offset(change["range"]["end"])
+        raw = text.encode("utf-16-le")
+        text = raw[:start].decode("utf-16-le") + change["text"] + raw[end:].decode("utf-16-le")
+    return text
+
+
+def verify_colors(frames, plain):
+    # Check the IDE's own requests against the opened buffers, including
+    # unsaved documents reopened after the client restart.
+    opened = {}
+    pending = {}
+    roles = {}
+    edited = False
+    for sender, message in frames:
+        method = message.get("method")
+        if sender == "IDE":
+            if method == "initialize":
+                pending.clear()
+                opened.clear()
+            doc = (message.get("params") or {}).get("textDocument")
+            if method == "textDocument/didOpen":
+                opened[doc["uri"]] = doc["text"]
+            elif method == "textDocument/didChange":
+                opened[doc["uri"]] = apply_edits(opened[doc["uri"]], message["params"]["contentChanges"])
+            elif method == "textDocument/didClose":
+                opened.pop(doc["uri"], None)
+            elif method == "textDocument/semanticTokens/full" and doc["uri"] in opened:
+                pending[message["id"]] = (doc["uri"], opened[doc["uri"]])
+            continue
+        result = message.get("result")
+        if isinstance(result, dict) and "capabilities" in result:
+            legend = result["capabilities"]["semanticTokensProvider"]["legend"]
+        if message.get("id") not in pending or not result:
+            continue
+        uri, text = pending.pop(message["id"])
+        tokens = decode_tokens(text, result["data"], legend)
+        if "Unsaved $key$" in text:
+            assert tokens.count(("key", "enumMember", 0)) == 2, tokens
+            edited = True
+        roles[uri.split("/")[-1]] = tokens
+    source = roles["mod.pdx"]
+    assert ("echo_can_listen", "function", 1) in source and ("echo_can_listen", "function", 0) in source
+    assert ("FLAG", "parameter", 0) in source
+    assert [t for t in source if t[0] == "title_key"] == [("title_key", "enumMember", 0)]
+    if plain:
+        assert edited, "No semantic tokens for the unsaved translation"
+        assert ("title_key", "enumMember", 0) in roles["legacy.txt"]
+        assert ("GFX_base", "type", 0) in roles["probe.gfx"]
+        assert ("title_key", "enumMember", 0) in roles["test_l_english.yml"]
+    else:
+        assert set(roles) == {"mod.pdx"}
+
+
 def verify(run, bin_dir, plain, pls, originals):
     log = (run / "log/idea.log").read_text()
     loaded = next(line for line in log.splitlines() if "Loaded custom plugins:" in line)
@@ -54,6 +118,7 @@ def verify(run, bin_dir, plain, pls, originals):
     game = run / "game/common/technology/game.txt"
     assert game.read_text() == "# replacement\n\n  game_tech = {}"
     frames = [json.loads(line) for line in (run / "wire.jsonl").read_text().splitlines()]
+    verify_colors(frames, plain)
     versions = []
     for sender, message in frames:
         if sender != "IDE" or not message.get("method", "").startswith("textDocument/"):

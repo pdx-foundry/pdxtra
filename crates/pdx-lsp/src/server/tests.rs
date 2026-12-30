@@ -245,7 +245,12 @@ fn failed_provider_load_leaves_local_checks_available() {
 fn rejected_document_sync_warns_about_unsaved_edits() {
     let (connection, client) = Connection::memory();
     let mut server = server(&connection);
-    server.sync = DocumentSync::new(true, false, false, false, false, false, false);
+    server.sync = Some(DocumentSync::new(
+        &json!({"synchronization":{"dynamicRegistration":true}}),
+        true,
+        false,
+        None,
+    ));
     let model = server.model.take().unwrap();
     server
         .loaded(Loaded::Finished(model.db, model.project, vec![]))

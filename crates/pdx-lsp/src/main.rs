@@ -1,6 +1,7 @@
 mod publish;
 mod server;
 mod sync;
+mod tokens;
 mod worker;
 
 use gen_lsp_types::Uri;
@@ -147,17 +148,14 @@ fn serve(connection: &Connection) -> Result<()> {
         json!(true)
     };
     let plain_files = params["initializationOptions"]["plainGameFiles"] != false;
-    let dynamic = plain_files
-        && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
-    let completion =
-        params["capabilities"]["textDocument"]["completion"]["dynamicRegistration"] == true;
-    let hover = params["capabilities"]["textDocument"]["hover"]["dynamicRegistration"] == true;
-    let definitions =
-        params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
-    let references =
-        params["capabilities"]["textDocument"]["references"]["dynamicRegistration"] == true;
-    let symbols = &params["capabilities"]["textDocument"]["documentSymbol"];
-    let dynamic_symbols = symbols["dynamicRegistration"] == true;
+    let text = &params["capabilities"]["textDocument"];
+    let tokens = tokens::Legend::negotiate(&text["semanticTokens"]);
+    let sync = sync::DocumentSync::new(
+        text,
+        plain_files,
+        params["initializationOptions"]["projectFiles"] == true,
+        tokens.as_ref(),
+    );
     let mut result = json!({
         "serverInfo": {"name":"pdx-lsp","version":env!("CARGO_PKG_VERSION")},
         "capabilities": {
@@ -168,26 +166,30 @@ fn serve(connection: &Connection) -> Result<()> {
             "experimental": {"pdxtraProtocolVersion": 1, "workspaceIsProjectRoot": true}
         }
     });
-    let project_files = params["initializationOptions"]["projectFiles"] == true;
-    if project_files {
+    if let Some(legend) = &tokens
+        && sync.tokens.is_none()
+    {
+        result["capabilities"]["semanticTokensProvider"] = legend.options();
+    }
+    if sync.project_files {
         result["capabilities"]["experimental"]["projectFiles"] = json!(true);
     }
-    if !completion {
+    if !sync.completion {
         result["capabilities"]["completionProvider"] = json!({});
     }
-    if !hover {
+    if !sync.hover {
         result["capabilities"]["hoverProvider"] = json!(true);
     }
-    if !definitions {
+    if !sync.definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
     }
-    if !references {
+    if !sync.references {
         result["capabilities"]["referencesProvider"] = json!(true);
     }
-    if !dynamic_symbols {
+    if !sync.symbols {
         result["capabilities"]["documentSymbolProvider"] = json!(true);
     }
-    if !dynamic {
+    if !sync.sync {
         result["capabilities"]["textDocumentSync"] = json!({"openClose":true,"change":2});
     }
     connection.initialize_finish(id, result)?;
@@ -226,22 +228,18 @@ fn serve(connection: &Connection) -> Result<()> {
             let progress = params["capabilities"]["window"]["workDoneProgress"] == true;
             let hides_bom = params["initializationOptions"]["hidesByteOrderMark"] == true;
             let mut session = publish::Session::new(workspace, plain_files, hides_bom);
-            session.hierarchical_symbols = symbols["hierarchicalDocumentSymbolSupport"] == true;
+            session.tokens = tokens;
+            session.refresh_tokens = session.tokens.is_some()
+                && params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"] == true;
+            session.hierarchical_symbols =
+                text["documentSymbol"]["hierarchicalDocumentSymbolSupport"] == true;
             return server::Server::new(
                 connection,
                 session,
                 encoding,
                 progress,
                 action_literals,
-                sync::DocumentSync::new(
-                    dynamic,
-                    completion,
-                    hover,
-                    definitions,
-                    references,
-                    dynamic_symbols,
-                    project_files,
-                ),
+                sync.enabled().then_some(sync),
             )
             .run();
         }

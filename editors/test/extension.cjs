@@ -13,6 +13,26 @@ async function until(condition, failure) {
   }
 }
 
+async function semanticTokens(document) {
+  const request = name => vscode.commands.executeCommand(name, document.uri);
+  const legend = await request("vscode.provideDocumentSemanticTokensLegend");
+  const result = await request("vscode.provideDocumentSemanticTokens");
+  if (!result) return [];
+  const tokens = [];
+  let line = 0, column = 0, end = 0;
+  for (let i = 0; i < result.data.length; i += 5) {
+    const [rows, delta, length, type, modifiers] = result.data.slice(i, i + 5);
+    line += rows;
+    column = rows ? delta : column + delta;
+    assert.ok(rows || column >= end);
+    end = column + length;
+    const text = document.lineAt(line).text;
+    assert.ok(length && end <= text.length);
+    tokens.push([text.slice(column, end), legend.tokenTypes[type], modifiers]);
+  }
+  return tokens;
+}
+
 exports.run = async function () {
   const root = vscode.workspace.workspaceFolders[0].uri.fsPath;
   // VS Code can import a different STELLARIS_PATH from the login shell.
@@ -75,11 +95,14 @@ exports.run = async function () {
   }
   await highlighted(asset);
   await jump(asset, "GFX_base", asset);
+  assert.deepEqual((await semanticTokens(asset)).filter(([name]) => name === "GFX_base"),
+    [["GFX_base", "type", 1], ["GFX_base", "type", 0]]);
   assert.equal(owned.languageId, "stellaris");
   assert.equal(credits.languageId, "plaintext");
   assert.equal(outside.languageId, "plaintext");
 
   await vscode.languages.setTextDocumentLanguage(plain, "plaintext");
+  assert.deepEqual(await semanticTokens(plain), []);
   assert.equal(plain.getText(typo().range), "tech_space_sciense_1");
   const suggestions = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider",
     legacy, typo().range.start.translate(0, 5));
@@ -171,6 +194,7 @@ exports.run = async function () {
   if (!keep) {
     assert.equal(another.languageId, "plaintext");
     assert.equal(asset.languageId, "plaintext");
+    assert.deepEqual(await semanticTokens(asset), []);
     assert.deepEqual(await definitions(asset, "GFX_base"), []);
     assert.deepEqual(await references(asset, "GFX_base"), []);
     await vscode.workspace.getConfiguration("pdxtra").update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
@@ -214,10 +238,12 @@ exports.run = async function () {
   const technology = "tech_resonance: technology = {} probe: tecnology = {}";
   await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
   const echo = await readFile(join(__dirname, "../../crates/pdx-lsp/tests/echo.pdx"), "utf8");
-  await writeFile(join(root, "localisation/echo_l_english.yml"), '\ufeffl_english:\n title_key:0 "Échos 🌍"\n');
+  await writeFile(join(root, "localisation/echo_l_english.yml"), '\ufeffl_english:\n title_key:0 "Échos 🌍"\n other:0 "🌍 $title_key$"\n');
   await writeFile(join(moduleDir, "events.pdx"),
+    'country_event = { id = probe.2 title = "title_key" } # title_key\n' +
     "country_event = { id = probe.1 desc = \"🌍\" title = title_key immediate = { country_event = { id = legacy.1 } } }\n" +
     "next: technology = { prerequisites = { tech_res } }\n" + echo);
+  await writeFile(join(root, "events/colors.txt"), "country_event = { id = colors.1 title = title_key }");
   await writeFile(legacy.fsPath,
     "country_event = { id = legacy.1 desc = \"🌍\" title = title_key trigger = { has_technology = tech_resonance } }");
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
@@ -252,6 +278,24 @@ exports.run = async function () {
   const titles = await open("localisation/echo_l_english.yml");
   const titleEditor = await vscode.window.showTextDocument(titles);
   assert.equal(titles.lineAt(0).text, "l_english:");
+  const roles = await semanticTokens(caller);
+  assert.deepEqual(roles.filter(([name]) => name === "title_key"), [["title_key", "enumMember", 0]]);
+  assert.deepEqual(roles.filter(([name]) => name === "echo_can_listen"),
+    [["echo_can_listen", "function", 1], ["echo_can_listen", "function", 0]]);
+  assert.ok(roles.some(([name, type]) => name === "FLAG" && type === "parameter"));
+  const colors = await open("events/colors.txt");
+  await highlighted(colors);
+  assert.ok((await semanticTokens(colors)).some(([name, type]) => name === "title_key" && type === "enumMember"));
+  const json = await vscode.languages.setTextDocumentLanguage(colors, "json");
+  assert.deepEqual(await semanticTokens(json), []);
+  assert.equal(json.languageId, "json");
+  const titleRoles = async () => (await semanticTokens(titles)).filter(([name]) => name === "title_key");
+  const expected = [["title_key", "enumMember", 1], ["title_key", "enumMember", 0]];
+  assert.deepEqual(await titleRoles(), expected);
+  await titleEditor.edit(edit => edit.replace(titles.lineAt(2).range, ' other:0 "🌍 title_key"'));
+  assert.deepEqual(await titleRoles(), [expected[0]]);
+  await vscode.commands.executeCommand("undo");
+  assert.deepEqual(await titleRoles(), expected);
   await hover(event, "title_key", "Échos 🌍");
   await hover(caller, "title_key", "Échos 🌍");
   await titleEditor.edit(edit => edit.replace(titles.lineAt(1).range, ' title_key:0 "Unsaved"'));
@@ -324,6 +368,7 @@ exports.run = async function () {
     await vscode.workspace.getConfiguration("pdxtra").update("serverPath", path, vscode.ConfigurationTarget.Global);
     await restart();
     assert.equal(document.languageId, "pdxtra");
+    assert.deepEqual(await semanticTokens(caller), []);
     const tokens = await vscode.commands.executeCommand("_workbench.captureSyntaxTokens", entry);
     assert.ok(tokens.some(token => token.c === "tecnology" && token.t.includes("entity.name.type.pdxtra")));
     assert.match(bar.tooltip, /cargo build -p pdx-lsp/);

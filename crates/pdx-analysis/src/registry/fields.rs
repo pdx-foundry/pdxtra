@@ -189,6 +189,7 @@ enum Details {
 
 struct Checker<'a> {
     cursor: Option<&'a mut completion::Cursor>,
+    highlights: Option<(&'a std::path::Path, &'a mut Vec<crate::Highlight>)>,
     contracts: &'a super::event_contracts::Contracts,
     db: &'a dyn salsa::Database,
     project: crate::Project,
@@ -307,6 +308,7 @@ struct Alternatives<'a> {
     inline_start: usize,
     scope_start: usize,
     site_start: usize,
+    highlight_start: usize,
     best: Option<Alternative>,
 }
 
@@ -323,6 +325,7 @@ struct Alternative {
     script: Vec<scripts::Observation>,
     inline_text: Vec<inline_text::Slot>,
     scopes: Option<Vec<ScopeSite>>,
+    highlights: Vec<crate::Highlight>,
     sites: Option<Vec<crate::ResolvedReference>>,
 }
 
@@ -562,8 +565,22 @@ impl<'r> Checker<'r> {
             script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
+            highlight_start: self.highlights.as_ref().map_or(0, |(_, out)| out.len()),
             best: None,
         })))
+    }
+
+    fn highlight(&mut self, span: Span, kind: crate::HighlightKind, declaration: bool) {
+        if let Some((path, out)) = &mut self.highlights {
+            let source = self.item.author_origin(span.clone()).source;
+            if source.path == *path && source.range.len() == span.len() {
+                out.push(crate::Highlight {
+                    range: source.range,
+                    kind,
+                    declaration,
+                });
+            }
+        }
     }
 
     fn check_form(
@@ -604,8 +621,15 @@ impl<'r> Checker<'r> {
             self.entry_references(entry, rule, forms, inline);
         }
         let key = entry.key()?;
-        let span = key.syntax().text_range().into();
+        let span: Span = key.syntax().text_range().into();
         let name = plain::text(key.syntax());
+        let kind = match &rule.key {
+            Some(Expression::Alias { category, .. }) if scripts::kind_for(category).is_some() => {
+                crate::HighlightKind::Function
+            }
+            _ => crate::HighlightKind::Field,
+        };
+        self.highlight(span.clone(), kind, false);
         if let Some(cursor) = &mut self.cursor
             && cursor.on_key(self.item, &span)
         {
@@ -660,6 +684,10 @@ impl<'r> Checker<'r> {
                     .scopes
                     .as_mut()
                     .map(|s| s.split_off(choices.scope_start));
+                let highlights = self
+                    .highlights
+                    .as_mut()
+                    .map_or_else(Vec::new, |(_, out)| out.split_off(choices.highlight_start));
                 let sites = self.sites.as_mut().map(|s| s.split_off(choices.site_start));
                 // Keep declaration order for equally malformed forms. Scope can
                 // disambiguate alternatives once their fields are valid.
@@ -705,6 +733,7 @@ impl<'r> Checker<'r> {
                         script,
                         names,
                         scopes,
+                        highlights,
                         sites,
                     });
                 }
@@ -745,6 +774,9 @@ impl<'r> Checker<'r> {
             }
             if let (Some(out), Some(sites)) = (&mut self.sites, best.sites) {
                 out.extend(sites);
+            }
+            if let Some((_, out)) = &mut self.highlights {
+                out.extend(best.highlights);
             }
             self.out.extend(best.problems);
         }

@@ -60,7 +60,7 @@ on Windows). Run **PDXtra: Restart Language Server**. An explicit path takes
 precedence over the executable in `editors/bin/`. The extension never replaces
 the selected file. Syntax highlighting for `.pdx` works even when the server
 is missing or incompatible. For plain scripts, the extension uses the server's
-project file list and adds colors only to files that open as Plain Text.
+project file list and applies the syntax grammar only to files that open as Plain Text.
 
 Open the project root. The extension checks the first local workspace folder
 with a root `pdx.toml`, a root `descriptor.mod` or a `.pdx` file anywhere
@@ -95,6 +95,12 @@ are possible, suggestions include the commands for each and show their scope
 requirements. Modifier blocks offer names from the applicable categories.
 Each suggestion includes its kind and a text edit for the current token or
 scope link. Simple `$key$` substitutions keep their delimiters.
+
+Clients can request `textDocument/semanticTokens/full` for open project
+sources. The server uses standard token types and the client's position
+encoding. For example, `title = title_key` and `$title_key$` refer to a
+localization key. In a `.pdx` file, `title = "title_key"` supplies inline
+text. The editor theme determines the colors.
 
 Use `textDocument/hover` on a field or command to see the active rule,
 value requirements and current scope. Scripted calls show their parameters.

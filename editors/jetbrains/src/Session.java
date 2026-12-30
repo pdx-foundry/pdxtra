@@ -11,7 +11,9 @@ import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.util.Key;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import com.intellij.openapi.file.exclude.OverrideFileTypeManager;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
+import com.intellij.psi.PsiFile;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.platform.lsp.api.*;
@@ -33,6 +35,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     private final String executable;
     private final boolean marked;
     private final boolean plain;
+    private final boolean semanticColors;
     private volatile boolean accepted;
     private final Definitions definitions = new Definitions();
     private record SavedRevision(long stamp, WeakReference<ReadOnlyTab> view) {}
@@ -76,6 +79,28 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     }
 
     private final LspCustomization navigation = new LspCustomization() {
+        private final LspSemanticTokensSupport tokens = new LspSemanticTokensSupport() {
+            @Override
+            public boolean shouldAskServerForSemanticTokens(PsiFile psi) {
+                var file = psi.getVirtualFile();
+                if (file == null || !isSupportedFile(file) || file.getName().equals("pdx.toml")
+                    || OverrideFileTypeManager.getInstance().isMarkedPlainText(file)) return false;
+                // IDEA normally skips YAML and scripts owned by other plugins.
+                if (super.shouldAskServerForSemanticTokens(psi)) return true;
+                if ("pdx".equals(file.getExtension())) return false;
+                return switch (file.getFileType().getName()) {
+                    case "YAML", "Paradox Localisation" -> "yml".equals(file.getExtension());
+                    case "Paradox Script" -> true;
+                    default -> false;
+                };
+            }
+        };
+
+        @Override
+        public LspSemanticTokensCustomizer getSemanticTokensCustomizer() {
+            return semanticColors ? tokens : LspSemanticTokensDisabled.INSTANCE;
+        }
+
         private final LspWorkspaceSymbolSupport search = new LspWorkspaceSymbolSupport() {
             @Override
             public NavigationItem createNavigationItem(LspClient client, WorkspaceSymbol symbol) {
@@ -106,6 +131,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         this.marked = marked;
         executable = workspace.executable();
         plain = workspace.plain();
+        semanticColors = workspace.semanticColors();
     }
 
     @Override

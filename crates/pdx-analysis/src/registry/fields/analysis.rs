@@ -738,7 +738,34 @@ pub(super) fn inspect_cursor(
     cursor.reachable = solution.reachable;
 }
 
+fn highlight_parameters(
+    db: &dyn Database,
+    project: Project,
+    caller: File,
+    file: File,
+    out: &mut Vec<crate::Highlight>,
+) {
+    for site in file_scripts(db, project, caller)
+        .iter()
+        .flat_map(|body| body.parameter_uses())
+    {
+        if site.path == *file.path(db)
+            && let Some(raw) = file.text(db).get(site.range.clone())
+            && let Some((span, name, _)) = crate::script_substitutions(raw).next()
+            && span == (0..raw.len())
+        {
+            let start = site.range.start + 1;
+            out.push(crate::Highlight {
+                range: start..start + name.len(),
+                kind: crate::HighlightKind::Parameter,
+                declaration: false,
+            });
+        }
+    }
+}
+
 enum Inspection<'a> {
+    Highlights(File, &'a mut Vec<crate::Highlight>),
     Scopes(&'a mut Vec<ScopeSite>),
     Cursor(
         &'a crate::registry::FileDefinitions,
@@ -755,7 +782,12 @@ fn check_bodies(
     inspection: Option<Inspection>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
+    let mut highlights = None;
     let (part, mut scopes, mut cursor) = match inspection {
+        Some(Inspection::Highlights(target, out)) => {
+            highlights = Some((target.path(db).as_path(), out));
+            (file_definitions(db, project, file), None, None)
+        }
         Some(Inspection::Cursor(part, cursor)) => (part, None, Some(cursor)),
         Some(Inspection::Scopes(scopes)) => {
             (file_definitions(db, project, file), Some(scopes), None)
@@ -875,6 +907,7 @@ fn check_bodies(
                 let refined = refine_with(item, true);
                 let mut checker = Checker {
                     cursor: cursor.as_deref_mut(),
+                    highlights: highlights.as_mut().map(|(path, out)| (*path, &mut **out)),
                     added_fields: Default::default(),
                     inline_text: &mut inline_text,
                     contracts,
@@ -1419,7 +1452,7 @@ pub(crate) fn target_references(
 }
 
 pub(crate) fn navigation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
-    collect_sites(db, project, project.files(db), FieldPass::Navigation)
+    collect_sites(db, project, project.files(db), FieldPass::Navigation, None)
 }
 
 pub(crate) fn mutation_sites(
@@ -1427,15 +1460,22 @@ pub(crate) fn mutation_sites(
     project: Project,
     complete: bool,
 ) -> Vec<ResolvedReference> {
-    collect_sites(db, project, project.files(db), FieldPass::Check(complete))
+    collect_sites(
+        db,
+        project,
+        project.files(db),
+        FieldPass::Check(complete),
+        None,
+    )
 }
 
 pub(in crate::registry) fn file_navigation_sites(
     db: &dyn Database,
     project: Project,
     file: File,
+    highlights: Option<(File, &mut Vec<crate::Highlight>)>,
 ) -> Vec<ResolvedReference> {
-    collect_sites(db, project, &[file], FieldPass::Navigation)
+    collect_sites(db, project, &[file], FieldPass::Navigation, highlights)
 }
 
 fn collect_sites(
@@ -1443,19 +1483,25 @@ fn collect_sites(
     project: Project,
     files: &[File],
     pass: FieldPass,
+    mut highlights: Option<(File, &mut Vec<crate::Highlight>)>,
 ) -> Vec<ResolvedReference> {
     let complete = pass.complete(db, project);
     let navigation = matches!(pass, FieldPass::Navigation);
     let mut sites = Vec::new();
     let mut occurrences = Vec::new();
     for &file in files {
+        if let Some((target, out)) = &mut highlights {
+            highlight_parameters(db, project, file, *target, out);
+        }
         let checked = check_bodies(
             db,
             project,
             file,
             pass,
             Some(&mut sites),
-            None,
+            highlights
+                .as_mut()
+                .map(|(target, out)| Inspection::Highlights(*target, out)),
             Some((
                 event_scopes(db, project, complete),
                 Some(file_targets(db, project, file)),

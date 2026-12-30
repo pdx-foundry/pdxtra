@@ -62,7 +62,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             if (plain) {
                 var loc = document(file("localisation/test_l_english.yml"));
                 require(loc.getText().startsWith("l_english:"), loc);
-                WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Échos 🌍", "Unsaved")));
+                WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Échos 🌍", "Unsaved $key$")));
             } else {
                 var event = document(file("events/legacy.txt"));
                 WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
@@ -97,7 +97,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                         WriteCommandAction.runWriteCommandAction(project, () -> doc.replaceString(start, end, edit.getNewText()));
                         if (plain) {
                             var loc = document(file("localisation/test_l_english.yml"));
-                            WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Unsaved", "Échos 🌍")));
+                            WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Unsaved $key$", "Échos 🌍")));
                         }
                         phase = Phase.LOOKUP;
                         timer.start();

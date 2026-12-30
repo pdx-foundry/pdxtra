@@ -13,6 +13,7 @@ public final class Settings extends AnAction {
 
     static void show(Workspace workspace) {
         var path = new JTextField(workspace.executable(), 45);
+        var colors = new JCheckBox("Use semantic colors", workspace.semanticColors());
         var plain = new JCheckBox("Check plain game files", workspace.plain());
         var status = new JTextArea("pdx-lsp " + workspace.version + "\n" + workspace.status, 6, 45);
         status.setEditable(false);
@@ -28,12 +29,14 @@ public final class Settings extends AnAction {
             @Override
             protected JComponent createCenterPanel() {
                 return FormBuilder.createFormBuilder().addComponent(new JScrollPane(status))
-                    .addLabeledComponent("Server executable", path).addComponent(plain).getPanel();
+                    .addLabeledComponent("Server executable", path).addComponent(plain)
+                    .addComponent(colors).getPanel();
             }
         };
         if (dialog.showAndGet()) {
             workspace.user.setValue(Workspace.SERVER, path.getText().strip());
             workspace.settings.setValue(Workspace.PLAIN, Boolean.toString(plain.isSelected()));
+            workspace.settings.setValue(Workspace.SEMANTIC, colors.isSelected(), true);
             workspace.restart();
         }
     }
