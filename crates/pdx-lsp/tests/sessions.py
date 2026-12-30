@@ -393,8 +393,8 @@ class SavedProject(unittest.TestCase):
         plain = self.root / "events/legacy.txt"
         source = ('country_event = { id = test.1 desc = "🌍" immediate = { capital_scope = { '
                   'set_planet_flag = seen owner = { set_country_flag = seen } } } }')
-        plain.write_text(source)
-        entry.write_text(source.replace("test.1", "test.2"))
+        plain.write_text(source, encoding="utf-8")
+        entry.write_text(source.replace("test.1", "test.2"), encoding="utf-8")
         for encoding in ("utf-8", "utf-16"):
             static = encoding == "utf-16"
             self.start_live(encoding, static=static, hints=True)
@@ -402,7 +402,7 @@ class SavedProject(unittest.TestCase):
             for path in (entry, plain):
                 if not static:
                     self.assertIn(("textDocument/inlayHint", path.as_posix()), self.selectors.values())
-                text = path.read_text()
+                text = path.read_text(encoding="utf-8")
                 self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
                     "uri": path.as_uri(), "version": 1, "languageId": "pdxtra", "text": text}}})
                 for version in (1, 2):
