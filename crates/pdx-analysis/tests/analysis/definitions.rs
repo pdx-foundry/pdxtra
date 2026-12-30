@@ -902,3 +902,37 @@ country_event = { id = probe.1 base = probe.2 immediate = {
         }
     }
 }
+
+#[test]
+fn scripted_saves_keep_each_resolved_target_name() {
+    let db = Database::default();
+    for save in ["save_event_target_as", "save_global_event_target_as"] {
+        let source = format!(
+            r#"remember: scripted_effect = {{ {save} = $NAME$ }}
+country_event = {{ id = test.1 immediate = {{
+    remember = {{ NAME = first }}
+    remember = {{ NAME = second }}
+    event_target:first = {{ set_country_flag = a }}
+    event_target:second = {{ set_country_flag = b }}
+}} }}"#
+        );
+        let p = project(&db, &source);
+        let at = |token: &str| {
+            let start = source.rfind(token).unwrap();
+            pdx_analysis::Location {
+                path: p.entry(&db).clone(),
+                range: start..start + token.len(),
+            }
+        };
+        let lookup = |site: &pdx_analysis::Location| {
+            pdx_analysis::references_at(&db, p, &site.path, site.range.start, false)
+        };
+        for name in ["first", "second"] {
+            assert_eq!(lookup(&at(name)), [at("$NAME$"), at(name)], "{save} {name}");
+        }
+        assert_eq!(
+            lookup(&at("$NAME$")),
+            [at("$NAME$"), at("first"), at("second")]
+        );
+    }
+}

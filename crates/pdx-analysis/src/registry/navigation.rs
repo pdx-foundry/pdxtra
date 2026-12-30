@@ -80,9 +80,13 @@ pub fn references_at(
     fields::target_references(
         db,
         project,
-        |loc| loc.path == path && loc.range.contains(&offset),
+        |loc| loc.path == path && loc.range.contains(&offset) && !index.inline_calls.contains(loc),
         include_declaration,
-        |loc| result.push(loc.clone()),
+        |loc| {
+            if !index.inline_calls.contains(loc) {
+                result.push(loc.clone());
+            }
+        },
     );
     unique_locations(result)
 }
@@ -167,6 +171,7 @@ struct Occurrence {
 struct Navigation {
     // Provider indexes only need lookup keys, not editor presentation data.
     local: bool,
+    inline_calls: HashSet<Location>,
     symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
     occurrences: BTreeMap<PathBuf, Vec<Occurrence>>,
@@ -235,6 +240,7 @@ impl Navigation {
                 .push(location.clone());
         }
         if self.local {
+            let indirect = self.inline_calls.contains(&location);
             self.occurrences
                 .entry(location.path)
                 .or_default()
@@ -242,7 +248,7 @@ impl Navigation {
                     range: location.range,
                     key,
                     role,
-                    indirect: false,
+                    indirect,
                 });
         }
     }
@@ -255,7 +261,7 @@ impl Navigation {
         full: &Location,
         context: Option<&str>,
     ) {
-        if !self.local || name.trim().is_empty() {
+        if !self.local || name.trim().is_empty() || self.inline_calls.contains(location) {
             return;
         }
         let range = if full.path == location.path
@@ -418,6 +424,15 @@ fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation 
         local,
         ..Navigation::default()
     };
+    // External inline literals have the whole call as their diagnostic
+    // location. Only distinct project tokens can be symbols or references.
+    if local {
+        for &file in project.files(db) {
+            names
+                .inline_calls
+                .extend(file_definitions(db, project, file).sites.iter().cloned());
+        }
+    }
     let rules = project.rules(db);
     for &file in project.files(db) {
         db.unwind_if_revision_cancelled();
@@ -546,21 +561,7 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
         };
         names.record((site.expected, site.id), site.origin.source, role);
     }
-    // External inline literals map to the whole call for diagnostics. Only
-    // a distinct author token (including a local argument) declares a symbol.
-    let calls: HashSet<_> = project
-        .files(db)
-        .iter()
-        .flat_map(|&file| &file_definitions(db, project, file).sites)
-        .map(|site| (&site.path, &site.range))
-        .collect();
-    for (path, sites) in &mut names.occurrences {
-        for site in sites {
-            site.indirect = calls.contains(&(path, &site.range));
-        }
-    }
-    for (path, symbols) in &mut names.symbols {
-        symbols.retain(|symbol| !calls.contains(&(path, &symbol.selection)));
+    for symbols in names.symbols.values_mut() {
         symbols.sort_by(|a, b| {
             (a.selection.start, a.selection.end, &a.kind, &a.name).cmp(&(
                 b.selection.start,

@@ -938,6 +938,36 @@ country_event = { id = echo.3 title = "echo_heard" }
         results = self.references(self.entry, dict(line=0, character=source.index("local.1")), True)["result"]
         self.assertCountEqual([r["uri"] for r in results], [script.as_uri(), self.entry.as_uri()])
 
+    def test_external_inline_target_references_require_a_project_token(self):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        scripts = self.game / "common/inline_scripts"
+        scripts.mkdir(parents=True)
+        (scripts / "save.txt").write_text("save_event_target_as = friend")
+        (scripts / "read.txt").write_text("event_target:friend = { set_country_flag = seen }")
+        (scripts / "arg.txt").write_text("event_target:$TARGET$ = { set_country_flag = seen }")
+        source = """country_event = { id = test.1 immediate = {
+    inline_script = save
+    inline_script = read
+    inline_script = { script = arg TARGET = friend }
+    event_target:friend = { set_country_flag = seen }
+} }"""
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+
+        def pos(line, token):
+            return dict(line=line, character=source.splitlines()[line].index(token))
+
+        for line in (1, 2, 3):
+            self.assertEqual(self.references(self.entry, pos(line, "inline_script"), True)["result"], [])
+        expected = []
+        for line in (3, 4):
+            start = pos(line, "friend")
+            end = dict(line=line, character=start["character"] + len("friend"))
+            expected.append({"uri": self.entry.as_uri(), "range": {"start": start, "end": end}})
+        for line in (3, 4):
+            self.assertEqual(self.references(self.entry, pos(line, "friend"))["result"], expected)
+
     def test_external_setters_and_inline_definitions(self):
         self.game.mkdir()
         (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')

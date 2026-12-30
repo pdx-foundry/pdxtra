@@ -93,9 +93,9 @@ impl Report {
 pub(in crate::registry::fields) struct Solution {
     pub(super) globals: Arc<Globals>,
     files: HashMap<File, Arc<Bindings>>,
-    // Reads after a branch join share the same alternatives. Store one
-    // list of reaching saves per distinct set, not a pair per read and save.
-    readers: HashMap<Vec<Site>, HashSet<Site>>,
+    // A scripted save site can write different names on separate calls.
+    // Share the reaching saves across reads of the same resolved name.
+    readers: HashMap<(String, Vec<Site>), HashSet<Site>>,
     pub(super) clears: HashSet<(Site, String)>,
     pub(super) local_writes: HashSet<(Site, String)>,
     pub(super) global_writes: HashMap<String, HashSet<Site>>,
@@ -103,6 +103,11 @@ pub(in crate::registry::fields) struct Solution {
     pub(super) warnings: Warnings,
     mismatches: IndexMap<(Site, String), std::collections::BTreeSet<String>>,
     pub(in crate::registry::fields) local_globals: IndexMap<String, ScopeType>,
+}
+
+struct TargetSelection<'a> {
+    names: HashSet<&'a String>,
+    saves: HashSet<(&'a String, Site)>,
 }
 
 impl Solution {
@@ -123,10 +128,18 @@ impl Solution {
         }
     }
 
-    pub(super) fn record_saves(&mut self, read: Site, saves: impl Iterator<Item = Site>) {
+    pub(super) fn record_saves(
+        &mut self,
+        name: &str,
+        read: Site,
+        saves: impl Iterator<Item = Site>,
+    ) {
         let saves: Vec<_> = saves.collect();
         if !saves.is_empty() {
-            self.readers.entry(saves).or_default().insert(read);
+            self.readers
+                .entry((name.to_owned(), saves))
+                .or_default()
+                .insert(read);
         }
     }
 
@@ -137,7 +150,7 @@ impl Solution {
         mut visit: impl FnMut(&crate::Location),
     ) {
         let source = |site: Site| &origins(site.file).0[site.token].source;
-        for (writes, reads) in &self.readers {
+        for ((_, writes), reads) in &self.readers {
             if reads.iter().any(|&read| matches(source(read))) {
                 for &write in writes {
                     visit(source(write));
@@ -165,11 +178,11 @@ impl Solution {
         &'a self,
         matches: impl Fn(Site) -> bool,
         mut names: HashSet<&'a String>,
-    ) -> (HashSet<&'a String>, HashSet<Site>) {
+    ) -> TargetSelection<'a> {
         let mut saves = HashSet::new();
         for (write, name) in &self.local_writes {
             if matches(*write) {
-                saves.insert(*write);
+                saves.insert((name, *write));
                 if self.globals.declared.contains_key(name) {
                     names.insert(name);
                 }
@@ -188,20 +201,20 @@ impl Solution {
                 names.insert(name);
             }
         }
-        for (writes, reads) in &self.readers {
+        for ((name, writes), reads) in &self.readers {
             if reads.iter().copied().any(&matches) {
-                saves.extend(writes);
+                saves.extend(writes.iter().map(|&site| (name, site)));
             }
         }
         for (name, writes) in &self.global_writes {
             if writes
                 .iter()
-                .any(|site| saves.contains(site) || matches(*site))
+                .any(|site| saves.contains(&(name, *site)) || matches(*site))
             {
                 names.insert(name);
             }
         }
-        (names, saves)
+        TargetSelection { names, saves }
     }
 
     pub(in crate::registry::fields) fn references<'a>(
@@ -219,7 +232,8 @@ impl Solution {
             .filter(|(_, decl)| matches(&decl.location))
             .map(|(name, _)| name)
             .collect();
-        let (names, mut saves) = self.selected_targets(|site| matches(source(site)), declared);
+        let TargetSelection { names, mut saves } =
+            self.selected_targets(|site| matches(source(site)), declared);
         if names.is_empty() && saves.is_empty() {
             return;
         }
@@ -228,12 +242,12 @@ impl Solution {
                 visit(&decl.location);
             }
             if let Some(writes) = self.global_writes.get(name) {
-                saves.extend(writes);
+                saves.extend(writes.iter().map(|&site| (name, site)));
             }
         }
         for (site, name) in &self.local_writes {
             if names.contains(name) && self.globals.declared.contains_key(name) {
-                saves.insert(*site);
+                saves.insert((name, *site));
             }
         }
         for (read, name, global) in &self.reads {
@@ -246,11 +260,11 @@ impl Solution {
                 visit(source(*site));
             }
         }
-        for &write in &saves {
+        for &(_, write) in &saves {
             visit(source(write));
         }
-        for (writes, reads) in &self.readers {
-            if writes.iter().any(|site| saves.contains(site)) {
+        for ((name, writes), reads) in &self.readers {
+            if writes.iter().any(|site| saves.contains(&(name, *site))) {
                 for &read in reads {
                     visit(source(read));
                 }
