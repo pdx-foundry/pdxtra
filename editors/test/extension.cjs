@@ -81,8 +81,13 @@ exports.run = async function () {
 
   await vscode.languages.setTextDocumentLanguage(plain, "plaintext");
   assert.equal(plain.getText(typo().range), "tech_space_sciense_1");
+  const suggestions = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider",
+    legacy, typo().range.start.translate(0, 5));
+  const suggestion = suggestions.items.find(item => item.label === "tech_space_science_1");
+  assert.equal(suggestion?.detail, "technology");
+  assert.ok(suggestion.range.isEqual(typo().range));
   const fix = new vscode.WorkspaceEdit();
-  fix.replace(legacy, typo().range, "tech_space_science_1");
+  fix.replace(legacy, suggestion.range, suggestion.insertText);
   assert.ok(await vscode.workspace.applyEdit(fix));
   await until(() => !typo(), () => JSON.stringify(diagnostics(legacy)));
   const [target] = await definitions(plain, "tech_space_science_1");
@@ -209,7 +214,8 @@ exports.run = async function () {
   const technology = "tech_resonance: technology = {} probe: tecnology = {}";
   await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
   await writeFile(join(moduleDir, "events.pdx"),
-    "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }");
+    "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }\n" +
+    "next: technology = { prerequisites = { tech_res } }");
   await writeFile(legacy.fsPath,
     "country_event = { id = legacy.1 trigger = { has_technology = tech_resonance } }");
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
@@ -257,6 +263,15 @@ exports.run = async function () {
   await restart();
   await checkError();
   await jump(caller, "legacy.1", event);
+  const prerequisite = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider",
+    caller.uri, caller.positionAt(caller.getText().indexOf("tech_res") + "tech_res".length));
+  const match = prerequisite.items.find(item => item.label === "tech_resonance");
+  assert.equal(match?.detail, "technology");
+  assert.equal(caller.getText(match.range), "tech_res");
+  const accept = new vscode.WorkspaceEdit();
+  accept.replace(caller.uri, match.range, match.insertText);
+  assert.ok(await vscode.workspace.applyEdit(accept));
+  await jump(caller, "tech_resonance", tech);
   await config.update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
 
   await mkdir(game);

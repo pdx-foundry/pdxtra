@@ -149,6 +149,8 @@ fn serve(connection: &Connection) -> Result<()> {
     let plain_files = params["initializationOptions"]["plainGameFiles"] != false;
     let dynamic = plain_files
         && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
+    let completion =
+        params["capabilities"]["textDocument"]["completion"]["dynamicRegistration"] == true;
     let definitions =
         params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
     let references =
@@ -168,6 +170,9 @@ fn serve(connection: &Connection) -> Result<()> {
     let project_files = params["initializationOptions"]["projectFiles"] == true;
     if project_files {
         result["capabilities"]["experimental"]["projectFiles"] = json!(true);
+    }
+    if !completion {
+        result["capabilities"]["completionProvider"] = json!({});
     }
     if !definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
@@ -226,6 +231,7 @@ fn serve(connection: &Connection) -> Result<()> {
                 action_literals,
                 sync::DocumentSync::new(
                     dynamic,
+                    completion,
                     definitions,
                     references,
                     dynamic_symbols,

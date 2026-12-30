@@ -19,6 +19,7 @@ import com.intellij.platform.lsp.util.Lsp4jUtilKt;
 import java.nio.file.*;
 import java.util.List;
 import javax.swing.Timer;
+import org.eclipse.lsp4j.CompletionParams;
 import org.eclipse.lsp4j.Position;
 
 /** Runs only in a disposable IDEA profile with the real client and server. */
@@ -29,7 +30,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     private final Timer timer = new Timer(250, null);
     private Project project;
     private VirtualFile source;
-    private enum Phase { EDIT, LOOKUP, INSPECT, REOPEN, VERIFY }
+    private enum Phase { EDIT, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY }
     private Phase phase = Phase.EDIT;
     private ReadOnlyTab tab;
     private Navigation.Target partner;
@@ -39,7 +40,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         if (!run.resolve("mod").equals(Path.of(project.getBasePath()))) return;
         this.project = project;
         timer.addActionListener(event -> ApplicationManager.getApplication().invokeLater(() -> {
-            if (!Files.exists(run.resolve("exercise")) || project.isDisposed()) return;
+            if (!timer.isRunning() || !Files.exists(run.resolve("exercise")) || project.isDisposed()) return;
             try {
                 tick();
             } catch (Throwable error) {
@@ -61,7 +62,32 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                 var event = document(file("events/legacy.txt"));
                 WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
             }
-            phase = Phase.LOOKUP;
+            phase = Phase.COMPLETE;
+            return;
+        }
+        if (phase == Phase.COMPLETE) {
+            timer.stop();
+            ApplicationManager.getApplication().executeOnPooledThread(() -> {
+                try {
+                    var edit = ReadAction.compute(() -> {
+                        var client = Navigation.client(project, source);
+                        var params = new CompletionParams(client.getDocumentIdentifier(source), at(source, "game_te", false));
+                        var result = client.sendRequestSync(10000, server -> server.getTextDocumentService().completion(params));
+                        return result.getLeft().stream().filter(item -> item.getLabel().equals("game_tech") &&
+                            item.getDetail().equals("technology")).findFirst().orElseThrow().getTextEdit().getLeft();
+                    });
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        var doc = document(source);
+                        int start = Lsp4jUtilKt.getOffsetInDocument(doc, edit.getRange().getStart());
+                        int end = Lsp4jUtilKt.getOffsetInDocument(doc, edit.getRange().getEnd());
+                        WriteCommandAction.runWriteCommandAction(project, () -> doc.replaceString(start, end, edit.getNewText()));
+                        phase = Phase.LOOKUP;
+                        timer.start();
+                    });
+                } catch (Throwable error) {
+                    fail(error);
+                }
+            });
             return;
         }
         if (phase == Phase.LOOKUP || phase == Phase.REOPEN) {

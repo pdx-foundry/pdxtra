@@ -1,6 +1,7 @@
 // One test binary shares the parsed bundled rules across all modules.
 mod assets;
 mod boundary;
+mod completion;
 mod complex_enums;
 mod definitions;
 mod event_scopes;

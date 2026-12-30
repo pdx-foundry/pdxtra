@@ -18,8 +18,8 @@ def prepare(run):
     (root / "src/mod.pdx").write_text("""country_flag = surveyed
 planet_flag = surveyed
 country_flag = surveyed
-tech_resonance: technology = {}
-probe: scripted_trigger = { has_technology = game_tech has_technology = shared_tech has_country_flag = surveyed }
+tech_resonance: technology = { prerequisites = { game_te } }
+probe: scripted_trigger = { has_technology = shared_tech has_country_flag = surveyed }
 country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }
 """)
     (root / "events/legacy.txt").write_text(
@@ -61,12 +61,12 @@ def verify(run, bin_dir, plain, pls, originals):
         assert "/mod/" in uri and (plain or uri.endswith(".pdx")), message
         if uri.endswith("/mod.pdx") and message["method"] in ("textDocument/didOpen", "textDocument/didChange"):
             versions.append(message["params"]["textDocument"]["version"])
-    assert versions == [0, 1, 1], versions
+    assert versions == [0, 1, 2, 2], versions
 
     # Replay the first client's project queries, before the provider replacement.
     env = dict(os.environ, HOME=str(run), STELLARIS_PATH=str(run / "game"))
     with subprocess.Popen([bin_dir / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as server:
-        methods = {"textDocument/definition", "textDocument/references",
+        methods = {"textDocument/completion", "textDocument/definition", "textDocument/references",
                    "textDocument/documentSymbol", "workspace/symbol"}
         requests = {}
         compared = set()

@@ -833,7 +833,7 @@ pub(super) fn definition_arguments(
     arguments
 }
 
-fn expected_kind(name: &str, subtype: Option<&str>) -> String {
+pub(super) fn expected_kind(name: &str, subtype: Option<&str>) -> String {
     subtype.map_or_else(|| name.to_owned(), |s| format!("{name}.{s}"))
 }
 

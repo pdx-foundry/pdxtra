@@ -533,6 +533,7 @@ impl Insertion {
         let mut event_calls = Vec::new();
         let collect = fields.flow.is_some();
         let mut checker = Checker {
+            cursor: None,
             added_fields: Default::default(),
             inline_text: &mut fields.inline_text,
             contracts: crate::registry::event_contracts::contracts(inputs.db, inputs.project),

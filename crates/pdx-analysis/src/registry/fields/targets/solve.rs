@@ -170,6 +170,7 @@ struct Pending {
 }
 
 struct Solver<'a> {
+    db: &'a dyn salsa::Database,
     graph: Graph<'a>,
     tables: &'a ScopeTables,
     rules: &'a pdx_rules::Rules,
@@ -243,6 +244,7 @@ impl Solver<'_> {
 
     fn propagate(&mut self) {
         while let Some((id, from)) = self.queue.pop_front() {
+            self.db.unwind_if_revision_cancelled();
             let input = self.inputs[id].get_mut(&from).unwrap();
             input.queued = false;
             let state = input.state.as_ref().unwrap().clone();
@@ -308,6 +310,7 @@ impl Solver<'_> {
             let args = &frame.input.args;
             let site = step.site;
             match &step.op {
+                Op::Cursor => state.candidates(&self.result.globals, &mut self.result.reachable),
                 Op::Read { name, selector } => {
                     frame.read(&state, &mut self.result, site, name, *selector);
                 }
@@ -542,9 +545,10 @@ pub(in crate::registry::fields) fn solve<'a>(
                 .iter()
                 .map(|(name, f)| (name.as_str(), f.as_ref())),
         );
-    let graph = Graph::new(bodies, providers);
+    let graph = Graph::new(db, bodies, providers);
     let count = graph.nodes.len();
     let mut solver = Solver {
+        db,
         graph,
         tables: &project.rules(db).scopes,
         rules: project.rules(db),

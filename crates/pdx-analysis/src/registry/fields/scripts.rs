@@ -10,6 +10,7 @@ mod parameters;
 mod scopes;
 mod templates;
 mod types;
+pub(super) use types::alternatives;
 
 use super::{Block, Checker, EntryMatch, Item, Span, plain, resolve};
 use crate::{

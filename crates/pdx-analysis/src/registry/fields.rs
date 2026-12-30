@@ -1,4 +1,5 @@
 mod analysis;
+pub(super) mod completion;
 pub(super) use analysis::visit_setter_symbols;
 pub use analysis::{
     ScopeOperand, ScopeSite, callable_scripts, event_target_coverage, known_event_from_count,
@@ -187,6 +188,7 @@ enum Details {
 }
 
 struct Checker<'a> {
+    cursor: Option<&'a mut completion::Cursor>,
     contracts: &'a super::event_contracts::Contracts,
     db: &'a dyn salsa::Database,
     project: crate::Project,
@@ -291,6 +293,7 @@ struct NameCollection<'a> {
 }
 
 struct Alternatives<'a> {
+    cursor: Option<Box<completion::Cursor>>,
     entry: Entry,
     forms: Vec<&'a Rule>,
     occurrence: Option<Occurrences>,
@@ -469,6 +472,13 @@ impl<'r> Checker<'r> {
                 return None;
             }
         }
+        if let Some(cursor) = &mut self.cursor
+            && let Some(value) = entry.value()
+            && cursor.at(value.syntax())
+        {
+            cursor.forms(self.rules, &forms);
+            return None;
+        }
         // A language block supplies a scalar key. Select it before filtering
         // by native value shape, alongside quoted inline text.
         if let Some((rule, slot)) = self.inline_form(&entry, &forms) {
@@ -525,6 +535,11 @@ impl<'r> Checker<'r> {
             self.optional_asset(&forms, value.syntax());
         }
         Some(Frame::Alternatives(Box::new(Alternatives {
+            cursor: self
+                .cursor
+                .as_ref()
+                .filter(|cursor| cursor.inside(&entry))
+                .map(|cursor| Box::new(cursor.fresh())),
             entry,
             forms,
             occurrence: occurrence.cloned(),
@@ -610,7 +625,7 @@ impl<'r> Checker<'r> {
     fn next_alternative(&mut self, choices: &mut Alternatives<'r>) -> Option<Block<'r>> {
         loop {
             if choices.next > 0 {
-                if self.out.len() == choices.problem_start {
+                if self.out.len() == choices.problem_start && choices.cursor.is_none() {
                     return None;
                 }
                 let problems = self.out.split_off(choices.problem_start);
@@ -648,6 +663,16 @@ impl<'r> Checker<'r> {
                     matches!(&p.details,
                     Details::Reference(error) if error.code() == Code::MissingFile)
                 });
+                // Keep equally good completions, but discard offers from forms
+                // contradicted by the other fields in the block.
+                if let (Some(best), Some(cursor)) = (&mut choices.cursor, &mut self.cursor) {
+                    let current = std::mem::replace(*cursor, cursor.fresh());
+                    match choices.best.as_ref().map(|prior| score.cmp(&prior.score)) {
+                        None | Some(std::cmp::Ordering::Less) => **best = current,
+                        Some(std::cmp::Ordering::Equal) => best.merge(current),
+                        Some(std::cmp::Ordering::Greater) => (),
+                    }
+                }
                 if choices
                     .best
                     .as_ref()
@@ -683,6 +708,9 @@ impl<'r> Checker<'r> {
             ) {
                 return Some(block);
             }
+        }
+        if let (Some(best), Some(cursor)) = (choices.cursor.take(), &mut self.cursor) {
+            cursor.merge(*best);
         }
         if let Some(best) = choices.best.take() {
             self.inline_text.extend(best.inline_text);
@@ -1535,6 +1563,9 @@ impl<'r> Checker<'r> {
                 return Some(next);
             }
         }
+        if let Some(cursor) = &mut self.cursor {
+            cursor.block(block, self.rules, self.aliases, &self.scope);
+        }
         if let Some(script) = &mut self.script {
             block.branches.finish(script);
             if block.union {
@@ -1560,6 +1591,13 @@ impl<'r> Checker<'r> {
 
     fn check_entry(&mut self, parent: &mut Block<'r>, entry: Entry) -> Option<Frame<'r>> {
         let key = entry.key()?;
+        if self
+            .cursor
+            .as_ref()
+            .is_some_and(|cursor| cursor.at(key.syntax()))
+        {
+            return None;
+        }
         let name = plain::text(key.syntax());
         if self.script.is_some() && (parent.union || parent.script_category().is_some()) {
             parent.branches.enter(self, parent.union, &name, &entry);
@@ -1678,6 +1716,9 @@ impl<'r> Checker<'r> {
                 };
                 if let Some(script) = &mut self.script {
                     script.call(kind, &name, &entry, &self.scope);
+                }
+                if let Some(cursor) = &mut self.cursor {
+                    cursor.arguments(self.db, self.project, kind, &name, &entry);
                 }
                 if self.known(kind, None, &name) {
                     self.record_script_call(kind, &name, &entry, span);

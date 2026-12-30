@@ -76,7 +76,7 @@ pub fn parallel_diagnostics(db: &crate::Database, project: Project) -> &[Diagnos
 pub(super) type Enums = BTreeMap<String, BTreeMap<String, String>>;
 
 #[salsa::tracked(returns(ref))]
-fn enum_index(db: &dyn Database, project: Project, complete: bool) -> Enums {
+pub(super) fn enum_index(db: &dyn Database, project: Project, complete: bool) -> Enums {
     let mut enums = Enums::new();
     if !complete {
         return enums;
@@ -208,7 +208,7 @@ fn file_scripts(db: &dyn Database, project: Project, file: File) -> &[Arc<script
 }
 
 #[salsa::tracked(returns(ref))]
-fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
+pub(super) fn script_inference(db: &dyn Database, project: Project) -> scripts::Report {
     infer_scripts(db, project, false)
 }
 
@@ -495,12 +495,17 @@ pub(crate) fn saved_targets(db: &dyn Database, project: Project) -> crate::Saved
 #[salsa::tracked(returns(ref))]
 fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets::FileFlow {
     let fields = file_fields(db, project, file, true);
-    let mut flow = fields.flow.clone();
-    if fields
-        .script_calls
-        .iter()
-        .any(scripts::Call::has_script_argument)
-    {
+    with_arguments(db, project, file, fields.flow.clone(), &fields.script_calls)
+}
+
+fn with_arguments(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    mut flow: super::targets::FileFlow,
+    calls: &[scripts::Call],
+) -> super::targets::FileFlow {
+    if calls.iter().any(scripts::Call::has_script_argument) {
         scripts::CallInputs::new(
             db,
             project,
@@ -510,7 +515,7 @@ fn file_flow(db: &dyn Database, project: Project, file: File) -> super::targets:
             enum_index(db, project, true),
             &Default::default(),
         )
-        .attach_argument_flows(&fields.script_calls, &mut flow);
+        .attach_argument_flows(calls, &mut flow);
     }
     flow
 }
@@ -656,15 +661,82 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
     )
 }
 
+pub(super) fn inspect_cursor(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    part: &crate::registry::FileDefinitions,
+    cursor: &mut super::completion::Cursor,
+) {
+    let fields = check_bodies(
+        db,
+        project,
+        file,
+        FieldPass::Navigation,
+        None,
+        Some(Inspection::Cursor(part, cursor)),
+        None,
+    );
+    if cursor.targets.is_empty() && !cursor.target_names {
+        return;
+    }
+    let flow = with_arguments(db, project, file, fields.flow, &fields.script_calls);
+    let bodies = project.files(db).iter().flat_map(|&other| {
+        if other == file {
+            &flow.bodies
+        } else {
+            flow_bodies(db, project, other)
+        }
+    });
+    let solution = super::targets::solve(
+        db,
+        project,
+        bodies,
+        predefined_values(db, project).get("event_target"),
+    );
+    // Incoming slots and earlier target selectors can restrict callable
+    // scripts. Use origins from this parse, since the marker shifts offsets.
+    if !cursor.scripts.is_empty() {
+        let targets = solution.file(file, flow.origins);
+        let mut resolved = cursor.fresh();
+        check_bodies(
+            db,
+            project,
+            file,
+            FieldPass::Navigation,
+            None,
+            Some(Inspection::Cursor(part, &mut resolved)),
+            Some((file_event_scopes(db, project, file, true), Some(&targets))),
+        );
+        cursor.scripts = resolved.scripts;
+    }
+    cursor.reachable = solution.reachable;
+}
+
+enum Inspection<'a> {
+    Scopes(&'a mut Vec<ScopeSite>),
+    Cursor(
+        &'a crate::registry::FileDefinitions,
+        &'a mut super::completion::Cursor,
+    ),
+}
+
 fn check_bodies(
     db: &dyn Database,
     project: Project,
     file: File,
     pass: FieldPass,
     mut sites: Option<&mut Vec<ResolvedReference>>,
-    mut scopes: Option<&mut Vec<ScopeSite>>,
+    inspection: Option<Inspection>,
     inferred: Option<(&events::Chains, Option<&super::targets::Types>)>,
 ) -> FileFields {
+    let (part, mut scopes, mut cursor) = match inspection {
+        Some(Inspection::Cursor(part, cursor)) => (part, None, Some(cursor)),
+        Some(Inspection::Scopes(scopes)) => {
+            (file_definitions(db, project, file), Some(scopes), None)
+        }
+        None => (file_definitions(db, project, file), None, None),
+    };
     let complete = pass.complete(db, project);
     // Full analysis only checks supported asset references in asset bodies.
     let asset = project.is_full(db) && crate::is_asset_path(file.path(db));
@@ -676,7 +748,6 @@ fn check_bodies(
     // on the second pass, once the parameter types are available.
     let signatures = targets.map(|_| script_signatures(db, project));
     let libraries = scripts::libraries(db, project);
-    let part = file_definitions(db, project, file);
     let mut checked = FileFields::default();
     let check = match (complete && !asset, sites.as_deref_mut()) {
         (false, _) => variables::Check::FormsOnly,
@@ -768,6 +839,9 @@ fn check_bodies(
             let mut diagnostics = Vec::new();
             let mut names = Vec::new();
             for item in items {
+                if cursor.is_some() {
+                    db.unwind_if_revision_cancelled();
+                }
                 // A second pass needs the same selector and region walk. Only the
                 // first pass contributes constraints to signature inference.
                 let mut script = scripts::is_script(kind).then(scripts::Collector::default);
@@ -775,6 +849,7 @@ fn check_bodies(
                 let mut inline_text = Vec::new();
                 let refined = refine_with(item, true);
                 let mut checker = Checker {
+                    cursor: cursor.as_deref_mut(),
                     added_fields: Default::default(),
                     inline_text: &mut inline_text,
                     contracts,
@@ -1099,7 +1174,7 @@ pub fn value_sets(db: &dyn Database, project: Project) -> BTreeMap<String, BTree
 // Names that the rules declare without a setter. A pattern such as
 // local_spent_<resource> gives one name for each known definition.
 #[salsa::tracked(returns(ref))]
-fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
+pub(super) fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
     let indexes = std::iter::once(index(db, project, true))
         .chain(project.libraries(db).map(|facts| &facts.ids));
     let mut predefined = names::Sets::new();
@@ -1423,7 +1498,7 @@ pub fn scope_sites(db: &dyn Database, project: Project) -> Vec<ScopeSite> {
             file,
             FieldPass::Check(project.checks_references(db)),
             None,
-            Some(&mut scopes),
+            Some(Inspection::Scopes(&mut scopes)),
             Some((
                 event_scopes(db, project, project.checks_references(db)),
                 Some(file_targets(db, project, file)),

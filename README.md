@@ -86,6 +86,12 @@ Other clients can use static incremental sync. Set
 `initializationOptions.plainGameFiles` to `false` to limit document sync and
 diagnostics to `.pdx` and `pdx.toml`. Saved plain files still supply project data.
 
+Use `textDocument/completion` in a block or after an operator. For example,
+`area = ` in a technology offers `physics`, `society` and `engineering`.
+Inside `prerequisites = { }`, completion offers technology IDs from the
+project and loaded providers. Each suggestion includes its kind and a text
+edit for the current token. Simple `$key$` substitutions keep their delimiters.
+
 Use `textDocument/references` on a declaration or use. The server returns
 known project locations, including uses of names from the game and mods.
 Set `context.includeDeclaration` to `false` to omit declarations and keep

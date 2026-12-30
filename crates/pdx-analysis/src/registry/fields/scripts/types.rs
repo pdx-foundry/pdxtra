@@ -14,7 +14,7 @@ pub(super) fn forms(rules: &Rules, forms: &[&Rule]) -> Type {
     )
 }
 
-pub(super) fn alternatives<'a>(
+pub(in crate::registry::fields) fn alternatives<'a>(
     rules: &Rules,
     expressions: impl Iterator<Item = &'a Expression>,
 ) -> Type {
