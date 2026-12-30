@@ -1,0 +1,27 @@
+country_flag = echo_heard
+event_target = { name = echo_source scope = system }
+
+scripted_trigger echo_can_listen<country>(FLAG: country_flag) {
+    has_technology = tech_space_science_1
+    NOT = { has_country_flag = $FLAG$ }
+}
+
+ship_event = {
+    id = echo.1
+    from = system
+    fromfrom = country
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        is_ship_class = shipclass_science_ship
+        from = { is_inside_nebula = yes }
+        fromfrom = { echo_can_listen = { FLAG = echo_heard } }
+    }
+    immediate = {
+        from = { save_event_target_as = echo_source }
+        fromfrom = {
+            set_country_flag = echo_heard
+            country_event = { id = echo.2 }
+        }
+    }
+}

@@ -3,7 +3,7 @@ use pdx_rules::Rules;
 use std::sync::Arc;
 
 fn at(path: &str, marked: &str, rules: Arc<Rules>) -> Vec<Completion> {
-    let (before, after) = marked.split_once('|').unwrap();
+    let (before, after) = marked.rsplit_once('|').unwrap();
     let db = Database::default();
     let file = File::new(&db, path.into(), format!("{before}{after}").into());
     let project = Project::new(&db, path.into(), vec![file], rules);
@@ -189,4 +189,193 @@ fn complete_targets_and_scripts_in_the_reaching_scope() {
     );
     let save = source.replace("SLOT", "").replace(" = home", " = h|ome");
     assert!(at("src/mod.pdx", &save, pdx_rules::bundled()).is_empty());
+}
+
+fn suggestions(source: &str) -> std::collections::BTreeMap<String, String> {
+    at("src/mod.pdx", source, pdx_rules::bundled())
+        .into_iter()
+        .map(|item| (item.label, item.detail))
+        .collect()
+}
+
+#[test]
+fn nested_links_follow_the_scope_stack() {
+    let source = include_str!("../fixtures/scope-mismatch/valid.pdx");
+    for (key, country) in [
+        ("set_country_flag", true),
+        ("set_planet_flag", false),
+        ("set_country_flag = probe_seen }", true),
+    ] {
+        let items = suggestions(&source.replacen(key, &format!("| {key}"), 1));
+        for name in ["capital_scope", "set_country_flag"] {
+            assert_eq!(items.contains_key(name), country, "{key}: {name}");
+        }
+        assert!(items.contains_key("owner"));
+        assert_eq!(items.contains_key("set_planet_flag"), !country);
+    }
+}
+
+#[test]
+fn uncertain_commands_keep_possible_signatures_and_show_requirements() {
+    for contract in ["", "<country | planet>", "<planet>"] {
+        let source = format!(
+            r#"
+            scripted_effect local_only<country>() {{ }}
+            scripted_effect inferred() {{ set_country_flag = flag }}
+            scripted_effect caller{contract}() {{ | }}
+        "#
+        );
+        let items = suggestions(&source);
+        for name in [
+            "local_only",
+            "inferred",
+            "set_country_flag",
+            "capital_scope",
+        ] {
+            if contract == "<planet>" {
+                assert!(!items.contains_key(name), "{name}");
+            } else {
+                assert!(
+                    items.get(name).is_some_and(|s| s.contains("country")),
+                    "{contract} {name}: {:?}",
+                    items.get(name)
+                );
+            }
+        }
+        assert!(items.contains_key("set_planet_flag"));
+        assert!(!items.contains_key("is_inside_nebula"));
+    }
+}
+
+#[test]
+fn declared_slots_apply_to_selectors_and_all_script_inputs() {
+    let items = suggestions(
+        r#"
+        scripted_effect matching<ship, from: system, fromfrom: country>() {}
+        scripted_effect wrong<ship, from: country>() {}
+        ship_event = { id = probe.1 from = system fromfrom = country immediate = { | } }
+    "#,
+    );
+    assert!(items.contains_key("matching"));
+    assert!(!items.contains_key("wrong"));
+
+    let items = suggestions(
+        r#"
+        scripted_effect visit<ship>(TARGET: scope<country>) {}
+        ship_event = { id = probe.1 from = system fromfrom = country
+            immediate = { visit = { TARGET = | } }
+        }
+    "#,
+    );
+    assert!(items.contains_key("fromfrom"));
+    assert!(!items.contains_key("from"));
+    assert!(!items.contains_key("this"));
+}
+
+#[test]
+fn scope_values_filter_link_results_and_replace_one_step() {
+    let source = "country_event = { id = probe.1 immediate = { remove_communications = | } }";
+    let items = suggestions(source);
+    assert!(items.contains_key("owner"));
+    assert!(!items.contains_key("capital_scope"));
+    let source = source.replace("|", "capital_scope.ow|ner");
+    let items = at("src/mod.pdx", &source, pdx_rules::bundled());
+    let owner = items.iter().find(|item| item.label == "owner").unwrap();
+    assert_eq!(&source.replace('|', "")[owner.range.clone()], "owner");
+    assert!(!items.iter().any(|item| item.label == "overlord"));
+}
+
+#[test]
+fn modifiers_use_the_selected_categories_and_scope() {
+    let name = "all_technology_research_speed";
+    let modifiers = suggestions("tech: technology = { modifier = { | } }");
+    assert!(modifiers[name].contains("Countries"));
+    assert!(!suggestions("tech: technology = { prerequisites = { | } }").contains_key(name));
+
+    let rules = Rules::load(&[(
+        "test.cwt",
+        r#"
+        types = { type[test] = { path = game/common/test } }
+        modifier_categories = {
+            Countries = { supported_scopes = { country } }
+            Ships = { supported_scopes = { ship } }
+        }
+        modifiers = { local = { Countries } remote = { Ships } both = { Ships Countries } }
+        alias[modifier:<modifier>] = float
+        test = {
+            ## push_scope = country
+            bonus = { alias_name[modifier] = alias_match_left[modifier] }
+        }
+    "#,
+    )])
+    .unwrap();
+    let items = at(
+        "src/mod.pdx",
+        "probe: test = { bonus = { | } }",
+        rules.into(),
+    );
+    assert_eq!(
+        items.into_iter().map(|item| item.label).collect::<Vec<_>>(),
+        ["both", "local"]
+    );
+}
+
+#[test]
+fn links_require_a_block_and_resolve_the_entire_chain() {
+    let scalar =
+        suggestions("country_event = { id = a.1 immediate = { |set_country_flag = flag } }");
+    assert!(!scalar.contains_key("capital_scope"));
+    assert!(scalar.contains_key("set_country_flag"));
+    let block = suggestions("country_event = { id = a.1 immediate = { |capital_scope = {} } }");
+    assert!(block.contains_key("capital_scope"));
+
+    let source = "ship_event = { id = a.1 from = system fromfrom = country immediate = { remove_communications = from.fr|om } }";
+    let items = suggestions(source);
+    assert!(items.contains_key("from"));
+    let invalid = source.replace("from.fr|om", "capital_scope.ow|ner");
+    assert!(suggestions(&invalid).is_empty());
+}
+
+#[test]
+fn scope_arguments_follow_the_insertion_context() {
+    let items = suggestions(
+        r#"
+        scripted_effect visit<country>(HOME: scope<colony>) {
+            capital_scope = { $HOME$ = { log = "here" } }
+        }
+        country_event = { id = a.1 immediate = { visit = { HOME = | } } }
+    "#,
+    );
+    assert!(items.contains_key("this"));
+    assert!(!items.contains_key("capital_scope"));
+}
+
+#[test]
+fn computed_commands_respect_scope_requirements() {
+    let rules = Arc::new(
+        Rules::load(&[(
+            "test.cwt",
+            r#"
+        types = { type[test] = { path = game/common/test } }
+        enums = { enum[commands] = { local_command } }
+        ## scopes = country
+        alias[effect:enum[commands]] = bool
+        test = {
+            ## push_scope = country
+            home = { alias_name[effect] = alias_match_left[effect] }
+            ## push_scope = ship
+            away = { alias_name[effect] = alias_match_left[effect] }
+        }
+    "#,
+        )])
+        .unwrap(),
+    );
+    for (field, expected) in [("home", true), ("away", false)] {
+        let source = format!("probe: test = {{ {field} = {{ | }} }}");
+        let items = at("src/mod.pdx", &source, rules.clone());
+        assert_eq!(
+            items.iter().any(|item| item.label == "local_command"),
+            expected
+        );
+    }
 }

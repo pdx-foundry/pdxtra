@@ -1,4 +1,6 @@
 //! Inspect one insertion point using the same declaration and rule traversal as checking.
+mod scoped;
+
 use super::{Aliases, Block, Span, analysis, asset_identity, plain, references, resolve, scripts};
 use crate::{
     File, ParameterType, Project, registry,
@@ -7,6 +9,7 @@ use crate::{
 use pdx_rules::{Expression, Rule, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode};
 use salsa::Database;
+use scoped::Request;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One replacement in the current source, with its game kind or rule context.
@@ -96,25 +99,15 @@ pub fn completions(
         }
         return cursor.finish(span);
     }
-    if !cursor.targets.is_empty() {
-        let token = &source[range.clone()];
-        let point = offset - range.start;
-        let start = token[..point].rfind(['.', '@', '|']).map_or(0, |i| i + 1);
-        let end = token[point..]
-            .find(['.', '@', '|', '?'])
-            .map_or(token.len(), |i| point + i);
-        if token[start..end]
-            .to_ascii_lowercase()
-            .starts_with("event_target:")
-        {
-            range = range.start + start..range.start + end;
-            cursor.offers.clear();
-            cursor.types.clear();
-            cursor.references.clear();
-            cursor.scripts.clear();
-        }
+    let edit = cursor.selector_edit(&source[range.clone()], offset - range.start);
+    if let Some(edit) = &edit {
+        // Only a selector step fits inside a path. Other offers replace the whole token.
+        range = range.start + edit.range.start..range.start + edit.range.end;
+        cursor.offers.clear();
+    } else {
+        cursor.candidates(db, project);
     }
-    cursor.candidates(db, project);
+    cursor.scoped_candidates(db, project, edit.as_ref());
     cursor.finish(range)
 }
 
@@ -161,7 +154,7 @@ fn substitution(source: &str, span: Span, offset: usize) -> Option<Span> {
 #[derive(Default)]
 pub(super) struct Cursor {
     marker: String,
-    pub(super) scripts: Vec<(&'static str, Context)>,
+    scoped: Vec<Request>,
     quoted: bool,
     inline: bool,
     localized: bool,
@@ -170,7 +163,6 @@ pub(super) struct Cursor {
     types: BTreeSet<ParameterType>,
     references: Vec<Expression>,
     pub(super) target_names: bool,
-    pub(super) targets: BTreeSet<ScopeType>,
     pub(super) reachable: BTreeMap<String, ScopeType>,
 }
 
@@ -188,11 +180,10 @@ impl Cursor {
     pub(super) fn merge(&mut self, other: Self) {
         self.localized |= other.localized;
         self.target_names |= other.target_names;
-        self.targets.extend(other.targets);
+        self.scoped.extend(other.scoped);
         self.offers.extend(other.offers);
         self.types.extend(other.types);
         self.references.extend(other.references);
-        self.scripts.extend(other.scripts);
     }
 
     pub(super) fn inside(&self, entry: &Entry) -> bool {
@@ -224,23 +215,30 @@ impl Cursor {
             .collect()
     }
 
-    pub(super) fn forms(&mut self, rules: &Rules, forms: &[&Rule]) {
+    pub(super) fn forms(&mut self, rules: &Rules, forms: &[&Rule], scope: &Context) {
         for rule in forms {
             if let RuleValue::Scalar(expr) = &resolve(rules, rule).value {
-                self.expression(rules, expr, "literal");
+                self.expression(rules, expr, "literal", scope);
             }
         }
     }
 
-    fn expression(&mut self, rules: &Rules, expr: &Expression, context: &str) {
+    fn expression(&mut self, rules: &Rules, expr: &Expression, context: &str, scope: &Context) {
         match expr {
             Expression::Literal(word) => self.offer(word, context),
+            Expression::Kind { name, .. } if name == "modifier" => {
+                self.request(Request::Modifiers(scope.clone()));
+            }
             Expression::Kind { .. } | Expression::Enum(_) | Expression::Template { .. } => {
                 if !self.references.contains(expr) {
                     self.references.push(expr.clone());
                 }
             }
             Expression::AliasKeysField(category) => {
+                if scripts::kind_for(category).is_some() || category == "modifier" {
+                    self.request(Request::Aliases(category.clone(), scope.clone()));
+                    return;
+                }
                 for rule in rules
                     .aliases
                     .get(category)
@@ -255,19 +253,22 @@ impl Cursor {
                     }
                 }
             }
-            _ => self.parameter(&scripts::alternatives(rules, std::iter::once(expr))),
+            _ => self.parameter(&scripts::alternatives(rules, std::iter::once(expr)), scope),
         }
     }
 
-    pub(super) fn parameter(&mut self, ty: &ParameterType) {
+    pub(super) fn parameter(&mut self, ty: &ParameterType, scope: &Context) {
         match ty {
             ParameterType::OneOf(options) => {
                 for option in options {
-                    self.parameter(option);
+                    self.parameter(option, scope);
                 }
             }
-            ParameterType::Scope(scope) => {
-                self.targets.insert(scope.clone());
+            ParameterType::Id(kind) if kind == "modifier" => {
+                self.request(Request::Modifiers(scope.clone()))
+            }
+            ParameterType::Scope(expected) => {
+                self.request(Request::Links(vec![(scope.clone(), expected.clone())]));
             }
             ParameterType::Name(names) if names.contains("event_target") => {
                 self.target_names = true;
@@ -298,7 +299,7 @@ impl Cursor {
             return;
         };
         if !key {
-            self.forms(rules, &block.bare);
+            self.forms(rules, &block.bare, scope);
             if self.quoted {
                 return;
             }
@@ -310,36 +311,36 @@ impl Cursor {
                     .is_none_or(|max| field.seen.count < max)
             }) && let Some(expr) = &field.rule.key
             {
-                self.expression(rules, expr, "field");
+                self.expression(rules, expr, "field", scope);
             }
         }
         for &category in &block.categories {
             let Some(index) = aliases.get(category) else {
                 continue;
             };
+            if scripts::kind_for(category).is_some() {
+                self.request(Request::Aliases(category.into(), scope.clone()));
+                let scalar = key
+                    && block.node.children().filter_map(Entry::cast).any(|entry| {
+                        entry.key().is_some_and(|k| self.at(k.syntax()))
+                            && matches!(
+                                entry.value(),
+                                Some(pdxscript::script::syntax::Value::Scalar(_))
+                            )
+                    });
+                if !scalar {
+                    self.request(Request::Links(vec![(scope.clone(), ScopeType::Any)]));
+                }
+                continue;
+            }
             for rule in index.literal.values().flatten() {
                 if let Some(Expression::Alias { key, .. }) = &rule.key {
-                    self.expression(rules, key, category);
+                    self.expression(rules, key, category, scope);
                 }
             }
             for (expr, _) in &index.computed {
-                // Script calls have a signature in addition to the generic alias.
-                if matches!(expr, Expression::Kind {name, ..} if scripts::is_script(name))
-                    && matches!(category, "trigger" | "effect")
-                {
-                    continue;
-                }
-                self.expression(rules, expr, category);
+                self.expression(rules, expr, category, scope);
             }
-        }
-        if let Some(category) = block.script_category() {
-            let kind = if category == "trigger" {
-                "scripted_trigger"
-            } else {
-                "scripted_effect"
-            };
-            self.targets.insert(ScopeType::Any);
-            self.scripts.push((kind, scope.clone()));
         }
     }
 
@@ -355,11 +356,11 @@ impl Cursor {
 
     pub(super) fn arguments(
         &mut self,
-        db: &dyn Database,
-        project: Project,
-        kind: &str,
-        id: &str,
         entry: &Entry,
+        id: &str,
+        site: &scripts::Call,
+        call: crate::CallableScript<'_>,
+        scope: &Context,
     ) {
         let Some(body) = entry.value().and_then(plain::block) else {
             return;
@@ -371,17 +372,20 @@ impl Cursor {
         if !key && value.is_none() {
             return;
         }
-        let Some(call) = analysis::script_inference(db, project).callable(
-            kind,
-            id,
-            scripts::libraries(db, project),
-        ) else {
-            return;
-        };
         let parameters = &call.signature.parameters;
         if let Some(name) = value {
-            if let Some(param) = parameters.get(&plain::text(name.syntax())) {
-                self.parameter(&param.ty);
+            let name = plain::text(name.syntax());
+            if let Some(param) = parameters.get(&name) {
+                if param.ty.reads_scope()
+                    && let Some(checks) = call.argument_checks
+                {
+                    let uses = site.argument_scopes(checks, &name);
+                    if !uses.is_empty() {
+                        self.request(Request::Links(uses));
+                        return;
+                    }
+                }
+                self.parameter(&param.ty, scope);
             }
         } else if !self.quoted {
             let supplied: BTreeSet<_> = body
@@ -424,12 +428,7 @@ impl Cursor {
                 }
             }
             Expression::Enum(name) => {
-                let members = project.rules(db).enums.get(name).into_iter().flatten();
-                let dynamic = analysis::enum_index(db, project, true)
-                    .get(name)
-                    .into_iter()
-                    .flat_map(|m| m.values());
-                for member in members.chain(dynamic) {
+                for member in enum_members(db, project, name) {
                     self.offer(&format!("{prefix}{member}{suffix}"), name);
                 }
             }
@@ -439,27 +438,6 @@ impl Cursor {
 
     fn candidates(&mut self, db: &dyn Database, project: Project) {
         let rules = project.rules(db);
-        for (kind, scope) in std::mem::take(&mut self.scripts) {
-            let scripts = analysis::script_inference(db, project);
-            let libraries = scripts::libraries(db, project);
-            for index in indexes(db, project) {
-                for id in index.get(kind).into_iter().flat_map(|ids| ids.keys()) {
-                    if scripts.callable(kind, id, libraries).is_none_or(|call| {
-                        call.signature
-                            .scopes
-                            .iter()
-                            .all(|(&slot, required)| match required {
-                                ScopeType::Types(allowed) => {
-                                    scope.slot(slot).rejected(&rules.scopes, allowed).is_none()
-                                }
-                                _ => true,
-                            })
-                    }) {
-                        self.offer(id, kind);
-                    }
-                }
-            }
-        }
         for expr in std::mem::take(&mut self.references) {
             self.reference(db, project, &expr);
         }
@@ -515,16 +493,6 @@ impl Cursor {
                 _ => (),
             }
         }
-        for (name, ty) in &self.reachable {
-            if self
-                .targets
-                .iter()
-                .any(|expected| compatible(rules, ty, expected))
-            {
-                self.offers
-                    .insert((format!("event_target:{name}"), "event_target".into()));
-            }
-        }
     }
 
     fn translations(
@@ -557,6 +525,19 @@ impl Cursor {
 fn template_value<'a>(pattern: &str, name: &'a str) -> Option<&'a str> {
     let (prefix, suffix) = pattern.split_once('$')?;
     references::inner_id(name, prefix, suffix)
+}
+
+fn enum_members<'db>(
+    db: &'db dyn Database,
+    project: Project,
+    name: &str,
+) -> impl Iterator<Item = &'db String> {
+    let members = project.rules(db).enums.get(name).into_iter().flatten();
+    let dynamic = analysis::enum_index(db, project, true)
+        .get(name)
+        .into_iter()
+        .flat_map(|m| m.values());
+    members.chain(dynamic)
 }
 
 fn indexes(db: &dyn Database, project: Project) -> impl Iterator<Item = &references::Index> {

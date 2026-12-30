@@ -258,7 +258,7 @@ impl<'a> Block<'a> {
         self.categories
             .iter()
             .copied()
-            .find(|c| matches!(*c, "trigger" | "effect"))
+            .find(|c| scripts::kind_for(c).is_some())
     }
 }
 
@@ -476,7 +476,7 @@ impl<'r> Checker<'r> {
             && let Some(value) = entry.value()
             && cursor.at(value.syntax())
         {
-            cursor.forms(self.rules, &forms);
+            cursor.forms(self.rules, &forms, &self.scope);
             return None;
         }
         // A language block supplies a scalar key. Select it before filtering
@@ -1709,16 +1709,9 @@ impl<'r> Checker<'r> {
             if let Some(steps) = crate::scope::parse(&self.rules.scopes, &name) {
                 return self.scope_block(category, Selector::Link(&steps), &entry, span);
             } else {
-                let kind = if category == "trigger" {
-                    "scripted_trigger"
-                } else {
-                    "scripted_effect"
-                };
+                let kind = scripts::kind_for(category).unwrap();
                 if let Some(script) = &mut self.script {
                     script.call(kind, &name, &entry, &self.scope);
-                }
-                if let Some(cursor) = &mut self.cursor {
-                    cursor.arguments(self.db, self.project, kind, &name, &entry);
                 }
                 if self.known(kind, None, &name) {
                     self.record_script_call(kind, &name, &entry, span);

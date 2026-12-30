@@ -101,7 +101,7 @@ impl Contracts {
         self.bodies.get(self.unique.get(id)?)
     }
 
-    fn collect(&mut self, tables: &pdx_rules::ScopeTables, item: &Item) {
+    pub(super) fn collect(&mut self, tables: &pdx_rules::ScopeTables, item: &Item) {
         let Some(body) = Entry::cast(item.syntax())
             .and_then(|e| e.value())
             .and_then(plain::block)

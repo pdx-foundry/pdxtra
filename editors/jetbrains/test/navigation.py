@@ -15,13 +15,14 @@ def prepare(run):
     (partner / "common/technology").mkdir(parents=True)
     (partner / "common/technology/shared.txt").write_text("shared_tech = {}")
     (root / "pdx.toml").write_text(f'[dependencies]\npartner = {{ path = "{partner}" }}\n')
+    echo = Path(__file__).resolve().parents[3] / "crates/pdx-lsp/tests/echo.pdx"
     (root / "src/mod.pdx").write_text("""country_flag = surveyed
 planet_flag = surveyed
 country_flag = surveyed
 tech_resonance: technology = { prerequisites = { game_te } }
 probe: scripted_trigger = { has_technology = shared_tech has_country_flag = surveyed }
 country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }
-""")
+""" + echo.read_text())
     (root / "events/legacy.txt").write_text(
         'country_event = { id = legacy.1 title = "🌍" trigger = { has_technology = tech_resonance } }')
     (root / "interface/probe.gfx").write_text(

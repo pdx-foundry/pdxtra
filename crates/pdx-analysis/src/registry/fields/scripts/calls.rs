@@ -56,6 +56,27 @@ struct Supplied {
     guard: BTreeMap<String, crate::RegionTest>,
 }
 
+impl Call {
+    pub(in crate::registry::fields) fn argument_scopes(
+        &self,
+        checks: &crate::ParameterChecks,
+        name: &str,
+    ) -> Vec<(Context, ScopeType)> {
+        checks
+            .get(name)
+            .into_iter()
+            .flatten()
+            .filter(|check| self.active(&check.when))
+            .filter_map(|check| {
+                let ParameterType::Scope(expected) = &check.ty else {
+                    return None;
+                };
+                Some((self.scope.at_use(&check.scope), expected.clone()))
+            })
+            .collect()
+    }
+}
+
 impl Checker<'_> {
     pub(in crate::registry::fields) fn record_script_call(
         &mut self,
@@ -163,6 +184,13 @@ impl Checker<'_> {
                     guard,
                 });
             });
+        }
+        if let Some(cursor) = &mut self.cursor
+            && cursor.inside(entry)
+            && let Some(script) = super::super::analysis::script_inference(self.db, self.project)
+                .callable(kind, id, self.libraries)
+        {
+            cursor.arguments(entry, id, &call, script, &self.scope);
         }
         self.script_calls.push(call);
     }

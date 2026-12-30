@@ -436,7 +436,7 @@ impl<'r> Checker<'r> {
             if let Some(cursor) = &mut self.cursor
                 && cursor.at(value.syntax())
             {
-                cursor.parameter(&crate::ParameterType::LocalizationKey);
+                cursor.parameter(&crate::ParameterType::LocalizationKey, &self.scope);
                 continue;
             }
             let location = self

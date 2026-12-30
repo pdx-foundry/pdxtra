@@ -25,6 +25,14 @@ use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, SyntaxNode, Value};
 use std::collections::BTreeMap;
 
+pub(super) fn kind_for(category: &str) -> Option<&'static str> {
+    match category {
+        "trigger" => Some("scripted_trigger"),
+        "effect" => Some("scripted_effect"),
+        _ => None,
+    }
+}
+
 pub(super) fn is_script(kind: &str) -> bool {
     matches!(kind, "scripted_trigger" | "scripted_effect")
 }

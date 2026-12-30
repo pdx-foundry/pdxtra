@@ -213,17 +213,21 @@ exports.run = async function () {
   await writeFile(join(root, "src/resonance.pdx"), "module = events\nmodule = technologies");
   const technology = "tech_resonance: technology = {} probe: tecnology = {}";
   await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
+  const echo = await readFile(join(__dirname, "../../crates/pdx-lsp/tests/echo.pdx"), "utf8");
   await writeFile(join(moduleDir, "events.pdx"),
     "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }\n" +
-    "next: technology = { prerequisites = { tech_res } }");
+    "next: technology = { prerequisites = { tech_res } }\n" + echo);
   await writeFile(legacy.fsPath,
     "country_event = { id = legacy.1 trigger = { has_technology = tech_resonance } }");
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
+  // Let the open buffer receive the module import before restarting the server.
+  await until(() => document.getText().includes("module = resonance"), () => document.getText());
   await restart();
   await checkError();
 
   const caller = await open("src/resonance/events.pdx");
   const event = await open("events/legacy.txt");
+  await until(() => event.getText().includes("tech_resonance"), () => event.getText());
   const [unopened] = await definitions(event, "tech_resonance");
   assert.equal(unopened.range.start.character, 0);
   const tech = await open("src/resonance/technologies.pdx");
@@ -263,6 +267,14 @@ exports.run = async function () {
   await restart();
   await checkError();
   await jump(caller, "legacy.1", event);
+  for (const name of ["is_inside_nebula", "save_event_target_as"]) {
+    const position = caller.positionAt(caller.getText().indexOf(name));
+    const { items } = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider", caller.uri, position);
+    const labels = items.map(item => item.label);
+    assert.ok(labels.includes(name));
+    assert.ok(!labels.includes("set_country_flag"));
+    assert.ok(!labels.includes(name === "is_inside_nebula" ? "save_event_target_as" : "is_inside_nebula"));
+  }
   const prerequisite = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider",
     caller.uri, caller.positionAt(caller.getText().indexOf("tech_res") + "tech_res".length));
   const match = prerequisite.items.find(item => item.label === "tech_resonance");
