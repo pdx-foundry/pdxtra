@@ -1,4 +1,4 @@
-//! Inspect the original token. Unlike a completion, a hover can explain a
+//! Inspect scopes and original tokens. Unlike a completion, a hover can explain a
 //! command even when no replacement of that kind is valid in this scope.
 use super::{Cursor, Span, analysis, scoped::slot_name, token_at};
 use crate::{
@@ -68,7 +68,7 @@ pub fn hover(
         }),
         ..Default::default()
     };
-    analysis::inspect_hover(db, project, file, &mut cursor);
+    analysis::inspect_source(db, project, file, &mut cursor);
     // Equally viable alternatives must agree before we show a description.
     if cursor.descriptions.len() != 1 {
         return None;
@@ -84,7 +84,81 @@ pub fn hover(
     })
 }
 
+/// A definite current scope just inside a scope-changing block.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ScopeHint {
+    /// UTF-8 byte offset immediately after the opening brace.
+    pub offset: usize,
+    /// Scope name as displayed on hover.
+    pub label: String,
+}
+
+/// Inspect all blocks in one traversal. Clients can reuse the sorted result
+/// across viewport requests until the source or its context changes.
+#[salsa::tracked(returns(ref), lru = 8)]
+pub fn scope_hints(db: &dyn Database, project: Project, file: File) -> Vec<ScopeHint> {
+    let path = file.path(db);
+    if pdx_localization::is_localization(path)
+        || crate::is_asset_path(path)
+        || crate::outside_build(db, project, file)
+    {
+        return Vec::new();
+    }
+    let mut cursor = Cursor {
+        hint_path: Some(path.as_path().into()),
+        ..Default::default()
+    };
+    analysis::inspect_source(db, project, file, &mut cursor);
+    cursor
+        .hints
+        .into_iter()
+        .filter_map(|(offset, label)| {
+            Some(ScopeHint {
+                offset,
+                label: label?,
+            })
+        })
+        .collect()
+}
+
 impl Cursor {
+    pub(in crate::registry::fields) fn scope_hint(
+        &mut self,
+        item: &Item,
+        node: &super::SyntaxNode,
+        rules: &Rules,
+        scope: Option<&ScopeType>,
+    ) {
+        let Some(path) = &self.hint_path else { return };
+        let Some(brace) = node
+            .first_token()
+            .filter(|t| t.kind() == super::Kind::LBrace)
+        else {
+            return;
+        };
+        let source = item.author_origin(brace.text_range().into()).source;
+        if source.path != **path || source.range.len() != 1 {
+            return;
+        }
+        let label = match scope {
+            Some(ty @ ScopeType::Types(names)) if names.len() == 1 => Some(scope_name(rules, ty)),
+            _ => None,
+        };
+        self.record_hint(source.range.end, label);
+    }
+
+    pub(super) fn record_hint(&mut self, offset: usize, label: Option<String>) {
+        // Repeated expansions must agree on the scope of the same source brace.
+        self.hints
+            .entry(offset)
+            .and_modify(|prior| {
+                if *prior != label {
+                    *prior = None;
+                }
+            })
+            .or_insert(label);
+    }
+
     pub(in crate::registry::fields) fn on_key(&self, item: &Item, span: &Span) -> bool {
         self.hover
             .as_ref()

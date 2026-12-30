@@ -177,6 +177,9 @@ fn serve(connection: &Connection) -> Result<()> {
     if !sync.completion {
         result["capabilities"]["completionProvider"] = json!({});
     }
+    if text["inlayHint"].is_object() && !sync.inlay_hints {
+        result["capabilities"]["inlayHintProvider"] = json!(true);
+    }
     if !sync.hover {
         result["capabilities"]["hoverProvider"] = json!(true);
     }
@@ -231,6 +234,8 @@ fn serve(connection: &Connection) -> Result<()> {
             session.tokens = tokens;
             session.refresh_tokens = session.tokens.is_some()
                 && params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"] == true;
+            session.refresh_hints = text["inlayHint"].is_object()
+                && params["capabilities"]["workspace"]["inlayHint"]["refreshSupport"] == true;
             session.hierarchical_symbols =
                 text["documentSymbol"]["hierarchicalDocumentSymbolSupport"] == true;
             return server::Server::new(

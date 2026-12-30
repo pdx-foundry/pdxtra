@@ -31,7 +31,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     private final Timer timer = new Timer(250, null);
     private Project project;
     private VirtualFile source;
-    private enum Phase { EDIT, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY }
+    private enum Phase { EDIT, HINTS, PLAIN_HINTS, HIDDEN, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY }
     private Phase phase = Phase.EDIT;
     private ReadOnlyTab tab;
     private Navigation.Target partner;
@@ -58,6 +58,8 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         source = file("src/mod.pdx");
         if (Navigation.client(project, source) == null) return;
         if (phase == Phase.EDIT) {
+            require(!workspace.scopeHints && hints(source, 0), "Hints enabled by default");
+            if (plain) require(hints(file("events/legacy.txt"), 0), "Plain hints enabled by default");
             WriteCommandAction.runWriteCommandAction(project, () -> document(source).insertString(0, "# unsaved 🌍\n"));
             if (plain) {
                 var loc = document(file("localisation/test_l_english.yml"));
@@ -67,6 +69,25 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                 var event = document(file("events/legacy.txt"));
                 WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
             }
+            workspace.setScopeHints(true);
+            FileEditorManager.getInstance(project).openFile(source, true);
+            phase = Phase.HINTS;
+            return;
+        }
+        if (phase == Phase.HINTS || phase == Phase.PLAIN_HINTS) {
+            var event = file("events/legacy.txt");
+            if (!hints(phase == Phase.HINTS ? source : event, 1)) return;
+            if (plain && phase == Phase.HINTS) {
+                FileEditorManager.getInstance(project).openFile(event, true);
+                phase = Phase.PLAIN_HINTS;
+                return;
+            }
+            workspace.setScopeHints(false);
+            phase = Phase.HIDDEN;
+            return;
+        }
+        if (phase == Phase.HIDDEN) {
+            if (!hints(plain ? file("events/legacy.txt") : source, 0)) return;
             phase = Phase.COMPLETE;
             return;
         }
@@ -165,6 +186,17 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         }
     }
 
+    private boolean hints(VirtualFile file, int expected) {
+        var editor = ((TextEditor) FileEditorManager.getInstance(project).getEditors(file)[0]).getEditor();
+        var text = editor.getDocument().getText();
+        for (var key : List.of("capital_scope = {", "owner = {")) {
+            int offset = text.indexOf(key) + key.length();
+            var hints = editor.getInlayModel().getInlineElementsInRange(offset, offset);
+            if (hints.size() != expected) return false;
+        }
+        return true;
+    }
+
     private Navigation.Target checkTargets() {
         if (phase == Phase.LOOKUP) checkProject();
         var result = definition(source, "game_tech");
@@ -184,6 +216,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
 
     private void checkProject() {
         hover(source, "title_key", "Échos 🌍");
+        hover(source, "owner", "Current scope: colony");
         var client = Navigation.client(project, source);
         var event = file("events/legacy.txt");
         var gfx = file("interface/probe.gfx");
@@ -193,6 +226,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         }
         if (plain) {
             hover(event, "title_key", "Échos 🌍");
+            hover(event, "owner", "Current scope: colony");
             var tech = definition(event, "tech_resonance");
             require(tech.file().equals(source) && tech.range().getStart().equals(new Position(4, 0)), tech);
             require(definition(gfx, "GFX_base").range().getStart().equals(at(gfx, "GFX_base", false)), gfx);

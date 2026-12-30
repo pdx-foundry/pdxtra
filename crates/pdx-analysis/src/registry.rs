@@ -16,7 +16,7 @@ pub use navigation::{
     highlights, provider_declarations, references_at, symbols,
 };
 pub(crate) mod fields;
-pub use fields::completion::{Completion, Hover, completions, hover};
+pub use fields::completion::{Completion, Hover, ScopeHint, completions, hover, scope_hints};
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;

@@ -1,7 +1,7 @@
-//! Inspect one insertion point using the same declaration and rule traversal as checking.
+//! Inspect source and insertion points with the same declaration and rule traversal as checking.
 mod hover;
 mod scoped;
-pub use hover::{Hover, hover};
+pub use hover::{Hover, ScopeHint, hover, scope_hints};
 
 use super::{Aliases, Block, Span, analysis, asset_identity, plain, references, resolve, scripts};
 use crate::{
@@ -158,6 +158,8 @@ pub(super) struct Cursor {
     marker: String,
     pub(super) hover: Option<crate::Location>,
     descriptions: BTreeSet<String>,
+    hint_path: Option<std::sync::Arc<std::path::Path>>,
+    hints: BTreeMap<usize, Option<String>>,
     scoped: Vec<Request>,
     quoted: bool,
     inline: bool,
@@ -175,6 +177,7 @@ impl Cursor {
         Self {
             marker: self.marker.clone(),
             hover: self.hover.clone(),
+            hint_path: self.hint_path.clone(),
             quoted: self.quoted,
             inline: self.inline,
             substitution: self.substitution.clone(),
@@ -182,8 +185,21 @@ impl Cursor {
         }
     }
 
+    pub(super) fn merge_tied(&mut self, other: Self) {
+        // A form that treats a block as a scalar supplies no scope at all.
+        if self.hint_path.is_some() {
+            self.hints
+                .retain(|offset, label| other.hints.get(offset) == Some(label));
+        } else {
+            self.merge(other);
+        }
+    }
+
     pub(super) fn merge(&mut self, other: Self) {
         self.descriptions.extend(other.descriptions);
+        for (offset, label) in other.hints {
+            self.record_hint(offset, label);
+        }
         self.localized |= other.localized;
         self.target_names |= other.target_names;
         self.scoped.extend(other.scoped);
@@ -192,7 +208,21 @@ impl Cursor {
         self.references.extend(other.references);
     }
 
+    pub(super) fn inspecting_source(&self) -> bool {
+        self.hover.is_some() || self.hint_path.is_some()
+    }
+
+    pub(super) fn inspects_forms(&self, item: &crate::Item, entry: &Entry) -> bool {
+        if self.hint_path.is_some() {
+            return entry.value().and_then(plain::block).is_some();
+        }
+        self.inside(item, entry)
+    }
+
     pub(super) fn inside(&self, item: &crate::Item, entry: &Entry) -> bool {
+        if self.hint_path.is_some() {
+            return false;
+        }
         if let Some(target) = &self.hover {
             let source = item
                 .author_origin(entry.syntax().text_range().into())
@@ -207,7 +237,7 @@ impl Cursor {
     }
 
     pub(super) fn at(&self, node: &SyntaxNode) -> bool {
-        self.hover.is_none() && node.text() == self.marker.as_str()
+        !self.inspecting_source() && node.text() == self.marker.as_str()
     }
 
     pub(super) fn offer(&mut self, label: &str, kind: &str) {
@@ -307,7 +337,7 @@ impl Cursor {
         aliases: &BTreeMap<&str, Aliases>,
         scope: &Context,
     ) {
-        if self.hover.is_some() {
+        if self.inspecting_source() {
             return;
         }
         let Some(key) = self.key_position(&block.node) else {

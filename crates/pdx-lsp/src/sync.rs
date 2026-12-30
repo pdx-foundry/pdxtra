@@ -9,6 +9,7 @@ pub struct DocumentSync {
     pub sync: bool,
     pub completion: bool,
     pub hover: bool,
+    pub inlay_hints: bool,
     pub definitions: bool,
     pub references: bool,
     pub symbols: bool,
@@ -30,6 +31,7 @@ impl DocumentSync {
             sync: plain && dynamic("synchronization"),
             completion: dynamic("completion"),
             hover: dynamic("hover"),
+            inlay_hints: dynamic("inlayHint"),
             definitions: dynamic("definition"),
             references: dynamic("references"),
             symbols: dynamic("documentSymbol"),
@@ -49,6 +51,7 @@ impl DocumentSync {
         self.sync
             || self.completion
             || self.hover
+            || self.inlay_hints
             || self.definitions
             || self.references
             || self.symbols
@@ -136,6 +139,7 @@ impl DocumentSync {
                 ("textDocument/didChange", self.sync),
                 ("textDocument/didClose", self.sync),
                 ("textDocument/hover", source && self.hover),
+                ("textDocument/inlayHint", source && self.inlay_hints),
                 ("textDocument/completion", source && self.completion),
                 ("textDocument/definition", source && self.definitions),
                 ("textDocument/references", source && self.references),

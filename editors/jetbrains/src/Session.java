@@ -37,6 +37,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     private final boolean plain;
     private final boolean semanticColors;
     private volatile boolean accepted;
+    private volatile Client client;
     private final Definitions definitions = new Definitions();
     private record SavedRevision(long stamp, WeakReference<ReadOnlyTab> view) {}
     private static final Key<SavedRevision> SAVED = Key.create("pdxtra.savedRevision");
@@ -79,6 +80,23 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     }
 
     private final LspCustomization navigation = new LspCustomization() {
+        private final LspInlayHintSupport hints = new LspInlayHintSupport() {
+            @Override
+            public boolean shouldAskServerForInlayHints(VirtualFile file) {
+                return workspace.scopeHints && isSupportedFile(file) && !file.getName().equals("pdx.toml");
+            }
+
+            @Override
+            public boolean shouldDisplayInlayHint(VirtualFile file, InlayHint hint) {
+                return shouldAskServerForInlayHints(file);
+            }
+        };
+
+        @Override
+        public LspInlayHintSupport getInlayHintCustomizer() {
+            return hints;
+        }
+
         private final LspSemanticTokensSupport tokens = new LspSemanticTokensSupport() {
             @Override
             public boolean shouldAskServerForSemanticTokens(PsiFile psi) {
@@ -234,7 +252,12 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
 
     @Override
     public Lsp4jClient createLsp4jClient(LspServerNotificationsHandler handler) {
-        return new Client(handler);
+        client = new Client(handler);
+        return client;
+    }
+
+    void refreshScopeHints() {
+        if (client != null) client.refreshInlayHints();
     }
 
     public final class Client extends Lsp4jClient {

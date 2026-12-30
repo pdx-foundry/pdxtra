@@ -19,6 +19,7 @@
       <add-to-group group-id="GoToMenu" anchor="last"/>
       <action id="PDXtra.Definition" class="pdxtra.Navigation$Definition" text="Go to PDXtra Definition"/>
       <action id="PDXtra.References" class="pdxtra.Navigation$References" text="Find PDXtra References"/>
+      <action id="PDXtra.ScopeHints" class="pdxtra.ScopeHints" text="Show Current Scope Hints"/>
       <action id="PDXtra.Outline" class="pdxtra.Navigation$Outline" text="PDXtra File Outline"/>
     </group>
     <action id="PDXtra.Settings" class="pdxtra.Settings" text="PDXtra Status and Settings…">

@@ -241,11 +241,11 @@ exports.run = async function () {
   await writeFile(join(root, "localisation/echo_l_english.yml"), '\ufeffl_english:\n title_key:0 "Échos 🌍"\n other:0 "🌍 $title_key$"\n');
   await writeFile(join(moduleDir, "events.pdx"),
     'country_event = { id = probe.2 title = "title_key" } # title_key\n' +
-    "country_event = { id = probe.1 desc = \"🌍\" title = title_key immediate = { country_event = { id = legacy.1 } } }\n" +
+    "country_event = { id = probe.1 desc = \"🌍\" title = title_key immediate = { country_event = { id = legacy.1 } capital_scope = { owner = { } } } }\n" +
     "next: technology = { prerequisites = { tech_res } }\n" + echo);
   await writeFile(join(root, "events/colors.txt"), "country_event = { id = colors.1 title = title_key }");
   await writeFile(legacy.fsPath,
-    "country_event = { id = legacy.1 desc = \"🌍\" title = title_key trigger = { has_technology = tech_resonance } }");
+    "country_event = { id = legacy.1 desc = \"🌍\" title = title_key trigger = { has_technology = tech_resonance } immediate = { capital_scope = { owner = { } } } }");
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
   // Let the open buffer receive the module import before restarting the server.
   await until(() => document.getText().includes("module = resonance"), () => document.getText());
@@ -275,6 +275,41 @@ exports.run = async function () {
   }
 
   await hover(caller, "set_country_flag", "Current scope: country");
+  for (const doc of [caller, event]) {
+    const text = doc.getText();
+    const before = diagnostics(doc.uri);
+    const after = key => doc.positionAt(text.indexOf(key) + key.length);
+    const range = new vscode.Range(after("capital_scope = {"), after("owner = { }"));
+    const hints = async () => (await vscode.commands.executeCommand(
+      "vscode.executeInlayHintProvider", doc.uri, range)).map(h => [h.position, h.label]);
+    assert.deepEqual(await hints(), []);
+    await vscode.commands.executeCommand("pdxtra.toggleScopeHints");
+    assert.deepEqual(await hints(), [[range.start, "colony"], [after("owner = {"), "country"]]);
+    await vscode.commands.executeCommand("pdxtra.toggleScopeHints");
+    assert.deepEqual(await hints(), []);
+    await hover(doc, "owner", "Current scope: colony");
+    assert.equal(doc.getText(), text);
+    assert.deepEqual(diagnostics(doc.uri), before);
+  }
+  const scriptEditor = await vscode.window.showTextDocument(caller);
+  const contract = caller.lineAt(caller.positionAt(caller.getText().indexOf("from = system"))).range;
+  await vscode.commands.executeCommand("pdxtra.toggleScopeHints");
+  for (const scope of ["system", "country", "unknown"]) {
+    if (scope !== "system") {
+      await scriptEditor.edit(edit => edit.replace(caller.lineAt(contract.start.line).range,
+        scope === "unknown" ? "" : "    from = country"));
+    }
+    const position = caller.positionAt(caller.getText().indexOf("save_event_target_as"));
+    const hints = await vscode.commands.executeCommand(
+      "vscode.executeInlayHintProvider", caller.uri, caller.lineAt(position).range);
+    assert.deepEqual(hints.map(h => h.label), scope === "unknown" ? [] : [scope]);
+    await hover(caller, "save_event_target_as", "Current scope: " + scope);
+  }
+  await vscode.commands.executeCommand("pdxtra.toggleScopeHints");
+  await vscode.commands.executeCommand("undo");
+  await vscode.commands.executeCommand("undo");
+  assert.equal(caller.isDirty, false);
+
   const titles = await open("localisation/echo_l_english.yml");
   const titleEditor = await vscode.window.showTextDocument(titles);
   assert.equal(titles.lineAt(0).text, "l_english:");

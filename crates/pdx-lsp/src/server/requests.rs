@@ -23,6 +23,7 @@ enum Lookup {
 enum Query {
     At(PathBuf, Position, Lookup),
     Outline(PathBuf),
+    Hints(PathBuf, gen_lsp_types::Range),
     Tokens(PathBuf, crate::tokens::Legend),
     Search(String),
 }
@@ -68,6 +69,14 @@ impl Query {
                     },
                 ))
             }
+            "textDocument/inlayHint" => {
+                let params: gen_lsp_types::InlayHintParams =
+                    serde_json::from_value(params).map_err(invalid)?;
+                let path = source(params.text_document.uri)
+                    .filter(|path| session.open.contains_key(path))
+                    .ok_or_else(|| Response::new_ok(id, json!([])))?;
+                Ok(Self::Hints(path, params.range))
+            }
             "textDocument/semanticTokens/full" if session.tokens.is_some() => {
                 let params: gen_lsp_types::SemanticTokensParams =
                     serde_json::from_value(params).map_err(invalid)?;
@@ -100,7 +109,7 @@ impl Query {
         match self {
             Self::At(..) => Value::Null,
             Self::Tokens(..) => json!({"data":[]}),
-            Self::Outline(_) | Self::Search(_) => json!([]),
+            Self::Hints(..) | Self::Outline(_) | Self::Search(_) => json!([]),
         }
     }
 }
@@ -160,6 +169,33 @@ impl Requests {
             let job = Job::spawn(model.db.clone(), move |db| match query {
                 Query::At(path, position, lookup) => {
                     sources.lookup(db, project, reply_id, path, position, lookup)
+                }
+                Query::Hints(path, range) => {
+                    let Some(file) = sources.file(db, project, &path) else {
+                        return Ok(Response::new_ok(reply_id, json!([])));
+                    };
+                    let doc = sources.document(db, file);
+                    let (Ok(start), Ok(end)) = (doc.offset(range.start), doc.offset(range.end))
+                    else {
+                        return Ok(Response::new_err(
+                            reply_id,
+                            ErrorCode::InvalidParams as i32,
+                            "Hint range splits a character".into(),
+                        ));
+                    };
+                    let hints = pdx_analysis::scope_hints(db, project, file);
+                    let result = hints[hints.partition_point(|hint| hint.offset < start)..]
+                        .iter()
+                        .take_while(|hint| hint.offset < end)
+                        .map(|hint| {
+                            json!({
+                                "position": doc.position(hint.offset),
+                                "label": hint.label,
+                                "paddingLeft": true,
+                            })
+                        })
+                        .collect::<Vec<_>>();
+                    Ok(Response::new_ok(reply_id, result))
                 }
                 Query::Tokens(path, legend) => {
                     let Some(file) = sources.file(db, project, &path) else {
