@@ -24,7 +24,8 @@ import javax.swing.Timer;
 public final class Lifecycle implements StartupActivity.DumbAware {
     private final Path run = Path.of(System.getProperty("probe.run"));
     private int step = -5;
-    private VirtualFile script, translation;
+    private VirtualFile script, plain, translation;
+    private static final String FIELDS = " = { enablez = yes # keep\n choicz = yes }";
     private static final String SAVED = "l_english:\r\n key:0 \"Échos 🌍\"\r\n bad:0 \"Missing\r\n";
 
     @Override
@@ -103,6 +104,10 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                         Files.writeString(local, SAVED);
                         translation = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(local);
                         script = LocalFileSystem.getInstance().findFileByNioFile(run.resolve("mod/src/mod.pdx"));
+                        var custom = run.resolve("mod/common/custom/test.txt");
+                        Files.createDirectories(custom.getParent());
+                        Files.writeString(custom, "other" + FIELDS);
+                        plain = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(custom);
                         var manifest = run.resolve("mod/pdx.toml");
                         Files.writeString(manifest, manifestText());
                         var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(manifest);
@@ -120,19 +125,20 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                     case 6 -> {
                         if (!workspace.status.contains(Files.readString(run.resolve("pin")) + " (pinned)")) return;
                         if (!Files.readString(run.resolve("mod/pdx.toml")).equals(manifestText())) return;
-                        if (!workspace.paths.contains(translation.getPath())) return;
+                        if (!workspace.paths.contains(translation.getPath()) || !workspace.paths.contains(plain.getPath())) return;
+                        FileEditorManager.getInstance(project).openFile(plain, true);
                         FileEditorManager.getInstance(project).openFile(translation, true);
                         var documents = FileDocumentManager.getInstance();
                         WriteCommandAction.runWriteCommandAction(project, () -> {
-                            documents.getDocument(script).setText("probe: custom = { enablez = yes # keep\n}");
+                            documents.getDocument(script).setText("probe: custom" + FIELDS);
                             var doc = documents.getDocument(translation);
                             doc.setText(doc.getText().replace("Échos", "Modifié"));
                         });
                         step++;
                         return;
                     }
-                    case 7, 8 -> {
-                        var target = step == 7 ? script : translation;
+                    case 7, 8, 9 -> {
+                        var target = step == 7 ? script : step == 8 ? plain : translation;
                         var client = Navigation.client(project, target);
                         if (client == null) return;
                         timer.stop();
@@ -146,10 +152,12 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                         });
                         return;
                     }
-                    case 9 -> {
+                    case 10 -> {
                         var documents = FileDocumentManager.getInstance();
-                        var text = documents.getDocument(script).getText();
-                        if (!text.equals("probe: custom = { enabled = yes # keep\n}")) throw new AssertionError(text);
+                        String fixed = FIELDS.replace("enablez", "enabled");
+                        if (!documents.getDocument(script).getText().equals("probe: custom" + fixed)) throw new AssertionError(script);
+                        if (!documents.getDocument(plain).getText().equals("other" + fixed)) throw new AssertionError(plain);
+                        if (!Files.readString(plain.toNioPath()).equals("other" + FIELDS)) throw new AssertionError("Early save");
                         if (!Files.readString(translation.toNioPath()).equals(SAVED)) throw new AssertionError("Early save");
                         documents.saveDocument(documents.getDocument(translation));
                         var expected = "\ufeff" + SAVED.replace("Échos", "Modifié");
@@ -160,7 +168,7 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                         if (!documents.getDocument(translation).getText().contains("Modifié 🌍")) throw new AssertionError("Lost edit");
                         Files.writeString(workspace.managed.matching().path(), "#!/bin/sh\ntouch ../unexpected\n");
                     }
-                    case 10 -> {
+                    case 11 -> {
                         if (workspace.session == null || !workspace.session.executable.equals(
                                 workspace.managed.compatible().getFirst().path().toString())) return;
                         if (!workspace.status.contains(Files.readString(run.resolve("pin")) + " (pinned)")) return;
@@ -201,10 +209,13 @@ public final class Lifecycle implements StartupActivity.DumbAware {
 
     private boolean apply(LspClient client, VirtualFile file) {
         var id = client.getDocumentIdentifier(file);
-        var range = new Range(new Position(0, 0), new Position(1, 0));
+        // Query both spellings together so an unavailable provider cannot
+        // count as a successful refusal for the ambiguous field.
+        var range = new Range(new Position(0, 0), new Position(1, file == translation ? 0 : 7));
         var params = new CodeActionParams(id, range, new CodeActionContext(List.of()));
         var actions = client.sendRequestSync(5000, server -> server.getTextDocumentService().codeAction(params));
         if (actions.isEmpty()) return false;
+        if (actions.size() != 1) throw new AssertionError(actions);
         var command = actions.getFirst().getRight().getCommand();
         if (!command.getCommand().equals("pdxtra.applyFix")) throw new AssertionError(command);
         var request = new ExecuteCommandParams(command.getCommand(), command.getArguments());

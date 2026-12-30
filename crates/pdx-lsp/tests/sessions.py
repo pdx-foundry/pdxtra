@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
+import editor_project
+
 BIN = Path(os.environ.get("CARGO_TARGET_DIR", "target")).resolve() / "debug"
 SOURCE = (
     "# Échos de la résonance\ntech_probe: tecnology = { }\ntech_écho: tecnology = { }\n"
@@ -88,19 +90,18 @@ class SavedProject(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve() / "test mod"
-        self.game = self.root.parent / "game"
-        self.env = dict(
-            os.environ,
-            HOME=temp.name,
-            USERPROFILE=temp.name,
-            STELLARIS_PATH=str(self.game),
-        )
+        self.use_project(Path(temp.name).resolve() / "test mod")
         (self.root / "src").mkdir(parents=True)
         (self.root / "src/mod.pdx").write_bytes(SOURCE.encode())
         (self.root / "pdx.toml").write_bytes(b"")
         (self.root / "events").mkdir()
         (self.root / "events/broken.txt").write_bytes(b"country_event = {")
+
+    def use_project(self, root):
+        self.root = root
+        self.game = root.parent / "game"
+        self.env = dict(os.environ, HOME=str(root.parent), USERPROFILE=str(root.parent),
+                        STELLARIS_PATH=str(self.game))
 
     def check_session(self, encoding, files):
         capabilities = {}
@@ -667,6 +668,111 @@ country_event = { id = test.1 immediate = {
             techs = [i["label"] for i in offers if i["detail"] == "technology"]
             self.assertCountEqual(techs, ["tech_space_science_1", "tech_probe", "next", "unfinished"])
             self.assertNotIn("building_capital", [i["label"] for i in offers])
+
+    def test_editor_projects(self):
+        for mixed in (True, False):
+            for encoding in ("utf-8", "utf-16"):
+                with self.subTest(mixed=mixed, encoding=encoding):
+                    self.use_project(self.game.parent / ("mixed" if mixed else "descriptor"))
+                    editor_project.prepare(self.root, mixed)
+                    self.editor_answers(mixed, encoding)
+
+    def editor_answers(self, mixed, encoding):
+        """Check exact answers, then return the ones both editor APIs can compare."""
+        tech = self.root / ("src/resonance/technologies.pdx" if mixed else "common/technology/technologies.txt")
+        caller = self.root / ("src/resonance/events.pdx" if mixed else "events/caller.txt")
+        event = self.root / "events/legacy.txt"
+        self.start_live(encoding, definitions=True, hints=True, tokens=True)
+        self.assertFalse(self.status["reduced"])
+        self.assertFalse(any(self.reports.values()), self.reports)
+        for path in (tech, caller, event):
+            for method in ("definition", "references", "documentSymbol", "completion", "hover",
+                           "semanticTokens", "inlayHint", "rename"):
+                self.assertIn(("textDocument/" + method, path.as_posix()), self.selectors.values())
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": path.as_uri(), "languageId": "pdxtra", "version": 1, "text": path.read_bytes().decode()}}})
+
+        answers = self.editor_navigation(tech, caller, event, encoding)
+        answers.update(self.editor_scopes(caller, mixed, encoding))
+        return answers
+
+    def editor_change(self, path, version, text):
+        self.send({"method": "textDocument/didChange", "params": {
+            "textDocument": {"uri": path.as_uri(), "version": version}, "contentChanges": [{"text": text}]}})
+
+    def editor_navigation(self, tech, caller, event, encoding):
+        def location(path, name):
+            data = path.read_bytes()
+            start = data.index(name.encode())
+            return {"uri": path.as_uri(), "range": {"start": position(data, start, encoding),
+                    "end": position(data, start + len(name), encoding)}}
+
+        answers = {}
+        for source, name, target in [(event, "tech_resonance", tech), (caller, "legacy.1", event)]:
+            use = location(source, name)
+            declaration = location(target, name)
+            start = declaration["range"]["start"]
+            self.assertEqual(self.definition(source, use["range"]["start"])["result"], [declaration])
+            self.assertEqual(self.references(target, start)["result"], [use])
+            self.assertIn(declaration, [s["location"] for s in self.search(name)])
+            self.assertIn((name, declaration["range"]), [(s["name"], s["selectionRange"]) for s in self.outline(target)])
+            answers[name] = [target.relative_to(self.root).as_posix(), start["line"], start["character"]]
+
+        original = tech.read_bytes().decode()
+        use = location(event, "tech_resonance")["range"]["start"]
+        self.editor_change(tech, 2, original.replace("tech_resonance", "tech_changed"))
+        self.assertEqual(self.definition(event, use)["result"], [])
+        self.assertFalse(any(s["containerName"] == "technology" for s in self.search("tech_resonance")))
+        self.editor_change(tech, 3, original)
+        self.assertEqual(self.definition(event, use)["result"], [location(tech, "tech_resonance")])
+
+        for path in (event, caller):
+            self.assertIn("Échos 🌍", self.hover(path, "title_key", encoding))
+        trigger = location(event, "has_technology")["range"]["start"]
+        conditions = sorted(item["label"] for item in self.completion(event, trigger)["result"])
+        self.assertIn("has_technology", conditions)
+        self.assertNotIn("set_country_flag", conditions)
+        answers["legacy/trigger"] = conditions
+
+        return answers
+
+    def editor_scopes(self, caller, mixed, encoding):
+        answers = {}
+        for version, scope in enumerate(["colony", "country"], 1):
+            text = caller.read_bytes().decode()
+            if version == 2:
+                text = (self.root.parent / "changed.txt").read_bytes().decode()
+                self.editor_change(caller, version, text)
+            self.assertIn("Current scope: " + scope, self.hover(caller, "owner", encoding, text))
+            tokens = self.tokens(caller, text, encoding)
+            self.assertIn(("legacy.1", "type", 0), tokens)
+            title = "title_key" if version == 1 else "tech_resonance_desc"
+            self.assertIn((title, "enumMember", 0), tokens)
+            labels = [hint["label"] for hint in self.hints(caller, text, encoding)]
+            expected = [scope, "country"]
+            if mixed:
+                current = "system" if version == 1 else "country"
+                expected.extend([current, "country"] * 2)
+            self.assertEqual(labels, expected)
+            answers[scope] = labels
+            if not mixed:
+                continue
+            data = text.encode()
+            self.assertIn("Current scope: " + current, self.hover(caller, "save_event_target_as", encoding, text))
+            for key, other, country in [("save_event_target_as", "is_inside_nebula", "set_country_flag"),
+                                        ("is_inside_nebula", "save_event_target_as", "echo_can_listen")]:
+                pos = position(data, data.index(key.encode()), encoding)
+                items = self.completion(caller, pos)["result"]
+                offers = sorted(item["label"] for item in items)
+                self.assertNotIn(other, offers)
+                if version == 1:
+                    self.assertIn(key, offers)
+                    for forbidden in {"set_country_flag", country}:
+                        self.assertNotIn(forbidden, offers)
+                else:
+                    self.assertIn(country, offers)
+                answers[current + "/" + key] = offers
+        return answers
 
     def test_completion_in_ship_event(self):
         source = Path(__file__).with_name("echo.pdx").read_text()

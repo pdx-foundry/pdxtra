@@ -2,36 +2,9 @@ const assert = require("node:assert/strict");
 const { mkdir, readFile, rm, writeFile } = require("node:fs/promises");
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
-const { setTimeout: delay } = require("node:timers/promises");
 const vscode = require("vscode");
 
-async function until(condition, failure) {
-  const deadline = Date.now() + 15000;
-  while (!condition()) {
-    if (Date.now() > deadline) assert.fail(failure());
-    await delay(50);
-  }
-}
-
-async function semanticTokens(document) {
-  const request = name => vscode.commands.executeCommand(name, document.uri);
-  const legend = await request("vscode.provideDocumentSemanticTokensLegend");
-  const result = await request("vscode.provideDocumentSemanticTokens");
-  if (!result) return [];
-  const tokens = [];
-  let line = 0, column = 0, end = 0;
-  for (let i = 0; i < result.data.length; i += 5) {
-    const [rows, delta, length, type, modifiers] = result.data.slice(i, i + 5);
-    line += rows;
-    column = rows ? delta : column + delta;
-    assert.ok(rows || column >= end);
-    end = column + length;
-    const text = document.lineAt(line).text;
-    assert.ok(length && end <= text.length);
-    tokens.push([text.slice(column, end), legend.tokenTypes[type], modifiers]);
-  }
-  return tokens;
-}
+const { semanticTokens, until } = require("./checks.cjs");
 
 exports.run = async function () {
   const root = vscode.workspace.workspaceFolders[0].uri.fsPath;

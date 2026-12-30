@@ -35,7 +35,25 @@ cargo test --workspace --locked
 cargo run --bin pdx -- --help
 ```
 
-GitHub Actions runs the checks on Windows. Run them locally on macOS.
+GitHub Actions runs the Rust checks and standalone server sessions on Windows.
+It runs the [VS Code tests](editors/README.md) on Linux. Run these checks and
+the [IntelliJ IDEA tests](editors/jetbrains/README.md#verify-in-idea) locally
+on macOS. The workflow has no hosted macOS job.
+
+To check the editor projects without an editor, run the following commands
+from the repository root with Python 3.9 or later.
+
+```sh
+cargo build --locked -p pdx-cli -p pdx-lsp
+python3 crates/pdx-lsp/tests/sessions.py
+```
+
+Both editors use the [same authored projects](crates/pdx-lsp/tests/editor_project.py)
+and the same debug server. One mod contains only plain files. The other links
+plain events to modules in `src/resonance/`. The standalone sessions check
+both UTF-8 and UTF-16 positions. Each editor compares definition locations,
+completion lists and scope hints with the checked UTF-16 answers, including
+changes made without saving. No test needs an installed game.
 
 ## Run the JetBrains plugin from the repository
 

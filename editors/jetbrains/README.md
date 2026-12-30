@@ -127,6 +127,7 @@ repository root in a graphical session. Leave the IDE alone to avoid autosave.
 ```sh
 probe=docs/augmented-pdxscript/jetbrains/run.py
 for layout in descriptor mixed; do
+  PDXTRA_PLUGIN=features python3 -B "$probe" "$IDEA" "$layout" true
   for plain in true false; do
     PDXTRA_PLUGIN=1 python3 -B "$probe" "$IDEA" "$layout" "$plain"
     PDXTRA_PLUGIN=1 python3 -B "$probe" "$IDEA" "$layout" "$plain" "$pls"
@@ -140,6 +141,13 @@ PDXTRA_PLUGIN=lifecycle python3 -B "$probe" "$IDEA" mixed true
 python3 crates/pdx-lsp/tests/sessions.py
 cargo test --locked -p pdx-lsp --test download
 ```
+
+The `features` runs use the [same projects as VS Code](../../README.md#build-and-test-pdxtra).
+They compare the plugin's definition targets, completion lists and automatic
+scope hints with a separate run of the same server. The probe changes a
+declaration, checks that the old target disappears, then uses IDEA's Undo.
+It changes the scope and a localization key in memory and checks the new
+hover text, hints and semantic tokens.
 
 The fixture installs the production plugin in a temporary profile. It checks
 editor tokens, ownership and the server's diagnostic versions across unsaved

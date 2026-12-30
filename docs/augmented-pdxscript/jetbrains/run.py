@@ -1,4 +1,5 @@
 """Run a single fixture in a disposable macOS IntelliJ IDEA profile."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -38,7 +39,16 @@ plugin = here.parents[2] / "editors/jetbrains"
 mode = os.environ.get("PDXTRA_PLUGIN")
 navigation = mode == "navigation"
 lifecycle = mode == "lifecycle"
-production = mode in ("1", "lifecycle", "navigation")
+features = mode == "features"
+production = mode in ("1", "lifecycle", "navigation", "features")
+if features:
+    if not __debug__:
+        sys.exit("Run without Python optimization to enable checks")
+    sys.path.insert(0, str(plugin.parent / "test"))
+    from project import prepare
+    if plain != "true":
+        sys.exit("The features test requires plain files enabled")
+    files = prepare(run, layout)
 if navigation:
     sys.path.insert(0, str(plugin / "test"))
     from navigation import prepare, verify
@@ -55,6 +65,8 @@ if len(sys.argv) == 5:
 if production:
     import shlex
     extra = ["--" + mode] if lifecycle or navigation else []
+    if features:
+        extra.append("--navigation")
     if lifecycle:
         sys.path.insert(0, str(plugin / "test"))
         from rules import serve
@@ -118,7 +130,9 @@ with (run / "console").open("w") as log:
                            stdout=log, stderr=log)
 try:
     expected = expected_files(layout, plain == "true")
-    phases = ["open"] if navigation else ["open", "break", "restore"]
+    if features:
+        expected = set(files)
+    phases = ["open"] if navigation or features else ["open", "break", "restore"]
     for version, phase in enumerate(phases):
         (run / phase).touch()
         result = run / (phase + ".log")
@@ -132,7 +146,7 @@ try:
         for path, content in originals.items():
             if path.read_bytes() != content:
                 raise RuntimeError(f"IDE saved {path}")
-    if lifecycle or navigation:
+    if lifecycle or navigation or features:
         if lifecycle:
             check(run, layout, plain == "true", len(sys.argv) == 5, production)
         (run / "exercise").touch()
@@ -142,14 +156,26 @@ try:
                 raise RuntimeError(f"Check {run}/status and log/idea.log")
             time.sleep(.2)
         assert not (run / "unexpected").exists()
+        if features:
+            sys.path.insert(0, str(plugin / "test"))
+            from navigation import verify_features
+            verify_features(run, originals)
         if lifecycle:
             assert all(path.read_bytes() == original for path, original in explicit.items())
+            ambiguous = set()
+            for line in (run / "wire.jsonl").read_text().splitlines():
+                sender, message = json.loads(line)
+                if message.get("method") == "textDocument/publishDiagnostics":
+                    report = message["params"]
+                    if any(d["code"] == "unknown-field" and "choicz" in d["message"] for d in report["diagnostics"]):
+                        ambiguous.add(report["uri"].split("/mod/")[-1])
+            assert ambiguous == {"src/mod.pdx", "common/custom/test.txt"}, ambiguous
 finally:
     app.terminate()
     app.wait(timeout=30)
 
 if navigation:
     verify(run, bin_dir, plain == "true", len(sys.argv) == 5, originals)
-elif not lifecycle:
+elif not lifecycle and not features:
     check(run, layout, plain == "true", len(sys.argv) == 5, production)
 print("PASS", layout, plain, "with PLS" if len(sys.argv) == 5 else "without PLS")

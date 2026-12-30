@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "crates/pdx-lsp/tests"))
 from sessions import decode_tokens, send, receive
@@ -166,3 +167,60 @@ def verify(run, bin_dir, plain, pls, originals):
         send(server, {"method": "exit"})
         server.communicate(timeout=10)
         assert compared == methods, compared
+
+
+def verify_features(run, originals):
+    """Include IDEA's automatic hints and semantic tokens in the client check."""
+    for path, content in originals.items():
+        assert path.read_bytes() == content, path
+    expected = json.loads((run / "expected.json").read_text())
+    actual = json.loads((run / "answers.json").read_text())
+    # IDEA moves existing inlays with the edited text before requesting new
+    # labels. Keep the client alive until both automatic providers respond.
+    deadline = time.monotonic() + 10
+    while True:
+        hints, colors = automatic_results(run)
+        if hints.keys() == {"colony", "country"} and colors == {"title_key", "tech_resonance_desc"}:
+            break
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"Missing edited hints or tokens: {hints}, {colors}")
+        time.sleep(.1)
+    actual.update(hints)
+    assert actual == expected, [key for key in actual.keys() | expected if actual.get(key) != expected.get(key)]
+
+
+def automatic_results(run):
+    pending = {}
+    hints = {}
+    colors = set()
+    for line in (run / "wire.jsonl").read_text().splitlines(keepends=True):
+        if not line.endswith("\n"):
+            continue
+        sender, message = json.loads(line)
+        if sender == "IDE":
+            method = message.get("method")
+            params = message.get("params") or {}
+            doc = params.get("textDocument") or {}
+            if not doc.get("uri", "").endswith(("/events.pdx", "/caller.txt")):
+                continue
+            if method == "textDocument/didOpen":
+                text = doc["text"]
+            elif method == "textDocument/didChange":
+                text = apply_edits(text, params["contentChanges"])
+            elif method in ("textDocument/inlayHint", "textDocument/semanticTokens/full"):
+                pending[message["id"]] = (method, text)
+            continue
+        result = message.get("result")
+        if isinstance(result, dict) and "capabilities" in result:
+            legend = result["capabilities"]["semanticTokensProvider"]["legend"]
+        if message.get("id") not in pending or not result:
+            continue
+        method, source = pending.pop(message["id"])
+        changed = "root = {" in source
+        if method == "textDocument/inlayHint":
+            hints["country" if changed else "colony"] = [hint["label"] for hint in result]
+        else:
+            title = "tech_resonance_desc" if changed else "title_key"
+            assert (title, "enumMember", 0) in decode_tokens(source, result["data"], legend)
+            colors.add(title)
+    return hints, colors

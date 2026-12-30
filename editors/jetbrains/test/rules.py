@@ -11,7 +11,7 @@ def serve(run):
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode="w:gz") as archive:
         for name, content in [
-            ("config/nested/test.cwt", b"types = { type[custom] = { path = game/common/custom } }\ncustom = { enabled = yes }"),
+            ("config/nested/test.cwt", b"types = { type[custom] = { path = game/common/custom } }\ncustom = { enabled = yes choice = bool choicx = bool }"),
             ("script-docs/v4.6.0/effects.log", b"test"),
         ]:
             entry = tarfile.TarInfo(f"cwtools-stellaris-config-{pin}/{name}")
@@ -32,3 +32,12 @@ def serve(run):
     server = HTTPServer(("127.0.0.1", 0), Rules)
     Thread(target=server.serve_forever, daemon=True).start()
     return dict(PDX_RULES_DIR=str(run / "rules"), PDX_RULES_URL=f"http://127.0.0.1:{server.server_port}/rules")
+
+
+if __name__ == "__main__":
+    import json
+    from pathlib import Path
+    import sys
+
+    print(json.dumps(serve(Path(sys.argv[1]))), flush=True)
+    sys.stdin.read()  # Stop when the VS Code test closes its pipe.
