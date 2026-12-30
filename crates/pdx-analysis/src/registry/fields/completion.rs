@@ -1,4 +1,6 @@
 //! Inspect source and insertion points with the same declaration and rule traversal as checking.
+mod fixes;
+pub use fixes::{FieldFix, field_fixes};
 mod hover;
 mod scoped;
 pub use hover::{Hover, ScopeHint, hover, scope_hints};
@@ -158,6 +160,8 @@ pub(super) struct Cursor {
     marker: String,
     pub(super) hover: Option<crate::Location>,
     descriptions: BTreeSet<String>,
+    fix_path: Option<std::sync::Arc<std::path::Path>>,
+    fixes: Vec<FieldFix>,
     hint_path: Option<std::sync::Arc<std::path::Path>>,
     hints: BTreeMap<usize, Option<String>>,
     scoped: Vec<Request>,
@@ -177,6 +181,7 @@ impl Cursor {
         Self {
             marker: self.marker.clone(),
             hover: self.hover.clone(),
+            fix_path: self.fix_path.clone(),
             hint_path: self.hint_path.clone(),
             quoted: self.quoted,
             inline: self.inline,
@@ -185,17 +190,27 @@ impl Cursor {
         }
     }
 
-    pub(super) fn merge_tied(&mut self, other: Self) {
-        // A form that treats a block as a scalar supplies no scope at all.
-        if self.hint_path.is_some() {
-            self.hints
-                .retain(|offset, label| other.hints.get(offset) == Some(label));
-        } else {
-            self.merge(other);
+    pub(super) fn consider_form(&mut self, other: Self, rank: Option<std::cmp::Ordering>) {
+        use std::cmp::Ordering::*;
+        match rank {
+            None => *self = other,
+            // Fewer missing fields makes a better diagnostic, but does not
+            // prove which form an author intended. All forms must agree.
+            Some(_) if self.fix_path.is_some() => {
+                self.fixes.retain(|fix| other.fixes.contains(fix));
+            }
+            Some(Less) => *self = other,
+            Some(Equal) if self.hint_path.is_some() => {
+                self.hints
+                    .retain(|offset, label| other.hints.get(offset) == Some(label));
+            }
+            Some(Equal) => self.merge(other),
+            Some(Greater) => (),
         }
     }
 
     pub(super) fn merge(&mut self, other: Self) {
+        self.fixes.extend(other.fixes);
         self.descriptions.extend(other.descriptions);
         for (offset, label) in other.hints {
             self.record_hint(offset, label);
@@ -209,18 +224,18 @@ impl Cursor {
     }
 
     pub(super) fn inspecting_source(&self) -> bool {
-        self.hover.is_some() || self.hint_path.is_some()
+        self.hover.is_some() || self.hint_path.is_some() || self.fix_path.is_some()
     }
 
     pub(super) fn inspects_forms(&self, item: &crate::Item, entry: &Entry) -> bool {
-        if self.hint_path.is_some() {
+        if self.hint_path.is_some() || self.fix_path.is_some() {
             return entry.value().and_then(plain::block).is_some();
         }
         self.inside(item, entry)
     }
 
     pub(super) fn inside(&self, item: &crate::Item, entry: &Entry) -> bool {
-        if self.hint_path.is_some() {
+        if self.hint_path.is_some() || self.fix_path.is_some() {
             return false;
         }
         if let Some(target) = &self.hover {

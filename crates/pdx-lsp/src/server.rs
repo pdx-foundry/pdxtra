@@ -13,9 +13,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod actions;
 mod download;
 mod requests;
 use download::Download;
+pub const APPLY_FIX: &str = "pdxtra.applyFix";
 pub const DOWNLOAD: &str = "pdxtra.downloadRules";
 
 const EDIT_DELAY: Duration = Duration::from_millis(10);
@@ -44,6 +46,7 @@ pub struct Server<'a> {
     during_load: BTreeSet<PathBuf>,
     waiters: BTreeSet<RequestId>,
     action_literals: bool,
+    fixes: actions::Fixes,
     download: Option<Download>,
     download_token: i32,
     progress: Progress,
@@ -79,6 +82,7 @@ impl<'a> Server<'a> {
             during_load: BTreeSet::new(),
             waiters: BTreeSet::new(),
             action_literals,
+            fixes: Default::default(),
             download: None,
             download_token: 0,
             progress: Progress::new(progress),
@@ -109,6 +113,7 @@ impl<'a> Server<'a> {
                 )?;
             }
             let response = self.requests.receiver();
+            let verified = self.fixes.verification();
             let checked = self.check.as_ref().map_or_else(never, |c| c.result.clone());
             // Finish a local pass before promoting even a fast cache hit.
             let loading = if self.check.is_none() && self.due.is_none() {
@@ -144,6 +149,7 @@ impl<'a> Server<'a> {
                         return Ok(());
                     }
                 }
+                recv(verified) -> result => self.apply_verified_fix(result.unwrap_or(false))?,
                 recv(response) -> result => self.requests.finish(self.connection, result?)?,
                 recv(installed) -> result => self.finish_download(result)?,
                 recv(checked) -> result => self.checked(result?)?,
@@ -182,7 +188,14 @@ impl<'a> Server<'a> {
                     .sender
                     .send(Response::new_ok(r.id, actions).into())?;
             }
-            Message::Request(r) if r.method == "workspace/executeCommand" => self.execute(r)?,
+            Message::Request(r) if r.method == "workspace/executeCommand" => {
+                if r.params["command"] == APPLY_FIX {
+                    self.apply_fix(r)?;
+                } else {
+                    self.execute(r)?;
+                }
+            }
+            Message::Response(r) if self.fixes.awaits(&r.id) => self.finish_fix(r)?,
             Message::Response(r) if self.download.as_ref().is_some_and(|d| d.awaits(&r.id)) => {
                 self.download
                     .as_mut()
@@ -217,7 +230,10 @@ impl<'a> Server<'a> {
             }
             Message::Notification(n) if n.method == "$/cancelRequest" => {
                 if let Ok(id) = serde_json::from_value::<RequestId>(n.params["id"].clone()) {
-                    if self.waiters.remove(&id) || self.requests.cancel(&id) {
+                    if self.waiters.remove(&id)
+                        || self.requests.cancel(&id)
+                        || self.fixes.cancel(self.connection, &id)?
+                    {
                         self.reply_cancelled(id)?;
                     } else if let Some(job) = &mut self.download
                         && job.id == id
@@ -253,6 +269,7 @@ impl<'a> Server<'a> {
         if paths.is_empty() {
             return Ok(());
         }
+        self.fixes.invalidate();
         let mut source_changed = false;
         if let Some(check) = &self.check {
             check.cancel.cancel();
@@ -447,7 +464,8 @@ impl<'a> Server<'a> {
         }
 
         match result {
-            Ok(reports) => {
+            Ok((reports, fixes)) => {
+                self.fixes.replace(fixes);
                 self.session.publish(self.connection, reports)?;
                 // A change to a definition or rule can affect other open files.
                 for (feature, supported) in [
@@ -579,6 +597,35 @@ impl Progress {
         }
         Ok(())
     }
+}
+
+fn editable_source(
+    db: &pdx_analysis::Database,
+    project: pdx_analysis::Project,
+    root: &Path,
+    relative: &Path,
+) -> std::io::Result<bool> {
+    let path = root.join(relative);
+    if !pdx_project::is_source_path(db, project, root, relative)
+        || path.canonicalize()? != path
+        || project
+            .libraries(db)
+            .filter_map(|lib| lib.sources.as_ref())
+            .any(|provider| path.starts_with(&provider.root))
+    {
+        return Ok(false);
+    }
+
+    // Opening without create or truncate checks the effective user and ACLs.
+    // A hard link could also be an installed file or a second project document.
+    let metadata = path.metadata()?;
+    #[cfg(unix)]
+    if std::os::unix::fs::MetadataExt::nlink(&metadata) != 1 {
+        return Ok(false);
+    }
+    Ok(metadata.is_file()
+        && !metadata.permissions().readonly()
+        && std::fs::File::options().write(true).open(&path).is_ok())
 }
 
 #[cfg(test)]

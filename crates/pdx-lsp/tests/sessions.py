@@ -214,7 +214,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False, hints=False):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False, hints=False, apply_edits=True):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -232,7 +232,7 @@ class SavedProject(unittest.TestCase):
                     "general": {"positionEncodings": [encoding]},
                     "textDocument": {"synchronization": {"dynamicRegistration": True}},
                     "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True},
-                                  "workspaceEdit": {"documentChanges": True}},
+                                  "workspaceEdit": {"documentChanges": True}, "applyEdit": apply_edits},
                 },
             }},
             {"method": "initialized", "params": {}},
@@ -1260,24 +1260,196 @@ country_event = { id = echo.3 title = "echo_heard" }
         self.assertEqual([d["code"] for d in self.reports[path.as_uri()]],
                          ["malformed-localization-entry"])
 
+    def fixes(self, path, diagnostic, only="quickfix", selection=None):
+        return self.request("textDocument/codeAction", {
+            "textDocument": {"uri": path.as_uri()},
+            "range": selection or diagnostic["range"],
+            "context": {"only": [only], "diagnostics": [diagnostic]},
+        })["result"]
+
+    def execute_fix(self, command, path, version, accept=True):
+        self.send({"method": "workspace/executeCommand", "id": 44, "params": command})
+        apply = receive(self.live)
+        self.assertEqual(apply.get("method"), "workspace/applyEdit", apply)
+        change, = apply["params"]["edit"]["documentChanges"]
+        self.assertEqual(change["textDocument"], {"uri": path.as_uri(), "version": version})
+        self.send({"id": apply["id"], "result": {"applied": accept}})
+        self.assertEqual(receive(self.live)["result"], accept)
+        edit, = change["edits"]
+        return dict(range=edit["range"], text=edit["newText"])
+
+    def test_localization_fix_requires_an_editable_project_document(self):
+        local = self.root / "localisation/test_l_english.yml"
+        others = [self.root / "settings.yml", self.root / "out/localisation/test_l_english.yml",
+                  self.game / "localisation/test_l_english.yml"]
+        text = 'l_english:\n key:0 "Text"'
+        for path in [local, *others]:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        self.start_live()
+        missing, = self.reports[local.as_uri()]
+        self.assertEqual(missing["code"], "missing-localization-bom")
+
+        def open_and_check(path):
+            doc = dict(uri=path.as_uri(), languageId="yaml", version=1, text=text)
+            self.step("textDocument/didOpen", {"textDocument": doc})
+            self.assertFalse(self.fixes(path, missing))
+
+        for path in others:
+            open_and_check(path)
+        self.start_live(plain=False)
+        open_and_check(local)
+        self.start_live(apply_edits=False)
+        open_and_check(local)
+
+    def test_uncertain_fixes(self):
+        source = ("t: technology = {}\n"
+                  "ship_event = { id = probe.1 fromfrom = country immediate = { set_country_flag = seen } }")
+        entry = self.root / "src/mod.pdx"
+        entry.write_text(source)
+        script = self.root / "common/inline_scripts/shared.txt"
+        script.parent.mkdir(parents=True)
+        script.write_text("arez = physics")
+        tech = self.root / "common/technology/test.txt"
+        tech.parent.mkdir()
+        tech.write_text("a = { inline_script = shared }\nb = { inline_script = shared }")
+        self.start_live()
+        for path in (entry, script):
+            self.step("textDocument/didOpen", {"textDocument": dict(
+                uri=path.as_uri(), languageId="pdxtra", version=1, text=path.read_text())})
+            for d in self.reports[path.as_uri()]:
+                self.assertFalse(self.fixes(path, d))
+        errors = self.reports[entry.as_uri()]
+        self.assertTrue(any(d["code"] == "missing-field" and "area" in d["message"] for d in errors))
+        mismatch = next(d for d in errors if d["code"] == "scope-mismatch")
+        self.assertIn("Expected country, found ship", mismatch["message"])
+        self.assertIn("FROMFROM as country", mismatch["message"])
+        shared, = self.reports[script.as_uri()]
+        self.assertEqual(shared["code"], "unknown-field")
+        self.assertEqual(len(shared["relatedInformation"]), 2)
+
+    def test_field_quick_fixes(self):
+        store = self.root.parent / "store"
+        self.env["PDX_RULES_DIR"] = str(store)
+        for revision, rules in [("a", "enabled = yes"), ("b", "enabled = bool enablex = bool")]:
+            config = store / (revision * 40) / "config/test.cwt"
+            config.parent.mkdir(parents=True)
+            config.write_text(f"types = {{ type[test] = {{ path = game/common/test }} }}\ntest = {{ {rules} }}")
+        manifest = self.root / "pdx.toml"
+        def pin(revision):
+            return '[rules]\nrevision = "' + revision * 40 + '"'
+
+        manifest.write_text(pin("a"))
+        plain = self.root / "common/test/test.txt"
+        plain.parent.mkdir(parents=True)
+        plain.write_text("")
+        self.start_live(tokens=True, hints=True)
+        for path, owner in [(self.entry, "a: test"), (plain, "b")]:
+            source = owner + ' = { # 🌍\r\n  enablez  = yes # keep\r\n}'
+            path.write_bytes(source.encode())
+            uri = path.as_uri()
+            self.step("textDocument/didOpen", {"textDocument": dict(
+                uri=uri, languageId="pdxtra", version=1, text=source)})
+            typo = next(d for d in self.reports[uri] if d["code"] == "unknown-field")
+            self.assertFalse(self.fixes(path, typo, only="source"))
+            self.assertFalse(self.fixes(path, dict(typo, message="obsolete")))
+            start = dict(line=0, character=0)
+            self.assertFalse(self.fixes(path, typo, selection=dict(start=start, end=start)))
+            self.assertFalse(self.fixes(self.game / path.name, typo))
+            command, = self.fixes(path, typo)
+            manifest.write_text(pin("b"))
+            self.assertIn("error", self.request("workspace/executeCommand", command))
+            manifest.write_text(pin("a"))
+            config = store / ("a" * 40) / "config/test.cwt"
+            original = config.read_text()
+            config.write_text(original.replace("enabled = yes", "enabled = no"))
+            self.assertIn("error", self.request("workspace/executeCommand", command))
+            config.write_text(original)
+            self.execute_fix(command, path, 1, accept=False)
+            self.assertEqual(path.read_bytes(), source.encode())
+            edit = self.execute_fix(command, path, 1)
+            self.assertEqual(edit, dict(range=typo["range"], text="enabled"))
+            tokens, hints = self.refreshes, self.hint_refreshes
+            self.step("textDocument/didChange", {"textDocument": dict(uri=uri, version=2),
+                      "contentChanges": [edit]}, (path, source.replace("enablez", "enabled")))
+            self.assertFalse(self.reports[uri])
+            self.assertGreater(self.refreshes, tokens)
+            self.assertGreater(self.hint_refreshes, hints)
+            self.assertFalse(self.fixes(path, typo))
+            self.assertIn("error", self.request("workspace/executeCommand", command))
+            empty = owner + " = {}"
+            self.step("textDocument/didChange", {"textDocument": dict(uri=uri, version=3),
+                      "contentChanges": [dict(text=empty)]}, (path, empty))
+            missing, = self.reports[uri]
+            self.assertEqual(missing["code"], "missing-field")
+            insert, = self.fixes(path, missing)
+            edit = self.execute_fix(insert, path, 3)
+            position = dict(line=0, character=empty.index("{") + 1)
+            self.assertEqual(edit, dict(range=dict(start=position, end=position), text=" enabled = yes "))
+            fixed = owner + " = { enabled = yes }"
+            self.step("textDocument/didChange", {"textDocument": dict(uri=uri, version=4),
+                      "contentChanges": [edit]}, (path, fixed))
+            self.assertFalse(self.reports[uri])
+            self.step("textDocument/didClose", {"textDocument": dict(uri=uri)})
+        manifest.write_text(pin("b"))
+        self.step("workspace/didChangeWatchedFiles", {"changes": [{"uri": manifest.as_uri(), "type": 2}]})
+        self.step("textDocument/didOpen", {"textDocument": dict(
+            uri=uri, languageId="plaintext", version=5, text=source)})
+        self.assertEqual({d["code"] for d in self.reports[uri]}, {"missing-field", "unknown-field"})
+        for diagnostic in self.reports[uri]:
+            self.assertFalse(self.fixes(path, diagnostic))
+
     def test_localization_encoding_change_preserves_unsaved_text(self):
         path = self.root / "localisation/test_l_english.yml"
         path.parent.mkdir()
-        saved = 'l_english:\n key:0 "Text"'
+        saved = 'l_english:\r\n key:0 "Échos 🌍"\r\n other:0 "$key$"\r\n bad:0 "Text"'
         path.write_bytes(saved.encode("utf-8"))
         self.start_live()
         uri = path.as_uri()
-        overlay = saved[:-1]
+        overlay = saved[:-1].replace("Échos", "Modifié")
         doc = dict(uri=uri, languageId="yaml", version=1, text=overlay)
         self.step("textDocument/didOpen", {"textDocument": doc}, (path, overlay))
+        def action():
+            missing = next(d for d in self.reports[uri] if d["code"] == "missing-localization-bom")
+            command, = self.fixes(path, missing)
+            return command
+
+        stale = action()
+        self.execute_fix(stale, path, 1, accept=False)
+        self.assertEqual(path.read_bytes(), saved.encode())
         for bom in ("\ufeff", ""):
             path.write_bytes((bom + saved).encode("utf-8"))
+            if bom:
+                self.assertIn("error", self.request("workspace/executeCommand", stale))
             changed = self.step("workspace/didChangeWatchedFiles", {
                 "changes": [{"uri": uri, "type": 2}],
             }, (path, bom + overlay))
             codes = [d["code"] for d in changed[uri]["diagnostics"]]
             self.assertIn("malformed-localization-entry", codes)
             self.assertEqual("missing-localization-bom" in codes, not bom)
+
+        command = action()
+        edit = self.execute_fix(command, path, 1)
+        self.assertIn("error", self.request("workspace/executeCommand", command))
+        start = dict(line=0, character=0)
+        self.assertEqual(edit, dict(range=dict(start=start, end=start), text="\ufeff"))
+        marked = "\ufeff" + overlay
+        self.step("textDocument/didChange", {"textDocument": dict(uri=uri, version=2),
+                  "contentChanges": [edit]}, (path, marked))
+        self.assertEqual(path.read_bytes(), saved.encode())
+        self.assertIn("error", self.request("workspace/executeCommand", command))
+        path.write_bytes(marked.encode())
+        for text in (marked, overlay):
+            self.step("textDocument/didClose", {"textDocument": dict(uri=uri)})
+            self.step("textDocument/didOpen", {"textDocument": dict(doc, text=text)})
+            remaining, = self.reports[uri]
+            self.assertEqual(remaining["code"], "malformed-localization-entry")
+            self.assertEqual(remaining["range"]["start"]["line"], 3)
+            self.assertFalse(self.fixes(path, remaining))
+            result = self.request("textDocument/definition", {
+                "textDocument": dict(uri=uri), "position": dict(line=2, character=13),
+            })["result"]
+            self.assertEqual(result[0]["range"]["start"], dict(line=1, character=1))
 
     def test_document_registration(self):
         self.start_live(definitions=True)

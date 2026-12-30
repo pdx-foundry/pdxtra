@@ -175,7 +175,7 @@ fn queued_result_cannot_be_relabelled_after_edit() {
     let mut server = server(&connection);
     server.start().unwrap();
     let stale = finish(&mut server).unwrap();
-    assert!(!stale.is_empty());
+    assert!(!stale.0.is_empty());
     edit(&mut server);
     server.checked(Ok(stale)).unwrap();
     assert!(client.receiver.is_empty());

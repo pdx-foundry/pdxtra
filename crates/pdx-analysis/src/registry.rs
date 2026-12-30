@@ -16,7 +16,9 @@ pub use navigation::{
     definitions_at, highlights, provider_declarations, references_at, rename_at, symbols,
 };
 pub(crate) mod fields;
-pub use fields::completion::{Completion, Hover, ScopeHint, completions, hover, scope_hints};
+pub use fields::completion::{
+    Completion, FieldFix, Hover, ScopeHint, completions, field_fixes, hover, scope_hints,
+};
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
