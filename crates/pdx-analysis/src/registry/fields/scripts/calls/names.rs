@@ -93,6 +93,14 @@ impl Source {
     }
 }
 
+impl NamePattern {
+    fn uses_parameter(&self, parameter: &str) -> bool {
+        self.parts
+            .iter()
+            .any(|part| matches!(part, NamePart::Parameter { name, .. } if name == parameter))
+    }
+}
+
 impl Name<'_> {
     // Whole IDs and native localization rule prefixes already have a typed
     // argument check. Keep these patterns for calls through a wrapper that
@@ -350,7 +358,7 @@ impl Check<'_, '_> {
         if id.is_empty() {
             return;
         }
-        let occurrence = names::Occurrence {
+        let mut occurrence = names::Occurrence {
             target: (!write && kind == "event_target")
                 .then(|| self.inputs.targets.read(&self.call.origin, id)),
             name: id.into(),
@@ -371,10 +379,17 @@ impl Check<'_, '_> {
             origin: name.at(self.call).clone(),
         };
         if let Some(sites) = &mut self.sites {
-            if write {
+            if sites.navigation {
+                // Only parameters in the name supply its spelling. The call
+                // key and guards can affect a write without naming the ID.
+                for arg in &self.call.arguments {
+                    if self.template.pattern.uses_parameter(&arg.name) {
+                        occurrence.origin = arg.name_origin();
+                        occurrence.navigation_sites(sites.out);
+                    }
+                }
+            } else if write {
                 self.setter_inputs(kind, id);
-            } else if sites.navigation {
-                occurrence.navigation_sites(sites.out);
             } else if occurrence.target.as_ref().map_or_else(
                 || occurrence.matching_set(sites.sources).is_some(),
                 |target| target.can_mutate(),
@@ -465,18 +480,12 @@ impl Check<'_, '_> {
         } else if let Some(sites) = &mut self.sites {
             if sites.navigation {
                 for arg in &self.call.arguments {
-                    if self
-                        .template
-                        .pattern
-                        .parts
-                        .iter()
-                        .any(|part| matches!(part, NamePart::Parameter { name, .. } if name == &arg.name))
-                    {
+                    if self.template.pattern.uses_parameter(&arg.name) {
                         sites.out.push(ResolvedReference {
                             family: ReferenceFamily::Definition,
                             expected: kind.into(),
                             id: id.clone(),
-                            origin: arg.value.clone(),
+                            origin: arg.name_origin(),
                         });
                     }
                 }

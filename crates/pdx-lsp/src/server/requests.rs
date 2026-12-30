@@ -6,14 +6,20 @@ use crate::{
 };
 use gen_lsp_types::{
     BaseSymbolInformation, DocumentSymbol, DocumentSymbolParams, Location, Position,
-    SymbolInformation, SymbolKind, TextDocumentPositionParams, Uri, WorkspaceSymbolParams,
+    ReferenceParams, SymbolInformation, SymbolKind, TextDocumentPositionParams, Uri,
+    WorkspaceSymbolParams,
 };
 use pdx_analysis::{Database, File, Project};
 use salsa::Database as _;
 use std::collections::VecDeque;
 
+enum Lookup {
+    Definition,
+    References { include_declaration: bool },
+}
+
 enum Query {
-    Definition(PathBuf, Position),
+    At(PathBuf, Position, Lookup),
     Outline(PathBuf),
     Search(String),
 }
@@ -39,7 +45,20 @@ impl Query {
                     serde_json::from_value(params).map_err(invalid)?;
                 let path = source(params.text_document.uri)
                     .ok_or_else(|| Response::new_ok(id, Value::Null))?;
-                Ok(Self::Definition(path, params.position))
+                Ok(Self::At(path, params.position, Lookup::Definition))
+            }
+            "textDocument/references" => {
+                let params: ReferenceParams = serde_json::from_value(params).map_err(invalid)?;
+                let cursor = params.text_document_position_params;
+                let path = source(cursor.text_document.uri)
+                    .ok_or_else(|| Response::new_ok(id, Value::Null))?;
+                Ok(Self::At(
+                    path,
+                    cursor.position,
+                    Lookup::References {
+                        include_declaration: params.context.include_declaration,
+                    },
+                ))
             }
             "textDocument/documentSymbol" => {
                 let params: DocumentSymbolParams =
@@ -63,7 +82,7 @@ impl Query {
 
     fn empty(&self) -> Value {
         match self {
-            Self::Definition(..) => Value::Null,
+            Self::At(..) => Value::Null,
             Self::Outline(_) | Self::Search(_) => json!([]),
         }
     }
@@ -122,8 +141,8 @@ impl Requests {
             let hierarchical = session.hierarchical_symbols;
             let reply_id = id.clone();
             let job = Job::spawn(model.db.clone(), move |db| match query {
-                Query::Definition(path, position) => {
-                    sources.definition(db, project, reply_id, path, position)
+                Query::At(path, position, lookup) => {
+                    sources.lookup(db, project, reply_id, path, position, lookup)
                 }
                 Query::Outline(path) => {
                     let Some(file) = sources.file(db, project, &path) else {
@@ -289,13 +308,14 @@ impl Sources {
         })
     }
 
-    fn definition(
+    fn lookup(
         &self,
         db: &Database,
         project: Project,
         reply_id: RequestId,
         path: PathBuf,
         position: Position,
+        lookup: Lookup,
     ) -> Result<Response> {
         let Some(file) = self.file(db, project, &path) else {
             return Ok(Response::new_ok(reply_id, Value::Null));
@@ -311,22 +331,56 @@ impl Sources {
                 ));
             }
         };
+        let path = file.path(db);
+        let locations = match lookup {
+            Lookup::Definition => self.definitions(db, project, path, offset)?,
+            Lookup::References {
+                include_declaration,
+            } => {
+                let targets =
+                    pdx_analysis::references_at(db, project, path, offset, include_declaration);
+                self.project_locations(db, project, &targets)?
+            }
+        };
+        Ok(Response::new_ok(reply_id, locations))
+    }
+
+    fn project_locations(
+        &self,
+        db: &Database,
+        project: Project,
+        targets: &[pdx_analysis::Location],
+    ) -> Result<Vec<Location>> {
         let mut locations = Vec::new();
-        for target in pdx_analysis::definitions_at(db, project, file.path(db), offset) {
-            let Some(&file) = project
-                .files(db)
-                .iter()
-                .find(|f| f.path(db) == &target.path)
-            else {
+        // Both queries return sorted physical ranges. Build the line index
+        // once per destination, even for hundreds of uses in one file.
+        for group in targets.chunk_by(|a, b| a.path == b.path) {
+            db.unwind_if_revision_cancelled();
+            let path = &group[0].path;
+            let Some(file) = self.file(db, project, path) else {
                 continue;
             };
             let doc = self.document(db, file);
-            locations.push(Location::new(
-                self.uri(&target.path)?,
-                doc.range(&target.range),
-            ));
+            let uri = self.uri(path)?;
+            locations.extend(
+                group
+                    .iter()
+                    .map(|target| Location::new(uri.clone(), doc.range(&target.range))),
+            );
         }
-        let keys = pdx_analysis::definition_keys(db, project, file.path(db), offset);
+        Ok(locations)
+    }
+
+    fn definitions(
+        &self,
+        db: &Database,
+        project: Project,
+        path: &Path,
+        offset: usize,
+    ) -> Result<Vec<Location>> {
+        let targets = pdx_analysis::definitions_at(db, project, path, offset);
+        let mut locations = self.project_locations(db, project, &targets)?;
+        let keys = pdx_analysis::definition_keys(db, project, path, offset);
         for provider in project.libraries(db) {
             let Some(index) = &provider.sources else {
                 continue;
@@ -349,6 +403,6 @@ impl Sources {
                 }
             }
         }
-        Ok(Response::new_ok(reply_id, locations))
+        Ok(locations)
     }
 }

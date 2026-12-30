@@ -60,6 +60,12 @@ exports.run = async function () {
     return vscode.commands.executeCommand("vscode.executeDefinitionProvider",
       document.uri, document.positionAt(offset + 1));
   }
+  async function references(document, name) {
+    const offset = document.getText().lastIndexOf(name);
+    assert.ok(offset >= 0);
+    return vscode.commands.executeCommand("vscode.executeReferenceProvider",
+      document.uri, document.positionAt(offset + 1));
+  }
   async function jump(document, name, target) {
     const results = await definitions(document, name);
     assert.equal(results.length, 1, JSON.stringify(results));
@@ -161,6 +167,7 @@ exports.run = async function () {
     assert.equal(another.languageId, "plaintext");
     assert.equal(asset.languageId, "plaintext");
     assert.deepEqual(await definitions(asset, "GFX_base"), []);
+    assert.deepEqual(await references(asset, "GFX_base"), []);
     await vscode.workspace.getConfiguration("pdxtra").update("plainGameFiles", true, vscode.ConfigurationTarget.Workspace);
   }
   await highlighted(another);
@@ -221,6 +228,16 @@ exports.run = async function () {
     () => JSON.stringify(diagnostics(tech.uri)));
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
+
+  for (const document of [tech, event]) {
+    const uses = await references(document, "tech_resonance");
+    assert.equal(uses.length, 2);
+    for (const source of [tech, event]) {
+      const use = uses.find(loc => loc.uri.toString() === source.uri.toString());
+      assert.ok(use);
+      assert.equal(source.getText(use.range), "tech_resonance");
+    }
+  }
 
   const outline = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", tech.uri);
   assert.deepEqual(outline.map(s => s.name), ["tech_resonance"]);

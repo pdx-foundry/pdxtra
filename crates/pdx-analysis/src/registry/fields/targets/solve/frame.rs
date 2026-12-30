@@ -190,6 +190,7 @@ impl Frame {
             if let Some(id) = &concrete {
                 let globals = state.window.writes(id);
                 result.record_saves(
+                    id,
                     site,
                     state
                         .reaching_saves(id)

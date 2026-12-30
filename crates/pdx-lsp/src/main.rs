@@ -151,6 +151,8 @@ fn serve(connection: &Connection) -> Result<()> {
         && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
     let definitions =
         params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
+    let references =
+        params["capabilities"]["textDocument"]["references"]["dynamicRegistration"] == true;
     let symbols = &params["capabilities"]["textDocument"]["documentSymbol"];
     let dynamic_symbols = symbols["dynamicRegistration"] == true;
     let mut result = json!({
@@ -169,6 +171,9 @@ fn serve(connection: &Connection) -> Result<()> {
     }
     if !definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
+    }
+    if !references {
+        result["capabilities"]["referencesProvider"] = json!(true);
     }
     if !dynamic_symbols {
         result["capabilities"]["documentSymbolProvider"] = json!(true);
@@ -219,7 +224,13 @@ fn serve(connection: &Connection) -> Result<()> {
                 encoding,
                 progress,
                 action_literals,
-                sync::DocumentSync::new(dynamic, definitions, dynamic_symbols, project_files),
+                sync::DocumentSync::new(
+                    dynamic,
+                    definitions,
+                    references,
+                    dynamic_symbols,
+                    project_files,
+                ),
             )
             .run();
         }

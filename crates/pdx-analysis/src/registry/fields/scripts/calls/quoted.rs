@@ -147,6 +147,20 @@ impl Text {
         })
     }
 
+    pub(super) fn name_origin(&self, value: &Origin) -> Origin {
+        let text = self.token.text();
+        if text.len() < 2 || !text.ends_with('"') {
+            return value.clone();
+        }
+        let range = self.start + 1..self.start + text.len() - 1;
+        if let Some(parent) = &self.parent {
+            return parent.author_origin(range);
+        }
+        let mut origin = value.clone();
+        origin.source.range = range;
+        origin
+    }
+
     // A literal assignment cannot turn into `no` when an outer parameter
     // supplies just part of the script. Ignore assignments in defaults.
     fn has_assignment(&self) -> bool {

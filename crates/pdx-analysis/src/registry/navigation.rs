@@ -6,7 +6,7 @@ use crate::{
 use pdxscript::script::syntax::{Entry, Function, Value};
 use salsa::Database;
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     ops::Range,
     path::{Path, PathBuf},
 };
@@ -21,10 +21,8 @@ pub fn definitions_at(
 ) -> Vec<Location> {
     let index = navigation(db, project);
     let mut result = Vec::new();
-    for (source, key) in index.reads.get(path).into_iter().flatten() {
-        if source.contains(&offset)
-            && let Some(targets) = index.declarations.get(key)
-        {
+    for key in definition_keys(db, project, path, offset) {
+        if let Some(targets) = index.declarations.get(&key) {
             result.extend_from_slice(targets);
         }
     }
@@ -34,6 +32,66 @@ pub fn definitions_at(
         |loc| loc.path == path && loc.range.contains(&offset),
         |target| result.push(target.clone()),
     );
+    unique_locations(result)
+}
+
+/// Known project uses at a UTF-8 byte offset, unique and sorted by path and range.
+/// Set `include_declaration` to include declarations alongside reads, calls and
+/// writes. A write is always a use, even when it supplies a definition.
+/// Results may be partial and do not establish that a rename is safe.
+pub fn references_at(
+    db: &dyn Database,
+    project: Project,
+    path: &Path,
+    offset: usize,
+    include_declaration: bool,
+) -> Vec<Location> {
+    let index = navigation(db, project);
+    // A substitution inside inline text is more specific than the enclosing
+    // translation. Keep all expansions of the selected token.
+    let selected = || index.at(path, offset).filter(|site| !site.indirect);
+    let width = selected().map(|site| site.range.len()).min();
+    let keys: BTreeSet<_> = selected()
+        .filter(|site| Some(site.range.len()) == width)
+        .map(|site| &site.key)
+        .collect();
+    let mut result = Vec::new();
+    if !keys.is_empty() {
+        for (path, sites) in &index.occurrences {
+            db.unwind_if_revision_cancelled();
+            for site in sites {
+                if site.indirect || (!include_declaration && site.role == Role::Declaration) {
+                    continue;
+                }
+                let matches = keys.contains(&site.key)
+                    || (site.role == Role::Read
+                        && keys
+                            .iter()
+                            .any(|key| index.shared_declaration(db, project, key, &site.key)));
+                if matches {
+                    result.push(Location {
+                        path: path.clone(),
+                        range: site.range.clone(),
+                    });
+                }
+            }
+        }
+    }
+    fields::target_references(
+        db,
+        project,
+        |loc| loc.path == path && loc.range.contains(&offset) && !index.inline_calls.contains(loc),
+        include_declaration,
+        |loc| {
+            if !index.inline_calls.contains(loc) {
+                result.push(loc.clone());
+            }
+        },
+    );
+    unique_locations(result)
+}
+
+fn unique_locations(mut result: Vec<Location>) -> Vec<Location> {
     result.sort_by(|a, b| {
         (&a.path, a.range.start, a.range.end).cmp(&(&b.path, b.range.start, b.range.end))
     });
@@ -47,14 +105,11 @@ pub fn definition_keys(
     project: Project,
     path: &Path,
     offset: usize,
-) -> std::collections::BTreeSet<Identity> {
+) -> BTreeSet<Identity> {
     navigation(db, project)
-        .reads
-        .get(path)
-        .into_iter()
-        .flatten()
-        .filter(|(span, _)| span.contains(&offset))
-        .map(|(_, key)| key.clone())
+        .at(path, offset)
+        .filter(|site| site.role == Role::Read)
+        .map(|site| site.key.clone())
         .collect()
 }
 
@@ -95,28 +150,107 @@ pub fn symbols<'db>(db: &'db dyn Database, project: Project, path: &Path) -> &'d
 
 type Identity = (String, String);
 
+#[derive(Debug, PartialEq, Eq)]
+enum Role {
+    Declaration,
+    Write,
+    Read,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Occurrence {
+    range: Range<usize>,
+    key: Identity,
+    role: Role,
+    // An external template literal maps to the entire local call. It can
+    // lead to a definition, but does not identify a project token.
+    indirect: bool,
+}
+
 #[derive(Default, Debug, PartialEq, Eq)]
 struct Navigation {
     // Provider indexes only need lookup keys, not editor presentation data.
     local: bool,
+    inline_calls: HashSet<Location>,
     symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
-    reads: BTreeMap<PathBuf, Vec<(Range<usize>, Identity)>>,
+    occurrences: BTreeMap<PathBuf, Vec<Occurrence>>,
+}
+
+fn split_kind(kind: &str) -> (&str, Option<&str>) {
+    kind.split_once('.')
+        .map_or((kind, None), |(base, sub)| (base, Some(sub)))
 }
 
 impl Navigation {
+    // A field may require a subtype while another accepts the base kind.
+    // Only join different kinds if the same declaration satisfies both.
+    fn shared_declaration(
+        &self,
+        db: &dyn Database,
+        project: Project,
+        a: &Identity,
+        b: &Identity,
+    ) -> bool {
+        if a.1 != b.1 || a.0 == b.0 {
+            return false;
+        }
+        let (base, first) = split_kind(&a.0);
+        let (other, second) = split_kind(&b.0);
+        if base != other {
+            return false;
+        }
+        if let (Some(left), Some(right)) = (self.declarations.get(a), self.declarations.get(b))
+            && left.iter().any(|loc| right.contains(loc))
+        {
+            return true;
+        }
+        project.libraries(db).any(|lib| {
+            lib.ids
+                .get(base)
+                .and_then(|ids| ids.get(&a.1))
+                .is_some_and(|types| {
+                    first.is_none_or(|ty| types.contains(ty))
+                        && second.is_none_or(|ty| types.contains(ty))
+                })
+        })
+    }
+
+    fn at(&self, path: &Path, offset: usize) -> impl Iterator<Item = &Occurrence> {
+        self.occurrences
+            .get(path)
+            .into_iter()
+            .flatten()
+            .filter(move |site| site.range.contains(&offset))
+    }
+
     fn read(&mut self, kind: &str, id: &str, location: Location) {
-        self.reads
-            .entry(location.path)
-            .or_default()
-            .push((location.range, (kind.into(), id.into())));
+        self.record((kind.into(), id.into()), location, Role::Read);
     }
 
     fn declare(&mut self, kind: &str, id: &str, location: Location) {
-        self.declarations
-            .entry((kind.into(), id.into()))
-            .or_default()
-            .push(location);
+        self.record((kind.into(), id.into()), location, Role::Declaration);
+    }
+
+    fn record(&mut self, key: Identity, location: Location, role: Role) {
+        if role != Role::Read {
+            self.declarations
+                .entry(key.clone())
+                .or_default()
+                .push(location.clone());
+        }
+        if self.local {
+            let indirect = self.inline_calls.contains(&location);
+            self.occurrences
+                .entry(location.path)
+                .or_default()
+                .push(Occurrence {
+                    range: location.range,
+                    key,
+                    role,
+                    indirect,
+                });
+        }
     }
 
     fn symbol(
@@ -127,7 +261,7 @@ impl Navigation {
         full: &Location,
         context: Option<&str>,
     ) {
-        if !self.local || name.trim().is_empty() {
+        if !self.local || name.trim().is_empty() || self.inline_calls.contains(location) {
             return;
         }
         let range = if full.path == location.path
@@ -245,7 +379,10 @@ impl Navigation {
 fn declaration(item: &Item, kind: &pdx_rules::RegistryKind, id: &str) -> Option<Location> {
     let node = item.syntax();
     if let Some(function) = Function::cast(node.clone()) {
-        return Some(item.origin_at(function.name()?.text_range().into()).source);
+        return Some(
+            item.author_origin(function.name()?.text_range().into())
+                .source,
+        );
     }
     entry_location(item, kind, &Entry::cast(node)?, id)
 }
@@ -279,7 +416,7 @@ fn entry_location(
     }
     let start =
         usize::from(name.text_range().start()) + usize::from(name.to_string().starts_with('"'));
-    Some(item.origin_at(start..start + id.len()).source)
+    Some(item.author_origin(start..start + id.len()).source)
 }
 
 fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation {
@@ -287,6 +424,15 @@ fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation 
         local,
         ..Navigation::default()
     };
+    // External inline literals have the whole call as their diagnostic
+    // location. Only distinct project tokens can be symbols or references.
+    if local {
+        for &file in project.files(db) {
+            names
+                .inline_calls
+                .extend(file_definitions(db, project, file).sites.iter().cloned());
+        }
+    }
     let rules = project.rules(db);
     for &file in project.files(db) {
         db.unwind_if_revision_cancelled();
@@ -378,7 +524,7 @@ fn declarations(db: &dyn Database, project: Project, local: bool) -> Navigation 
                 if local && crate::is_asset_kind(rule) {
                     assets::visit_references(kind, item, |reference, span| {
                         if let Some((kind, id)) = fields::asset_identity(&reference) {
-                            names.read(kind, id, item.origin_at(span).source);
+                            names.read(kind, id, item.author_origin(span).source);
                         }
                     });
                 }
@@ -408,22 +554,14 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
         {
             continue;
         }
-        if site.family.is_declaration() {
-            names.declare(&site.expected, &site.id, site.origin.source);
+        let role = if site.family.is_declaration() {
+            Role::Write
         } else {
-            names.read(&site.expected, &site.id, site.origin.source);
-        }
+            Role::Read
+        };
+        names.record((site.expected, site.id), site.origin.source, role);
     }
-    // External inline literals map to the whole call for diagnostics. Only
-    // a distinct author token (including a local argument) declares a symbol.
-    let calls: HashSet<_> = project
-        .files(db)
-        .iter()
-        .flat_map(|&file| &file_definitions(db, project, file).sites)
-        .map(|site| (&site.path, &site.range))
-        .collect();
-    for (path, symbols) in &mut names.symbols {
-        symbols.retain(|symbol| !calls.contains(&(path, &symbol.selection)));
+    for symbols in names.symbols.values_mut() {
         symbols.sort_by(|a, b| {
             (a.selection.start, a.selection.end, &a.kind, &a.name).cmp(&(
                 b.selection.start,

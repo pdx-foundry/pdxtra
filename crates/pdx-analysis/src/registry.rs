@@ -11,7 +11,9 @@ use salsa::Database;
 mod assets;
 mod navigation;
 pub use assets::*;
-pub use navigation::{Symbol, declaration_locations, definition_keys, definitions_at, symbols};
+pub use navigation::{
+    Symbol, declaration_locations, definition_keys, definitions_at, references_at, symbols,
+};
 pub(crate) mod fields;
 pub(crate) mod inline;
 pub use inline::InlineStats;
@@ -97,6 +99,15 @@ impl Item {
                 range,
             },
             expansion: vec![],
+        }
+    }
+
+    // Diagnostics group expansions at the template. Navigation and script
+    // arguments prefer the caller when it supplied the entire token.
+    fn author_origin(&self, span: std::ops::Range<usize>) -> Origin {
+        match &self.map {
+            Some(map) => map.author_origin(self.offset + span.start..self.offset + span.end),
+            None => self.origin_at(span),
         }
     }
 
