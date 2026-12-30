@@ -15,6 +15,7 @@ pub use navigation::{
     Symbol, declaration_locations, definition_keys, definitions_at, references_at, symbols,
 };
 pub(crate) mod fields;
+pub use fields::completion::{Completion, completions};
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
@@ -179,9 +180,18 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
         return FileDefinitions::default();
     }
 
+    collect_definitions(db, project, file, file.text(db), parse(db, file))
+}
+
+fn collect_definitions(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    source: &str,
+    original: &pdxscript::script::Parse<'_>,
+) -> FileDefinitions {
+    let path = file.path(db);
     let rules = project.rules(db);
-    let source = file.text(db).as_ref();
-    let original = parse(db, file);
     let mut depth_limit = inline::MAX_DEPTH;
     let mut text;
     let (expander, map, tree) = loop {

@@ -14,6 +14,7 @@ use salsa::Database as _;
 use std::collections::VecDeque;
 
 enum Lookup {
+    Completion,
     Definition,
     References { include_declaration: bool },
 }
@@ -40,12 +41,17 @@ impl Query {
             })
         };
         match method.as_str() {
-            "textDocument/definition" => {
+            "textDocument/definition" | "textDocument/completion" => {
                 let params: TextDocumentPositionParams =
                     serde_json::from_value(params).map_err(invalid)?;
                 let path = source(params.text_document.uri)
                     .ok_or_else(|| Response::new_ok(id, Value::Null))?;
-                Ok(Self::At(path, params.position, Lookup::Definition))
+                let lookup = if method == "textDocument/completion" {
+                    Lookup::Completion
+                } else {
+                    Lookup::Definition
+                };
+                Ok(Self::At(path, params.position, lookup))
             }
             "textDocument/references" => {
                 let params: ReferenceParams = serde_json::from_value(params).map_err(invalid)?;
@@ -333,6 +339,25 @@ impl Sources {
         };
         let path = file.path(db);
         let locations = match lookup {
+            Lookup::Completion => {
+                let suggestions = pdx_analysis::completions(db, project, file, offset);
+                let Some(first) = suggestions.first() else {
+                    return Ok(Response::new_ok(reply_id, json!([])));
+                };
+                let range = doc.range(&first.range);
+                let items = suggestions
+                    .iter()
+                    .map(|item| {
+                        db.unwind_if_revision_cancelled();
+                        json!({
+                            "label": item.label,
+                            "detail": item.detail,
+                            "textEdit": {"range": range, "newText": item.label}
+                        })
+                    })
+                    .collect::<Vec<_>>();
+                return Ok(Response::new_ok(reply_id, items));
+            }
             Lookup::Definition => self.definitions(db, project, path, offset)?,
             Lookup::References {
                 include_declaration,

@@ -51,6 +51,7 @@ fn propagate(active: &mut [bool], edges: &[Vec<usize>]) {
 
 impl<'a> Graph<'a> {
     pub fn new(
+        db: &dyn salsa::Database,
         local: impl Iterator<Item = &'a Arc<Body>>,
         libraries: impl Iterator<Item = (&'a str, &'a Facts)>,
     ) -> Self {
@@ -116,6 +117,7 @@ impl<'a> Graph<'a> {
             }
         }
         for (i, node) in graph.nodes.iter().enumerate() {
+            db.unwind_if_revision_cancelled();
             local[i] = node.provider.is_none();
             for step in &node.body.steps {
                 // All global writers and their callers contribute, including
@@ -144,6 +146,7 @@ impl<'a> Graph<'a> {
                 if matches!(
                     &step.op,
                     Op::Save { .. }
+                        | Op::Cursor
                         | Op::Read { .. }
                         | Op::Select { .. }
                         | Op::Owner(_)

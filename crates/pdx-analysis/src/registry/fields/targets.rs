@@ -123,6 +123,9 @@ impl Checker<'_> {
             if node.kind() == Kind::Block || node.parent().is_some_and(|p| p.kind() == Kind::Key) {
                 continue;
             }
+            if self.cursor.as_ref().is_some_and(|cursor| cursor.at(&node)) {
+                self.flow.cursor(node.text_range().start().into());
+            }
             if node.kind() == Kind::Key
                 && let Some(global) = save_global(&plain::text(&node))
             {
@@ -216,6 +219,9 @@ impl Checker<'_> {
         let Some(value) = key.next_sibling().filter(|v| v.kind() == Kind::Scalar) else {
             return;
         };
+        if self.cursor.as_ref().is_some_and(|cursor| cursor.at(&value)) {
+            return;
+        }
         let raw = value.to_string();
         let token = raw.trim_matches('"');
         let resolved;

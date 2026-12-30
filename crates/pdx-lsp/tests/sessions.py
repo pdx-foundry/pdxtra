@@ -108,6 +108,7 @@ class SavedProject(unittest.TestCase):
                 "positionEncoding": encoding,
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
+                "completionProvider": {},
                 "definitionProvider": True,
                 "referencesProvider": True,
                 "documentSymbolProvider": True,
@@ -221,6 +222,7 @@ class SavedProject(unittest.TestCase):
         if definitions:
             self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
             text = self.init[0]["params"]["capabilities"]["textDocument"]
+            text["completion"] = {"dynamicRegistration": True}
             text["definition"] = {"dynamicRegistration": True}
             text["references"] = {"dynamicRegistration": True}
             text["documentSymbol"] = {"dynamicRegistration": True, "hierarchicalDocumentSymbolSupport": True}
@@ -316,6 +318,11 @@ class SavedProject(unittest.TestCase):
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
 
+    def completion(self, path, pos, after=None):
+        return self.request("textDocument/completion", {
+            "textDocument": {"uri": path.as_uri()}, "position": pos,
+        }, after)
+
     def definition(self, path, pos, after=None):
         return self.request("textDocument/definition", {
             "textDocument": {"uri": path.as_uri()}, "position": pos,
@@ -340,6 +347,127 @@ class SavedProject(unittest.TestCase):
         while (event := receive(self.live)).get("id") != 45:
             self.handle_registration(event)
         return event
+
+    def test_completion_edits_and_navigation(self):
+        path = self.root / "common/technology/test.txt"
+        path.parent.mkdir(parents=True)
+        path.write_text("tech_space_science_1 = {}\nunfinished = { area = ")
+        source = ('building_capital: building = {}\n'
+                  'tech_probe: technology = { name = "Échos 🌍" area = phy tier = 2 prerequisites = { te } }\nnext: technology = { prerequisites = { tech_probe } }')
+        (self.root / "src/mod.pdx").write_text(source, encoding="utf-8")
+        for encoding in ("utf-16", "utf-8"):
+            self.start_live(encoding, definitions=True)
+            def pos(text, part, delta=0):
+                data = text.encode()
+                return position(data, data.index(part.encode()) + delta, encoding)
+
+            def areas(items):
+                self.assertCountEqual([i["label"] for i in items], ["engineering", "society", "physics"])
+                return next(i["textEdit"] for i in items if i["label"] == "physics")
+
+            areas(self.completion(path, dict(line=1, character=len("unfinished = { area = ")))["result"])
+            edit = areas(self.completion(self.entry, pos(source, "phy", 2))["result"])
+            self.assertEqual(edit, {"newText": "physics", "range": {
+                "start": pos(source, "phy"), "end": pos(source, "phy", 3),
+            }})
+            text = source.replace("phy", edit["newText"])
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": text,
+            }}})
+            location = self.search("tech_probe")[0]["location"]
+            self.assertEqual(location["range"], self.outline(self.entry)[1]["selectionRange"])
+            self.assertEqual(location["range"]["start"], pos(text, "tech_probe"))
+            self.assertEqual(self.definition(self.entry, pos(text, "tech_probe }"))["result"], [location])
+            offers = self.completion(self.entry, pos(text, "te }", 2))["result"]
+            techs = [i["label"] for i in offers if i["detail"] == "technology"]
+            self.assertCountEqual(techs, ["tech_space_science_1", "tech_probe", "next", "unfinished"])
+            self.assertNotIn("building_capital", [i["label"] for i in offers])
+
+    def test_completion_tracks_names_and_target_flow(self):
+        source = """country_flag = heard
+planet_flag = unrelated
+scripted_trigger echo_can_listen<country>(FLAG: country_flag) { has_country_flag = $FLAG$ }
+country_event = { id = test.1 title = title_key desc = "Free text $tit$"
+    trigger = { echo_can_listen = { FLAG = he } }
+    immediate = { save_event_target_as = useful country_event = { id = test.2 } } }
+country_event = { id = test.2 trigger = { exists = event_target:use } }
+country_event = { id = test.3 immediate = { save_event_target_as = other } }
+"""
+        (self.root / "src/mod.pdx").write_text(source)
+        loc = self.root / "localisation/test_l_english.yml"
+        loc.parent.mkdir()
+        loc.write_text('\ufeffl_english:\n title_key:0 "Title"\n other:0 "$tit$"', encoding="utf-8")
+        gfx = self.root / "interface/probe.gfx"
+        gfx.parent.mkdir()
+        gfx.write_text('spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_b" } }')
+        self.start_live()
+
+        def offers(part, path=None):
+            path = path or self.entry
+            data = path.read_bytes()
+            pos = position(data, data.index(part.encode()) + len(part.encode()), "utf-16")
+            return {i["label"]: i for i in self.completion(path, pos)["result"]}
+
+        self.assertIn("echo_can_listen", offers("trigger = { echo"))
+        self.assertEqual(set(offers("echo_can_listen = { F")), {"FLAG"})
+        flags = offers("FLAG = he")
+        self.assertIn("heard", flags)
+        self.assertNotIn("unrelated", flags)
+        self.assertEqual(set(offers("event_target:use")), {"event_target:useful"})
+        self.assertIn("test.2", offers("country_event = { id = test.2"))
+        self.assertIn("title_key", offers("title = t"))
+        self.assertFalse(offers("Free text"))
+        self.assertIn("title_key", offers("$tit"))
+        edit = offers("$tit", loc)["title_key"]["textEdit"]
+        self.assertEqual(edit["range"], {"start": dict(line=2, character=11), "end": dict(line=2, character=14)})
+        self.assertIn("GFX_base", offers('parent = "GFX_b', gfx))
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+        }}})
+        for version, name, old in [(2, "other", "heard"), (3, "heard", "other")]:
+            self.send({"method": "textDocument/didChange", "params": {
+                "textDocument": {"uri": self.entry.as_uri(), "version": version},
+                "contentChanges": [{"text": source.replace("heard", name)}],
+            }})
+            flags = offers("FLAG = he")
+            self.assertIn(name, flags)
+            self.assertNotIn(old, flags)
+
+    def test_completion_changes_with_unsaved_rule_pin(self):
+        store = self.root.parent / "store"
+        self.env["PDX_RULES_DIR"] = str(store)
+        for revision, field, limit in [("a", "old", 1), ("b", "new", 2)]:
+            config = store / (revision * 40) / "config/test.cwt"
+            config.parent.mkdir(parents=True)
+            config.write_text(f"""
+types = {{ type[test] = {{ path = game/common/test subtype[rare] = {{ rare = yes }} }} }}
+shared = {{ inherited_{field} = bool }}
+## inject = test.cwt@shared/*
+test = {{
+    rare = bool
+    subtype[rare] = {{ rare_{field} = bool }}
+    ## cardinality = 0..{limit}
+    repeat = bool
+    alias_name[action] = alias_match_left[action]
+}}
+alias[action:alias_{field}] = {field}
+""")
+        manifest = self.root / "pdx.toml"
+        first = '[rules]\nrevision = "' + 'a' * 40 + '"'
+        manifest.write_text(first)
+        source = "a: test = { rare = yes repeat = no  }"
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+
+        def fields():
+            result = self.completion(self.entry, dict(line=0, character=len(source)-2))["result"]
+            return {i["label"] for i in result}
+
+        self.assertEqual(fields(), {"inherited_old", "rare_old", "alias_old"})
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": manifest.as_uri(), "version": 1, "languageId": "toml", "text": first.replace('a'*40, 'b'*40),
+        }}})
+        self.assertEqual(fields(), {"inherited_new", "rare_new", "alias_new", "repeat"})
 
     def test_symbol_kinds_duplicates_and_origins(self):
         source = """country_flag = surveyed
@@ -591,6 +719,7 @@ country_event = { id = echo.3 title = "echo_heard" }
                 "uri": path.as_uri(), "languageId": "stellaris", "version": 1, "text": text,
             }}})
         cancel = {"method": "$/cancelRequest", "params": {"id": 45}}
+        self.assertEqual(self.completion(legacy, cursor, cancel)["error"]["code"], -32800)
         self.assertEqual(self.references(legacy, cursor, after=cancel)["error"]["code"], -32800)
         self.assertEqual(self.definition(legacy, cursor, cancel)["error"]["code"], -32800)
         watch = {"method": "workspace/didChangeWatchedFiles", "params": {
@@ -764,7 +893,7 @@ country_event = { id = echo.3 title = "echo_heard" }
                     if pattern == path.as_posix()}
 
         self.assertEqual(methods(self.root / "pdx.toml"), expected)
-        expected.update({"textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
+        expected.update({"textDocument/completion", "textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
         new = self.root / "events/added.txt"
@@ -791,9 +920,14 @@ country_event = { id = echo.3 title = "echo_heard" }
 
     def test_unsaved_rule_override(self):
         manifest = self.root / "pdx.toml"
-        (self.root / "src/mod.pdx").write_text(
-            "a: army = { potential = { from = { is_ai = yes } } }"
-        )
+        source = ("scripted_trigger country_only<country>() { is_ai = yes }\n"
+                  "a: army = { potential = { from = { is_ai = yes } } }")
+        (self.root / "src/mod.pdx").write_text(source)
+
+        def offered():
+            pos = position(source.encode(), source.rindex("is_ai"), "utf-16")
+            return "country_only" in [i["label"] for i in self.completion(self.entry, pos)["result"]]
+
         self.start_live()
         error, = self.reports[self.entry.as_uri()]
         self.assertEqual(error["code"], "scope-mismatch")
@@ -807,10 +941,13 @@ country_event = { id = echo.3 title = "echo_heard" }
             }, (manifest, text))
             return self.reports[manifest.as_uri()]
 
+        self.assertFalse(offered())
         override = '[rules.overrides]\n"army.potential" = { from = "country" }'
         self.assertEqual(edit(2, override), [])
+        self.assertTrue(offered())
         self.assertEqual(self.reports[self.entry.as_uri()], [])
         warning, = edit(3, override.replace("country", "species"))
+        self.assertFalse(offered())
         self.assertEqual(warning["code"], "redundant-rule-override")
         self.assertEqual(warning["severity"], 2)
         self.assertEqual(self.reports[self.entry.as_uri()], [error])
@@ -927,6 +1064,10 @@ country_event = { id = echo.3 title = "echo_heard" }
         (self.root / "src/mod.pdx").write_text(source)
         self.start_live(plain=False, definitions=True)
         self.assertIn(script, self.selected)
+        self.assertNotIn(("textDocument/completion", script.as_posix()), self.selectors.values())
+        self.assertIsNone(self.completion(script, dict(line=0, character=0))["result"])
+        items = self.completion(self.entry, dict(line=0, character=source.index("local.1")))["result"]
+        self.assertIn("local.1", [i["label"] for i in items])
         self.assertNotIn(("textDocument/definition", script.as_posix()), self.selectors.values())
         self.assertNotIn(("textDocument/references", script.as_posix()), self.selectors.values())
         self.assertIsNone(self.references(script, dict(line=0, character=0))["result"])
@@ -1363,6 +1504,11 @@ probe: technology = {
         mod_file = partner / "common/technology/partner.txt"
         local = self.root / "common/technology/local.txt"
 
+        def offers(source=None):
+            data = source.encode() if source else self.entry.read_bytes()
+            result = self.completion(self.entry, position(data, data.index(b"partner_tech"), encoding))
+            return {item["label"] for item in result["result"]}
+
         def targets(name, source=None):
             data = source.encode() if source else self.entry.read_bytes()
             return self.definition(self.entry, position(data, data.index(name.encode()), encoding))["result"]
@@ -1390,6 +1536,7 @@ probe: technology = {
                         files.append("events/broken.txt")
                     self.start_live(encoding)
                     self.assertEqual(self.status["reduced"], not full)
+                    self.assertEqual(offers(), {"local_tech", "probe", "partner_tech", "game_tech"} if full else {"local_tech", "probe"})
                     self.assertEqual(targets("local_tech"), [expected(local, "local_tech")])
                     for name, path in (("game_tech", game_file), ("partner_tech", mod_file)):
                         self.assertEqual(targets(name), [expected(path, name)] if full else [])
@@ -1449,6 +1596,12 @@ probe: technology = {
         ]}, (self.entry, unsaved))
         self.assertEqual(targets("partner_tech", unsaved), [expected(workshop, "partner_tech")])
         self.assertEqual(targets("game_tech", unsaved), [expected(game_file, "game_tech")])
+        write(workshop, "replacement = {}")
+        self.fresh_reports.clear()  # Workshop files live outside the project and game cache key.
+        self.step("workspace/didChangeWatchedFiles", {"changes": [
+            {"uri": manifest.as_uri(), "type": 2},
+        ]}, (self.entry, unsaved))
+        self.assertEqual(offers(unsaved), {"local_tech", "probe", "replacement", "game_tech"})
 
     def test_installed(self):
         (self.game / "common/technology").mkdir(parents=True)

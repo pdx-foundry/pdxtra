@@ -387,6 +387,23 @@ impl State {
         }
     }
 
+    pub fn candidates(&self, globals: &Globals, out: &mut BTreeMap<String, ScopeType>) {
+        for name in self
+            .locals
+            .keys()
+            .chain(globals.declared.keys())
+            .chain(globals.types.keys())
+            .chain(&globals.untyped)
+        {
+            let ty = self.read(globals, name, false).scope();
+            out.entry(name.clone())
+                .and_modify(|prior| {
+                    include(prior, &ty);
+                })
+                .or_insert(ty);
+        }
+    }
+
     pub fn read(&self, globals: &Globals, name: &str, suggest: bool) -> Read {
         if let Some(target) = globals.declared.get(name) {
             return Read::Known {

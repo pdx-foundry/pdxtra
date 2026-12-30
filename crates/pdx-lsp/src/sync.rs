@@ -7,6 +7,7 @@ use std::{collections::BTreeSet, path::PathBuf};
 pub struct DocumentSync {
     project_files: bool,
     sync: bool,
+    completion: bool,
     definitions: bool,
     references: bool,
     symbols: bool,
@@ -20,18 +21,22 @@ impl DocumentSync {
     /// Returns None when the client requested neither.
     pub fn new(
         sync: bool,
+        completion: bool,
         definitions: bool,
         references: bool,
         symbols: bool,
         project_files: bool,
     ) -> Option<Self> {
-        (sync || definitions || references || symbols || project_files).then(|| Self {
-            project_files,
-            sync,
-            definitions,
-            references,
-            symbols,
-            ..Default::default()
+        (sync || completion || definitions || references || symbols || project_files).then(|| {
+            Self {
+                project_files,
+                sync,
+                completion,
+                definitions,
+                references,
+                symbols,
+                ..Default::default()
+            }
         })
     }
 
@@ -83,7 +88,7 @@ impl DocumentSync {
             }
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
-        if self.sync || self.definitions || self.references || self.symbols {
+        if self.sync || self.completion || self.definitions || self.references || self.symbols {
             self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
@@ -115,6 +120,7 @@ impl DocumentSync {
                 ("textDocument/didOpen", self.sync),
                 ("textDocument/didChange", self.sync),
                 ("textDocument/didClose", self.sync),
+                ("textDocument/completion", source && self.completion),
                 ("textDocument/definition", source && self.definitions),
                 ("textDocument/references", source && self.references),
                 ("textDocument/documentSymbol", source && self.symbols),

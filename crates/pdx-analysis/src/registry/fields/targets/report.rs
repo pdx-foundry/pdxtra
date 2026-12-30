@@ -92,6 +92,7 @@ impl Report {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Solution {
     pub(super) globals: Arc<Globals>,
+    pub(in crate::registry::fields) reachable: BTreeMap<String, ScopeType>,
     files: HashMap<File, Arc<Bindings>>,
     // A scripted save site can write different names on separate calls.
     // Share the reaching saves across reads of the same resolved name.

@@ -213,6 +213,9 @@ pub(super) enum Op {
         count: Option<u32>,
         conditional: bool,
     },
+    // Only added to a temporary program for a completion request.
+    #[cfg_attr(feature = "vanilla-cache", serde(skip))]
+    Cursor,
 }
 
 #[cfg_attr(feature = "vanilla-cache", derive(Serialize, Deserialize))]
@@ -397,6 +400,10 @@ impl Collector {
 
     pub(in crate::registry::fields) fn opaque(&mut self, at: usize) {
         self.record(at, None, Op::Opaque);
+    }
+
+    pub(in crate::registry::fields) fn cursor(&mut self, at: usize) {
+        self.record(at, None, Op::Cursor);
     }
 
     pub(in crate::registry::fields) fn read(

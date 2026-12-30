@@ -433,6 +433,12 @@ impl<'r> Checker<'r> {
             let Some(value) = self.assignment(&entry) else {
                 continue;
             };
+            if let Some(cursor) = &mut self.cursor
+                && cursor.at(value.syntax())
+            {
+                cursor.parameter(&crate::ParameterType::LocalizationKey);
+                continue;
+            }
             let location = self
                 .item
                 .origin_at(value.syntax().text_range().into())
@@ -476,6 +482,23 @@ impl<'r> Checker<'r> {
                     script: None,
                     source: source.clone(),
                 });
+            }
+        }
+        if let Some(cursor) = &mut self.cursor
+            && cursor.key_position(body.syntax()).is_some()
+        {
+            for name in slots.iter().filter_map(|rule| rule.literal_key()) {
+                if !seen.contains_key(&name.to_ascii_lowercase())
+                    && self
+                        .name_field
+                        .is_none_or(|field| !field.eq_ignore_ascii_case(name))
+                    && !bodies.iter().flat_map(|body| body.children()).any(|rule| {
+                        rule.literal_key()
+                            .is_some_and(|key| key.eq_ignore_ascii_case(name))
+                    })
+                {
+                    cursor.offer(name, "field");
+                }
             }
         }
         entries
