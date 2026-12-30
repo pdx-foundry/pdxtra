@@ -55,7 +55,6 @@ if len(sys.argv) == 5:
 if production:
     import shlex
     extra = ["--" + mode] if lifecycle or navigation else []
-    subprocess.run([sys.executable, plugin / "build.py", ide, plugins, *extra], check=True)
     if lifecycle:
         sys.path.insert(0, str(plugin / "test"))
         from rules import serve
@@ -63,10 +62,15 @@ if production:
         incompatible = run / "incompatible"
         incompatible.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, str(plugin / "test/incompatible.py")]) + "\n")
         incompatible.chmod(0o755)
-    relay = run / "server"
+    relay = run / ("local" if lifecycle else "server")
     relay.write_text("#!/bin/sh\nexec " + " ".join(shlex.quote(str(arg)) for arg in
         [sys.executable, here / "tap.py", bin_dir / "pdx-lsp", run / "wire.jsonl"]) + "\n")
     relay.chmod(0o755)
+    if lifecycle:
+        from servers import serve_download
+        extra.extend(["--servers", serve_download(run, relay.read_bytes())])
+        explicit = {path: path.read_bytes() for path in (relay, incompatible)}
+    subprocess.run([sys.executable, plugin / "build.py", ide, plugins, *extra], check=True)
     (root / ".idea").mkdir()
     (root / ".idea/workspace.xml").write_text(f"""
 <project version="4">
@@ -138,6 +142,8 @@ try:
                 raise RuntimeError(f"Check {run}/status and log/idea.log")
             time.sleep(.2)
         assert not (run / "unexpected").exists()
+        if lifecycle:
+            assert all(path.read_bytes() == original for path, original in explicit.items())
 finally:
     app.terminate()
     app.wait(timeout=30)

@@ -1,5 +1,11 @@
 package pdxtra;
 
+import com.intellij.notification.Notification;
+import com.intellij.notification.NotificationAction;
+import com.intellij.openapi.actionSystem.ActionUiKind;
+import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.notification.NotificationsManager;
+import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.command.WriteCommandAction;
@@ -17,22 +23,51 @@ import javax.swing.Timer;
 /** Compiled into the disposable IDE profile only. Exercise the same restart as Settings. */
 public final class Lifecycle implements StartupActivity.DumbAware {
     private final Path run = Path.of(System.getProperty("probe.run"));
-    private int step;
+    private int step = -5;
     private VirtualFile script, translation;
     private static final String SAVED = "l_english:\r\n key:0 \"Échos 🌍\"\r\n bad:0 \"Missing\r\n";
 
     @Override
     public void runActivity(Project project) {
         if (!run.resolve("mod").equals(Path.of(project.getBasePath()))) return;
-        var timer = new Timer(250, null);
+        var timer = new Timer(500, null);
         timer.addActionListener(event -> ApplicationManager.getApplication().invokeLater(() -> {
-            if (!Files.exists(run.resolve("exercise")) || project.isDisposed()) return;
+            if (project.isDisposed() || (step >= 0 && !Files.exists(run.resolve("exercise")))) return;
             var workspace = project.getService(Workspace.class);
             try {
                 Files.writeString(run.resolve("status"), step + " " + workspace.version + " " + workspace.status);
                 switch (step) {
-                    case 0 -> {
+                    case -5 -> {
+                        if (!colored(project) || !choose(project, "Not now")) return;
+                        step++;
+                        return;
+                    }
+                    case -4 -> {
+                        if (!workspace.status.equals("Syntax colors only") || workspace.session != null) return;
+                        Files.createFile(run.resolve("consent"));
+                        workspace.useManaged();
+                        step++;
+                        return;
+                    }
+                    case -3 -> {
+                        if (!workspace.status.contains("(bundled)") || workspace.session == null) return;
+                        if (!workspace.session.executable.equals(workspace.managed.compatible().getFirst().path().toString())) return;
+                        step++;
+                        return;
+                    }
+                    case -2 -> {
+                        if (!Files.exists(run.resolve("exercise")) || !choose(project, "Retry")) return;
+                        step++;
+                        return;
+                    }
+                    case -1 -> {
+                        if (workspace.session == null || !workspace.session.executable.equals(workspace.managed.matching().path().toString())) return;
                         if (!workspace.status.contains("(bundled)")) return;
+                        workspace.user.setValue(Workspace.SERVER, run.resolve("local").toString());
+                    }
+                    case 0 -> {
+                        if (!workspace.status.contains("(bundled)") || workspace.session == null) return;
+                        if (!workspace.session.executable.equals(run.resolve("local").toString())) return;
                         workspace.settings.setValue(Workspace.SEMANTIC, false, true);
                         workspace.settings.setValue(Workspace.PLAIN, "false");
                     }
@@ -53,10 +88,14 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                     case 3 -> {
                         if (!workspace.status.contains("Installed protocol 9") || !workspace.paths.isEmpty()) return;
                         if (!colored(project)) return;
-                        workspace.user.setValue(Workspace.SERVER, run.resolve("server").toString());
+                        if (!workspace.explicitPath().equals(run.resolve("incompatible").toString())) return;
                         workspace.settings.setValue(Workspace.PLAIN, "true");
+                        if (!choose(project, "Switch to managed pdx-lsp 1.3.0")) return;
+                        step++;
+                        return;
                     }
                     case 4 -> {
+                        if (!workspace.explicitPath().isEmpty()) return;
                         if (!workspace.status.contains("(bundled)") || !colored(project)) return;
                         if (workspace.paths.stream().noneMatch(path -> path.endsWith("legacy.txt"))) return;
                         if (LspClientManager.getInstance(project).getClients(Provider.class).size() != 1) return;
@@ -119,6 +158,13 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                         editors.closeFile(translation);
                         editors.openFile(translation, true);
                         if (!documents.getDocument(translation).getText().contains("Modifié 🌍")) throw new AssertionError("Lost edit");
+                        Files.writeString(workspace.managed.matching().path(), "#!/bin/sh\ntouch ../unexpected\n");
+                    }
+                    case 10 -> {
+                        if (workspace.session == null || !workspace.session.executable.equals(
+                                workspace.managed.compatible().getFirst().path().toString())) return;
+                        if (!workspace.status.contains(Files.readString(run.resolve("pin")) + " (pinned)")) return;
+                        if (!Files.readString(run.resolve("mod/pdx.toml")).equals(manifestText())) return;
                         timer.stop();
                         Files.createFile(run.resolve("exercised"));
                         return;
@@ -132,6 +178,21 @@ public final class Lifecycle implements StartupActivity.DumbAware {
             }
         }));
         timer.start();
+    }
+
+    private boolean choose(Project project, String label) {
+        var manager = NotificationsManager.getNotificationsManager();
+        for (var notice : manager.getNotificationsOfType(Notification.class, project)) {
+            if (label.startsWith("Switch") && !notice.getContent().contains("Installed protocol 9")) continue;
+            if (!notice.getGroupId().equals("PDXtra") || notice.isExpired()) continue;
+            for (var action : notice.getActions()) {
+                if (!label.equals(action.getTemplatePresentation().getText())) continue;
+                var event = AnActionEvent.createEvent(action, DataContext.EMPTY_CONTEXT, null, "probe", ActionUiKind.NONE, null);
+                ((NotificationAction) action).actionPerformed(event, notice);
+                return true;
+            }
+        }
+        return false;
     }
 
     private String manifestText() throws java.io.IOException {
