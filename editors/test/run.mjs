@@ -33,7 +33,7 @@ try {
   await writeFile(join(project, "descriptor.mod"), 'name = "Plain mod"');
   // Exercise bundled discovery without changing the developer's editors/bin.
   await mkdir(extension);
-  for (const name of ["package.json", "node_modules", "out", "syntaxes"]) {
+  for (const name of ["package.json", "node_modules", "out", "syntaxes", "icons"]) {
     await symlink(resolve(name), join(extension, name));
   }
   await symlink(binaries, join(extension, "bin"));

@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     "-d", tmp, *sources], check=True)
     with zipfile.ZipFile(lib / "pdxtra.jar", "w") as jar:
         jar.writestr("META-INF/plugin.xml", xml)
+        for name in ("pdx.svg", "pdx_dark.svg"):
+            jar.write(here.parent / "icons" / name, "icons/" + name)
         for path in Path(tmp).rglob("*.class"):
             jar.write(path, path.relative_to(tmp))
 

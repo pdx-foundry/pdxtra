@@ -24,6 +24,10 @@ test("both languages share the grammar and only .pdx has a file association", ()
   assert.deepEqual(definition.fileTypes, ["pdx"]);
   const [augmented, plain] = manifest.contributes.languages;
   assert.deepEqual(augmented.extensions, [".pdx"]);
+  for (const theme of ["light", "dark"]) {
+    const icon = new URL(augmented.icon[theme], new URL("../", import.meta.url));
+    assert.match(readFileSync(icon, "utf8"), /<svg\b/);
+  }
   assert.deepEqual(plain, { id: "pdxscript", aliases: ["PDXScript"] });
   assert.deepEqual(manifest.contributes.grammars[1], { ...registration, language: plain.id });
 });

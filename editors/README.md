@@ -52,6 +52,10 @@ as `source.pdxtra`. The VS Code manifest associates `pdxtra` with `.pdx`
 even without a server. The `pdxscript` language has no file associations.
 Automatic selection uses the files registered by the server.
 
+The [linked pd icons](icons/) identify `.pdx` files in both editors. VS Code
+file icon themes can override language icons. JetBrains uses the same
+file ownership check for the icon and syntax highlighting.
+
 After building `pdx-lsp`, run the tests with Node.js 24 from this directory.
 The integration test runs on macOS and Linux. It downloads VS Code and opens a temporary mod in an
 isolated profile. On a headless Linux machine use `xvfb-run -a npm test`.

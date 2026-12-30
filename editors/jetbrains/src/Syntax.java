@@ -9,6 +9,7 @@ import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.file.exclude.OverrideFileTypeManager;
 import com.intellij.openapi.fileTypes.*;
 import com.intellij.openapi.util.Key;
+import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.plugins.textmate.TextMateFileType;
 import org.jetbrains.plugins.textmate.TextMateService;
 import com.intellij.testFramework.LightVirtualFile;
@@ -35,6 +36,12 @@ public final class Syntax implements TextMateBundleProvider {
         });
     }
 
+    static boolean isUnclaimed(VirtualFile file) {
+        var type = file.getFileType();
+        return type == UnknownFileType.INSTANCE || (type == PlainTextFileType.INSTANCE
+            && !OverrideFileTypeManager.getInstance().isMarkedPlainText(file));
+    }
+
     private static void apply(Workspace workspace) {
         if (workspace.project.isDisposed()) return;
         for (var item : FileEditorManager.getInstance(workspace.project).getAllEditors()) {
@@ -44,10 +51,8 @@ public final class Syntax implements TextMateBundleProvider {
             boolean pdx = "pdx".equals(file.getExtension());
             boolean script = workspace.selected(file) && !"yml".equals(file.getExtension())
                 && !"pdx.toml".equals(file.getName());
-            var type = file.getFileType();
-            boolean unclaimed = type == UnknownFileType.INSTANCE || (type == PlainTextFileType.INSTANCE
-                && !OverrideFileTypeManager.getInstance().isMarkedPlainText(file));
-            if (pdx && !unclaimed) workspace.conflict(type.getName());
+            boolean unclaimed = isUnclaimed(file);
+            if (pdx && !unclaimed) workspace.conflict(file.getFileType().getName());
 
             var factory = EditorHighlighterFactory.getInstance();
             if (!unclaimed || !(pdx || script)) {

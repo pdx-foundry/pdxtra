@@ -11,6 +11,7 @@
     <platform.lsp.integrationProvider implementation="pdxtra.Provider"/>
     <projectService serviceImplementation="pdxtra.Workspace"/>
     <textmate.bundleProvider implementation="pdxtra.Syntax"/>
+    <fileIconProvider implementation="pdxtra.PdxFileIcon"/>
     <notificationGroup id="PDXtra" displayType="BALLOON"/>
   </extensions>
   <actions>

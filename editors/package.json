@@ -49,7 +49,11 @@
         ],
         "extensions": [
           ".pdx"
-        ]
+        ],
+        "icon": {
+          "light": "./icons/pdx.svg",
+          "dark": "./icons/pdx_dark.svg"
+        }
       },
       {
         "id": "pdxscript",
