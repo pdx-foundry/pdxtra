@@ -126,20 +126,19 @@ impl Installation {
 
 pub(super) fn provider_facts(db: &Database, project: Project, root: &std::path::Path) -> Facts {
     let mut data = facts(db, project);
-    data.sources = Some(pdx_analysis::SourceIndex {
-        root: root.to_owned(),
-        hashes: project
-            .files(db)
-            .iter()
-            .map(|file| {
-                (
-                    file.path(db).clone(),
-                    *blake3::hash(file.text(db).as_bytes()).as_bytes(),
-                )
-            })
-            .collect(),
-        declarations: pdx_analysis::declaration_locations(db, project),
-    });
+    let mut index = pdx_analysis::provider_declarations(db, project);
+    index.root = root.to_owned();
+    index.hashes = project
+        .files(db)
+        .iter()
+        .map(|file| {
+            (
+                file.path(db).clone(),
+                *blake3::hash(file.text(db).as_bytes()).as_bytes(),
+            )
+        })
+        .collect();
+    data.sources = Some(index);
     data
 }
 

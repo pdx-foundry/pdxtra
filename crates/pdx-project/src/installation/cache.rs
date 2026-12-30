@@ -18,7 +18,7 @@ use windows::hash_inputs;
 const MAX_BYTES: u64 = 256 * 1024 * 1024;
 const CHECKSUM_BYTES: usize = size_of::<u64>();
 // Bump when changing extraction or encoding without changing the tool version.
-const CACHE_REVISION: u32 = 8;
+const CACHE_REVISION: u32 = 9;
 
 pub(super) fn load(
     home: &Path,

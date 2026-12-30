@@ -103,6 +103,7 @@ pub struct LocalizationOutput {
 pub(crate) struct Report {
     pub keys: std::sync::Arc<Localization>,
     pub conflicts: Vec<Diagnostic>,
+    ambiguous: Keys,
     pub inline_diagnostics: Vec<Diagnostic>,
     pub output: LocalizationOutput,
 }
@@ -116,6 +117,7 @@ struct Translation<'a> {
 #[derive(Default)]
 struct Catalog<'a> {
     keys: Localization,
+    ambiguous: Keys,
     first: BTreeMap<(&'a str, &'a str, Layer), Translation<'a>>,
 }
 
@@ -147,6 +149,10 @@ impl<'a> Catalog<'a> {
             Entry::Occupied(slot) => {
                 let first = slot.get();
                 if first.text != text {
+                    self.ambiguous
+                        .entry(key.name.into())
+                        .or_default()
+                        .insert((key.language.into(), key.layer));
                     diagnostics.push(Diagnostic {
                         code: Code::LocalizationConflict,
                         severity: Severity::Error,
@@ -224,6 +230,7 @@ pub(crate) fn report(db: &dyn Database, project: Project) -> Report {
     } = generated;
     Report {
         keys: catalog.keys.into(),
+        ambiguous: catalog.ambiguous,
         conflicts,
         output,
         inline_diagnostics,
@@ -297,6 +304,16 @@ impl<'a> Generated<'a> {
         if first.location != entry.location
             && let Some(error) = pin_collision(first, entry)
         {
+            // A duplicate pin cannot choose the first spelling for hover.
+            self.catalog
+                .ambiguous
+                .entry(entry.key.clone())
+                .or_default()
+                .extend(
+                    pdx_localization::LANGUAGES
+                        .iter()
+                        .map(|lang| (lang.to_string(), Layer::Ordinary)),
+                );
             self.diagnostics.push(error);
             return None;
         }
@@ -664,4 +681,106 @@ fn basic_leader_trait<'a>(kind: &RegistryKind, id: &'a str, item: &Item) -> Opti
     }
 
     id.strip_suffix("_2").or_else(|| id.strip_suffix("_3"))
+}
+
+// No provider order is implied. An unavailable or conflicting entry at
+// the selected layer must not make a different text look authoritative.
+#[derive(Default)]
+struct Preview(BTreeMap<String, (Layer, Option<String>)>);
+
+impl Preview {
+    fn add(&mut self, language: &str, layer: Layer, text: Option<&str>) {
+        use std::collections::btree_map::Entry;
+        match self.0.entry(language.into()) {
+            Entry::Vacant(slot) => {
+                slot.insert((layer, text.map(str::to_owned)));
+            }
+            Entry::Occupied(mut slot) => {
+                let (prior, value) = slot.get_mut();
+                if layer > *prior {
+                    *prior = layer;
+                    *value = text.map(str::to_owned);
+                } else if layer == *prior && value.as_deref() != text {
+                    *value = None;
+                }
+            }
+        }
+    }
+
+    fn file(&mut self, path: &std::path::Path, source: &str, key: &str) {
+        for entry in pdx_localization::read(path, source).entries {
+            if entry.key.name == key {
+                self.add(entry.key.language, entry.key.layer, Some(entry.text));
+            }
+        }
+    }
+}
+
+pub(crate) fn preview(
+    db: &dyn Database,
+    project: Project,
+    key: &str,
+    read: impl Fn(&crate::Facts, &std::path::Path) -> Option<std::sync::Arc<str>>,
+) -> String {
+    let mut preview = Preview::default();
+    let local = report(db, project);
+    for &file in project.files(db) {
+        if pdx_localization::is_localization(file.path(db)) && file.text(db).contains(key) {
+            preview.file(file.path(db), file.text(db), key);
+        }
+    }
+    for section in local.output.files.values() {
+        if let Some(text) = section.entries.get(key) {
+            preview.add(&section.language, Layer::Ordinary, Some(text));
+        }
+    }
+    for (language, layer) in local.ambiguous.get(key).into_iter().flatten() {
+        preview.add(language, *layer, None);
+    }
+    let identity = (KEY.into(), key.to_owned());
+    for provider in project.libraries(db) {
+        let Some(languages) = provider.localization.usable.get(key) else {
+            continue;
+        };
+        let mut installed = Preview::default();
+        if let Some(index) = &provider.sources
+            && let Some(locations) = index.declarations.get(&identity)
+        {
+            for group in locations.chunk_by(|a, b| a.path == b.path) {
+                db.unwind_if_revision_cancelled();
+                let path = &group[0].path;
+                if let Some(text) = read(provider, path) {
+                    installed.file(path, &text, key);
+                } else if let Some(sections) = index.sections.get(path) {
+                    // A filename may list several languages. Only block the
+                    // ones that actually supplied this key at indexing time.
+                    for location in group {
+                        if let Some((_, language)) =
+                            sections.range(..=location.range.start).next_back()
+                        {
+                            installed.add(language, pdx_localization::layer(path), None);
+                        }
+                    }
+                }
+            }
+        }
+        for (language, layer) in languages {
+            let text = installed
+                .0
+                .get(language)
+                .filter(|(found, _)| found == layer)
+                .and_then(|(_, text)| text.as_deref());
+            preview.add(language, *layer, text);
+        }
+    }
+    let mut lines = vec![format!("{key} (localization key)")];
+    for (language, (layer, text)) in preview.0 {
+        let Some(text) = text else { continue };
+        let layer = match layer {
+            Layer::Ordinary => "ordinary",
+            Layer::Replacement => "replacement",
+        };
+        lines.push(format!("{language} ({layer}): {text}"));
+    }
+    lines.join("\n")
 }

@@ -151,6 +151,7 @@ fn serve(connection: &Connection) -> Result<()> {
         && params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] == true;
     let completion =
         params["capabilities"]["textDocument"]["completion"]["dynamicRegistration"] == true;
+    let hover = params["capabilities"]["textDocument"]["hover"]["dynamicRegistration"] == true;
     let definitions =
         params["capabilities"]["textDocument"]["definition"]["dynamicRegistration"] == true;
     let references =
@@ -173,6 +174,9 @@ fn serve(connection: &Connection) -> Result<()> {
     }
     if !completion {
         result["capabilities"]["completionProvider"] = json!({});
+    }
+    if !hover {
+        result["capabilities"]["hoverProvider"] = json!(true);
     }
     if !definitions {
         result["capabilities"]["definitionProvider"] = json!(true);
@@ -232,6 +236,7 @@ fn serve(connection: &Connection) -> Result<()> {
                 sync::DocumentSync::new(
                     dynamic,
                     completion,
+                    hover,
                     definitions,
                     references,
                     dynamic_symbols,

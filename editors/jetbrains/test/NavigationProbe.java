@@ -21,6 +21,7 @@ import java.util.List;
 import javax.swing.Timer;
 import org.eclipse.lsp4j.CompletionParams;
 import org.eclipse.lsp4j.Position;
+import org.eclipse.lsp4j.HoverParams;
 
 /** Runs only in a disposable IDEA profile with the real client and server. */
 public final class NavigationProbe implements StartupActivity.DumbAware {
@@ -58,7 +59,11 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         if (Navigation.client(project, source) == null) return;
         if (phase == Phase.EDIT) {
             WriteCommandAction.runWriteCommandAction(project, () -> document(source).insertString(0, "# unsaved 🌍\n"));
-            if (!plain) {
+            if (plain) {
+                var loc = document(file("localisation/test_l_english.yml"));
+                require(loc.getText().startsWith("l_english:"), loc);
+                WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Échos 🌍", "Unsaved")));
+            } else {
                 var event = document(file("events/legacy.txt"));
                 WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
             }
@@ -70,6 +75,8 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             ApplicationManager.getApplication().executeOnPooledThread(() -> {
                 try {
                     var edit = ReadAction.compute(() -> {
+                        hover(source, "set_country_flag", "Current scope: country");
+                        hover(source, "title_key", plain ? "Unsaved" : "Échos 🌍");
                         var client = Navigation.client(project, source);
                         for (var name : List.of("is_inside_nebula", "save_event_target_as")) {
                             var request = new CompletionParams(client.getDocumentIdentifier(source), at(source, name, false));
@@ -88,6 +95,10 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                         int start = Lsp4jUtilKt.getOffsetInDocument(doc, edit.getRange().getStart());
                         int end = Lsp4jUtilKt.getOffsetInDocument(doc, edit.getRange().getEnd());
                         WriteCommandAction.runWriteCommandAction(project, () -> doc.replaceString(start, end, edit.getNewText()));
+                        if (plain) {
+                            var loc = document(file("localisation/test_l_english.yml"));
+                            WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Unsaved", "Échos 🌍")));
+                        }
                         phase = Phase.LOOKUP;
                         timer.start();
                     });
@@ -161,7 +172,18 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         return result;
     }
 
+    private void hover(VirtualFile file, String name, String expected) {
+        var client = Navigation.client(project, file);
+        var start = at(file, name, true);
+        var params = new HoverParams(client.getDocumentIdentifier(file), start);
+        var result = client.sendRequestSync(10000, server -> server.getTextDocumentService().hover(params));
+        require(result != null && result.getContents().getRight().getValue().contains(expected), result);
+        require(result.getRange().getStart().equals(start) && result.getRange().getEnd().equals(
+            new Position(start.getLine(), start.getCharacter() + name.length())), result);
+    }
+
     private void checkProject() {
+        hover(source, "title_key", "Échos 🌍");
         var client = Navigation.client(project, source);
         var event = file("events/legacy.txt");
         var gfx = file("interface/probe.gfx");
@@ -170,6 +192,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             require((Navigation.client(project, file) != null) == plain, file);
         }
         if (plain) {
+            hover(event, "title_key", "Échos 🌍");
             var tech = definition(event, "tech_resonance");
             require(tech.file().equals(source) && tech.range().getStart().equals(new Position(4, 0)), tech);
             require(definition(gfx, "GFX_base").range().getStart().equals(at(gfx, "GFX_base", false)), gfx);

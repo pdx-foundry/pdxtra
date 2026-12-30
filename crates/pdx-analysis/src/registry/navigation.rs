@@ -118,11 +118,21 @@ pub fn declaration_locations(
     db: &dyn Database,
     project: Project,
 ) -> BTreeMap<Identity, Vec<Location>> {
+    provider_declarations(db, project).declarations
+}
+
+/// Index installed declarations and language sections. The loader supplies
+/// the provider root and revision hashes separately.
+pub fn provider_declarations(db: &dyn Database, project: Project) -> crate::SourceIndex {
     let mut names = declarations(db, project, false);
     for site in fields::setter_sites(db, project) {
         names.declare(&site.expected, &site.id, site.origin.source);
     }
-    names.declarations
+    crate::SourceIndex {
+        declarations: names.declarations,
+        sections: names.sections,
+        ..Default::default()
+    }
 }
 
 /// A declaration in the selected project. Both byte ranges refer to its author file.
@@ -171,6 +181,7 @@ struct Occurrence {
 struct Navigation {
     // Provider indexes only need lookup keys, not editor presentation data.
     local: bool,
+    sections: crate::engine::LanguageSections,
     inline_calls: HashSet<Location>,
     symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
@@ -321,7 +332,15 @@ impl Navigation {
     fn translations(&mut self, db: &dyn Database, project: Project, file: crate::File) {
         let path = file.path(db);
         if pdx_localization::is_localization(path) {
+            let mut language = None;
             for entry in pdx_localization::read(path, file.text(db)).entries {
+                if !self.local && language != Some(entry.key.language) {
+                    self.sections
+                        .entry(path.clone())
+                        .or_default()
+                        .insert(entry.key.range.start, entry.key.language.into());
+                    language = Some(entry.key.language);
+                }
                 self.substitutions(path, entry.text, entry.text_range.start, None);
                 let full = Location {
                     path: path.clone(),
@@ -573,4 +592,48 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
         symbols.dedup();
     }
     names
+}
+
+// Prefer a substitution or link target to a generated declaration at the same
+// position. A quoted augmented literal declares text, it is not a key use.
+pub(super) fn translation_at(
+    db: &dyn Database,
+    project: Project,
+    file: crate::File,
+    offset: usize,
+) -> Option<(Range<usize>, &str)> {
+    let index = file_translations(db, project, file);
+    let candidates = || {
+        index
+            .at(file.path(db), offset)
+            .filter(|site| !site.indirect)
+    };
+    let rank = |site: &Occurrence| (site.range.len(), site.role != Role::Read);
+    let first = candidates().min_by_key(|site| rank(site))?;
+    if candidates().any(|site| rank(site) == rank(first) && site.key != first.key)
+        || (first.role == Role::Declaration && file.text(db)[first.range.clone()].starts_with('"'))
+    {
+        return None;
+    }
+    Some((first.range.clone(), &first.key.1))
+}
+
+#[salsa::tracked(returns(ref), lru = 4)]
+fn file_translations(db: &dyn Database, project: Project, file: crate::File) -> Navigation {
+    let mut index = Navigation {
+        local: true,
+        ..Default::default()
+    };
+    index.translations(db, project, file);
+    if !pdx_localization::is_localization(file.path(db)) {
+        index
+            .inline_calls
+            .extend(file_definitions(db, project, file).sites.iter().cloned());
+        for site in fields::file_navigation_sites(db, project, file) {
+            if site.expected == KEY && site.origin.source.path == *file.path(db) {
+                index.read(KEY, &site.id, site.origin.source);
+            }
+        }
+    }
+    index
 }

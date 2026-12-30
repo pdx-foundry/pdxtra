@@ -75,8 +75,13 @@ pub struct SourceIndex {
     #[cfg_attr(feature = "vanilla-cache", serde(skip))]
     pub root: PathBuf,
     pub hashes: std::collections::BTreeMap<PathBuf, [u8; 32]>,
+    // The first key offset of each language run, never the translation text.
+    pub(crate) sections: LanguageSections,
     pub declarations: std::collections::BTreeMap<(String, String), Vec<Location>>,
 }
+
+pub(crate) type LanguageSections =
+    std::collections::BTreeMap<PathBuf, std::collections::BTreeMap<usize, String>>;
 
 /// Export only this project's own declarations and script paths.
 pub fn facts(db: &dyn Database, project: Project) -> Facts {

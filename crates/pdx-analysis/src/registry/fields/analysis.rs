@@ -661,6 +661,31 @@ fn inferred_fields(db: &dyn Database, project: Project, file: File, complete: bo
     )
 }
 
+// Hover keeps the original token and offsets, so it can use the already
+// resolved event chains and saved targets, even for a mismatched command.
+pub(super) fn inspect_hover(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+    cursor: &mut super::completion::Cursor,
+) {
+    check_bodies(
+        db,
+        project,
+        file,
+        FieldPass::Navigation,
+        None,
+        Some(Inspection::Cursor(
+            file_definitions(db, project, file),
+            cursor,
+        )),
+        Some((
+            file_event_scopes(db, project, file, true),
+            Some(file_targets(db, project, file)),
+        )),
+    );
+}
+
 pub(super) fn inspect_cursor(
     db: &dyn Database,
     project: Project,
@@ -1394,7 +1419,7 @@ pub(crate) fn target_references(
 }
 
 pub(crate) fn navigation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
-    collect_sites(db, project, FieldPass::Navigation)
+    collect_sites(db, project, project.files(db), FieldPass::Navigation)
 }
 
 pub(crate) fn mutation_sites(
@@ -1402,15 +1427,28 @@ pub(crate) fn mutation_sites(
     project: Project,
     complete: bool,
 ) -> Vec<ResolvedReference> {
-    collect_sites(db, project, FieldPass::Check(complete))
+    collect_sites(db, project, project.files(db), FieldPass::Check(complete))
 }
 
-fn collect_sites(db: &dyn Database, project: Project, pass: FieldPass) -> Vec<ResolvedReference> {
+pub(in crate::registry) fn file_navigation_sites(
+    db: &dyn Database,
+    project: Project,
+    file: File,
+) -> Vec<ResolvedReference> {
+    collect_sites(db, project, &[file], FieldPass::Navigation)
+}
+
+fn collect_sites(
+    db: &dyn Database,
+    project: Project,
+    files: &[File],
+    pass: FieldPass,
+) -> Vec<ResolvedReference> {
     let complete = pass.complete(db, project);
     let navigation = matches!(pass, FieldPass::Navigation);
     let mut sites = Vec::new();
     let mut occurrences = Vec::new();
-    for &file in project.files(db) {
+    for &file in files {
         let checked = check_bodies(
             db,
             project,
@@ -1430,7 +1468,7 @@ fn collect_sites(db: &dyn Database, project: Project, pass: FieldPass) -> Vec<Re
         external_values(db, project),
         project.libraries(db),
     );
-    for &file in project.files(db) {
+    for &file in files {
         check_calls(
             db,
             project,
