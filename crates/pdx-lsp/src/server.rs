@@ -105,6 +105,7 @@ impl<'a> Server<'a> {
                     self.model.as_ref(),
                     &self.session,
                     self.encoding,
+                    self.sync.as_ref().is_some_and(|s| !s.pending.is_empty()),
                 )?;
             }
             let response = self.requests.receiver();
@@ -201,6 +202,9 @@ impl<'a> Server<'a> {
                     .is_some_and(|sync| sync.pending.remove(&r.id)) =>
             {
                 if let Err(error) = r.response_result {
+                    self.session.sync_failed = true;
+                    self.requests
+                        .invalidate(self.connection, ErrorCode::ContentModified)?;
                     self.error(format!(
                         "The editor rejected document sync. Unsaved changes may be missing. Restart the language server to retry. {}",
                         error.message
@@ -224,7 +228,12 @@ impl<'a> Server<'a> {
             }
             Message::Notification(n) => match self.session.apply(self.encoding, n) {
                 Ok(paths) => self.changed(paths)?,
-                Err(error) => self.error(error.to_string())?,
+                Err(error) => {
+                    self.session.sync_failed = true;
+                    self.requests
+                        .invalidate(self.connection, ErrorCode::ContentModified)?;
+                    self.error(error.to_string())?;
+                }
             },
         }
         Ok(false)

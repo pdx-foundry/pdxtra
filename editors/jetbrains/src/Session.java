@@ -80,6 +80,19 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     }
 
     private final LspCustomization navigation = new LspCustomization() {
+        private final LspRenameSupport rename = new LspRenameSupport() {
+            @Override
+            public boolean shouldRunRename(PsiFile psi) {
+                var file = psi.getVirtualFile();
+                return file != null && isSupportedFile(file) && !file.getName().equals("pdx.toml");
+            }
+        };
+
+        @Override
+        public LspRenameCustomizer getRenameCustomizer() {
+            return rename;
+        }
+
         private final LspInlayHintSupport hints = new LspInlayHintSupport() {
             @Override
             public boolean shouldAskServerForInlayHints(VirtualFile file) {

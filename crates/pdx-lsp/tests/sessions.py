@@ -231,7 +231,8 @@ class SavedProject(unittest.TestCase):
                 "capabilities": {
                     "general": {"positionEncodings": [encoding]},
                     "textDocument": {"synchronization": {"dynamicRegistration": True}},
-                    "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True}},
+                    "workspace": {"didChangeWatchedFiles": {"dynamicRegistration": True},
+                                  "workspaceEdit": {"documentChanges": True}},
                 },
             }},
             {"method": "initialized", "params": {}},
@@ -259,6 +260,7 @@ class SavedProject(unittest.TestCase):
             text["hover"] = {"dynamicRegistration": True}
             text["completion"] = {"dynamicRegistration": True}
             text["definition"] = {"dynamicRegistration": True}
+            text["rename"] = {"dynamicRegistration": True}
             text["references"] = {"dynamicRegistration": True}
             text["documentSymbol"] = {"dynamicRegistration": True, "hierarchicalDocumentSymbolSupport": True}
         for message in self.init:
@@ -895,6 +897,88 @@ event_target = { name = signal_world scope = planet }
                 for p, data in saved.items():
                     p.write_bytes(data)
 
+    def rename_project(self, **options):
+        self.game.mkdir()
+        (self.game / "launcher-settings.json").write_text('{"version":"Test v4.6.2 (0abc)"}')
+        (self.root / "events/broken.txt").unlink()
+        (self.root / "src/mod.pdx").write_text("country_flag = surveyed\nplanet_flag = surveyed\n# surveyed")
+        path = self.root / "events/use.txt"
+        path.write_text("country_event = { id = test.1 immediate = { set_country_flag = surveyed } }")
+        self.start_live(**options)
+        return path
+
+    def test_rename_current_project_only(self):
+        path = self.rename_project(definitions=True)
+        original = path.read_text()
+        source = self.entry.read_text()
+        event = original.replace("immediate", "trigger = { has_country_flag = surveyed } immediate")
+        self.step("textDocument/didOpen", {"textDocument": dict(
+            uri=path.as_uri(), version=8, languageId="plaintext", text=event,
+        )}, (path, event))
+        self.assertIn(("textDocument/rename", path.as_posix()), self.selectors.values())
+        cursor = {"textDocument": {"uri": self.entry.as_uri()}, "position": dict(line=0, character=16)}
+        prepare = "textDocument/prepareRename"
+        execute = "textDocument/rename"
+        rename = dict(cursor, newName="explored")
+
+        def span(start):
+            return {"start": dict(line=0, character=start), "end": dict(line=0, character=start+8)}
+
+        def change(file, version, starts):
+            return {"textDocument": dict(uri=file.as_uri(), version=version),
+                    "edits": [dict(range=span(start), newText="explored") for start in starts]}
+
+        expected = [change(self.entry, None, [15]), change(path, 8, [event.index("surveyed"), event.rindex("surveyed")])]
+        self.assertCountEqual(self.request(execute, rename)["result"]["documentChanges"], expected)
+        self.assertEqual(self.request(prepare, cursor)["result"], span(15))
+        use = dict(textDocument=dict(uri=path.as_uri()), position=span(event.index("surveyed"))["start"])
+        self.assertCountEqual(self.request(execute, dict(use, newName="explored"))["result"]["documentChanges"], expected)
+        for params in [dict(cursor, newName="bad id"), dict(rename, textDocument=dict(uri=(self.root/"out/copy.pdx").as_uri()))]:
+            self.assertTrue(self.request(execute, params)["error"]["message"])
+        cancel = {"method": "$/cancelRequest", "params": {"id": 45}}
+        self.assertEqual(self.request(prepare, cursor, cancel)["error"]["code"], -32800)
+        bad = event + "\ncountry_event = { id = test.2 immediate = { inline_script = missing } }"
+        update = {"method": "textDocument/didChange", "params": {
+            "textDocument": {"uri": path.as_uri(), "version": 9}, "contentChanges": [{"text": bad}]}}
+        self.assertEqual(self.request(execute, rename, update)["error"]["code"], -32801)
+        for method, params in [(prepare, cursor), (execute, rename)]:
+            error = self.request(method, params)
+            self.assertNotIn("result", error)
+            self.assertIn("inline", error["error"]["message"])
+        self.assertEqual(path.read_text(), original)
+        self.assertEqual(self.entry.read_text(), source)
+
+    def test_rename_rechecks_permissions_and_providers(self):
+        path = self.rename_project(static=True)
+        cursor = {"textDocument": dict(uri=self.entry.as_uri()), "position": dict(line=0, character=16)}
+        rename = dict(cursor, newName="explored")
+        self.assertIn("result", self.request("textDocument/prepareRename", cursor))
+        path.chmod(0o444)
+        try:
+            self.assertIn("writable", self.request("textDocument/rename", rename)["error"]["message"])
+        finally:
+            path.chmod(0o644)
+        external = self.game / "events/test.txt"
+        external.parent.mkdir()
+        external.write_text("country_event = { id = game.1 immediate = { set_country_flag = explored } }")
+        self.assertIn("providers", self.request("textDocument/rename", rename)["error"]["message"])
+        self.assertIn("surveyed", path.read_text())
+
+    def test_rename_rejects_unobserved_version(self):
+        path = self.rename_project()
+        self.step("textDocument/didOpen", {"textDocument": dict(
+            uri=path.as_uri(), version=8, languageId="plaintext", text=path.read_text(),
+        )})
+        self.send({"method": "textDocument/didChange", "params": {
+            "textDocument": {"uri": path.as_uri(), "version": 8}, "contentChanges": [{"text": ""}]}})
+        cursor = {"textDocument": dict(uri=self.entry.as_uri()), "position": dict(line=0, character=16)}
+        self.assertIn("synchronization", self.request("textDocument/prepareRename", cursor)["error"]["message"])
+
+    def test_rename_requires_plain_sync(self):
+        self.rename_project(plain=False)
+        cursor = {"textDocument": dict(uri=self.entry.as_uri()), "position": dict(line=0, character=16)}
+        self.assertIn("synchronize", self.request("textDocument/prepareRename", cursor)["error"]["message"])
+
     def test_references_across_unsaved_project_files(self):
         entry = self.root / "src/mod.pdx"
         plain = self.root / "events/legacy.txt"
@@ -1203,7 +1287,7 @@ country_event = { id = echo.3 title = "echo_heard" }
                     if pattern == path.as_posix()}
 
         self.assertEqual(methods(self.root / "pdx.toml"), expected)
-        expected.update({"textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
+        expected.update({"textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references", "textDocument/rename", "textDocument/documentSymbol"})
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
         new = self.root / "events/added.txt"

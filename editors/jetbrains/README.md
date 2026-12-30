@@ -49,6 +49,12 @@ Use **Navigate → Symbol** to search the project by name. Results include
 the game kind and source position. For example, search for `surveyed` to
 distinguish country flags from planet flags.
 
+Use **Refactor → Rename** on a project ID at its declaration or a use.
+PDXtra checks all affected sources before offering the edit. Full checks
+must be available. Enable plain files for a mixed project so the server
+can check unsaved changes. A computed name or read-only use can prevent
+the rename.
+
 In the editor, use **Navigate → PDXtra** or right-click and choose **PDXtra**.
 These actions use the current server session even when another plugin owns
 the file.

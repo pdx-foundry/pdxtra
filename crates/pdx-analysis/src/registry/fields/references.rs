@@ -223,6 +223,11 @@ impl Checker<'_> {
         if inline {
             return;
         }
+        if self.navigation
+            && let Some(Value::Scalar(value)) = entry.value()
+        {
+            self.ambiguous_forms(forms, value.syntax());
+        }
         // A design can be a localization key, a definition or a scope. A value
         // that reads as a scope needs neither a key nor a definition.
         if forms.len() > 1
@@ -347,7 +352,52 @@ impl Checker<'_> {
         known(self.indexes, self.libraries, name, subtype, id)
     }
 
+    // Navigation can choose a winning alternative or omit a scalar altogether.
+    // Neither is sufficient evidence for changing a token with two meanings.
+    fn ambiguous_forms(&mut self, forms: &[&Rule], node: &SyntaxNode) {
+        if forms.len() < 2 {
+            return;
+        }
+        let id = plain::text(node);
+        let mut kinds = BTreeSet::new();
+        let mut other = false;
+        for form in forms {
+            let RuleValue::Scalar(expr) = &resolve(self.rules, form).value else {
+                continue;
+            };
+            match expr {
+                Expression::Kind { name, subtype } if self.known(name, subtype.as_deref(), &id) => {
+                    kinds.insert(name.as_str());
+                }
+                Expression::Value(name) => {
+                    kinds.insert(name.as_str());
+                }
+                Expression::Localisation
+                | Expression::LocalisationInline
+                | Expression::LocalisationSynced => {
+                    kinds.insert(crate::localization::KEY);
+                }
+                Expression::Scalar | Expression::Filepath(_) | Expression::Icon(_) => other = true,
+                Expression::Literal(word) if word.eq_ignore_ascii_case(&id) => other = true,
+                Expression::Scope(_) | Expression::ScopeGroup(_) | Expression::ScopeField
+                    if crate::scope::parse(&self.rules.scopes, &id).is_some() =>
+                {
+                    other = true
+                }
+                _ => {}
+            }
+        }
+        // The value-set checker resolves flag alternatives using THIS.
+        if other || (kinds.len() > 1 && !kinds.iter().all(|kind| kind.ends_with("_flag"))) {
+            self.ambiguous
+                .extend(kinds.into_iter().map(|kind| (kind.to_owned(), id.clone())));
+        }
+    }
+
     pub(super) fn bare_value(&mut self, rules: &[&Rule], node: &SyntaxNode) {
+        if self.navigation {
+            self.ambiguous_forms(rules, node);
+        }
         if let [rule] = rules {
             self.scope_value(rule, node, true);
             self.target_entry(node, rule);

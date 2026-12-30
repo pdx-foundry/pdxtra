@@ -1,5 +1,7 @@
 mod highlighting;
+mod rename;
 pub use highlighting::{Highlight, HighlightKind, highlights};
+pub use rename::{Rename, rename_at};
 
 use super::{Item, assets, definitions, fields, file_definitions, plain};
 use crate::{
@@ -163,7 +165,7 @@ pub fn symbols<'db>(db: &'db dyn Database, project: Project, path: &Path) -> &'d
 
 type Identity = (String, String);
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Role {
     Declaration,
     Write,
@@ -189,6 +191,8 @@ struct Navigation {
     symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
     occurrences: BTreeMap<PathBuf, Vec<Occurrence>>,
+    // Alternative rule forms can hide a use from normal reference results.
+    ambiguous: BTreeSet<Identity>,
 }
 
 fn split_kind(kind: &str) -> (&str, Option<&str>) {
@@ -579,7 +583,7 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
     fields::visit_setter_symbols(db, project, |kind, id, source| {
         names.symbol(kind, id, source, source, None);
     });
-    for site in fields::navigation_sites(db, project) {
+    for site in fields::navigation_sites(db, project, &mut names.ambiguous) {
         if site.expected == "event_target"
             || matches!(
                 site.family,

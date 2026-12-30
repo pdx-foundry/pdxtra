@@ -75,6 +75,7 @@ pub(super) struct Parsed {
 #[derive(Default)]
 pub(super) struct Fields {
     pub(super) navigation: bool,
+    pub(super) ambiguous: std::collections::BTreeSet<(String, String)>,
     pub(super) script_blocks: Vec<crate::Location>,
     inline_text: Vec<crate::registry::fields::inline_text::Slot>,
     pub(super) calls: Vec<(Call, Option<Source>)>,
@@ -563,6 +564,7 @@ impl Insertion {
             aliases: inputs.aliases,
             out: Vec::new(),
             navigation: fields.navigation,
+            ambiguous: &mut fields.ambiguous,
             mutations: false,
             sites: Some(&mut fields.asset_uses),
             scopes: None,

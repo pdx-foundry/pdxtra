@@ -13,6 +13,8 @@ use pdx_analysis::{Database, File, Project};
 use salsa::Database as _;
 use std::collections::VecDeque;
 
+mod rename;
+
 enum Lookup {
     Completion,
     Hover,
@@ -22,6 +24,7 @@ enum Lookup {
 
 enum Query {
     At(PathBuf, Position, Lookup),
+    Rename(PathBuf, Position, Option<String>, rename::Snapshot),
     Outline(PathBuf),
     Hints(PathBuf, gen_lsp_types::Range),
     Tokens(PathBuf, crate::tokens::Legend),
@@ -55,6 +58,29 @@ impl Query {
                     _ => Lookup::Definition,
                 };
                 Ok(Self::At(path, params.position, lookup))
+            }
+            "textDocument/prepareRename" | "textDocument/rename" => {
+                if !session.versioned_edits {
+                    return Err(rename::refuse(
+                        id,
+                        "Rename requires versioned document changes",
+                    ));
+                }
+                let (cursor, new) = if method == "textDocument/rename" {
+                    let params: gen_lsp_types::RenameParams =
+                        serde_json::from_value(params).map_err(invalid)?;
+                    (params.text_document_position_params, Some(params.new_name))
+                } else {
+                    (serde_json::from_value(params).map_err(invalid)?, None)
+                };
+                let path = source(cursor.text_document.uri)
+                    .ok_or_else(|| rename::refuse(id, "Select an editable project source"))?;
+                Ok(Self::Rename(
+                    path,
+                    cursor.position,
+                    new,
+                    rename::Snapshot::new(session),
+                ))
             }
             "textDocument/references" => {
                 let params: ReferenceParams = serde_json::from_value(params).map_err(invalid)?;
@@ -107,7 +133,7 @@ impl Query {
 
     fn empty(&self) -> Value {
         match self {
-            Self::At(..) => Value::Null,
+            Self::At(..) | Self::Rename(..) => Value::Null,
             Self::Tokens(..) => json!({"data":[]}),
             Self::Hints(..) | Self::Outline(_) | Self::Search(_) => json!([]),
         }
@@ -147,15 +173,28 @@ impl Requests {
         model: Option<&Model>,
         session: &Session,
         encoding: Encoding,
+        registrations_pending: bool,
     ) -> Result<()> {
         if !self.idle() {
             return Ok(());
         }
         while let Some((id, query)) = self.queue.pop_front() {
+            if matches!(query, Query::Rename(..)) && (session.sync_failed || registrations_pending)
+            {
+                let refusal = rename::refuse(
+                    id,
+                    "Project document synchronization is incomplete. Restart the server if this persists",
+                );
+                connection.sender.send(refusal.into())?;
+                continue;
+            }
             let Some((model, project)) = model.and_then(|m| Some((m, m.project?))) else {
-                connection
-                    .sender
-                    .send(Response::new_ok(id, query.empty()).into())?;
+                let response = if matches!(query, Query::Rename(..)) {
+                    rename::refuse(id, "No project is available for rename")
+                } else {
+                    Response::new_ok(id, query.empty())
+                };
+                connection.sender.send(response.into())?;
                 continue;
             };
             let sources = Sources {
@@ -169,6 +208,14 @@ impl Requests {
             let job = Job::spawn(model.db.clone(), move |db| match query {
                 Query::At(path, position, lookup) => {
                     sources.lookup(db, project, reply_id, path, position, lookup)
+                }
+                Query::Rename(path, position, new, snapshot) => {
+                    let result =
+                        snapshot.check(&sources, db, project, &path, position, new.as_deref());
+                    Ok(match result {
+                        Ok(value) => Response::new_ok(reply_id, value),
+                        Err(message) => rename::refuse(reply_id, &message.to_string()),
+                    })
                 }
                 Query::Hints(path, range) => {
                     let Some(file) = sources.file(db, project, &path) else {

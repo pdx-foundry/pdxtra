@@ -31,7 +31,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     private final Timer timer = new Timer(250, null);
     private Project project;
     private VirtualFile source;
-    private enum Phase { EDIT, HINTS, PLAIN_HINTS, HIDDEN, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY }
+    private enum Phase { EDIT, HINTS, PLAIN_HINTS, HIDDEN, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY, RENAME }
     private Phase phase = Phase.EDIT;
     private ReadOnlyTab tab;
     private Navigation.Target partner;
@@ -57,6 +57,10 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         if (!workspace.status.startsWith("Full")) return;
         source = file("src/mod.pdx");
         if (Navigation.client(project, source) == null) return;
+        if (phase == Phase.RENAME) {
+            rename();
+            return;
+        }
         if (phase == Phase.EDIT) {
             require(!workspace.scopeHints && hints(source, 0), "Hints enabled by default");
             if (plain) require(hints(file("events/legacy.txt"), 0), "Plain hints enabled by default");
@@ -180,10 +184,67 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             Files.writeString(game, "# replacement\n\n  game_tech = {}");
             phase = Phase.REOPEN;
             workspace.restart();
+        } else if (plain) {
+            WriteCommandAction.runWriteCommandAction(project, () -> {
+                document(source).setText("country_flag = surveyed\nplanet_flag = surveyed\n# surveyed");
+                document(file("events/legacy.txt")).setText("country_event = { id = test.1 trigger = { has_country_flag = surveyed } }");
+            });
+            phase = Phase.RENAME;
         } else {
             timer.stop();
             Files.createFile(run.resolve("exercised"));
         }
+    }
+
+    private void rename() {
+        var event = file("events/legacy.txt");
+        var client = Navigation.client(project, source);
+        var entry = document(source);
+        var use = document(event);
+        var before = List.of(entry.getText(), use.getText());
+        timer.stop();
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            try {
+                var edit = ReadAction.compute(() -> {
+                    for (var file : List.of(source, event)) {
+                        var impl = (com.intellij.platform.lsp.impl.LspClientImpl) client;
+                        require(impl.supportsRename$intellij_platform_lsp_impl(file), file);
+                        require(impl.supportsPrepareRename$intellij_platform_lsp_impl(file), file);
+                        var id = client.getDocumentIdentifier(file);
+                        var start = at(file, "surveyed", false);
+                        var prepare = new org.eclipse.lsp4j.PrepareRenameParams(id, start);
+                        var range = client.sendRequestSync(10000, server -> server.getTextDocumentService().prepareRename(prepare));
+                        require(range != null && range.getFirst().getStart().equals(start), range);
+                    }
+                    var params = new org.eclipse.lsp4j.RenameParams(client.getDocumentIdentifier(event),
+                        at(event, "surveyed", false), "explored");
+                    return client.sendRequestSync(10000, server -> server.getTextDocumentService().rename(params));
+                });
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    try {
+                        var changes = edit.getDocumentChanges();
+                        require(changes.size() == 2, changes);
+                        var second = changes.getLast().getLeft().getTextDocument();
+                        int version = second.getVersion();
+                        var applier = com.intellij.platform.lsp.impl.util.LspWorkspaceEditApplier.Companion;
+                        second.setVersion(version + 1);
+                        require(applier.create(client, edit) == null, "Accepted stale edit");
+                        require(before.equals(List.of(entry.getText(), use.getText())), "Partial edit");
+                        second.setVersion(version);
+                        var action = applier.create(client, edit);
+                        require(action != null, changes);
+                        WriteCommandAction.runWriteCommandAction(project, action::applyWorkspaceEdit);
+                        require(entry.getText().equals(before.getFirst().replaceFirst("surveyed", "explored")), entry.getText());
+                        require(use.getText().equals(before.getLast().replaceFirst("surveyed", "explored")), use.getText());
+                        Files.createFile(run.resolve("exercised"));
+                    } catch (Throwable error) {
+                        fail(error);
+                    }
+                });
+            } catch (Throwable error) {
+                fail(error);
+            }
+        });
     }
 
     private boolean hints(VirtualFile file, int expected) {

@@ -115,6 +115,7 @@ fn push_group<T>(out: &mut Vec<Group<T>>, kind: &str, id: &str, entries: Vec<T>)
 
 #[derive(Debug, Default, PartialEq, Eq)]
 struct FileFields {
+    ambiguous: BTreeSet<(String, String)>,
     inline: crate::localization::InlineEntries,
     flow: super::targets::FileFlow,
     saves: crate::SavedTargets,
@@ -936,6 +937,7 @@ fn check_bodies(
                     aliases: &tables.aliases,
                     out: Vec::new(),
                     navigation: matches!(pass, FieldPass::Navigation),
+                    ambiguous: &mut checked.ambiguous,
                     mutations: !asset && sites.is_some(),
                     sites: if kind == "sprite" {
                         None
@@ -1067,6 +1069,7 @@ fn check_bodies(
                 && matches!(d.arguments.get(1), Some(crate::Argument::ExpectedKind(kind)) if asset_checks::is_kind(kind)));
         }
         return FileFields {
+            ambiguous: checked.ambiguous,
             diagnostics: checked.diagnostics,
             asset_uses: checked.asset_uses,
             ..Default::default()
@@ -1232,7 +1235,7 @@ pub fn value_sets(db: &dyn Database, project: Project) -> BTreeMap<String, BTree
 // Names that the rules declare without a setter. A pattern such as
 // local_spent_<resource> gives one name for each known definition.
 #[salsa::tracked(returns(ref))]
-pub(super) fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
+pub(in crate::registry) fn predefined_values(db: &dyn Database, project: Project) -> names::Sets {
     let indexes = std::iter::once(index(db, project, true))
         .chain(project.libraries(db).map(|facts| &facts.ids));
     let mut predefined = names::Sets::new();
@@ -1451,8 +1454,19 @@ pub(crate) fn target_references(
     );
 }
 
-pub(crate) fn navigation_sites(db: &dyn Database, project: Project) -> Vec<ResolvedReference> {
-    collect_sites(db, project, project.files(db), FieldPass::Navigation, None)
+pub(crate) fn navigation_sites(
+    db: &dyn Database,
+    project: Project,
+    ambiguous: &mut BTreeSet<(String, String)>,
+) -> Vec<ResolvedReference> {
+    collect_sites(
+        db,
+        project,
+        project.files(db),
+        FieldPass::Navigation,
+        None,
+        ambiguous,
+    )
 }
 
 pub(crate) fn mutation_sites(
@@ -1466,6 +1480,7 @@ pub(crate) fn mutation_sites(
         project.files(db),
         FieldPass::Check(complete),
         None,
+        &mut BTreeSet::new(),
     )
 }
 
@@ -1475,7 +1490,14 @@ pub(in crate::registry) fn file_navigation_sites(
     file: File,
     highlights: Option<(File, &mut Vec<crate::Highlight>)>,
 ) -> Vec<ResolvedReference> {
-    collect_sites(db, project, &[file], FieldPass::Navigation, highlights)
+    collect_sites(
+        db,
+        project,
+        &[file],
+        FieldPass::Navigation,
+        highlights,
+        &mut BTreeSet::new(),
+    )
 }
 
 fn collect_sites(
@@ -1484,6 +1506,7 @@ fn collect_sites(
     files: &[File],
     pass: FieldPass,
     mut highlights: Option<(File, &mut Vec<crate::Highlight>)>,
+    ambiguous: &mut BTreeSet<(String, String)>,
 ) -> Vec<ResolvedReference> {
     let complete = pass.complete(db, project);
     let navigation = matches!(pass, FieldPass::Navigation);
@@ -1507,6 +1530,12 @@ fn collect_sites(
                 Some(file_targets(db, project, file)),
             )),
         );
+        if navigation {
+            for body in file_scripts(db, project, file) {
+                ambiguous.extend(body.implicit_names());
+            }
+        }
+        ambiguous.extend(checked.ambiguous);
         occurrences.extend(checked.names.into_iter().flat_map(|group| group.entries));
     }
     let sources = names::sources(
@@ -1524,6 +1553,7 @@ fn collect_sites(
                 navigation,
                 sources: &sources,
                 out: &mut sites,
+                ambiguous,
             }),
         );
     }

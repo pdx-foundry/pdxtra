@@ -27,6 +27,12 @@ flag and a planet flag with the same name have separate results. Repeated
 expansions show each source location once. Results can be incomplete when
 files have errors or dependencies are unavailable.
 
+Use **Rename Symbol** (F2) on a declaration or use to change a project ID.
+For example, renaming a country flag updates its setters and readers and
+leaves a planet flag with the same name alone. Rename needs full checks
+and access to unsaved edits in all project sources. If a use is ambiguous
+or read-only, PDXtra explains why it cannot make the change.
+
 Use **Go to Definition** (F12) on a reference to open its source.
 PDXtra uses unsaved edits and shows all matching destinations,
 including translations in different languages. Definitions from the installed

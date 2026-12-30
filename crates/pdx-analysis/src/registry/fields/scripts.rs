@@ -66,6 +66,28 @@ impl Body {
         self.declaration.as_ref()?.parameters.get(name)
     }
 
+    // Native fallbacks have no argument at the call. A fallback used in a
+    // composite name cannot be rewritten as a complete ID either.
+    pub(super) fn implicit_names(&self) -> impl Iterator<Item = (String, String)> {
+        use crate::NamePart;
+        self.names.iter().filter_map(|(template, _)| {
+            let parts = &template.pattern.parts;
+            if self.declaration.is_some()
+                && matches!(parts.as_slice(), [NamePart::Parameter { .. }])
+            {
+                return None;
+            }
+            let mut id = String::new();
+            for part in parts {
+                id.push_str(match part {
+                    NamePart::Literal(text) | NamePart::Default(text) => text,
+                    NamePart::Parameter { fallback, .. } => fallback.as_ref()?,
+                });
+            }
+            Some((template.kind.clone(), id))
+        })
+    }
+
     pub(super) fn has_defaults(&self) -> bool {
         self.declaration.as_ref().is_some_and(|d| {
             d.parameters

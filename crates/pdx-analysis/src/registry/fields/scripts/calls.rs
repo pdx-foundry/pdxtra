@@ -344,6 +344,7 @@ impl<'a> Inputs<'a> {
             check(call, &mut result, &mut seen);
         }
         if let Some(sites) = sites.filter(|s| s.navigation) {
+            sites.ambiguous.extend(arguments.ambiguous);
             sites.out.append(&mut result.names.asset_uses);
             for name in result.names.occurrences() {
                 name.navigation_sites(sites.out);
@@ -687,6 +688,18 @@ impl Inputs<'_> {
             };
             let ty = &contract.ty;
             for default in parameter.default.iter().chain(&parameter.native_defaults) {
+                if fields.navigation
+                    && let Some(Resolved::Literal(id)) = &default.scalar
+                {
+                    argument_ids(ty, id, &mut |kind, id| {
+                        fields.asset_uses.push(crate::ResolvedReference {
+                            family: crate::ReferenceFamily::Definition,
+                            expected: kind.into(),
+                            id: id.into(),
+                            origin: default.origin.clone(),
+                        })
+                    });
+                }
                 if let Some(raw) = &default.quoted
                     && ty.script().is_some()
                 {
