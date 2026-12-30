@@ -48,8 +48,8 @@ public final class Provider implements LspIntegrationProvider {
         synchronized (workspace) {
             if (workspace.session != null) return;
             workspace.offerChoice();
-            workspace.session = new Session(workspace, root, marked);
-            starter.ensureClientStarted(workspace.session);
+            workspace.session = workspace.selectServer(root, marked);
+            if (workspace.session != null) starter.ensureClientStarted(workspace.session);
         }
     }
 }

@@ -32,7 +32,8 @@ import java.util.*;
 public final class Session extends ProjectWideLspClientDescriptor implements LspServerListener {
     private final Workspace workspace;
     private final Path root;
-    private final String executable;
+    final String executable;
+    private final ManagedServer.Copy managed;
     private final boolean marked;
     private final boolean plain;
     private final boolean semanticColors;
@@ -155,12 +156,13 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         return navigation;
     }
 
-    Session(Workspace workspace, Path root, boolean marked) {
+    Session(Workspace workspace, Path root, boolean marked, ManagedServer.Copy managed) {
         super(workspace.project, "PDXtra");
         this.workspace = workspace;
         this.root = root;
         this.marked = marked;
-        executable = workspace.executable();
+        executable = managed == null ? workspace.explicitPath() : managed.path().toString();
+        this.managed = managed;
         plain = workspace.plain();
         semanticColors = workspace.semanticColors();
     }
@@ -172,6 +174,17 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
 
     @Override
     public BaseProcessHandler<?> startServerProcess() throws ExecutionException {
+        if (managed != null) {
+            try {
+                managed.verify();
+            } catch (IOException error) {
+                if (workspace.session == this) workspace.recover("", "Cannot verify " + executable + ". " + error.getMessage());
+                throw new ExecutionException(error);
+            }
+        }
+        if (workspace.session != this || (managed != null && !workspace.explicitPath().isEmpty())) {
+            throw new ExecutionException("Server selection changed");
+        }
         workspace.status = "Starting " + executable;
         try {
             return super.startServerProcess();

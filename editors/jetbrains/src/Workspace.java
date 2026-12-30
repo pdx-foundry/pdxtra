@@ -1,12 +1,22 @@
 package pdxtra;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParser;
+import com.intellij.ide.impl.TrustedProjects;
 import com.intellij.ide.plugins.PluginManagerCore;
 import com.intellij.ide.util.PropertiesComponent;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.PathManager;
 import com.intellij.notification.*;
 import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.platform.lsp.api.LspClientManager;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 public final class Workspace implements com.intellij.openapi.Disposable {
@@ -21,6 +31,10 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     volatile Set<String> paths = Set.of();
     volatile String status = "Stopped";
     volatile String version = "unknown";
+    final ManagedServer managed = loadServer();
+    private ManagedServer.Copy fallback;
+    private boolean prompted;
+    private boolean downloading;
     private boolean offered;
     private boolean warned;
 
@@ -38,8 +52,100 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     @Override
     public void dispose() {}
 
-    String executable() {
-        return user.getValue(Workspace.SERVER, "pdx-lsp");
+    private record Release(String url, String sha256, List<String> compatible) {}
+
+    private static ManagedServer loadServer() {
+        String target = ManagedServer.target(System.getProperty("os.name"), System.getProperty("os.arch"));
+        if (target == null) return null;
+        try (var input = Workspace.class.getResourceAsStream("servers.json")) {
+            if (input == null) return null;
+            var json = JsonParser.parseReader(new InputStreamReader(input, java.nio.charset.StandardCharsets.UTF_8));
+            var entry = new Gson().fromJson(json.getAsJsonObject().get(target), Release.class);
+            return ManagedServer.forTarget(PathManager.getConfigDir().resolve("pdxtra/servers"), target,
+                URI.create(entry.url()), entry.sha256(), entry.compatible());
+        } catch (IOException error) {
+            return null;
+        }
+    }
+
+    String explicitPath() {
+        return user.getValue(SERVER, "");
+    }
+
+    Session selectServer(Path root, boolean marked) {
+        if (!explicitPath().isEmpty()) return new Session(this, root, marked, null);
+        if (managed != null) {
+            var copy = managed.cached(fallback);
+            if (copy != null) return new Session(this, root, marked, copy);
+        }
+        if (!prompted && !downloading) {
+            prompted = true;
+            if (managed == null) {
+                failure("No managed server for this build. Choose a pdx-lsp executable for live checks.");
+            } else {
+                status = "Download pdx-lsp " + releaseVersion() + " for live checks?";
+                notice(status, NotificationType.INFORMATION)
+                    .addAction(managedAction("Download"))
+                    .addAction(NotificationAction.createSimpleExpiring("Not now", () -> {
+                        if (session == null && !downloading) status = "Syntax colors only";
+                    }))
+                    .addAction(manualAction()).notify(project);
+            }
+        }
+        return null;
+    }
+
+    private String releaseVersion() {
+        return PluginManagerCore.getPlugin(PluginId.getId("pdxtra")).getVersion();
+    }
+
+    private NotificationAction manualAction() {
+        return NotificationAction.createSimpleExpiring("Change server path", () -> Settings.show(this));
+    }
+
+    private NotificationAction managedAction(String label) {
+        String path = explicitPath();
+        return NotificationAction.createSimpleExpiring(label, () -> {
+            if (path.equals(explicitPath())) useManaged();
+        });
+    }
+
+    void useManaged() {
+        if (downloading || managed == null || !TrustedProjects.isTrusted(project)) return;
+        String selected = explicitPath();
+        downloading = true;
+        status = "Installing pdx-lsp " + releaseVersion();
+        var app = ApplicationManager.getApplication();
+        app.executeOnPooledThread(() -> {
+            try {
+                managed.install(selected);
+                app.invokeLater(() -> {
+                    downloading = false;
+                    if (project.isDisposed() || !selected.equals(explicitPath())) return;
+                    user.unsetValue(SERVER);
+                    fallback = null;
+                    restart();
+                });
+            } catch (IOException | InterruptedException | IllegalArgumentException error) {
+                if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+                recover(selected, "Cannot install pdx-lsp. " + error.getMessage());
+            }
+        });
+    }
+
+    void recover(String selected, String message) {
+        var previous = selected.isEmpty() ? managed.fallback() : null;
+        ApplicationManager.getApplication().invokeLater(() -> {
+            downloading = false;
+            if (project.isDisposed() || !selected.equals(explicitPath())) return;
+            status = message + (previous == null ? "" : " Using " + previous.path());
+            notice(status, NotificationType.WARNING).addAction(managedAction("Retry"))
+                .addAction(manualAction()).notify(project);
+            if (previous != null && !previous.equals(fallback)) {
+                fallback = previous;
+                restart();
+            }
+        });
     }
 
     boolean semanticColors() {
@@ -77,9 +183,12 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     void failure(String message) {
         status = message;
         paths = Set.of();
-        notice(message, NotificationType.ERROR)
-            .addAction(NotificationAction.createSimpleExpiring("Change server path", () -> Settings.show(this)))
-            .notify(project);
+        var warning = notice(message, NotificationType.ERROR);
+        if (managed != null) {
+            String label = explicitPath().isEmpty() ? "Retry" : "Switch to managed pdx-lsp " + releaseVersion();
+            warning.addAction(managedAction(label));
+        }
+        warning.addAction(manualAction()).notify(project);
     }
 
     void offerChoice() {

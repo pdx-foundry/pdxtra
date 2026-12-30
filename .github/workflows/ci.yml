@@ -52,6 +52,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+      - name: Check JetBrains server downloads on Windows
+        if: matrix.task == 'test'
+        working-directory: editors/jetbrains
+        run: |
+          $classes = Join-Path $env:RUNNER_TEMP "managed-server"
+          & "$env:JAVA_HOME_21_X64/bin/javac" -d $classes src/ManagedServer.java test/ManagedServerTest.java
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:JAVA_HOME_21_X64/bin/java" -cp $classes pdxtra.ManagedServerTest $classes
       - name: Install stable Rust
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
