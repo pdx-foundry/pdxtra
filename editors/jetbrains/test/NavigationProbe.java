@@ -1,0 +1,216 @@
+package pdxtra;
+
+import com.intellij.find.*;
+import com.intellij.openapi.application.*;
+import com.intellij.openapi.command.WriteCommandAction;
+import com.intellij.openapi.editor.*;
+import com.intellij.openapi.fileEditor.*;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.progress.EmptyProgressIndicator;
+import com.intellij.openapi.progress.ProgressManager;
+import com.intellij.openapi.startup.StartupActivity;
+import com.intellij.openapi.vfs.*;
+import com.intellij.platform.lsp.impl.features.workspaceSymbol.LspGoToSymbolContributor;
+import com.intellij.util.indexing.FindSymbolParameters;
+import com.intellij.openapi.editor.actions.CopyAction;
+import java.awt.datatransfer.DataFlavor;
+import java.util.ArrayList;
+import com.intellij.platform.lsp.util.Lsp4jUtilKt;
+import java.nio.file.*;
+import java.util.List;
+import javax.swing.Timer;
+import org.eclipse.lsp4j.Position;
+
+/** Runs only in a disposable IDEA profile with the real client and server. */
+public final class NavigationProbe implements StartupActivity.DumbAware {
+    private final Path run = Path.of(System.getProperty("probe.run"));
+    private final Path game = run.resolve("game/common/technology/game.txt");
+    private final boolean plain = Boolean.getBoolean("probe.plain");
+    private final Timer timer = new Timer(250, null);
+    private Project project;
+    private VirtualFile source;
+    private enum Phase { EDIT, LOOKUP, INSPECT, REOPEN, VERIFY }
+    private Phase phase = Phase.EDIT;
+    private ReadOnlyTab tab;
+    private Navigation.Target partner;
+
+    @Override
+    public void runActivity(Project project) {
+        if (!run.resolve("mod").equals(Path.of(project.getBasePath()))) return;
+        this.project = project;
+        timer.addActionListener(event -> ApplicationManager.getApplication().invokeLater(() -> {
+            if (!Files.exists(run.resolve("exercise")) || project.isDisposed()) return;
+            try {
+                tick();
+            } catch (Throwable error) {
+                fail(error);
+            }
+        }));
+        timer.start();
+    }
+
+    private void tick() throws Exception {
+        var workspace = project.getService(Workspace.class);
+        Files.writeString(run.resolve("status"), phase + " " + workspace.status);
+        if (!workspace.status.startsWith("Full")) return;
+        source = file("src/mod.pdx");
+        if (Navigation.client(project, source) == null) return;
+        if (phase == Phase.EDIT) {
+            WriteCommandAction.runWriteCommandAction(project, () -> document(source).insertString(0, "# unsaved 🌍\n"));
+            if (!plain) {
+                var event = document(file("events/legacy.txt"));
+                WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
+            }
+            phase = Phase.LOOKUP;
+            return;
+        }
+        if (phase == Phase.LOOKUP || phase == Phase.REOPEN) {
+            timer.stop();
+            ApplicationManager.getApplication().executeOnPooledThread(() -> {
+                try {
+                    var target = ProgressManager.getInstance().runProcess(
+                        () -> ReadAction.compute(this::checkTargets), new EmptyProgressIndicator());
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        if (phase == Phase.LOOKUP) {
+                            partner.open(project);
+                            var editors = FileEditorManager.getInstance(project);
+                            var selected = editors.getSelectedTextEditor();
+                            require(selected != null && selected.getVirtualFile() == partner.file(), partner);
+                            editors.closeFile(partner.file());
+                        }
+                        target.open(project);
+                        tab = (ReadOnlyTab) target.file();
+                        phase = phase == Phase.LOOKUP ? Phase.INSPECT : Phase.VERIFY;
+                        timer.start();
+                    });
+                } catch (Throwable error) {
+                    fail(error);
+                }
+            });
+            return;
+        }
+        var editors = FileEditorManager.getInstance(project);
+        var editor = ((TextEditor) editors.getEditors(tab)[0]).getEditor();
+        var doc = editor.getDocument();
+        var token = editor.getHighlighter().createIterator(editor.getCaretModel().getOffset());
+        if (token.atEnd() || !token.getTokenType().toString().contains("source.pdxtra")) return;
+        require(!tab.isWritable() && !doc.isWritable() && !tab.isInLocalFileSystem(), tab);
+        var find = new FindModel();
+        find.setStringToFind("game_tech");
+        var match = FindManager.getInstance(project).findString(doc.getText(), 0, find);
+        require(match.isStringFound() && match.getStartOffset() == editor.getCaretModel().getOffset(), match);
+        editor.getSelectionModel().setSelection(match.getStartOffset(), match.getEndOffset());
+        var copied = CopyAction.getSelection(editor).getTransferData(DataFlavor.stringFlavor);
+        require("game_tech".equals(copied), copied);
+        try {
+            WriteCommandAction.runWriteCommandAction(project, () -> doc.insertString(0, "edit"));
+            throw new AssertionError("Writable game document");
+        } catch (ReadOnlyModificationException expected) {
+            FileDocumentManager.getInstance().saveDocument(doc);
+        }
+        editors.closeFile(tab);
+        require(doc.getText().equals(Files.readString(game)), doc.getText());
+        if (phase == Phase.INSPECT) {
+            require(doc.getText().contains("original"), doc.getText());
+            Files.writeString(game, "# replacement\n\n  game_tech = {}");
+            phase = Phase.REOPEN;
+            workspace.restart();
+        } else {
+            timer.stop();
+            Files.createFile(run.resolve("exercised"));
+        }
+    }
+
+    private Navigation.Target checkTargets() {
+        if (phase == Phase.LOOKUP) checkProject();
+        var result = definition(source, "game_tech");
+        require(result.file() instanceof ReadOnlyTab && result.file() != tab, result);
+        return result;
+    }
+
+    private void checkProject() {
+        var client = Navigation.client(project, source);
+        var event = file("events/legacy.txt");
+        var gfx = file("interface/probe.gfx");
+        var loc = file("localisation/test_l_english.yml");
+        for (var file : List.of(event, gfx, loc)) {
+            require((Navigation.client(project, file) != null) == plain, file);
+        }
+        if (plain) {
+            var tech = definition(event, "tech_resonance");
+            require(tech.file().equals(source) && tech.range().getStart().equals(new Position(4, 0)), tech);
+            require(definition(gfx, "GFX_base").range().getStart().equals(at(gfx, "GFX_base", false)), gfx);
+            require(definition(loc, "key").range().getStart().equals(new Position(1, 1)), loc);
+        }
+        var declaration = definition(source, "legacy.1");
+        checkEvent(declaration, event);
+        var uses = new Navigation.References().request(client, source, at(source, "tech_resonance", false));
+        require(uses.size() == 1, uses);
+        checkEvent(uses.getFirst(), event);
+        var providers = new Navigation.Definition().request(client, source, at(source, "shared_tech", false));
+        require(providers.size() == 2 && providers.stream().allMatch(t -> t.file() instanceof ReadOnlyTab), providers);
+        require(providers.stream().anyMatch(t -> t.toString().contains("/partner/")) &&
+            providers.stream().anyMatch(t -> t.toString().contains("/game/")), providers);
+        require(providers.stream().map(t -> t.file().getName()).distinct().count() == 2, providers);
+        partner = providers.stream().filter(t -> t.file().getPresentableUrl().contains("/partner/")).findFirst().orElseThrow();
+        var flags = new Navigation.Definition().request(client, source, at(source, "surveyed", true));
+        require(flags.size() == 2, flags);
+        var outline = new Navigation.Outline().request(client, source, new Position());
+        require(outline.get(0).label().contains("country_flag") && outline.get(1).label().contains("planet_flag"), outline);
+        var names = search("surveyed");
+        require(names.size() == 3 && names.get(0).contains("country_flag") && names.get(1).contains("planet_flag"), names);
+        var legacy = search("legacy.1");
+        require(legacy.stream().anyMatch(name -> name.startsWith("legacy.1 — event")), legacy);
+        require(!search("GFX_base").isEmpty() && !search("key").isEmpty(), "plain destinations");
+    }
+
+    private void checkEvent(Navigation.Target target, VirtualFile event) {
+        if (plain) {
+            require(target.file().equals(event), target);
+        } else {
+            require(target.file() instanceof ReadOnlyTab && document(target.file()).getText().startsWith("country_event"), target);
+            require(document(event).getText().startsWith("# not synced"), event);
+        }
+    }
+
+    private List<String> search(String query) {
+        var names = new ArrayList<String>();
+        new LspGoToSymbolContributor().processElementsWithName(query, item -> {
+            names.add(item.getPresentation().getPresentableText());
+            return true;
+        }, FindSymbolParameters.wrap(query, project, false));
+        return names;
+    }
+
+    private Navigation.Target definition(VirtualFile file, String name) {
+        var results = new Navigation.Definition().request(Navigation.client(project, file), file, at(file, name, true));
+        require(results.size() == 1, file + " " + name + " " + results);
+        return results.getFirst();
+    }
+
+    private Position at(VirtualFile file, String name, boolean last) {
+        var doc = document(file);
+        var text = doc.getText();
+        return Lsp4jUtilKt.getLsp4jPosition(doc, last ? text.lastIndexOf(name) : text.indexOf(name));
+    }
+
+    private Document document(VirtualFile file) {
+        return FileDocumentManager.getInstance().getDocument(file);
+    }
+
+    private VirtualFile file(String name) {
+        return LocalFileSystem.getInstance().findFileByNioFile(run.resolve("mod").resolve(name));
+    }
+
+    private void require(boolean condition, Object evidence) {
+        if (!condition) throw new AssertionError(evidence);
+    }
+
+    private void fail(Throwable error) {
+        timer.stop();
+        error.printStackTrace();
+        try {
+            Files.writeString(run.resolve("unexpected"), error.toString());
+        } catch (Exception ignored) {}
+    }
+}
