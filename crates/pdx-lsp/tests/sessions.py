@@ -354,7 +354,7 @@ class SavedProject(unittest.TestCase):
         path.write_text("tech_space_science_1 = {}\nunfinished = { area = ")
         source = ('building_capital: building = {}\n'
                   'tech_probe: technology = { name = "Échos 🌍" area = phy tier = 2 prerequisites = { te } }\nnext: technology = { prerequisites = { tech_probe } }')
-        (self.root / "src/mod.pdx").write_text(source)
+        (self.root / "src/mod.pdx").write_text(source, encoding="utf-8")
         for encoding in ("utf-16", "utf-8"):
             self.start_live(encoding, definitions=True)
             def pos(text, part, delta=0):
@@ -396,7 +396,7 @@ country_event = { id = test.3 immediate = { save_event_target_as = other } }
         (self.root / "src/mod.pdx").write_text(source)
         loc = self.root / "localisation/test_l_english.yml"
         loc.parent.mkdir()
-        loc.write_text('\ufeffl_english:\n title_key:0 "Title"\n other:0 "$tit$"')
+        loc.write_text('\ufeffl_english:\n title_key:0 "Title"\n other:0 "$tit$"', encoding="utf-8")
         gfx = self.root / "interface/probe.gfx"
         gfx.parent.mkdir()
         gfx.write_text('spriteTypes = { spriteType = { name = "GFX_base" } spriteType = { name = "GFX_new" parent = "GFX_b" } }')
