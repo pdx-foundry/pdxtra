@@ -4,9 +4,11 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -28,10 +30,13 @@ public final class ManagedServerTest {
             server.install(explicit);
             throw new AssertionError("Accepted invalid server");
         } catch (IOException expected) {
-            // No failed transfer may publish even a partially correct executable.
-            try (var paths = Files.list(server.matching().path().getParent())) {
-                check(paths.noneMatch(path -> path.toString().endsWith(".part")));
-            }
+            checkNoPartialFile(server);
+        }
+    }
+
+    private static void checkNoPartialFile(ManagedServer server) throws IOException {
+        try (var paths = Files.list(server.matching().path().getParent())) {
+            check(paths.noneMatch(path -> path.toString().endsWith(".part")));
         }
     }
 
@@ -54,6 +59,8 @@ public final class ManagedServerTest {
         var response = new AtomicReference<>(target + "-v1");
         var started = new CountDownLatch(1);
         var resume = new CountDownLatch(1);
+        var partialBody = new CountDownLatch(1);
+        var finishBody = new CountDownLatch(1);
         server.createContext("/" + target, exchange -> {
             try (exchange) {
                 String body = response.get();
@@ -62,6 +69,15 @@ public final class ManagedServerTest {
                     return;
                 }
                 exchange.sendResponseHeaders(200, body.length());
+                if (body.equals("stall")) {
+                    var stream = exchange.getResponseBody();
+                    stream.write(body.charAt(0));
+                    stream.flush();
+                    partialBody.countDown();
+                    finishBody.await(8, TimeUnit.SECONDS);
+                    stream.write(body.substring(1).getBytes());
+                    return;
+                }
                 if (body.equals("interrupt")) {
                     started.countDown();
                     resume.await(5, TimeUnit.SECONDS);
@@ -106,6 +122,22 @@ public final class ManagedServerTest {
             check(interrupted.get() instanceof InterruptedException);
             check(!Files.exists(next.matching().path()));
             check(next.fallback().equals(old.matching()));
+
+            response.set("stall");
+            long start = System.nanoTime();
+            try {
+                next.install("", Duration.ofSeconds(1));
+                throw new AssertionError("Accepted a stalled transfer");
+            } catch (HttpTimeoutException expectedTimeout) {
+                check(partialBody.getCount() == 0);
+                // Cancellation and client shutdown must finish before the server resumes.
+                check(System.nanoTime() - start < TimeUnit.SECONDS.toNanos(8));
+                checkNoPartialFile(next);
+                check(!Files.exists(next.matching().path()));
+                check(next.fallback().equals(old.matching()));
+            } finally {
+                finishBody.countDown();
+            }
 
             response.set(target + "-v2");
             next.install("");

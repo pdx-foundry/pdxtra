@@ -9,6 +9,9 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /** All hashes, including those eligible for offline use, come from the plugin. */
 record ManagedServer(URI url, Copy matching, List<Copy> compatible) {
@@ -68,6 +71,10 @@ record ManagedServer(URI url, Copy matching, List<Copy> compatible) {
     }
 
     void install(String explicit) throws IOException, InterruptedException {
+        install(explicit, Duration.ofMinutes(2));
+    }
+
+    void install(String explicit, Duration timeout) throws IOException, InterruptedException {
         var path = matching.path();
         if (Files.exists(path)) {
             try {
@@ -83,9 +90,7 @@ record ManagedServer(URI url, Copy matching, List<Copy> compatible) {
         var temp = Files.createTempFile(path.getParent(), "download-", ".part");
         try (var client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofSeconds(15)).build()) {
-            var request = HttpRequest.newBuilder(url).timeout(Duration.ofMinutes(2)).build();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofFile(temp));
-            if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode());
+            download(client, temp, timeout);
             checkHash(temp, matching.sha256());
             if (Files.getFileStore(temp).supportsFileAttributeView("posix") && !temp.toFile().setExecutable(true, true)) {
                 throw new IOException("Cannot make pdx-lsp executable");
@@ -94,6 +99,24 @@ record ManagedServer(URI url, Copy matching, List<Copy> compatible) {
             Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(temp);
+        }
+    }
+
+    private void download(HttpClient client, Path temp, Duration timeout) throws IOException, InterruptedException {
+        // The request timeout alone can stop tracking the transfer once headers arrive.
+        var transfer = client.sendAsync(HttpRequest.newBuilder(url).build(), HttpResponse.BodyHandlers.ofFile(temp));
+        try {
+            var response = transfer.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode());
+        } catch (TimeoutException error) {
+            transfer.cancel(true);
+            throw new HttpTimeoutException("Server download timed out");
+        } catch (InterruptedException error) {
+            transfer.cancel(true);
+            throw error;
+        } catch (ExecutionException error) {
+            if (error.getCause() instanceof IOException cause) throw cause;
+            throw new IOException("Server download failed", error.getCause());
         }
     }
 }
