@@ -12,10 +12,11 @@ mod assets;
 mod navigation;
 pub use assets::*;
 pub use navigation::{
-    Symbol, declaration_locations, definition_keys, definitions_at, references_at, symbols,
+    Symbol, declaration_locations, definition_keys, definitions_at, provider_declarations,
+    references_at, symbols,
 };
 pub(crate) mod fields;
-pub use fields::completion::{Completion, completions};
+pub use fields::completion::{Completion, Hover, completions, hover};
 pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;

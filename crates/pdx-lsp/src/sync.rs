@@ -8,6 +8,7 @@ pub struct DocumentSync {
     project_files: bool,
     sync: bool,
     completion: bool,
+    hover: bool,
     definitions: bool,
     references: bool,
     symbols: bool,
@@ -22,22 +23,24 @@ impl DocumentSync {
     pub fn new(
         sync: bool,
         completion: bool,
+        hover: bool,
         definitions: bool,
         references: bool,
         symbols: bool,
         project_files: bool,
     ) -> Option<Self> {
-        (sync || completion || definitions || references || symbols || project_files).then(|| {
-            Self {
+        (sync || completion || hover || definitions || references || symbols || project_files).then(
+            || Self {
                 project_files,
                 sync,
                 completion,
+                hover,
                 definitions,
                 references,
                 symbols,
                 ..Default::default()
-            }
-        })
+            },
+        )
     }
 
     pub fn update(
@@ -88,7 +91,13 @@ impl DocumentSync {
             }
             crate::notify(connection, "pdxtra/projectFiles", json!({"paths":files}))?;
         }
-        if self.sync || self.completion || self.definitions || self.references || self.symbols {
+        if self.sync
+            || self.completion
+            || self.hover
+            || self.definitions
+            || self.references
+            || self.symbols
+        {
             self.register_changes(connection, workspace, &paths, plain)?;
         }
         self.paths = paths;
@@ -120,6 +129,7 @@ impl DocumentSync {
                 ("textDocument/didOpen", self.sync),
                 ("textDocument/didChange", self.sync),
                 ("textDocument/didClose", self.sync),
+                ("textDocument/hover", source && self.hover),
                 ("textDocument/completion", source && self.completion),
                 ("textDocument/definition", source && self.definitions),
                 ("textDocument/references", source && self.references),

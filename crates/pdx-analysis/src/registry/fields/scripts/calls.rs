@@ -186,11 +186,19 @@ impl Checker<'_> {
             });
         }
         if let Some(cursor) = &mut self.cursor
-            && cursor.inside(entry)
+            && cursor.inside(self.item, entry)
             && let Some(script) = super::super::analysis::script_inference(self.db, self.project)
                 .callable(kind, id, self.libraries)
         {
-            cursor.arguments(entry, id, &call, script, &self.scope);
+            if let Some(target) = &cursor.hover {
+                if *target == call.origin.source
+                    || call.arguments.iter().any(|arg| arg.key.source == *target)
+                {
+                    cursor.describe_script(self.rules, kind, id, script.signature, &self.scope);
+                }
+            } else {
+                cursor.arguments(entry, id, &call, script, &self.scope);
+            }
         }
         self.script_calls.push(call);
     }

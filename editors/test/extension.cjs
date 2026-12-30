@@ -214,11 +214,12 @@ exports.run = async function () {
   const technology = "tech_resonance: technology = {} probe: tecnology = {}";
   await writeFile(join(moduleDir, "technologies.pdx"), "\ufeff" + technology);
   const echo = await readFile(join(__dirname, "../../crates/pdx-lsp/tests/echo.pdx"), "utf8");
+  await writeFile(join(root, "localisation/echo_l_english.yml"), '\ufeffl_english:\n title_key:0 "Échos 🌍"\n');
   await writeFile(join(moduleDir, "events.pdx"),
-    "country_event = { id = probe.1 immediate = { country_event = { id = legacy.1 } } }\n" +
+    "country_event = { id = probe.1 desc = \"🌍\" title = title_key immediate = { country_event = { id = legacy.1 } } }\n" +
     "next: technology = { prerequisites = { tech_res } }\n" + echo);
   await writeFile(legacy.fsPath,
-    "country_event = { id = legacy.1 trigger = { has_technology = tech_resonance } }");
+    "country_event = { id = legacy.1 desc = \"🌍\" title = title_key trigger = { has_technology = tech_resonance } }");
   await writeFile(entry.fsPath, "tech_probe: tecnology = { }\nmodule = resonance\n");
   // Let the open buffer receive the module import before restarting the server.
   await until(() => document.getText().includes("module = resonance"), () => document.getText());
@@ -238,6 +239,25 @@ exports.run = async function () {
     () => JSON.stringify(diagnostics(tech.uri)));
   await jump(event, "tech_resonance", tech);
   await jump(caller, "legacy.1", event);
+
+  async function hover(document, name, expected) {
+    const pos = document.positionAt(document.getText().lastIndexOf(name));
+    const results = await vscode.commands.executeCommand("vscode.executeHoverProvider", document.uri, pos);
+    const escaped = new vscode.MarkdownString().appendText(expected).value;
+    assert.ok(results.some(h => h.range && document.getText(h.range) === name &&
+      h.contents.some(part => part.value.includes(escaped))), JSON.stringify(results.map(h => h.contents.map(c => c.value))));
+  }
+
+  await hover(caller, "set_country_flag", "Current scope: country");
+  const titles = await open("localisation/echo_l_english.yml");
+  const titleEditor = await vscode.window.showTextDocument(titles);
+  assert.equal(titles.lineAt(0).text, "l_english:");
+  await hover(event, "title_key", "Échos 🌍");
+  await hover(caller, "title_key", "Échos 🌍");
+  await titleEditor.edit(edit => edit.replace(titles.lineAt(1).range, ' title_key:0 "Unsaved"'));
+  await hover(caller, "title_key", "Unsaved");
+  await vscode.commands.executeCommand("undo");
+  await hover(caller, "title_key", "Échos 🌍");
 
   for (const document of [tech, event]) {
     const uses = await references(document, "tech_resonance");

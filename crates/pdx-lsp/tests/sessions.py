@@ -109,6 +109,7 @@ class SavedProject(unittest.TestCase):
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
                 "completionProvider": {},
+                "hoverProvider": True,
                 "definitionProvider": True,
                 "referencesProvider": True,
                 "documentSymbolProvider": True,
@@ -222,6 +223,7 @@ class SavedProject(unittest.TestCase):
         if definitions:
             self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
             text = self.init[0]["params"]["capabilities"]["textDocument"]
+            text["hover"] = {"dynamicRegistration": True}
             text["completion"] = {"dynamicRegistration": True}
             text["definition"] = {"dynamicRegistration": True}
             text["references"] = {"dynamicRegistration": True}
@@ -317,6 +319,82 @@ class SavedProject(unittest.TestCase):
         for uri in self.reports.keys() | expected.keys():
             self.assertEqual(self.reports.get(uri, []), expected.get(uri, []))
         return changed
+
+    def hover(self, path, token, encoding="utf-16", source=None):
+        data = (source if source is not None else path.read_text(encoding="utf-8-sig")).encode()
+        start = data.rindex(token.encode())
+        span = {"start": position(data, start, encoding),
+                "end": position(data, start + len(token.encode()), encoding)}
+        result = self.request("textDocument/hover", {
+            "textDocument": {"uri": path.as_uri()}, "position": span["start"],
+        })["result"]
+        if result is None:
+            return None
+        self.assertEqual(result["range"], span)
+        self.assertEqual(result["contents"]["kind"], "plaintext")
+        return result["contents"]["value"]
+
+    def test_hover_scope_and_signature(self):
+        source = Path(__file__).with_name("echo.pdx").read_text()
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live()
+        good = self.hover(self.entry, "set_country_flag")
+        self.assertIn("Sets an arbitrarily-named flag", good)
+        self.assertIn("Value: value_set[country_flag]", good)
+        self.assertIn("Required scope (this): country", good)
+        self.assertIn("Current scope: country", good)
+        self.assertNotIn("mismatch", good)
+        script = self.hover(self.entry, "echo_can_listen")
+        self.assertIn("scripted_trigger", script)
+        self.assertIn("FLAG: country_flag (required)", script)
+        edited = source.replace("FLAG", "MARK").replace("fromfrom = {\n            set_country_flag = echo_heard",
+                                                       "set_country_flag = echo_heard fromfrom = {")
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": edited,
+        }}})
+        bad = self.hover(self.entry, "set_country_flag", source=edited)
+        self.assertIn("Scope mismatch", bad)
+        self.assertIn("Required scope (this): country", bad)
+        self.assertIn("Current scope: ship", bad)
+        self.assertNotIn("fromfrom", bad)
+        self.assertIn("MARK: country_flag (required)", self.hover(self.entry, "echo_can_listen", source=edited))
+
+    def test_hover_translations(self):
+        source = ('country_event = { id = echo.2 title = "echo.2.reply" desc = "Échos 🌍 $echo.2.reply$" '
+                  'option = { name = { key = echo.2.reply english = "Say the words." french = "Prononcez ces mots." } } }')
+        (self.root / "src/mod.pdx").write_text(source, encoding="utf-8")
+        plain = self.root / "events/local.txt"
+        plain.write_text('country_event = { id = echo.3 desc = "🌍" title = "echo.2.reply" }', encoding="utf-8")
+        def translation(name, text):
+            path = self.root / "localisation" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("\ufeff" + text, encoding="utf-8")
+            return path
+
+        translation("test_l_german.yml", 'l_german:\n echo.2.reply:0 "Antwort"')
+        translation("test_l_english.yml", 'l_english:\n echo.2.reply:0 "Say the words."')
+        translation("test_l_french.yml", 'l_french:\n echo.2.reply:0 "Conflit"')
+        translation("test_l_spanish.yml", 'l_polish:\n echo.2.reply:0 "Wrong"\nl_spanish:\n echo.2.reply:0 "Broken\n valid:0 "Next"')
+        markup = r"§YÉchos 🌍§!\n[Root.GetName]"
+        loc = translation("replace/test_l_english.yml", f'l_english:\n echo.2.reply:0 "{markup}"\n other:0 "🌍 $echo.2.reply$"')
+        for encoding in ("utf-8", "utf-16"):
+            self.start_live(encoding, definitions=True)
+            visible = loc.read_text(encoding="utf-8-sig")
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": loc.as_uri(), "version": 1, "languageId": "yaml", "text": visible,
+            }}})
+            for version, text in enumerate([markup, "Edited", markup], 1):
+                if version > 1:
+                    self.send({"method": "textDocument/didChange", "params": {
+                        "textDocument": {"uri": loc.as_uri(), "version": version},
+                        "contentChanges": [{"text": visible.replace(markup, text)}],
+                    }})
+                expected = f"echo.2.reply (localization key)\nl_english (replacement): {text}\nl_german (ordinary): Antwort"
+                for path in (plain, self.entry, loc):
+                    self.assertEqual(self.hover(path, "echo.2.reply", encoding, visible.replace(markup, text) if path == loc else None), expected)
+            self.assertIsNone(self.hover(self.entry, "echo.2.reply", encoding, source.split(' desc')[0]))
+            self.assertEqual(self.hover(self.entry, "echo.2.reply", encoding, source.split(' option')[0]), expected)
+            self.assertIn("Next", self.hover(self.root / "localisation/test_l_spanish.yml", "valid", encoding))
 
     def completion(self, path, pos, after=None):
         return self.request("textDocument/completion", {
@@ -470,6 +548,7 @@ shared = {{ inherited_{field} = bool }}
 test = {{
     rare = bool
     subtype[rare] = {{ rare_{field} = bool }}
+    ### This is the {field} rule.
     ## cardinality = 0..{limit}
     repeat = bool
     alias_name[action] = alias_match_left[action]
@@ -487,10 +566,12 @@ alias[action:alias_{field}] = {field}
             result = self.completion(self.entry, dict(line=0, character=len(source)-2))["result"]
             return {i["label"] for i in result}
 
+        self.assertIn("This is the old rule.", self.hover(self.entry, "repeat"))
         self.assertEqual(fields(), {"inherited_old", "rare_old", "alias_old"})
         self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
             "uri": manifest.as_uri(), "version": 1, "languageId": "toml", "text": first.replace('a'*40, 'b'*40),
         }}})
+        self.assertIn("This is the new rule.", self.hover(self.entry, "repeat"))
         self.assertEqual(fields(), {"inherited_new", "rare_new", "alias_new", "repeat"})
 
     def test_symbol_kinds_duplicates_and_origins(self):
@@ -917,7 +998,7 @@ country_event = { id = echo.3 title = "echo_heard" }
                     if pattern == path.as_posix()}
 
         self.assertEqual(methods(self.root / "pdx.toml"), expected)
-        expected.update({"textDocument/completion", "textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
+        expected.update({"textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references", "textDocument/documentSymbol"})
         self.assertEqual(methods(self.root / "events/broken.txt"), expected)
         self.assertEqual(methods(self.entry), expected)
         new = self.root / "events/added.txt"
@@ -965,10 +1046,12 @@ country_event = { id = echo.3 title = "echo_heard" }
             }, (manifest, text))
             return self.reports[manifest.as_uri()]
 
+        self.assertIn("Current scope: species", self.hover(self.entry, "is_ai"))
         self.assertFalse(offered())
         override = '[rules.overrides]\n"army.potential" = { from = "country" }'
         self.assertEqual(edit(2, override), [])
         self.assertTrue(offered())
+        self.assertIn("Current scope: country", self.hover(self.entry, "is_ai"))
         self.assertEqual(self.reports[self.entry.as_uri()], [])
         warning, = edit(3, override.replace("country", "species"))
         self.assertFalse(offered())
@@ -1088,6 +1171,8 @@ country_event = { id = echo.3 title = "echo_heard" }
         (self.root / "src/mod.pdx").write_text(source)
         self.start_live(plain=False, definitions=True)
         self.assertIn(script, self.selected)
+        self.assertNotIn(("textDocument/hover", script.as_posix()), self.selectors.values())
+        self.assertIsNone(self.hover(script, "id"))
         self.assertNotIn(("textDocument/completion", script.as_posix()), self.selectors.values())
         self.assertIsNone(self.completion(script, dict(line=0, character=0))["result"])
         items = self.completion(self.entry, dict(line=0, character=source.index("local.1")))["result"]
@@ -1499,6 +1584,10 @@ technology = {
         partner = self.root.parent / "partner"
         write(partner / "common/technology/partner.txt", "partner_tech = {}")
         write(partner / "common/traits/other.txt", "game_tech = {}")
+        mod_text = partner / "localisation/partner_l_french_l_polish.yml"
+        write(mod_text, '\ufeffl_french:\n title_key:0 "Salut"')
+        write(partner / "localisation/other_l_polish.yml", '\ufeffl_polish:\n title_key:0 "Witaj"')
+        write(partner / "localisation/other_l_french.yml", '\ufeffl_french:\n title_key:1 "Salut"')
         write(self.root / "pdx.toml", f"""\
 [rules]
 revision = "{pin}"
@@ -1549,6 +1638,7 @@ probe: technology = {
             if full:
                 write(self.game / "launcher-settings.json", '{"version":"Test v4.6.2 (0abc)"}')
                 write(game_file, "# 🌍\n  game_tech = {}")
+                write(self.game / "localisation/game_l_german.yml", '\ufeffl_german:\n title_key:0 "Hallo"')
             for encoding in ("utf-16", "utf-8"):
                 with self.subTest(full=full, encoding=encoding):
                     files = [
@@ -1560,6 +1650,21 @@ probe: technology = {
                         files.append("events/broken.txt")
                     self.start_live(encoding)
                     self.assertEqual(self.status["reduced"], not full)
+                    titles = self.root / "localisation/test_l_english.yml"
+                    visible = titles.read_text(encoding="utf-8-sig")
+                    self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                        "uri": titles.as_uri(), "languageId": "yaml", "version": 1, "text": visible,
+                    }}})
+                    for version, title in enumerate(["Échos 🌍", "Changed", "Échos 🌍"], 1):
+                        if version > 1:
+                            self.send({"method": "textDocument/didChange", "params": {
+                                "textDocument": {"uri": titles.as_uri(), "version": version},
+                                "contentChanges": [{"text": visible.replace("Échos 🌍", title)}],
+                            }})
+                        expected_text = f"title_key (localization key)\nl_english (ordinary): {title}"
+                        if full:
+                            expected_text += "\nl_french (ordinary): Salut\nl_german (ordinary): Hallo\nl_polish (ordinary): Witaj"
+                        self.assertEqual(self.hover(self.entry, "title_key", encoding), expected_text)
                     self.assertEqual(offers(), {"local_tech", "probe", "partner_tech", "game_tech"} if full else {"local_tech", "probe"})
                     self.assertEqual(targets("local_tech"), [expected(local, "local_tech")])
                     for name, path in (("game_tech", game_file), ("partner_tech", mod_file)):
@@ -1592,6 +1697,10 @@ probe: technology = {
 
         # Change the provider while the session is live, then reload from Workshop.
         write(game_file, "\n\ngame_tech = {}")
+        write(mod_text, '\ufeffl_french:\n title_key:0 "Stale"')
+        verified = self.hover(self.entry, "title_key", encoding)
+        self.assertNotIn("l_french", verified)
+        self.assertIn("Witaj", verified)
         mod_file.unlink()
         self.assertEqual(targets("game_tech"), [])
         self.assertEqual(targets("partner_tech"), [])

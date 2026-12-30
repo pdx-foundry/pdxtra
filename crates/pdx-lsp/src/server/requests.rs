@@ -15,6 +15,7 @@ use std::collections::VecDeque;
 
 enum Lookup {
     Completion,
+    Hover,
     Definition,
     References { include_declaration: bool },
 }
@@ -41,15 +42,15 @@ impl Query {
             })
         };
         match method.as_str() {
-            "textDocument/definition" | "textDocument/completion" => {
+            "textDocument/definition" | "textDocument/completion" | "textDocument/hover" => {
                 let params: TextDocumentPositionParams =
                     serde_json::from_value(params).map_err(invalid)?;
                 let path = source(params.text_document.uri)
                     .ok_or_else(|| Response::new_ok(id, Value::Null))?;
-                let lookup = if method == "textDocument/completion" {
-                    Lookup::Completion
-                } else {
-                    Lookup::Definition
+                let lookup = match method.as_str() {
+                    "textDocument/completion" => Lookup::Completion,
+                    "textDocument/hover" => Lookup::Hover,
+                    _ => Lookup::Definition,
                 };
                 Ok(Self::At(path, params.position, lookup))
             }
@@ -339,6 +340,18 @@ impl Sources {
         };
         let path = file.path(db);
         let locations = match lookup {
+            Lookup::Hover => {
+                let result = pdx_analysis::hover(db, project, file, offset, |provider, path| {
+                    pdx_project::provider_source(provider, path).map(|(_, text)| text)
+                })
+                .map(|hover| {
+                    json!({
+                        "contents": {"kind": "plaintext", "value": hover.text},
+                        "range": doc.range(&hover.range)
+                    })
+                });
+                return Ok(Response::new_ok(reply_id, result));
+            }
             Lookup::Completion => {
                 let suggestions = pdx_analysis::completions(db, project, file, offset);
                 let Some(first) = suggestions.first() else {

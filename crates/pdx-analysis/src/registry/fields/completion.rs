@@ -1,5 +1,7 @@
 //! Inspect one insertion point using the same declaration and rule traversal as checking.
+mod hover;
 mod scoped;
+pub use hover::{Hover, hover};
 
 use super::{Aliases, Block, Span, analysis, asset_identity, plain, references, resolve, scripts};
 use crate::{
@@ -154,6 +156,8 @@ fn substitution(source: &str, span: Span, offset: usize) -> Option<Span> {
 #[derive(Default)]
 pub(super) struct Cursor {
     marker: String,
+    pub(super) hover: Option<crate::Location>,
+    descriptions: BTreeSet<String>,
     scoped: Vec<Request>,
     quoted: bool,
     inline: bool,
@@ -170,6 +174,7 @@ impl Cursor {
     pub(super) fn fresh(&self) -> Self {
         Self {
             marker: self.marker.clone(),
+            hover: self.hover.clone(),
             quoted: self.quoted,
             inline: self.inline,
             substitution: self.substitution.clone(),
@@ -178,6 +183,7 @@ impl Cursor {
     }
 
     pub(super) fn merge(&mut self, other: Self) {
+        self.descriptions.extend(other.descriptions);
         self.localized |= other.localized;
         self.target_names |= other.target_names;
         self.scoped.extend(other.scoped);
@@ -186,7 +192,13 @@ impl Cursor {
         self.references.extend(other.references);
     }
 
-    pub(super) fn inside(&self, entry: &Entry) -> bool {
+    pub(super) fn inside(&self, item: &crate::Item, entry: &Entry) -> bool {
+        if let Some(target) = &self.hover {
+            let source = item
+                .author_origin(entry.syntax().text_range().into())
+                .source;
+            return source.path == target.path && source.range.contains(&target.range.start);
+        }
         entry.syntax().descendants_with_tokens().any(|element| {
             element
                 .as_token()
@@ -195,7 +207,7 @@ impl Cursor {
     }
 
     pub(super) fn at(&self, node: &SyntaxNode) -> bool {
-        node.text() == self.marker.as_str()
+        self.hover.is_none() && node.text() == self.marker.as_str()
     }
 
     pub(super) fn offer(&mut self, label: &str, kind: &str) {
@@ -295,6 +307,9 @@ impl Cursor {
         aliases: &BTreeMap<&str, Aliases>,
         scope: &Context,
     ) {
+        if self.hover.is_some() {
+            return;
+        }
         let Some(key) = self.key_position(&block.node) else {
             return;
         };

@@ -96,6 +96,16 @@ requirements. Modifier blocks offer names from the applicable categories.
 Each suggestion includes its kind and a text edit for the current token or
 scope link. Simple `$key$` substitutions keep their delimiters.
 
+Use `textDocument/hover` on a field or command to see the active rule,
+value requirements and current scope. Scripted calls show their parameters.
+For example, `set_country_flag` requires a country even if the current scope
+is a ship. Hover works with inline hints off.
+
+Hover a localization key or a `$key$` reference to see the available text
+by language. Replacement text takes precedence for its language. Conflicting
+text in the same layer is omitted. The preview preserves game markup and
+uses unsaved project edits.
+
 Use `textDocument/references` on a declaration or use. The server returns
 known project locations, including uses of names from the game and mods.
 Set `context.includeDeclaration` to `false` to omit declarations and keep

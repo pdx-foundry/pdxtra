@@ -9,6 +9,7 @@ mod event_targets;
 mod fields;
 mod file_names;
 mod fixtures;
+mod hover;
 mod incremental;
 mod inline;
 mod localization;

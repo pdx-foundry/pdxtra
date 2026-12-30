@@ -1,6 +1,5 @@
 mod analysis;
 pub(super) mod completion;
-pub(super) use analysis::visit_setter_symbols;
 pub use analysis::{
     ScopeOperand, ScopeSite, callable_scripts, event_target_coverage, known_event_from_count,
     missing_localization_counts, parallel_diagnostics, scope_sites, script_inference_coverage,
@@ -12,6 +11,7 @@ pub(crate) use analysis::{
     script_argument_checks, script_blocks, script_name_templates, setter_sites,
     target_destinations, target_flow, target_references,
 };
+pub(super) use analysis::{file_navigation_sites, visit_setter_symbols};
 mod asset_checks;
 pub(super) use asset_checks::asset_identity;
 mod events;
@@ -495,6 +495,15 @@ impl<'r> Checker<'r> {
                 .collect();
             if matching.is_empty() {
                 self.invalid_value(&forms, value.syntax().text_range().into());
+                // Diagnostic recovery picks the first rule. It does not establish
+                // which overload the author meant.
+                if forms.len() > 1
+                    && let Some(cursor) = &mut self.cursor
+                    && cursor.hover.is_some()
+                    && cursor.inside(self.item, &entry)
+                {
+                    return None;
+                }
                 forms.truncate(1);
             } else {
                 forms = matching;
@@ -538,7 +547,7 @@ impl<'r> Checker<'r> {
             cursor: self
                 .cursor
                 .as_ref()
-                .filter(|cursor| cursor.inside(&entry))
+                .filter(|cursor| cursor.inside(self.item, &entry))
                 .map(|cursor| Box::new(cursor.fresh())),
             entry,
             forms,
@@ -597,6 +606,11 @@ impl<'r> Checker<'r> {
         let key = entry.key()?;
         let span = key.syntax().text_range().into();
         let name = plain::text(key.syntax());
+        if let Some(cursor) = &mut self.cursor
+            && cursor.on_key(self.item, &span)
+        {
+            cursor.describe_rule(self.rules, rule, &name, &self.scope);
+        }
         let value = entry.value();
         let outer = if rule.scope_override.is_some()
             && matches!(value, Some(pdxscript::script::syntax::Value::Scalar(_)))
@@ -963,13 +977,24 @@ impl<'r> Checker<'r> {
         severity: Severity,
     ) {
         let target = targets::lookup(self.targets, self.item, span.clone(), steps);
+        let hover = self
+            .cursor
+            .as_deref_mut()
+            .filter(|cursor| cursor.on_key(self.item, &span));
+        let mut inputs = Vec::new();
         let (mut slot, errors) =
             self.scope
                 .evaluate_links(&self.rules.scopes, steps, target, |input, link| {
+                    if hover.is_some() {
+                        inputs.push((input.clone(), link.input_scopes.clone()));
+                    }
                     if let Some(script) = &mut self.script {
                         script.restrict(input, &link.input_scopes, span.clone());
                     }
                 });
+        if let Some(cursor) = hover {
+            cursor.describe_link(self.rules, &self.scope, &inputs, &slot.ty);
+        }
         for (name, link, found, _) in errors {
             self.mismatch(span.clone(), name, &link.input_scopes, found, severity);
         }

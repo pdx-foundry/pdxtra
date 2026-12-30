@@ -137,6 +137,15 @@ fn has_marker(filename: &str, language: &str) -> bool {
             .any(|(i, _)| !filename[i + language.len()..].starts_with(char::is_alphanumeric))
 }
 
+/// Lookup layer of a project-relative localization path.
+pub fn layer(path: &Path) -> Layer {
+    if path.starts_with("localisation/replace") {
+        Layer::Replacement
+    } else {
+        Layer::Ordinary
+    }
+}
+
 /// Read a project-relative file, recovering at each physical line boundary.
 pub fn read<'a>(path: &Path, source: &'a str) -> Localization<'a> {
     let mut result = Localization::default();
@@ -148,11 +157,7 @@ pub fn read<'a>(path: &Path, source: &'a str) -> Localization<'a> {
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or_default();
-    let layer = if path.starts_with("localisation/replace") {
-        Layer::Replacement
-    } else {
-        Layer::Ordinary
-    };
+    let layer = layer(path);
     let mut section = None;
     let mut warned = false;
     for raw in body.split(['\r', '\n']) {

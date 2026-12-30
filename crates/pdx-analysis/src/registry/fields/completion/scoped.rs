@@ -299,7 +299,7 @@ fn command_detail<'a>(
     Some(detail)
 }
 
-fn slot_name(slot: ScopeSlot) -> String {
+pub(super) fn slot_name(slot: ScopeSlot) -> String {
     match slot {
         ScopeSlot::This => "this".into(),
         ScopeSlot::Root => "root".into(),
