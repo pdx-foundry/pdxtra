@@ -10,12 +10,13 @@ Either way, players get a standard Stellaris mod.
 Suppose you want to add a technology that can appear in the research draw
 only after an empire surveys a system in a nebula.
 
-In Stellaris, that one idea takes four files. An on-action fires an event.
-The event sets a country flag. The technology checks for that flag. The
-text players see lives in a separate localization file.
+An on-action fires an event. The event calls a scripted effect that sets
+a country flag. The technology checks for that flag. The text players see
+goes in a localization file.
 
-With PDXtra, you can write all four parts in one `.pdx` file. The compiler
-puts each part where Stellaris expects it.
+Stellaris expects those five pieces in five different folders. With
+PDXtra, you can write them all in one `.pdx` file. The compiler puts
+each piece where Stellaris expects it.
 
 It also checks that the parts agree. If the survey passes a system to an
 event that expects a planet, you'll see the error in your editor. Even if
@@ -24,11 +25,44 @@ build intact.
 
 ## What it looks like
 
-In [Hello Galaxy](examples/hello-galaxy/src/mod.pdx), the survey fires
-*The Hum Returns*. The first time an empire hears the hum, the event sets
+Here's a complete `src/mod.pdx` based on [Hello Galaxy](examples/hello-galaxy/src/mod.pdx).
+This version adds a scripted effect that awards the empire 500 physics
+research points the first time it hears the hum. The effect also sets
 the flag that lets Crystal Resonance Theory enter the research draw.
 
 ```pdx
+country_flag = hello_galaxy_heard_the_hum
+
+hello_galaxy_tech_resonance_theory: technology = {
+    name = "Crystal Resonance Theory"
+    desc = "The lattice hums at frequencies we are only beginning to hear."
+    icon = tech_rare_crystals
+    area = physics
+    tier = 2
+    category = { particles }
+    cost = 2000
+    weight = 80
+    prerequisites = { tech_space_science_1 }
+
+    weight_modifier = {
+        modifier = {
+            factor = 0
+            NOT = { has_country_flag = hello_galaxy_heard_the_hum }
+        }
+    }
+
+    modifier = {
+        country_unity_produces_mult = 0.5
+    }
+}
+
+scripted_effect hello_galaxy_study_signal<country>(RESEARCH: int) {
+    set_country_flag = hello_galaxy_heard_the_hum
+    add_resource = { physics_research = $RESEARCH$ }
+}
+
+namespace = hello_galaxy_resonance
+
 country_event = {
     id = hello_galaxy_resonance.1
     title = "The Hum Returns"
@@ -36,13 +70,16 @@ country_event = {
     from = system
     picture = GFX_evt_physics_research
     is_triggered_only = yes
+
     trigger = {
         NOT = { has_country_flag = hello_galaxy_heard_the_hum }
         from = { is_inside_nebula = yes }
     }
+
     immediate = {
-        set_country_flag = hello_galaxy_heard_the_hum
+        hello_galaxy_study_signal = { RESEARCH = 500 }
     }
+
     option = {
         name = "Fascinating."
     }
@@ -70,6 +107,7 @@ scope declaration from the generated event and keeps the nebula check.
 out/
 ├── common/
 │   ├── on_actions/mod.txt
+│   ├── scripted_effects/mod.txt
 │   └── technology/mod.txt
 ├── events/mod.txt
 ├── localisation/english/mod_l_english.yml
@@ -121,8 +159,8 @@ Hello Galaxy declares the flag that connects the event to the technology.
 country_flag = hello_galaxy_heard_the_hum
 ```
 
-The declaration tells PDXtra to check that both use a country flag.
-The event still has to set it. If you write `set_planet_flag` by mistake,
+The declaration tells PDXtra to check how you use the flag. The scripted
+effect still has to set it. If you write `set_planet_flag` by mistake,
 the compiler points to the conflicting use and the original declaration.
 
 ### Typed scripted effects and triggers
