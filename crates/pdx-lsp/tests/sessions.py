@@ -567,7 +567,7 @@ country_event = {
 }
 # owner = { set_country_flag = heard }
 '''
-        (self.root / "src/mod.pdx").write_text(source)
+        (self.root / "src/mod.pdx").write_text(source, encoding="utf-8")
         roles = ["pdxTrigger", "pdxEffect", "pdxModifier", "pdxScopeSlot", "pdxScopeLink",
                  "pdxGameId", "pdxLocalization", "pdxFlag", "pdxEventTarget", "pdxScriptedVariable"]
         for encoding in ("utf-8", "utf-16"):
@@ -757,7 +757,7 @@ country_event = {
     def test_image_documentation(self):
         source = 'country_event = { id = test.1 title = "🌍" picture = GFX_test }'
         entry = self.root / "src/mod.pdx"
-        entry.write_text(source)
+        entry.write_text(source, encoding="utf-8")
         sprite = self.root / "interface/probe.gfx"
         sprite.parent.mkdir()
         sprite.write_text("spriteTypes = { spriteType = { name = GFX_test texturefile = gfx/first.dds } }")
@@ -1366,7 +1366,7 @@ country_event = { id = echo.3 title = "echo_heard" }
         text = "country_event = { id = legacy.1 }"
         caller = 'country_event = { id = probe.1 title = "🌍" immediate = { country_event = { id = legacy.1 } } }'
         event.write_text(text)
-        (self.root / "src/mod.pdx").write_text(caller)
+        (self.root / "src/mod.pdx").write_text(caller, encoding="utf-8")
         for encoding in ("utf-8", "utf-16"):
             self.start_live(encoding, definitions=True, links=True)
 
