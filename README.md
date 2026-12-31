@@ -35,8 +35,10 @@ research points the first time it hears the hum. The effect also sets
 the flag that lets Crystal Resonance Theory enter the research draw.
 
 ```hcl
+# You can declare a flag as belonging to a specific scope. This is optional.
 country_flag = hello_galaxy_heard_the_hum
 
+# Declare this as a technology
 hello_galaxy_tech_resonance_theory: technology = {
     name = "Crystal Resonance Theory"
     desc = "The lattice hums at frequencies we are only beginning to hear."
@@ -60,6 +62,8 @@ hello_galaxy_tech_resonance_theory: technology = {
     }
 }
 
+# Our enhanced scripted_effect syntax, inspired by function syntax in other languages.
+# Declare the scope and any arguments in the definition.
 scripted_effect hello_galaxy_study_signal<country>(RESEARCH: int) {
     set_country_flag = hello_galaxy_heard_the_hum
     add_resource = { physics_research = $RESEARCH$ }
@@ -71,6 +75,9 @@ country_event = {
     id = hello_galaxy_resonance.1
     title = "The Hum Returns"
     desc = "Deep in the lattice, something answers back."
+    # You can explicitly set `from`, `fromfrom`, and other scope contracts.
+    # Both on_actions and other events are checked against this contract.
+    # The build fails if the event's caller provides the wrong scope or doesn't pass one.
     from = system
     picture = GFX_evt_physics_research
     is_triggered_only = yes
@@ -81,6 +88,7 @@ country_event = {
     }
 
     immediate = {
+        # It's called like any other scripted effect.
         hello_galaxy_study_signal = { RESEARCH = 500 }
     }
 
@@ -136,8 +144,8 @@ hello_galaxy_tech_resonance_theory: technology = {
 ```
 
 The compiler writes the technology to `common/technology/`. It uses the ID to
-generate localization keys for `name` and `desc`, so you can change the
-wording without changing the keys.
+generate localization keys for `name` and `desc`, so you don't have to switch
+between different files or manage localization keys when writing your mod.
 
 ### Inline localization
 
@@ -151,7 +159,7 @@ title = {
 }
 ```
 
-The compiler writes `title = hello_galaxy_resonance.1.name` in the event and
+The compiler writes `title = hello_galaxy_resonance.1` in the event and
 puts each translation under that key in its own language file. If you
 already have a key, write it without quotes.
 
@@ -273,6 +281,47 @@ out/
 If the dig site needs more work, you can leave `module = ancient_digsite`
 out of `src/mod.pdx`. The compiler warns that the dig site file is outside
 the build and compiles the survey on its own.
+
+Of course, the compiler supports much more elaborate module organization.
+You can further divide large features into submodules. The contents of each
+file and how you organize your mod are entirely up to you!
+
+```text
+my-mod/
+├── descriptor.mod
+├── pdx.toml
+├── gfx/
+│   └── interface/
+│       └── icons/
+│           └── technologies/
+│               └── tech_resonance.dds
+└── src/
+    ├── mod.pdx
+    ├── resonance.pdx
+    ├── resonance/
+    │   ├── technologies.pdx
+    │   ├── events.pdx
+    │   └── effects.pdx
+    ├── ancient_digsite.pdx
+    ├── ancient_digsite/
+    │   ├── triggers.pdx
+    │   ├── rewards.pdx
+    │   ├── stages.pdx
+    │   └── stages/
+    │       ├── discovery.pdx
+    │       ├── excavation.pdx
+    │       └── revelation.pdx
+    ├── precursor_crisis.pdx
+    └── precursor_crisis/
+        ├── ships.pdx
+        ├── technologies.pdx
+        ├── events.pdx
+        └── events/
+            ├── awakening.pdx
+            ├── invasion.pdx
+            ├── diplomacy.pdx
+            └── aftermath.pdx
+```
 
 ## Building and deploying
 
