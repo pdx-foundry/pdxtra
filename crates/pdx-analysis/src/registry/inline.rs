@@ -304,6 +304,28 @@ impl SourceMap {
         }
     }
 
+    // Count substitutions in the final script. A forwarded argument inside
+    // another inline call is consumed there, not an additional use.
+    pub(super) fn argument_uses(&self) -> impl Iterator<Item = &Location> {
+        let scripts = match self {
+            Self::Inline(map) => map.scripts.as_ref(),
+            Self::Quoted { .. } => &[],
+        };
+        scripts.iter().flat_map(|script| {
+            script.template.edits.iter().filter_map(|edit| {
+                let source = edit.replacement.as_ref()?;
+                if script
+                    .calls
+                    .iter()
+                    .any(|call| call.input.contains(&edit.output.start))
+                {
+                    return None;
+                }
+                Some(&source.location)
+            })
+        })
+    }
+
     /// Does any part of this expanded span come from an inline call?
     pub(super) fn overlaps_call(&self, span: Range<usize>) -> bool {
         let Self::Inline(map) = self else {

@@ -2103,3 +2103,27 @@ fn written_defaults_supply_local_event_target_names() {
     mismatch(diagnostics(&db, p), &text, "set_country_flag", "colony");
     assert!(!format!("{:?}", facts(&db, p).target_flow).contains("|my_home"));
 }
+
+#[test]
+fn named_event_arguments_carry_the_same_targets_as_explicit_ids() {
+    let db = Database::default();
+    for id in ["signal", "probe.2"] {
+        let source = format!(
+            "{ROOT}
+            fire: scripted_effect = {{ country_event = {{ id = $WHICH$ }} }}
+            country_event = {{
+                id = probe.1 hide_window = yes is_triggered_only = yes
+                immediate = {{
+                    capital_scope = {{ save_event_target_as = site }}
+                    fire = {{ WHICH = {id} }}
+                }}
+            }}
+            signal: country_event = {{
+                id = probe.2 hide_window = yes is_triggered_only = yes
+                trigger = {{ event_target:site = {{ is_ai = yes }} }}
+            }}"
+        );
+        let p = project(&db, &[("src/mod.pdx", &source)]);
+        mismatch(diagnostics(&db, p), &source, "is_ai", "colony");
+    }
+}

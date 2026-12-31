@@ -685,6 +685,52 @@ fn project_scope_overrides_follow_the_pin_and_emit_no_script() {
     );
 }
 
+#[test]
+fn event_names_and_manual_renames_preserve_the_generated_mod() {
+    let caller = r#"
+        module = encounter
+        namespace = resonance
+        scripted_effect apply<country>(ACTION: effect<country>) { $ACTION$ }
+        scripted_effect check_story<country>(WHICH: event = resonance.100) {
+            if = { limit = { has_active_event = { $WHICH$ } } }
+        }
+        start_story: scripted_effect = { country_event = { id = $WHICH|resonance.100$ } }
+        country_event = { id = resonance.102 base = resonance.100 }
+        country_event = {
+            id = resonance.101 is_triggered_only = yes hide_window = yes
+            trigger = { has_active_event = { resonance.100 } }
+            immediate = {
+                apply = { ACTION = { country_event = { id = resonance.100 } } }
+                apply = { ACTION = "country_event = { id = resonance.100 } country_event = { id = resonance.100 }" }
+                start_story = { WHICH = resonance.100 }
+                set_country_flag = encounter
+                country_event = { id = resonance.100 }
+            }
+        }
+        on_game_start_country = {
+            events = { resonance.100 resonance.101 }
+            random_events = { 10 = resonance.100 5 = 0 }
+        }
+    "#;
+    let event = "country_event = { id = resonance.100 is_triggered_only = yes hide_window = yes }";
+    let project = fixture(caller);
+    let root = project.path();
+    let module = root.join("src/encounter.pdx");
+    fs::write(&module, event).unwrap();
+    assert_eq!(run(root, &["build"], 0), json!([]));
+    let original = snapshot(&root.join("out"));
+    for name in ["encounter", "first_contact"] {
+        fs::write(&module, format!("{name}: {event}")).unwrap();
+        fs::write(
+            root.join("src/mod.pdx"),
+            caller.replace("resonance.100", name),
+        )
+        .unwrap();
+        assert_eq!(run(root, &["build"], 0), json!([]));
+        assert_eq!(snapshot(&root.join("out")), original);
+    }
+}
+
 const HELLO_GALAXY: &str = include_str!("../../../examples/hello-galaxy/src/mod.pdx");
 
 #[test]
@@ -733,7 +779,7 @@ fn hello_galaxy_checks_the_flag_and_survey_contract() {
             "from = system",
             "from = planet",
             "event-scope-mismatch",
-            "hello_galaxy_resonance.1",
+            "the_hum_returns",
         ),
     ] {
         let source = HELLO_GALAXY.replace(before, after);

@@ -95,6 +95,11 @@ impl Checker<'_> {
                 }
             } else {
                 let id = self.target_id(node);
+                let id = if name == "event" {
+                    self.event_id(id)
+                } else {
+                    id
+                };
                 if id != "0" {
                     self.flow.external(node, Key::new(name, &id));
                 }

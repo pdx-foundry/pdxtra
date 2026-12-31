@@ -179,6 +179,12 @@ pub(super) fn is_file(expr: &Expression) -> bool {
 }
 
 impl Checker<'_> {
+    pub(super) fn event_rule(&self, rule: &Rule) -> bool {
+        self.event_names.is_some()
+            && matches!(&resolve(self.rules, rule).value,
+                RuleValue::Scalar(Expression::Kind { name, .. }) if name == "event")
+    }
+
     fn reference_origin(&self, span: Span) -> crate::Origin {
         if self.navigation {
             self.item.author_origin(span)
@@ -335,12 +341,19 @@ impl Checker<'_> {
     }
 
     fn report_missing(&mut self, severity: Severity, error: Missing) {
-        let severity = if matches!(&error.expected, Expected::Localization | Expected::File)
-            || matches!(&error.expected, Expected::Definition {name, ..} if super::asset_checks::is_kind(name))
-        {
-            Severity::Error
-        } else {
-            severity
+        let severity = match &error.expected {
+            Expected::Localization | Expected::File => Severity::Error,
+            Expected::Definition { name, .. } if super::asset_checks::is_kind(name) => {
+                Severity::Error
+            }
+            Expected::Definition { name, .. }
+                if name == "event"
+                    && self.event_names.is_some()
+                    && crate::registry::event_names::is_name(&error.id) =>
+            {
+                Severity::Error
+            }
+            _ => severity,
         };
         self.out.push(super::Problem {
             severity,
@@ -349,6 +362,13 @@ impl Checker<'_> {
     }
 
     pub(super) fn known(&self, name: &str, subtype: Option<&str>, id: &str) -> bool {
+        let id = if name == "event" {
+            self.event_names
+                .and_then(|names| names.get(id))
+                .map_or(id, String::as_str)
+        } else {
+            id
+        };
         known(self.indexes, self.libraries, name, subtype, id)
     }
 
@@ -403,11 +423,12 @@ impl Checker<'_> {
             self.target_entry(node, rule);
         }
         let scripted = self.variable_at(node).is_some();
-        if !scripted && !self.complete {
+        let event = rules.iter().any(|r| self.event_rule(r));
+        if !scripted && !self.complete && !event {
             return;
         }
         let value = Value::Scalar(Scalar::cast(node.clone()).unwrap());
-        if scripted {
+        if scripted && !event {
             if !rules.iter().any(|rule| self.accepts_form(rule, &value)) {
                 self.invalid_value(rules, node.text_range().into());
             }
@@ -523,6 +544,33 @@ impl Checker<'_> {
             Expression::Alias { key, .. } => key.as_ref(),
             other => other,
         };
+        if let Expression::Kind { name, subtype } = expr
+            && name == "event"
+            && let Some(names) = self.event_names
+        {
+            if let Some((value, span)) = self.event_name(node) {
+                if !self.known(name, subtype.as_deref(), &value) {
+                    return Some(Missing {
+                        span,
+                        id: value,
+                        expected: Expected::Definition {
+                            name: name.clone(),
+                            subtype: subtype.clone(),
+                            category: None,
+                        },
+                    });
+                }
+                if let Some(id) = names.get(&value) {
+                    self.event_edits
+                        .push((self.item.author_origin(span).source, id.clone()));
+                    return None;
+                }
+            }
+            // Numeric and namespaced IDs may come from the missing game files.
+            if !self.complete {
+                return None;
+            }
+        }
         let localization = matches!(
             expr,
             Expression::Localisation

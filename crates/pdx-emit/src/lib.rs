@@ -21,6 +21,7 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
     let plan = checked.output();
     let edits = ScriptEdits {
         blocks: &plan.script_blocks,
+        event_ids: &plan.event_ids,
         keys: &plan.localization.replacements,
         omitted: &plan.localization.omitted,
     };
@@ -49,6 +50,7 @@ pub fn render(checked: CheckedMod<'_>) -> RenderedMod {
 #[derive(Clone, Copy)]
 struct ScriptEdits<'a> {
     blocks: &'a HashSet<Location>,
+    event_ids: &'a HashMap<Location, String>,
     keys: &'a HashMap<Location, String>,
     omitted: &'a HashSet<Location>,
 }
@@ -62,7 +64,15 @@ impl ScriptEdits<'_> {
                     .contains(&item.origin_at(node.text_range().into()).source))
     }
 
-    fn key(&self, item: &Item, node: &SyntaxNode) -> Option<&str> {
+    fn replacement(&self, item: &Item, node: &SyntaxNode) -> Option<&str> {
+        if node.kind() == Kind::Scalar
+            && !self.event_ids.is_empty()
+            && let Some(id) = self
+                .event_ids
+                .get(&item.origin_at(node.text_range().into()).source)
+        {
+            return Some(id);
+        }
         if self.keys.is_empty()
             || (node.kind() != Kind::Block && node.first_token()?.kind() != Kind::Quoted)
         {
@@ -152,7 +162,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
                         text.push(' ');
                     }
                     Scalar if parent != Some(Key) => {
-                        if let Some(key) = edits.key(item, &node) {
+                        if let Some(key) = edits.replacement(item, &node) {
                             text.push_str(key);
                         } else {
                             text.push_str(&node.text().to_string());
@@ -163,7 +173,7 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
                             '\n'
                         });
                     }
-                    Block if let Some(key) = edits.key(item, &node) => {
+                    Block if let Some(key) = edits.replacement(item, &node) => {
                         writeln!(text, "{key}").unwrap();
                         walk.skip_subtree();
                     }
@@ -193,7 +203,8 @@ fn write_item(text: &mut String, indent: &mut String, item: &Item, edits: Script
             }
             Leave(node) if matches!(node.kind(), Block | Region) => {
                 if node.kind() == Block
-                    && (is_script_block(item, &node, edits) || edits.key(item, &node).is_some())
+                    && (is_script_block(item, &node, edits)
+                        || edits.replacement(item, &node).is_some())
                 {
                     continue;
                 }
@@ -217,7 +228,9 @@ fn write_function(
     item: &Item,
     edits: ScriptEdits<'_>,
 ) {
-    let defaults = ScriptDefaults::from_function(function);
+    let defaults = ScriptDefaults::from_function_with(function, |node| {
+        edits.replacement(item, node).map(str::to_owned)
+    });
     write!(text, "{} = ", function.name().unwrap().text()).unwrap();
     let body = function.body().unwrap();
     write_tokens(text, body.syntax(), item, edits, &defaults);
@@ -252,7 +265,7 @@ fn write_tokens(
                 if !matches!(node.kind(), Kind::Scalar | Kind::Block) {
                     continue;
                 }
-                let Some(key) = edits.key(item, node) else {
+                let Some(key) = edits.replacement(item, node) else {
                     continue;
                 };
                 walk.skip_subtree();

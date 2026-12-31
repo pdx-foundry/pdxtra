@@ -7,8 +7,8 @@ pub use analysis::{
     vanilla_target_uses, vanilla_template_calls,
 };
 pub(crate) use analysis::{
-    diagnostics, exported_targets, inline_entries, mutation_sites, navigation_sites,
-    script_argument_checks, script_blocks, script_name_templates, setter_sites,
+    diagnostics, event_replacements, exported_targets, inline_entries, mutation_sites,
+    navigation_sites, script_argument_checks, script_blocks, script_name_templates, setter_sites,
     target_destinations, target_flow, target_reads, target_references,
 };
 pub(super) use analysis::{file_navigation_sites, predefined_values, visit_setter_symbols};
@@ -192,6 +192,8 @@ enum Details {
 struct Checker<'a> {
     cursor: Option<&'a mut completion::Cursor>,
     highlights: Option<(&'a std::path::Path, &'a mut Vec<crate::Highlight>)>,
+    event_names: Option<&'a super::event_names::Names>,
+    event_edits: &'a mut Vec<(crate::Location, String)>,
     contracts: &'a super::event_contracts::Contracts,
     db: &'a dyn salsa::Database,
     project: crate::Project,
@@ -309,6 +311,7 @@ struct Alternatives<'a> {
     flow_start: usize,
     script_start: usize,
     inline_start: usize,
+    event_start: usize,
     scope_start: usize,
     site_start: usize,
     highlight_start: usize,
@@ -332,6 +335,7 @@ struct Alternative {
     flow: Vec<targets::Mark>,
     script: Vec<scripts::Observation>,
     inline_text: Vec<inline_text::Slot>,
+    event_edits: Vec<(crate::Location, String)>,
     scopes: Option<Vec<ScopeSite>>,
     highlights: Vec<crate::Highlight>,
     sites: Option<Vec<crate::ResolvedReference>>,
@@ -575,6 +579,7 @@ impl<'r> Checker<'r> {
             script_call_start: self.script_calls.len(),
             flow_start: self.flow.marks.len(),
             inline_start: self.inline_text.len(),
+            event_start: self.event_edits.len(),
             script_start: self.script.as_ref().map_or(0, |s| s.observations.len()),
             scope_start: self.scopes.as_ref().map_or(0, |s| s.len()),
             site_start: self.sites.as_ref().map_or(0, |s| s.len()),
@@ -617,7 +622,7 @@ impl<'r> Checker<'r> {
                 related.into_iter().collect(),
             );
         }
-        if self.complete {
+        if self.complete || self.event_rule(rule) {
             self.entry_references(entry, rule, forms, inline);
         }
         let key = entry.key()?;
@@ -665,6 +670,7 @@ impl<'r> Checker<'r> {
                 }
                 let problems = self.out.split_off(choices.problem_start);
                 let inline_text = self.inline_text.split_off(choices.inline_start);
+                let event_edits = self.event_edits.split_off(choices.event_start);
                 let names = self.names.split_off(choices.name_start);
                 let start = usize::from(choices.entry.syntax().text_range().start());
                 let literal_values = self.literal_values.split_off(&(start + 1));
@@ -726,6 +732,7 @@ impl<'r> Checker<'r> {
                         calls,
                         script_calls,
                         inline_text,
+                        event_edits,
                         flow,
                         script,
                         names,
@@ -755,6 +762,7 @@ impl<'r> Checker<'r> {
         }
         if let Some(best) = choices.best.take() {
             self.inline_text.extend(best.inline_text);
+            self.event_edits.extend(best.event_edits);
             self.names.extend(best.names);
             self.script_calls.extend(best.script_calls);
             self.flow.marks.extend(best.flow);

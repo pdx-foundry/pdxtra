@@ -1,5 +1,5 @@
 //! Resolve the native shape once, before indexing or rendering a declaration.
-use super::{modules, plain};
+use super::{event_names, modules, native_keys, plain};
 use pdx_rules::{KeyFilter, Operator, RegistryKind};
 use pdxscript::script::{
     Mode, is_quotable_content, parse_syntax,
@@ -126,17 +126,21 @@ pub(super) fn plan(
     };
     let subtype = marker.split_once('.').map(|(_, sub)| sub);
 
-    // Existing event declarations keep the native event key and id field.
-    if kind.name == "event" {
-        if subtype.is_some()
-            || !kind.subtypes.values().any(|sub| {
-                sub.key_filter
-                    .as_ref()
-                    .is_some_and(|filter| required_key(filter) == Some(key))
-            })
-        {
-            return Err("a native event key and an id field".into());
+    if plan.event {
+        // Preserve the existing 'country_event: event' marker.
+        if marker == "event" && native_keys(kind).any(|native| native == key) {
+            return Ok(plan);
         }
+        if !event_names::is_name(key) || !native_keys(kind).any(|native| native == marker) {
+            return Err("an event name and a native event type".into());
+        }
+        let id = block.and_then(|body| plain::id(kind, marker, body.entries()));
+        if id.is_none_or(|id| !event_names::is_game_id(&id)) {
+            return Err(
+                "an explicit 'id' field such as 'id = resonance.100' on the named event".into(),
+            );
+        }
+        plan.key = Some(marker.to_owned());
         return Ok(plan);
     }
     let Some(body) = block else {

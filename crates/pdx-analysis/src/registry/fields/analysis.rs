@@ -125,6 +125,7 @@ struct FileFields {
     diagnostics: Vec<Group<Diagnostic>>,
     names: Vec<Group<names::Occurrence>>,
     asset_uses: Vec<ResolvedReference>,
+    event_edits: Vec<(crate::Location, String)>,
     variables: variables::Report,
     missing: BTreeMap<String, [usize; 3]>,
 }
@@ -299,6 +300,23 @@ fn verified_calls(
     complete: bool,
 ) -> scripts::Verification {
     check_calls(db, project, file, complete, None)
+}
+
+pub(crate) fn event_replacements(
+    db: &dyn Database,
+    project: Project,
+) -> std::collections::HashMap<crate::Location, String> {
+    let complete = project.checks_references(db);
+    let mut edits = std::collections::HashMap::new();
+    for &file in project.files(db) {
+        if crate::engine::is_augmented(file.path(db)) {
+            let fields = checked_fields(db, project, file, complete);
+            let calls = verified_calls(db, project, file, complete);
+            let references = fields.event_edits.iter().chain(&calls.event_edits);
+            crate::registry::event_names::replacements(db, file, references, &mut edits);
+        }
+    }
+    edits
 }
 
 pub(crate) fn script_blocks(
@@ -842,6 +860,8 @@ fn check_bodies(
     });
 
     let contracts = crate::registry::event_contracts::contracts(db, project);
+    let event_names = crate::engine::is_augmented(file.path(db))
+        .then(|| crate::registry::event_names::names(db, project));
     let mut event_calls = Vec::new();
     let localized_values = std::cell::OnceCell::new();
     for (kind, ids) in &part.definitions.index {
@@ -912,6 +932,8 @@ fn check_bodies(
                     added_fields: Default::default(),
                     inline_text: &mut inline_text,
                     contracts,
+                    event_names,
+                    event_edits: &mut checked.event_edits,
                     db,
                     project,
                     declaration_path: &declaration_path,
@@ -1415,6 +1437,11 @@ pub(crate) fn diagnostics(
     for &file in project.files(db) {
         let calls = verified_calls(db, project, file, complete);
         out.extend_from_slice(&calls.diagnostics);
+        if crate::engine::is_augmented(file.path(db)) {
+            let fields = checked_fields(db, project, file, complete);
+            let edits = fields.event_edits.iter().chain(&calls.event_edits);
+            crate::registry::event_names::check_inline(db, project, file, edits, out);
+        }
     }
     if complete {
         out.extend(

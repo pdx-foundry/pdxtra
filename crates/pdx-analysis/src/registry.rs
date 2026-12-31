@@ -25,6 +25,7 @@ pub(crate) mod inline;
 pub use inline::InlineStats;
 mod enums;
 mod event_contracts;
+mod event_names;
 mod modules;
 mod on_actions;
 mod output;
@@ -402,6 +403,7 @@ pub(crate) fn definition_diagnostics(db: &dyn Database, project: Project) -> Vec
             }
         }
     }
+    diagnostics.extend_from_slice(&event_names::names(db, project).diagnostics);
     diagnostics.extend_from_slice(&event_contracts::contracts(db, project).diagnostics);
     diagnostics.extend_from_slice(&target_declarations::declarations(db, project).diagnostics);
     diagnostics.extend(expansion_errors);
@@ -575,7 +577,11 @@ fn augmented_kind<'a>(
     };
     let kind = if let Some(name) = registry_marker(node, entry) {
         let base = name.text().split('.').next().unwrap();
-        let Some(kind) = kinds.get(base) else {
+        let Some(kind) = kinds.get(base).or_else(|| {
+            kinds
+                .get("event")
+                .filter(|kind| native_keys(kind).any(|key| key == name.text()))
+        }) else {
             let nearest = kinds
                 .keys()
                 .min_by_key(|candidate| strsim::levenshtein(base, candidate));
