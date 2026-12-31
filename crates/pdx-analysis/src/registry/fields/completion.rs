@@ -1,4 +1,6 @@
 //! Inspect source and insertion points with the same declaration and rule traversal as checking.
+mod declarations;
+pub use declarations::CompletionForm;
 mod fixes;
 pub use fixes::{FieldFix, field_fixes};
 mod hover;
@@ -21,10 +23,23 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct Completion {
     /// Suggested spelling without surrounding quotes.
     pub label: String,
+    /// Optional declaration structure for editors with snippet support.
+    pub form: CompletionForm,
     /// Distinguishes identical spellings in different contexts.
     pub detail: String,
     /// Half-open UTF-8 byte range, excluding quote and substitution delimiters.
     pub range: Span,
+    /// The asset behind this suggestion, before it is written into the document.
+    pub image: Option<CompletionImage>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CompletionImage {
+    Sprite {
+        name: String,
+        subtype: Option<String>,
+    },
+    Texture(String),
 }
 
 /// Complete a project file at a UTF-8 byte offset. A temporary parse gives empty
@@ -80,8 +95,21 @@ pub fn completions(
         cursor.marker.push_str(&cursor.marker.clone());
     }
     let mut text = source.to_string();
+    let augmented = !quoted && crate::engine::is_augmented(path);
     text.replace_range(token, &cursor.marker);
     let tree = pdxscript::script::parse_syntax(&text, crate::engine::mode(path));
+    if augmented
+        && let Some(items) = declarations::complete(
+            project.rules(db),
+            source,
+            range.clone(),
+            offset,
+            &tree.syntax(),
+            &cursor.marker,
+        )
+    {
+        return items;
+    }
     let part = registry::collect_definitions(db, project, file, &text, &tree);
     for (kind, ids) in &part.definitions.index {
         if crate::is_asset_kind(&project.rules(db).kinds[kind]) {
@@ -109,7 +137,7 @@ pub fn completions(
         range = range.start + edit.range.start..range.start + edit.range.end;
         cursor.offers.clear();
     } else {
-        cursor.candidates(db, project);
+        cursor.candidates(db, project, &source[range.start..offset]);
     }
     cursor.scoped_candidates(db, project, edit.as_ref());
     cursor.finish(range)
@@ -129,7 +157,9 @@ fn token_at(db: &dyn Database, file: File, offset: usize) -> Option<(Span, bool)
                     .map_or(range.end, |i| range.start + i);
                 return (offset <= end).then_some((range.start..end, true));
             }
-            Kind::Word => return Some((range, false)),
+            Kind::Word | Kind::Name | Kind::ScriptedTrigger | Kind::ScriptedEffect => {
+                return Some((range, false));
+            }
             Kind::Whitespace | Kind::Bom => (),
             _ if range.start < offset && offset < range.end => return None,
             _ => (),
@@ -169,7 +199,7 @@ pub(super) struct Cursor {
     inline: bool,
     localized: bool,
     substitution: Option<Span>,
-    offers: BTreeSet<(String, String)>,
+    offers: BTreeMap<(String, String), Option<CompletionImage>>,
     types: BTreeSet<ParameterType>,
     references: Vec<Expression>,
     pub(super) target_names: bool,
@@ -256,16 +286,30 @@ impl Cursor {
     }
 
     pub(super) fn offer(&mut self, label: &str, kind: &str) {
+        self.offer_with_image(label, kind, None);
+    }
+
+    fn offer_with_image(&mut self, label: &str, kind: &str, image: Option<CompletionImage>) {
         if !label.is_empty() && !label.contains(['\r', '\n']) {
-            self.offers.insert((label.into(), kind.into()));
+            self.offers
+                .entry((label.into(), kind.into()))
+                .and_modify(|current| {
+                    // Two sprite patterns can generate the same insertion text.
+                    if *current != image {
+                        *current = None;
+                    }
+                })
+                .or_insert(image);
         }
     }
 
     fn finish(self, range: Span) -> Vec<Completion> {
         self.offers
             .into_iter()
-            .map(|(label, detail)| Completion {
+            .map(|((label, detail), image)| Completion {
                 label,
+                image,
+                form: CompletionForm::Word,
                 detail,
                 range: range.clone(),
             })
@@ -286,7 +330,11 @@ impl Cursor {
             Expression::Kind { name, .. } if name == "modifier" => {
                 self.request(Request::Modifiers(scope.clone()));
             }
-            Expression::Kind { .. } | Expression::Enum(_) | Expression::Template { .. } => {
+            Expression::Kind { .. }
+            | Expression::Enum(_)
+            | Expression::Template { .. }
+            | Expression::Icon(_)
+            | Expression::Filepath(_) => {
                 if !self.references.contains(expr) {
                     self.references.push(expr.clone());
                 }
@@ -475,14 +523,24 @@ impl Cursor {
                         if !references::matches_subtype(types, subtype.as_deref()) {
                             continue;
                         }
+                        let image = || {
+                            (name == "sprite").then(|| CompletionImage::Sprite {
+                                name: id.clone(),
+                                subtype: subtype.clone(),
+                            })
+                        };
                         if let Some(patterns) = references::sprite_patterns(expr) {
                             for pattern in patterns.split(',') {
                                 if let Some(value) = template_value(pattern, id) {
-                                    self.offer(value, &detail);
+                                    self.offer_with_image(value, &detail, image());
                                 }
                             }
                         } else {
-                            self.offer(&format!("{prefix}{id}{suffix}"), &detail);
+                            self.offer_with_image(
+                                &format!("{prefix}{id}{suffix}"),
+                                &detail,
+                                image(),
+                            );
                         }
                     }
                 }
@@ -496,10 +554,49 @@ impl Cursor {
         }
     }
 
-    fn candidates(&mut self, db: &dyn Database, project: Project) {
+    fn image_files(&mut self, db: &dyn Database, project: Project, expr: &Expression, typed: &str) {
+        let icon_prefix;
+        let (prefix, suffix) = match expr {
+            Expression::Icon(dir) => {
+                icon_prefix = format!("{}/", dir.trim_end_matches('/'));
+                (icon_prefix.as_str(), ".dds")
+            }
+            Expression::Filepath(Some(spec)) if spec.starts_with("gfx/") => {
+                spec.split_once(',').unwrap_or((spec, ""))
+            }
+            // Don't enumerate the entire game installation for an empty filepath.
+            Expression::Filepath(None) if typed.starts_with("gfx/") => ("", ""),
+            _ => return,
+        };
+        let inventories = std::iter::once(project.inventory(db))
+            .chain(project.libraries(db).map(|facts| &facts.inventory));
+        for inventory in inventories {
+            for path in inventory.paths() {
+                if let Some(label) = path
+                    .strip_prefix(prefix)
+                    .and_then(|s| s.strip_suffix(suffix))
+                    && (!typed.contains('/') || label.starts_with(typed))
+                    && registry::assets::is_image(path)
+                {
+                    self.offer_with_image(
+                        label,
+                        "image",
+                        Some(CompletionImage::Texture(path.into())),
+                    );
+                }
+            }
+        }
+    }
+
+    fn candidates(&mut self, db: &dyn Database, project: Project, typed: &str) {
         let rules = project.rules(db);
         for expr in std::mem::take(&mut self.references) {
-            self.reference(db, project, &expr);
+            match expr {
+                Expression::Icon(_) | Expression::Filepath(_) => {
+                    self.image_files(db, project, &expr, typed)
+                }
+                _ => self.reference(db, project, &expr),
+            }
         }
         for ty in std::mem::take(&mut self.types) {
             match ty {
@@ -527,7 +624,7 @@ impl Cursor {
                     for set in sets {
                         if set == "event_target" {
                             for id in self.reachable.keys() {
-                                self.offers.insert((id.clone(), set.clone()));
+                                self.offers.insert((id.clone(), set.clone()), None);
                             }
                             continue;
                         }

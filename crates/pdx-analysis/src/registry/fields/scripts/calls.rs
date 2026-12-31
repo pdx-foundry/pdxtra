@@ -99,7 +99,7 @@ impl Checker<'_> {
             });
             return;
         }
-        self.highlight(span.clone(), crate::HighlightKind::Function, false);
+        self.highlight(span.clone(), crate::HighlightKind::for_name(kind), false);
         if self.mutations && self.highlights.is_none() {
             return;
         }
@@ -151,13 +151,19 @@ impl Checker<'_> {
                         self.project,
                     )
                     .callable(kind, id, self.libraries)
-                    && script.signature.parameters.contains_key(&name)
+                    && let Some(parameter) = script.signature.parameters.get(&name)
                 {
                     self.highlight(
                         key.syntax().text_range().into(),
                         crate::HighlightKind::Parameter,
                         false,
                     );
+                    if parameter.ty.reads_scope()
+                        && let Some(Value::Scalar(value)) = entry.value()
+                        && scope::parse(&self.rules.scopes, &plain::text(value.syntax())).is_some()
+                    {
+                        self.highlight_scope(value.syntax());
+                    }
                 }
                 let key = self.item.origin_at(key.syntax().text_range().into());
                 let (value, scalar, script) = match entry.value() {

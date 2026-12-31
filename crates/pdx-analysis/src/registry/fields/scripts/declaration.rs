@@ -2,7 +2,8 @@
 //! cross the project boundary.
 use super::{Checker, Collector, Context, ParameterType, ScopeSlot, ScopeType, Span};
 use crate::{
-    Argument, Code, Diagnostic, Location, Origin, Severity, registry::variables::Resolved, scope,
+    Argument, Code, Diagnostic, HighlightKind, Location, Origin, Severity,
+    registry::variables::Resolved, scope,
 };
 use pdxscript::script::syntax::{self, Function, Value};
 use std::collections::BTreeMap;
@@ -53,11 +54,7 @@ impl Checker<'_> {
             let Some(name) = parameter.name() else {
                 continue;
             };
-            self.highlight(
-                name.text_range().into(),
-                crate::HighlightKind::Parameter,
-                true,
-            );
+            self.highlight(name.text_range().into(), HighlightKind::Parameter, true);
             let mut insertion_scopes = BTreeMap::new();
             let ty = parameter
                 .ty()
@@ -152,22 +149,25 @@ impl Checker<'_> {
         let Some(name) = slot.name() else {
             return Some(ScopeSlot::This);
         };
-        match scope::parse(&self.rules.scopes, name.text()).as_deref() {
-            Some([scope::Step::This]) => Some(ScopeSlot::This),
-            Some([scope::Step::Root]) => Some(ScopeSlot::Root),
-            Some([scope::Step::From(n)]) => Some(ScopeSlot::From(*n)),
-            Some([scope::Step::Prev(n)]) => Some(ScopeSlot::Prev(*n)),
+        let input = match scope::parse(&self.rules.scopes, name.text()).as_deref() {
+            Some([scope::Step::This]) => ScopeSlot::This,
+            Some([scope::Step::Root]) => ScopeSlot::Root,
+            Some([scope::Step::From(n)]) => ScopeSlot::From(*n),
+            Some([scope::Step::Prev(n)]) => ScopeSlot::Prev(*n),
             _ => {
                 self.invalid_signature(name.text_range().into(), "THIS, ROOT, FROM or PREV");
-                None
+                return None;
             }
-        }
+        };
+        self.highlight(name.text_range().into(), HighlightKind::ScopeSlot, true);
+        Some(input)
     }
 
     fn scope_union(&mut self, slot: &syntax::ScopeSlot) -> ScopeType {
         let mut types = std::collections::BTreeSet::new();
         for name in slot.types() {
             if let Some(ty) = scope::declared_type(&self.rules.scopes, name.text()) {
+                self.highlight(name.text_range().into(), HighlightKind::Type, false);
                 types.insert(ty);
             } else {
                 self.invalid_signature(name.text_range().into(), "a known scope type");
@@ -196,6 +196,7 @@ impl Checker<'_> {
             .peekable();
         let kind = name.text();
         if matches!(kind, "scope" | "trigger" | "effect") {
+            self.highlight(name.text_range().into(), HighlightKind::Type, false);
             for slot in scopes {
                 let Some(input) = self.slot_name(&slot) else {
                     continue;
@@ -226,7 +227,7 @@ impl Checker<'_> {
         if scopes.peek().is_some() {
             self.invalid_signature(node.text_range().into(), "a type without scope arguments");
         }
-        match kind {
+        let ty = match kind {
             "int" => T::Int,
             "float" => T::Float,
             "bool" => T::Bool,
@@ -245,7 +246,11 @@ impl Checker<'_> {
                 self.invalid_signature(node.text_range().into(), "a known parameter type");
                 T::Unknown
             }
+        };
+        if !matches!(ty, T::Unknown) {
+            self.highlight(name.text_range().into(), HighlightKind::Type, false);
         }
+        ty
     }
 }
 

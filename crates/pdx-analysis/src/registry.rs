@@ -12,12 +12,14 @@ mod assets;
 mod navigation;
 pub use assets::*;
 pub use navigation::{
-    Highlight, HighlightKind, Rename, Symbol, declaration_locations, definition_keys,
-    definitions_at, highlights, provider_declarations, references_at, rename_at, symbols,
+    DefinitionLookup, Highlight, HighlightKind, ImagePreview, Rename, Symbol,
+    declaration_locations, definition_keys, definition_lookup, definitions_at, highlights,
+    image_preview, provider_declarations, reference_ranges, references_at, rename_at, symbols,
 };
 pub(crate) mod fields;
 pub use fields::completion::{
-    Completion, FieldFix, Hover, ScopeHint, completions, field_fixes, hover, scope_hints,
+    Completion, CompletionForm, CompletionImage, FieldFix, Hover, ScopeHint, completions,
+    field_fixes, hover, scope_hints,
 };
 pub(crate) mod inline;
 pub use inline::InlineStats;
@@ -529,19 +531,23 @@ impl Definitions {
 }
 
 // Subtype filters also identify the owning registry (e.g. country_event).
+fn native_keys(kind: &RegistryKind) -> impl Iterator<Item = &str> {
+    kind.key_filter
+        .iter()
+        .chain(
+            kind.subtypes
+                .values()
+                .filter_map(|sub| sub.key_filter.as_ref()),
+        )
+        .filter(|filter| filter.operator == Operator::Assign)
+        .flat_map(|filter| filter.keys.iter().map(String::as_str))
+}
+
 fn native_kind<'a>(rules: &'a Rules, key: &str) -> Option<&'a RegistryKind> {
-    let mut candidates = rules.kinds.values().filter(|kind| {
-        kind.key_filter
-            .iter()
-            .chain(
-                kind.subtypes
-                    .values()
-                    .filter_map(|sub| sub.key_filter.as_ref()),
-            )
-            .any(|filter| {
-                filter.operator == Operator::Assign && filter.keys.iter().any(|k| k == key)
-            })
-    });
+    let mut candidates = rules
+        .kinds
+        .values()
+        .filter(|kind| native_keys(kind).any(|k| k == key));
     let kind = candidates.next()?;
     (candidates.next().is_none() && kind.base_type.is_none()).then_some(kind)
 }

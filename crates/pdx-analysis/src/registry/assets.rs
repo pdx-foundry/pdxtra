@@ -46,6 +46,21 @@ impl FileInventory {
         self.paths.contains(Path::new(&key)) || self.folded.contains(&key)
     }
 
+    /// Recover the indexed spelling for readers on case-sensitive filesystems.
+    pub(super) fn resolve(&self, path: &str) -> Option<&Path> {
+        if let Some(exact) = self.paths.get(Path::new(path)) {
+            return Some(exact);
+        }
+        if !self.contains(path) {
+            return None;
+        }
+        let key = Path::new(path).components().collect::<PathBuf>();
+        let key = key.to_str()?.replace('\\', "/");
+        let mut matches = self.paths().filter(|name| name.eq_ignore_ascii_case(&key));
+        let first = matches.next()?;
+        matches.next().is_none().then(|| Path::new(first))
+    }
+
     /// Iterate over paths that can be referenced from game script.
     pub fn paths(&self) -> impl Iterator<Item = &str> {
         self.file_paths().filter_map(Path::to_str)
@@ -55,6 +70,15 @@ impl FileInventory {
     pub fn file_paths(&self) -> impl ExactSizeIterator<Item = &Path> {
         self.paths.iter().map(PathBuf::as_path)
     }
+}
+
+pub(super) fn is_image(path: &str) -> bool {
+    path.rsplit_once('.').is_some_and(|(_, extension)| {
+        matches!(
+            extension.to_ascii_lowercase().as_str(),
+            "dds" | "tga" | "png" | "jpg" | "jpeg" | "bmp" | "gif"
+        )
+    })
 }
 
 /// Asset roots shared by file discovery, indexing and reference checks.

@@ -1,6 +1,8 @@
 mod highlighting;
+mod images;
 mod rename;
 pub use highlighting::{Highlight, HighlightKind, highlights};
+pub use images::{ImagePreview, image_preview};
 pub use rename::{Rename, rename_at};
 
 use super::{Item, assets, definitions, fields, file_definitions, plain};
@@ -24,20 +26,78 @@ pub fn definitions_at(
     path: &Path,
     offset: usize,
 ) -> Vec<Location> {
+    definition_lookup(db, project, path, offset).targets
+}
+
+/// Navigation from one author token, including identities to look up in libraries.
+pub struct DefinitionLookup {
+    pub origin: Option<Range<usize>>,
+    pub targets: Vec<Location>,
+    pub keys: BTreeSet<Identity>,
+}
+
+/// Names that can be followed from this file, including unresolved uses.
+/// Keep nested ranges. A substitution can be inside a larger translation.
+/// Out-of-project destinations are verified only when a name is resolved.
+pub fn reference_ranges(db: &dyn Database, project: Project, path: &Path) -> Vec<Range<usize>> {
+    let names = navigation(db, project)
+        .occurrences
+        .get(path)
+        .into_iter()
+        .flatten()
+        .filter(|site| site.role == Role::Read)
+        .map(|site| site.range.clone());
+    let targets = fields::target_reads(db, project)
+        .filter(|site| site.path == path)
+        .map(|site| site.range.clone());
+    let mut ranges: Vec<_> = names.chain(targets).filter(|r| !r.is_empty()).collect();
+    ranges.sort_unstable_by_key(|r| (r.start, r.end));
+    ranges.dedup();
+    ranges
+}
+
+pub fn definition_lookup(
+    db: &dyn Database,
+    project: Project,
+    path: &Path,
+    offset: usize,
+) -> DefinitionLookup {
     let index = navigation(db, project);
     let mut result = Vec::new();
-    for key in definition_keys(db, project, path, offset) {
-        if let Some(targets) = index.declarations.get(&key) {
+    // A substitution can be nested in a wider translation reference.
+    let mut origin = index
+        .at(path, offset)
+        .filter(|site| site.role == Role::Read)
+        .map(|site| site.range.clone())
+        .min_by_key(Range::len);
+    let keys = definition_keys(db, project, path, offset);
+    for key in &keys {
+        if let Some(targets) = index.declarations.get(key) {
             result.extend_from_slice(targets);
         }
     }
     fields::target_destinations(
         db,
         project,
-        |loc| loc.path == path && loc.range.contains(&offset),
+        |loc| {
+            if loc.path != path || !loc.range.contains(&offset) {
+                return false;
+            }
+            if origin
+                .as_ref()
+                .is_none_or(|range| loc.range.len() < range.len())
+            {
+                origin = Some(loc.range.clone());
+            }
+            true
+        },
         |target| result.push(target.clone()),
     );
-    unique_locations(result)
+    DefinitionLookup {
+        origin,
+        targets: unique_locations(result),
+        keys,
+    }
 }
 
 /// Known project uses at a UTF-8 byte offset, unique and sorted by path and range.
@@ -191,6 +251,8 @@ struct Navigation {
     symbols: BTreeMap<PathBuf, Vec<Symbol>>,
     declarations: BTreeMap<Identity, Vec<Location>>,
     occurrences: BTreeMap<PathBuf, Vec<Occurrence>>,
+    // File paths are preview targets, not symbol references or rename sites.
+    textures: BTreeMap<PathBuf, Vec<(Range<usize>, String)>>,
     // Alternative rule forms can hide a use from normal reference results.
     ambiguous: BTreeSet<Identity>,
 }
@@ -201,6 +263,15 @@ fn split_kind(kind: &str) -> (&str, Option<&str>) {
 }
 
 impl Navigation {
+    fn texture(&mut self, location: Location, path: String) {
+        if !self.inline_calls.contains(&location) {
+            self.textures
+                .entry(location.path)
+                .or_default()
+                .push((location.range, path));
+        }
+    }
+
     // A field may require a subtype while another accepts the base kind.
     // Only join different kinds if the same declaration satisfies both.
     fn shared_declaration(
@@ -566,6 +637,10 @@ fn collect_declarations(
                     assets::visit_references(kind, item, |reference, span| {
                         if let Some((kind, id)) = fields::asset_identity(&reference) {
                             names.read(kind, id, item.author_origin(span).source);
+                        } else if let assets::AssetReference::SpriteTexture(path)
+                        | assets::AssetReference::MeshTexture(path) = reference
+                        {
+                            names.texture(item.author_origin(span).source, path);
                         }
                     });
                 }
@@ -584,11 +659,14 @@ fn navigation(db: &dyn Database, project: Project) -> Navigation {
         names.symbol(kind, id, source, source, None);
     });
     for site in fields::navigation_sites(db, project, &mut names.ambiguous) {
+        if site.family == ReferenceFamily::FileName {
+            names.texture(site.origin.source, site.id);
+            continue;
+        }
         if site.expected == "event_target"
             || matches!(
                 site.family,
-                ReferenceFamily::FileName
-                    | ReferenceFamily::ComplexEnum
+                ReferenceFamily::ComplexEnum
                     | ReferenceFamily::ScriptedVariable
                     | ReferenceFamily::ScriptedVariableDeclaration
             )

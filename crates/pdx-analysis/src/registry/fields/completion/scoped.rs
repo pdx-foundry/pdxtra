@@ -105,9 +105,9 @@ impl Cursor {
                 expr => {
                     let mut choices = Cursor::default();
                     choices.expression(rules, expr, category, scope);
-                    choices.candidates(db, project);
-                    for (name, _) in choices.offers {
-                        self.offer(&name, &detail);
+                    choices.candidates(db, project, "");
+                    for ((name, _), image) in choices.offers {
+                        self.offer_with_image(&name, &detail, image);
                     }
                 }
             }
@@ -180,7 +180,7 @@ impl Cursor {
         };
         let mut offer = |name: &str, detail: &str| {
             if accepts(name) {
-                self.offers.insert((name.into(), detail.into()));
+                self.offers.insert((name.into(), detail.into()), None);
             }
         };
         for name in targets.keys() {

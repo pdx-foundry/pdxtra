@@ -9,12 +9,13 @@ pub use analysis::{
 pub(crate) use analysis::{
     diagnostics, exported_targets, inline_entries, mutation_sites, navigation_sites,
     script_argument_checks, script_blocks, script_name_templates, setter_sites,
-    target_destinations, target_flow, target_references,
+    target_destinations, target_flow, target_reads, target_references,
 };
 pub(super) use analysis::{file_navigation_sites, predefined_values, visit_setter_symbols};
 mod asset_checks;
 pub(super) use asset_checks::asset_identity;
 mod events;
+mod highlighting;
 mod inline_text;
 mod names;
 pub(super) use names::numeric_family;
@@ -28,7 +29,7 @@ mod values;
 pub(super) use values::scalar;
 
 use super::{Item, plain};
-use crate::{Argument, Code, Diagnostic, Severity};
+use crate::{Argument, Code, Diagnostic, HighlightKind, Severity};
 use pdx_rules::{Expression, Rule, RuleOption, RuleValue, Rules};
 use pdxscript::script::syntax::{Entry, Kind, Script, SyntaxNode};
 use std::collections::{BTreeMap, BTreeSet};
@@ -582,19 +583,6 @@ impl<'r> Checker<'r> {
         })))
     }
 
-    fn highlight(&mut self, span: Span, kind: crate::HighlightKind, declaration: bool) {
-        if let Some((path, out)) = &mut self.highlights {
-            let source = self.item.author_origin(span.clone()).source;
-            if source.path == *path && source.range.len() == span.len() {
-                out.push(crate::Highlight {
-                    range: source.range,
-                    kind,
-                    declaration,
-                });
-            }
-        }
-    }
-
     fn check_form(
         &mut self,
         entry: &Entry,
@@ -635,13 +623,10 @@ impl<'r> Checker<'r> {
         let key = entry.key()?;
         let span: Span = key.syntax().text_range().into();
         let name = plain::text(key.syntax());
-        let kind = match &rule.key {
-            Some(Expression::Alias { category, .. }) if scripts::kind_for(category).is_some() => {
-                crate::HighlightKind::Function
-            }
-            _ => crate::HighlightKind::Field,
-        };
-        self.highlight(span.clone(), kind, false);
+        // The name entry synthesized for a marked ID has no source field.
+        if self.highlights.is_some() && entry.syntax().parent().is_some() {
+            self.highlight_key(key.syntax(), rule);
+        }
         if let Some(cursor) = &mut self.cursor
             && cursor.on_key(self.item, &span)
         {
@@ -1109,6 +1094,7 @@ impl<'r> Checker<'r> {
         if let Some(name) = self.item.cast_name(entry)
             && let Some(ty) = crate::scope::declared_type(&self.rules.scopes, name.text())
         {
+            self.highlight(name.text_range().into(), HighlightKind::Type, false);
             let asserted = crate::scope::ScopeType::single(&ty);
             if let crate::scope::ScopeType::Types(types) = &slot.ty
                 && types.len() == 1
@@ -1158,6 +1144,11 @@ impl<'r> Checker<'r> {
         let severity = clause.map_or(self.default, |rule| self.severity(rule, false));
         match selector {
             Selector::Link(steps) | Selector::DynamicLink(steps) => {
+                if self.highlights.is_some()
+                    && let Some(key) = entry.key()
+                {
+                    self.highlight_scope(key.syntax());
+                }
                 self.push_expression(entry, steps, span, severity);
             }
             Selector::Parameter { key, or_arm } => {
@@ -1237,6 +1228,9 @@ impl<'r> Checker<'r> {
             });
         }
         let node = self.item.syntax();
+        if self.highlights.is_some() {
+            self.highlight_header(&node, kind);
+        }
         let function = pdxscript::script::syntax::Function::cast(node.clone());
         if let Some(function) = &function {
             self.declare_script(function);
@@ -1508,11 +1502,13 @@ impl<'r> Checker<'r> {
             if self.mutations
                 && let Some(sites) = &mut self.sites
             {
-                // Only offer mutations for references checked above.
+                // A scope link keeps its script category. Known calls still
+                // navigate even when unknown commands cannot be diagnosed.
+                let navigation = self.navigation;
                 sites
                     .extract_if(collection.site_start.., |site| {
                         site.family == crate::ReferenceFamily::Localization
-                            || scripts::is_script(&site.expected)
+                            || (!navigation && scripts::is_script(&site.expected))
                     })
                     .for_each(drop);
             }
@@ -1660,9 +1656,16 @@ impl<'r> Checker<'r> {
                 }
                 continue;
             }
-            if !self.added_fields.contains_key(&child.text_range().start())
-                && !self.item.is_event_scope_declaration(&child)
-                && let Some(entry) = Entry::cast(child)
+            if self.added_fields.contains_key(&child.text_range().start()) {
+                continue;
+            }
+            if self.item.is_event_scope_declaration(&child) {
+                if self.highlights.is_some() {
+                    self.highlight_event_scope(child);
+                }
+                continue;
+            }
+            if let Some(entry) = Entry::cast(child)
                 && let Some(next) = self.check_entry(block, entry)
             {
                 if matches!(&next, Frame::Block(child) if child.outer_scope.is_some()) {

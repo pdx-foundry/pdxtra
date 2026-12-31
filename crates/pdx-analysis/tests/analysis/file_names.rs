@@ -73,6 +73,10 @@ fn technology_icon_can_come_from_vanilla_or_a_dependency() {
     p.set_dependencies(&mut db)
         .to(vec![("alpha".into(), library)]);
     assert!(!missing(&db));
+    let start = file.text(&db).find("tech_probe_icon").unwrap();
+    let preview = pdx_analysis::image_preview(&db, p, file, start).unwrap();
+    assert_eq!(preview.path, std::path::Path::new(path));
+    assert_eq!(&file.text(&db)[preview.range], "tech_probe_icon");
 }
 
 #[test]

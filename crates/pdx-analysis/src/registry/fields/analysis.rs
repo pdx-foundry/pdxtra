@@ -1426,10 +1426,17 @@ pub(crate) fn diagnostics(
 }
 
 // Successful sites are collected on demand, not retained across edits.
+pub(crate) fn target_reads(
+    db: &dyn Database,
+    project: Project,
+) -> impl Iterator<Item = &crate::Location> {
+    target_solution(db, project).read_locations(move |file| &file_flow(db, project, file).origins)
+}
+
 pub(crate) fn target_destinations(
     db: &dyn Database,
     project: Project,
-    matches: impl Fn(&crate::Location) -> bool,
+    matches: impl FnMut(&crate::Location) -> bool,
     visit: impl FnMut(&crate::Location),
 ) {
     target_solution(db, project).destinations(

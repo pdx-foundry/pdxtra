@@ -144,10 +144,19 @@ impl Solution {
         }
     }
 
+    pub(in crate::registry::fields) fn read_locations<'a>(
+        &self,
+        origins: impl Fn(File) -> &'a Origins,
+    ) -> impl Iterator<Item = &'a crate::Location> {
+        self.reads
+            .iter()
+            .map(move |(site, _, _)| &origins(site.file).0[site.token].source)
+    }
+
     pub(in crate::registry::fields) fn destinations<'a>(
         &self,
         origins: impl Fn(File) -> &'a Origins,
-        matches: impl Fn(&crate::Location) -> bool,
+        mut matches: impl FnMut(&crate::Location) -> bool,
         mut visit: impl FnMut(&crate::Location),
     ) {
         let source = |site: Site| &origins(site.file).0[site.token].source;
