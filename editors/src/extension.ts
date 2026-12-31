@@ -97,13 +97,18 @@ const sourceScheme = "pdxtra-source";
 // Keep the latest snapshot per file across closes until the server restarts.
 const snapshots = new Map<string, { revision: string; text: string }>();
 
-async function snapshot(location: vscode.Location) {
-  const bytes = await vscode.workspace.fs.readFile(location.uri);
+function definitionLink(target: vscode.Location | vscode.LocationLink): vscode.LocationLink {
+  if ("targetUri" in target) return target;
+  return { targetUri: target.uri, targetRange: target.range, targetSelectionRange: target.range };
+}
+
+async function snapshot(location: vscode.LocationLink) {
+  const bytes = await vscode.workspace.fs.readFile(location.targetUri);
   const query = createHash("sha256").update(bytes).digest("hex");
-  const uri = location.uri.with({ scheme: sourceScheme, query });
+  const uri = location.targetUri.with({ scheme: sourceScheme, query });
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   snapshots.set(uri.fsPath, { revision: query, text });
-  return new vscode.Location(uri, location.range);
+  return { ...location, targetUri: uri };
 }
 
 async function start(
@@ -210,28 +215,30 @@ async function start(
       async provideDefinition(document, position, token, next) {
         const result = await next(document, position, token);
         if (!client.initializeResult?.capabilities.experimental?.projectFiles) return result;
-        if (!Array.isArray(result) || !result.length || !("uri" in result[0])) return result;
-        const locations = result as vscode.Location[];
-        const external = locations.filter(loc => !projectFiles.has(loc.uri.fsPath));
+        if (!Array.isArray(result) || !result.length) return result;
+        const locations = result.map(definitionLink);
+        const external = locations.filter(loc => !projectFiles.has(loc.targetUri.fsPath));
         if (!external.length) return locations;
 
         // Read into memory before rechecking the ranges. A provider may have
         // changed between the original request and the client reading its file.
-        const views = new Map<vscode.Location, vscode.Location>();
+        const views = new Map<vscode.LocationLink, vscode.LocationLink>();
         for (const loc of external) {
           if (token.isCancellationRequested) return;
           try {
             views.set(loc, await snapshot(loc));
           } catch (error) {
-            outputChannel.warn(`Cannot open definition at ${loc.uri}: ${error}`);
+            outputChannel.warn(`Cannot open definition at ${loc.targetUri}: ${error}`);
           }
         }
         const current = await next(document, position, token);
         if (!Array.isArray(current)) return;
+        const verified = current.map(definitionLink);
         return locations.flatMap(loc => {
-          if (!current.some(item => "uri" in item && item.uri.toString() === loc.uri.toString()
-            && item.range.isEqual(loc.range))) return [];
-          if (projectFiles.has(loc.uri.fsPath)) return [loc];
+          if (!verified.some(item => item.targetUri.toString() === loc.targetUri.toString()
+            && item.targetRange.isEqual(loc.targetRange)
+            && item.targetSelectionRange?.isEqual(loc.targetSelectionRange ?? loc.targetRange))) return [];
+          if (projectFiles.has(loc.targetUri.fsPath)) return [loc];
           const view = views.get(loc);
           return view ? [view] : [];
         });
@@ -265,6 +272,17 @@ async function start(
         next(token, value);
       },
     },
+  });
+
+  // The language client advertises only standard types by default.
+  client.registerFeature({
+    fillClientCapabilities(capabilities) {
+      const types: { id: string }[] = context.extension.packageJSON.contributes.semanticTokenTypes;
+      capabilities.textDocument?.semanticTokens?.tokenTypes.push(...types.map(type => type.id));
+    },
+    initialize() {},
+    getState: () => ({ kind: "static" }),
+    clear() {},
   });
 
   client.onNotification("pdxtra/projectFiles", ({ paths }: { paths: string[] }) => {

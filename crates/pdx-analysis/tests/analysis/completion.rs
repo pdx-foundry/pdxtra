@@ -379,3 +379,80 @@ fn computed_commands_respect_scope_requirements() {
         );
     }
 }
+
+#[test]
+fn augmented_declaration_slots() {
+    let offers = |text| at("src/mod.pdx", text, pdx_rules::bundled());
+    for text in [
+        "|",
+        "scripted_tr|",
+        "|module = resonance",
+        "module = example\n|",
+        "scripted_tr|igger ready() {}",
+    ] {
+        let items = offers(text);
+        for word in [
+            "scripted_trigger",
+            "scripted_effect",
+            "country_event",
+            "module",
+            "namespace",
+            "country_flag",
+            "event_target",
+        ] {
+            assert!(items.iter().any(|i| i.label == word), "{text}: {word}");
+        }
+    }
+    for text in [
+        "tech_a:|",
+        "tech_a: |",
+        "tech_a: te|ch",
+        "tech_a: te|ch = {}",
+        "tech_a: | = {}",
+        "tech_a: te|ch =",
+        "tech_a:| = {}",
+    ] {
+        let items = offers(text);
+        let tech = items
+            .iter()
+            .find(|i| i.label == "technology")
+            .unwrap_or_else(|| panic!("{text}"));
+        assert_eq!(
+            &text.replace('|', "")[tech.range.clone()],
+            if text.contains("te|ch") { "tech" } else { "" }
+        );
+        assert!(!items.iter().any(|i| i.label == "event"), "{text}");
+    }
+    for (text, name) in [
+        ("scripted_trigger ready<co|untry>() {}", "country"),
+        (
+            "scripted_effect test(FLAG: cou|ntry_flag) {}",
+            "country_flag",
+        ),
+        ("scripted_effect test(FLAG: |) {}", "int"),
+    ] {
+        assert!(offers(text).iter().any(|i| i.label == name), "{text}");
+    }
+    for text in [
+        "# foo: |",
+        "a: technology = { cost = | }",
+        "x = \"foo: |\"",
+        "x = { foo: | }",
+        "country_event = { immediate = { | } }",
+    ] {
+        assert!(
+            !offers(text)
+                .iter()
+                .any(|i| i.label == "technology" || i.label == "scripted_effect"),
+            "{text}"
+        );
+    }
+    assert!(
+        at(
+            "common/technology/test.txt",
+            "tech_a: |",
+            pdx_rules::bundled()
+        )
+        .is_empty()
+    );
+}

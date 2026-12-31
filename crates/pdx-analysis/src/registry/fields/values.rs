@@ -110,6 +110,9 @@ impl Checker<'_> {
         let Some(steps) = scope::parse(tables, &text) else {
             return;
         };
+        if self.highlights.is_some() && self.variable_at(node).is_none() {
+            self.highlight_scope(node);
+        }
         let (result, errors) = self.scope.evaluate_links(
             tables,
             &steps,

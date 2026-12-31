@@ -1,16 +1,28 @@
 use super::{Role, collect_declarations, fields, file_definitions, split_kind};
-use crate::{File, Project, ReferenceFamily, localization::KEY};
+use crate::{File, Project, ReferenceFamily, localization::KEY, registry::plain};
+use pdxscript::script::syntax::{SyntaxNode, Value};
 use salsa::Database;
 use std::ops::Range;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Role of a name in the selected rule, declaration or script signature.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HighlightKind {
     Field,
-    Function,
+    Trigger,
+    Effect,
+    Modifier,
+    ScopeSlot,
+    ScopeLink,
     Parameter,
     Translation,
+    EnumMember,
+    Flag,
+    EventTarget,
+    ScriptedVariable,
     Variable,
-    Definition,
+    GameId,
+    Type,
+    Namespace,
 }
 
 /// One author-written name in UTF-8 byte offsets, without quotes or sigils.
@@ -21,13 +33,18 @@ pub struct Highlight {
     pub declaration: bool,
 }
 
-fn kind(name: &str) -> HighlightKind {
-    match split_kind(name).0 {
-        "scripted_trigger" | "scripted_effect" => HighlightKind::Function,
-        KEY => HighlightKind::Translation,
-        "event_target" | "scripted_variable" => HighlightKind::Variable,
-        name if name.ends_with("_flag") => HighlightKind::Variable,
-        _ => HighlightKind::Definition,
+impl HighlightKind {
+    pub(in crate::registry) fn for_name(name: &str) -> Self {
+        match split_kind(name).0 {
+            "scripted_trigger" => Self::Trigger,
+            "scripted_effect" => Self::Effect,
+            "static_modifier" | "scripted_modifier" | "modifier" => Self::Modifier,
+            KEY => Self::Translation,
+            "event_target" => Self::EventTarget,
+            "scripted_variable" => Self::ScriptedVariable,
+            name if name.ends_with("_flag") => Self::Flag,
+            _ => Self::GameId,
+        }
     }
 }
 
@@ -55,6 +72,7 @@ pub fn highlights(db: &dyn Database, project: Project, file: File) -> Vec<Highli
             }
         }
     } else {
+        directives(db, project, file, &mut result);
         collect(db, project, file, file, &mut result);
     }
 
@@ -62,6 +80,11 @@ pub fn highlights(db: &dyn Database, project: Project, file: File) -> Vec<Highli
         let Some(raw) = text.get(token.range.clone()) else {
             return false;
         };
+        // A resolved argument or save can cover the entire @variable.
+        // The variable's own site covers just its written name.
+        if raw.starts_with('@') {
+            return false;
+        }
         if raw.starts_with('"') && raw.ends_with('"') && raw.len() >= 2 {
             token.range.start += 1;
             token.range.end -= 1;
@@ -89,6 +112,72 @@ pub fn highlights(db: &dyn Database, project: Project, file: File) -> Vec<Highli
     result
 }
 
+// Directives have no rule body. Only the original file supplies module names.
+fn directives(db: &dyn Database, project: Project, file: File, out: &mut Vec<Highlight>) {
+    let path = file.path(db);
+    let rules = project.rules(db);
+    let augmented = crate::engine::is_augmented(path);
+    if !augmented
+        && !rules
+            .kinds
+            .get("event_namespace")
+            .is_some_and(|kind| kind.matches_path(path))
+    {
+        return;
+    }
+    let mut mark = |node: &SyntaxNode, kind, declaration| {
+        out.push(Highlight {
+            range: node.text_range().into(),
+            kind,
+            declaration,
+        });
+    };
+    for entry in crate::parse(db, file).root().entries() {
+        if entry.marker().is_some() || !entry.operator().is_some_and(|op| op.syntax().text() == "=")
+        {
+            continue;
+        }
+        let (Some(key), Some(value)) = (entry.key(), entry.value()) else {
+            continue;
+        };
+        let key = key.syntax();
+        match (key.to_string().as_str(), value) {
+            ("namespace", Value::Scalar(name)) => {
+                mark(key, HighlightKind::Type, false);
+                mark(name.syntax(), HighlightKind::Namespace, true);
+            }
+            ("module", Value::Scalar(name)) if augmented => {
+                mark(name.syntax(), HighlightKind::Namespace, false);
+            }
+            ("event_target", Value::Block(block)) if augmented => {
+                mark(key, HighlightKind::Type, false);
+                for field in block.entries() {
+                    let (Some(key), Some(Value::Scalar(value))) = (field.key(), field.value())
+                    else {
+                        continue;
+                    };
+                    let name = key.syntax().text();
+                    if name == "name" || name == "scope" {
+                        mark(key.syntax(), HighlightKind::Field, false);
+                    }
+                    if name == "scope"
+                        && crate::scope::declared_type(&rules.scopes, &plain::text(value.syntax()))
+                            .is_some()
+                    {
+                        mark(value.syntax(), HighlightKind::Type, false);
+                    }
+                }
+            }
+            (name, Value::Scalar(_))
+                if augmented && name.ends_with("_flag") && rules.value_set_names.contains(name) =>
+            {
+                mark(key, HighlightKind::Type, false);
+            }
+            _ => {}
+        }
+    }
+}
+
 fn collect(
     db: &dyn Database,
     project: Project,
@@ -109,9 +198,16 @@ fn collect(
             {
                 continue;
             }
+            let kind = match (&site.family, HighlightKind::for_name(&site.expected)) {
+                (ReferenceFamily::ComplexEnum, _) => HighlightKind::EnumMember,
+                (ReferenceFamily::Value | ReferenceFamily::ValueSetter, HighlightKind::GameId) => {
+                    HighlightKind::Variable
+                }
+                (_, kind) => kind,
+            };
             result.push(Highlight {
                 range: source.range,
-                kind: kind(&site.expected),
+                kind,
                 declaration: site.family.is_declaration(),
             });
         }
@@ -123,7 +219,7 @@ fn collect(
                 }
                 result.push(Highlight {
                     range,
-                    kind: HighlightKind::Variable,
+                    kind: HighlightKind::for_name(&symbol.kind),
                     declaration: true,
                 });
             }
@@ -133,7 +229,7 @@ fn collect(
         if site.indirect {
             continue;
         }
-        let kind = kind(&site.key.0);
+        let kind = HighlightKind::for_name(&site.key.0);
         // An unpinned inline translation has a generated key. Its location
         // covers the entire string, including any real substitutions.
         if kind == HighlightKind::Translation

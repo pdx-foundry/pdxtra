@@ -1,0 +1,11 @@
+tech_x: = { cost = 5 }
+next: technology { name = "broken" }
+one = two = active
+scripted_effect grant(ENERGY: float,
+next: technology = { cost = 1 }
+scripted_trigger missing(A: float { exists = root }
+scripted_trigger first(
+scripted_effect intact() { hello = yes }
+key = {
+    field = 123
+sibling = { value = yes }

@@ -2,16 +2,29 @@
   <id>pdxtra</id>
   <name>PDXtra</name>
   <version>0.1.0</version>
+  <description>Language support for PDXtra scripts with compiler diagnostics, completion, navigation and refactoring.</description>
   <vendor>PDXtra</vendor>
   <idea-version since-build="261.26222.65"/>
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.modules.lsp</depends>
-  <depends>org.jetbrains.plugins.textmate</depends>
   <extensions defaultExtensionNs="com.intellij">
     <platform.lsp.integrationProvider implementation="pdxtra.Provider"/>
+    <platform.backend.documentation.targetProvider implementation="pdxtra.Documentation"/>
+    <platform.backend.documentation.symbolTargetProvider implementation="pdxtra.Documentation$Completion"/>
+    <psi.implicitReferenceProvider implementation="pdxtra.DefinitionReferences" order="last"/>
     <projectService serviceImplementation="pdxtra.Workspace"/>
-    <textmate.bundleProvider implementation="pdxtra.Syntax"/>
-    <fileIconProvider implementation="pdxtra.PdxFileIcon"/>
+    <fileType name="PDXtra" language="PDXtra" implementationClass="pdxtra.PdxLanguage$FileType" fieldName="INSTANCE" extensions="pdx"/>
+    <lang.parserDefinition language="PDXtra" implementationClass="pdxtra.PdxParser"/>
+    <lang.syntaxHighlighterFactory language="PDXtra" implementationClass="pdxtra.PdxHighlighter$Factory"/>
+    <lang.braceMatcher language="PDXtra" implementationClass="pdxtra.PdxEditing$Braces"/>
+    <lang.quoteHandler language="PDXtra" implementationClass="pdxtra.PdxEditing$Quotes"/>
+    <lang.commenter language="PDXtra" implementationClass="pdxtra.PdxEditing$Comments"/>
+    <langCodeStyleSettingsProvider implementation="pdxtra.PdxCodeStyle"/>
+    <lang.formatter language="PDXtra" implementationClass="pdxtra.PdxFormatter"/>
+    <lang.foldingBuilder language="PDXtra" implementationClass="pdxtra.PdxEditing$Folding"/>
+    <lang.substitutor language="TEXT" implementationClass="pdxtra.GameScripts"/>
+    <lang.parserDefinition language="PDXtraGame" implementationClass="pdxtra.PdxParser$Game"/>
+    <colorSettingsPage implementation="pdxtra.SemanticColors"/>
     <notificationGroup id="PDXtra" displayType="BALLOON"/>
   </extensions>
   <actions>

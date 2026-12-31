@@ -1,0 +1,22 @@
+# Both a registry marker and an ordinary colon appear in this file.
+tech_alpha: technology = {
+    cost = 100
+    name = "An escaped \"quote\" 🌌 and a
+second line with { braces } and # text"
+    color = rgb { 0.1 0.2 0.3 }
+    prerequisites = { tech_beta,tech_gamma check() foo:bar }
+    condition = @[ a + b * 2 ]
+    another = @\[ 4 + 3 ]
+    from as country = {
+        event_target:friend.owner = { has_country_flag = echo_heard }
+    }
+}
+scripted_trigger can_act<country | planet, root: country, from: system | star>(
+    WHO: scope<planet>, IF?: trigger<country | planet>,
+    LABEL = "x, y)", DELAY: int = 30, EFFECT: effect<planet> = { owner = { add = 2 } },
+) {
+    [[!IF] check = $WHO$ [[LABEL] name = $LABEL|none$ ]]
+    [[IF] $IF$ ]
+    chance >= 0
+}
+scripted_effect greet() { set_country_flag = greeted }

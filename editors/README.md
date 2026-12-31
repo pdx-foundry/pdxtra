@@ -6,10 +6,14 @@ Open a folder with `descriptor.mod`, `pdx.toml` or a `.pdx` file. The server
 checks unsaved edits in plain scripts, localization and asset scripts.
 Diagnostics appear in the editor and the Problems panel.
 
-PDXtra supplies semantic colors for names, parameters and localization
-keys in analyzed files. VS Code uses the current theme and the
-`editor.semanticHighlighting.enabled` setting. Set it to `false` to keep
-only syntax colors.
+In a `.pdx` file, type `scripted_tr` and accept `scripted_trigger`. Use Tab
+to move from the name to the parameters and body. Type `tech_a:` and
+choose `technology` to start a technology. Use **Trigger Suggest** to
+reopen the list. The editor pairs braces and indents new lines using
+your language settings.
+
+PDXtra uses [semantic colors](#semantic-colors) from the current theme.
+Set `editor.semanticHighlighting.enabled` to `false` to keep only syntax colors.
 
 Use **Quick Fix** (Ctrl+.) on a diagnostic to correct a field name, insert a
 required field with a single known value, or add a missing UTF-8 byte-order
@@ -58,14 +62,62 @@ to change that choice. Turning it off returns scripts that PDXtra highlighted
 automatically to Plain Text. The server restarts automatically. PDXtra
 never changes CWTools settings.
 
-Both editor clients can load [the TextMate grammar](syntaxes/pdxtra.tmLanguage.json)
-as `source.pdxtra`. The VS Code manifest associates `pdxtra` with `.pdx`
+VS Code loads [the TextMate grammar](syntaxes/pdxtra.tmLanguage.json)
+as `source.pdxtra`. Its manifest associates `pdxtra` with `.pdx`
 even without a server. The `pdxscript` language has no file associations.
 Automatic selection uses the files registered by the server.
+
+The [JetBrains plugin](jetbrains/README.md) provides a native parser, formatter
+and references. It also applies the game-script dialect to Plain Text files
+selected by the compiler. Other language plugins keep their file associations.
 
 The [linked pd icons](icons/) identify `.pdx` files in both editors. VS Code
 file icon themes can override language icons. JetBrains uses the same
 file ownership check for the icon and syntax highlighting.
+
+## Semantic colors
+
+The compiler identifies each name by its use. For example, `country_event`
+is a type at the top level and an effect inside `immediate`. In
+`event_target:friend.owner`, the saved target `friend` has a separate
+style from the scope links. In a `.pdx` file, `title = title_key` refers
+to a localization key and `title = "title_key"` supplies inline text.
+
+| Role | VS Code selector | Standard type |
+| --- | --- | --- |
+| Game ID | `pdxGameId` | `type` |
+| Trigger | `pdxTrigger` | `function` |
+| Effect | `pdxEffect` | `function` |
+| Modifier | `pdxModifier` | `property` |
+| Scope slot such as `FROM` | `pdxScopeSlot` | `keyword` |
+| Scope link such as `owner` | `pdxScopeLink` | `namespace` |
+| Saved event target | `pdxEventTarget` | `variable` |
+| Flag | `pdxFlag` | `variable` |
+| Scripted variable such as `@cost` | `pdxScriptedVariable` | `variable` |
+| Localization key | `pdxLocalization` | `enumMember` |
+
+Each selector inherits the theme's rules for its standard type. The
+[extension manifest](package.json) also maps each selector to TextMate
+scopes. Fields, parameters, enum values, runtime variables, types and
+namespaces use the standard selectors `property`, `parameter`, `enumMember`,
+`variable`, `type` and `namespace`.
+
+Use **Developer: Inspect Editor Tokens and Scopes** to see the role under
+the cursor. For example, add this to `settings.json` to make triggers bold
+and underline game ID declarations while keeping the theme's colors.
+
+```json
+{
+  "editor.semanticTokenColorCustomizations": {
+    "rules": {
+      "pdxTrigger": { "bold": true },
+      "pdxGameId.declaration": { "underline": true }
+    }
+  }
+}
+```
+
+## Run the tests
 
 After building `pdx-lsp`, run the tests with Node.js 24 and Python 3.9 or
 later from this directory. Use the default Cargo target directory or set

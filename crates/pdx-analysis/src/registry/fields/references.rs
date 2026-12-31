@@ -494,7 +494,19 @@ impl Checker<'_> {
                 expected: Expected::File,
             });
         }
-        if self.mutations && isolated && !id.is_empty() {
+        if self.navigation && !id.is_empty() {
+            // Keep the expanded path for editor queries, but anchor it to the
+            // author's spelling. An icon rule may add both a folder and .dds.
+            let origin = self.reference_origin(start..start + id.len());
+            if let Some(sites) = &mut self.sites {
+                sites.push(crate::ResolvedReference {
+                    family: ReferenceFamily::FileName,
+                    expected: "file".into(),
+                    id: path,
+                    origin,
+                });
+            }
+        } else if self.mutations && isolated && !id.is_empty() {
             self.record("file".into(), id, start, ReferenceFamily::FileName);
         }
         None
@@ -590,6 +602,9 @@ impl Checker<'_> {
             return self.check_file(expr, node, forms.len() == 1);
         }
         if !self.reference_key(expr) {
+            if self.highlights.is_some() && !forms.is_empty() {
+                self.highlight_value(node, expr);
+            }
             return None;
         }
         let raw = node.to_string();
@@ -659,6 +674,9 @@ impl Checker<'_> {
             Expression::Value(set) | Expression::ValueSet(set) => {
                 if matches!(expr, Expression::Value(_)) && self.other_form_fits(forms, text) {
                     return None;
+                }
+                if self.highlights.is_some() {
+                    self.highlight_owner(id, start);
                 }
                 if !matches!(set.as_str(), "event_target" | "global_event_target") {
                     let name = id.split('@').next().unwrap();

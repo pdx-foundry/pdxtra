@@ -1,48 +1,15 @@
 package probe;
 
-import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.startup.StartupActivity;
 import com.intellij.openapi.vfs.*;
-import com.intellij.platform.lsp.api.*;
 import java.nio.file.*;
 import java.util.*;
 
-public final class Probe implements LspIntegrationProvider, StartupActivity.DumbAware {
-    private static final boolean plain = Boolean.getBoolean("probe.plain");
+public final class Probe implements StartupActivity.DumbAware {
     private static final Path run = Path.of(System.getProperty("probe.run"));
-
-    @Override
-    public void fileOpened(Project project, VirtualFile file, LspClientStarter starter) {
-        var root = Path.of(project.getBasePath());
-        var descriptor = new ProjectWideLspClientDescriptor(project, "PDXtra") {
-            @Override
-            public boolean isSupportedFile(VirtualFile candidate) {
-                if (!candidate.isInLocalFileSystem()) return false;
-                var path = candidate.toNioPath();
-                if (!path.startsWith(root)) return false;
-                var relative = root.relativize(path).toString();
-                return relative.equals("src/mod.pdx") || plain && relative.matches(
-                    "events/[^/]+\\.txt|localisation/[^/]+\\.yml|interface/[^/]+\\.gfx");
-            }
-
-            @Override
-            public Object createInitializationOptions() {
-                return Map.of("plainGameFiles", plain, "workspaceIsProjectRoot", true);
-            }
-
-            @Override
-            public GeneralCommandLine createCommandLine() {
-                System.err.println("PDXtra probe launching server");
-                return new GeneralCommandLine(System.getProperty("probe.python"),
-                    System.getProperty("probe.tap"), System.getProperty("probe.server"),
-                    run.resolve("wire.jsonl").toString()).withWorkDirectory(root.toFile());
-            }
-        };
-        if (descriptor.isSupportedFile(file)) starter.ensureClientStarted(descriptor);
-    }
 
     @Override
     public void runActivity(Project project) {
@@ -73,7 +40,9 @@ public final class Probe implements LspIntegrationProvider, StartupActivity.Dumb
                                 if (item instanceof TextEditor text) {
                                     var iterator = text.getEditor().getHighlighter().createIterator(0);
                                     if (!iterator.atEnd()) Files.writeString(run.resolve("tokens.log"),
-                                        run.resolve("mod").relativize(file.toNioPath()) + " " + iterator.getTokenType() + "\n",
+                                        run.resolve("mod").relativize(file.toNioPath()) + "\t" +
+                                        iterator.getTokenType().getLanguage().getID() + "\t" +
+                                        com.intellij.psi.PsiManager.getInstance(project).findFile(file).getLanguage().getID() + "\n",
                                         StandardOpenOption.CREATE, StandardOpenOption.APPEND);
                                 }
                             }

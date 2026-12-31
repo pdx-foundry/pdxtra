@@ -184,8 +184,14 @@ fn serve(connection: &Connection) -> Result<()> {
     if sync.project_files {
         result["capabilities"]["experimental"]["projectFiles"] = json!(true);
     }
+    if params["initializationOptions"]["referenceRanges"] == true {
+        result["capabilities"]["experimental"]["referenceRanges"] = json!(true);
+    }
+    if params["initializationOptions"]["documentation"] == true {
+        result["capabilities"]["experimental"]["documentation"] = json!(true);
+    }
     if !sync.completion {
-        result["capabilities"]["completionProvider"] = json!({});
+        result["capabilities"]["completionProvider"] = sync::completion_options();
     }
     if text["inlayHint"].is_object() && !sync.inlay_hints {
         result["capabilities"]["inlayHintProvider"] = json!(true);
@@ -251,6 +257,10 @@ fn serve(connection: &Connection) -> Result<()> {
                 && params["capabilities"]["workspace"]["semanticTokens"]["refreshSupport"] == true;
             session.refresh_hints = text["inlayHint"].is_object()
                 && params["capabilities"]["workspace"]["inlayHint"]["refreshSupport"] == true;
+            session.definition_links = text["definition"]["linkSupport"] == true;
+            session.completion_snippets =
+                text["completion"]["completionItem"]["snippetSupport"] == true;
+            session.completion_images = params["initializationOptions"]["documentation"] == true;
             session.hierarchical_symbols =
                 text["documentSymbol"]["hierarchicalDocumentSymbolSupport"] == true;
             return server::Server::new(

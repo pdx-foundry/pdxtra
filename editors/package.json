@@ -44,6 +44,7 @@
     "languages": [
       {
         "id": "pdxtra",
+        "configuration": "./syntaxes/language-configuration.json",
         "aliases": [
           "PDXtra"
         ],
@@ -57,9 +58,39 @@
       },
       {
         "id": "pdxscript",
+        "configuration": "./syntaxes/language-configuration.json",
         "aliases": [
           "PDXScript"
         ]
+      }
+    ],
+    "semanticTokenTypes": [
+      { "id": "pdxGameId", "superType": "type", "description": "A game ID, such as a technology or event." },
+      { "id": "pdxTrigger", "superType": "function", "description": "A trigger that tests a condition." },
+      { "id": "pdxEffect", "superType": "function", "description": "An effect that runs an action." },
+      { "id": "pdxModifier", "superType": "property", "description": "A game modifier." },
+      { "id": "pdxScopeSlot", "superType": "keyword", "description": "A scope slot such as ROOT, THIS, FROM or PREV." },
+      { "id": "pdxScopeLink", "superType": "namespace", "description": "A scope link such as owner or capital_scope." },
+      { "id": "pdxEventTarget", "superType": "variable", "description": "A saved event target." },
+      { "id": "pdxFlag", "superType": "variable", "description": "A flag on a game object or the game." },
+      { "id": "pdxScriptedVariable", "superType": "variable", "description": "A scripted variable introduced with @." },
+      { "id": "pdxLocalization", "superType": "enumMember", "description": "A localization key or substitution." }
+    ],
+    "semanticTokenScopes": [
+      {
+        "scopes": {
+          "pdxGameId.declaration": ["entity.name.tag.pdxtra", "entity.name.type.pdxtra"],
+          "pdxGameId": ["entity.name.type.pdxtra"],
+          "pdxTrigger": ["entity.name.function.predicate.pdxtra"],
+          "pdxEffect": ["keyword.control.effect.pdxtra", "entity.name.function.pdxtra"],
+          "pdxModifier": ["support.constant.modifier.pdxtra", "variable.other.constant.pdxtra"],
+          "pdxScopeSlot": ["variable.language.pdxtra", "keyword.other.pdxtra"],
+          "pdxScopeLink": ["entity.name.namespace.pdxtra", "support.type.pdxtra"],
+          "pdxEventTarget": ["variable.other.constant.target.pdxtra"],
+          "pdxFlag": ["variable.other.constant.flag.pdxtra"],
+          "pdxScriptedVariable": ["variable.other.constant.scripted.pdxtra"],
+          "pdxLocalization": ["constant.character.escape.localization.pdxtra", "string.other.link.pdxtra"]
+        }
       }
     ],
     "grammars": [

@@ -480,3 +480,157 @@ fn marked_sprites_have_the_same_asset_checks_as_plain_sprites() {
         assert!(diagnostics(&db, project).is_empty());
     }
 }
+
+#[test]
+fn preview_follows_a_library_sprite_to_the_mod_texture_and_honors_edits() {
+    let mut db = Database::default();
+    let event = picture(&db, "GFX_child");
+    let sprite = sprites(&db, "spriteType = { name = GFX_child parent = base }");
+    let vanilla = library(
+        &db,
+        "spriteType = { name = base sprite_sheet_sprite_type = sheet } spriteType = { name = sheet texturefile = gfx/large.tga }",
+        &["gfx/large.dds"],
+    );
+    let mut inventory = FileInventory::default();
+    inventory.insert("gfx/Large.dds".as_ref());
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![sprite, event],
+        pdx_rules::bundled(),
+    )
+    .vanilla(Some(vanilla))
+    .inventory(inventory)
+    .new(&db);
+    let offset = event.text(&db).find("GFX_child").unwrap();
+    let image = pdx_analysis::image_preview(&db, project, event, offset).unwrap();
+    assert_eq!(image.range, offset..offset + "GFX_child".len());
+    assert_eq!(image.path, std::path::Path::new("gfx/Large.dds"));
+    assert!(image.provider.is_none());
+    project.set_inventory(&mut db).to(FileInventory::default());
+    let image = pdx_analysis::image_preview(&db, project, event, offset).unwrap();
+    assert!(image.provider.is_some());
+    sprite
+        .set_text(&mut db)
+        .to("spriteTypes = { spriteType = { name = GFX_child parent = GFX_child } }".into());
+    assert!(pdx_analysis::image_preview(&db, project, event, offset).is_none());
+}
+
+#[test]
+fn preview_only_resolves_typed_images_and_unique_sprites() {
+    let db = Database::default();
+    let source = "my_cat: mission_category = { log_icon = gfx/quest.dds map_icon = GFX_test } # gfx/quest.dds";
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let sprite = sprites(
+        &db,
+        r#"spriteType = { name = GFX_test texturefile = "gfx/quest.dds" }"#,
+    );
+    let mut inventory = FileInventory::default();
+    inventory.insert("gfx/quest.dds".as_ref());
+    let project = Project::builder(
+        "src/mod.pdx".into(),
+        vec![file, sprite],
+        pdx_rules::bundled(),
+    )
+    .inventory(inventory)
+    .new(&db);
+    for (input, label) in [
+        (file, "gfx/quest.dds"),
+        (file, "GFX_test"),
+        (sprite, "gfx/quest.dds"),
+        (sprite, "GFX_test"),
+    ] {
+        let offset = input.text(&db).find(label).unwrap();
+        let image = pdx_analysis::image_preview(&db, project, input, offset + 1).expect(label);
+        assert_eq!(image.range, offset..offset + label.len());
+        assert_eq!(image.path, std::path::Path::new("gfx/quest.dds"));
+    }
+    assert!(
+        pdx_analysis::image_preview(&db, project, file, source.rfind("gfx/").unwrap()).is_none()
+    );
+    assert!(
+        pdx_analysis::image_preview(&db, project, file, source.find("map_icon").unwrap()).is_none()
+    );
+}
+
+#[test]
+fn preview_does_not_choose_an_arbitrary_dependency() {
+    let db = Database::default();
+    let event = picture(&db, "GFX_shared");
+    let one = library(
+        &db,
+        "spriteType = { name = GFX_shared texturefile = gfx/a.dds }",
+        &["gfx/a.dds"],
+    );
+    let two = library(
+        &db,
+        "spriteType = { name = GFX_shared texturefile = gfx/b.dds }",
+        &["gfx/b.dds"],
+    );
+    let project = Project::builder("src/mod.pdx".into(), vec![event], pdx_rules::bundled())
+        .dependencies(vec![("one".into(), one), ("two".into(), two)])
+        .new(&db);
+    let offset = event.text(&db).find("GFX_shared").unwrap();
+    assert!(pdx_analysis::image_preview(&db, project, event, offset).is_none());
+}
+
+#[test]
+fn image_completions_keep_the_asset_separate_from_the_inserted_name() {
+    let db = Database::default();
+    let rules = pdx_rules::Rules::load(&[(
+        "probe.cwt",
+        r#"
+        types = {
+            type[test] = { path = game/common/test }
+            type[sprite] = { path = "game/interface" subtype[normal] = {} }
+        }
+        test = {
+            sprite = <sprite>|GFX_$
+            ambiguous = <sprite>|$_locked,$_unlocked
+            icon = icon[gfx/icons]
+            short = filepath[gfx/icons/job_,.dds]
+            path = filepath
+        }
+    "#,
+    )])
+    .unwrap();
+    let vanilla = library(
+        &db,
+        r#"spriteType = { name = GFX_job texturefile = gfx/icons/job_a.dds }
+           spriteType = { name = test_locked }
+           spriteType = { name = test_unlocked }"#,
+        &["gfx/icons/job_a.dds", "gfx/icons/other.txt", "gfx/ui/b.png"],
+    );
+    let source =
+        r#"probe: test = { sprite = "" ambiguous = "" icon = "" short = "" path = "gfx/ui/" }"#;
+    let file = File::new(&db, "src/mod.pdx".into(), source.into());
+    let project = Project::builder("src/mod.pdx".into(), vec![file], rules.into())
+        .vanilla(Some(vanilla))
+        .new(&db);
+    for (prefix, expected) in [
+        ("sprite = \"", "job"),
+        ("icon = \"", "job_a"),
+        ("short = \"", "a"),
+        ("path = \"gfx/ui/", "gfx/ui/b.png"),
+        ("ambiguous = \"", "test"),
+    ] {
+        let offset = source.find(prefix).unwrap() + prefix.len();
+        let items = pdx_analysis::completions(&db, project, file, offset);
+        let [item] = items.as_slice() else {
+            panic!("{prefix}: {items:?}")
+        };
+        assert_eq!(item.label, expected);
+        if expected == "test" {
+            assert_eq!(item.image, None);
+            continue;
+        }
+        let (path, _) = item.image.as_ref().unwrap().resolve(&db, project).unwrap();
+        assert_eq!(
+            path.to_str().unwrap(),
+            if expected == "gfx/ui/b.png" {
+                expected
+            } else {
+                "gfx/icons/job_a.dds"
+            }
+        );
+    }
+}

@@ -44,7 +44,7 @@ public final class Lifecycle implements StartupActivity.DumbAware {
                         return;
                     }
                     case -4 -> {
-                        if (!workspace.status.equals("Syntax colors only") || workspace.session != null) return;
+                        if (!workspace.status.startsWith("Local editing only") || workspace.session != null) return;
                         Files.createFile(run.resolve("consent"));
                         workspace.useManaged();
                         step++;
@@ -244,7 +244,7 @@ public final class Lifecycle implements StartupActivity.DumbAware {
         for (var item : FileEditorManager.getInstance(project).getAllEditors()) {
             if (item instanceof TextEditor text && item.getFile().getName().equals("mod.pdx")) {
                 var tokens = text.getEditor().getHighlighter().createIterator(0);
-                return !tokens.atEnd() && tokens.getTokenType().toString().contains("source.pdxtra");
+                return !tokens.atEnd() && tokens.getTokenType().getLanguage() == PdxLanguage.INSTANCE;
             }
         }
         return false;

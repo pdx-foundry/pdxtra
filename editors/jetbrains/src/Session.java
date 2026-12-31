@@ -1,34 +1,37 @@
 package pdxtra;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.GeneralCommandLine;
 import com.intellij.execution.process.BaseProcessHandler;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.util.Key;
+import com.intellij.openapi.util.io.FileUtil;
+import com.intellij.openapi.vfs.VfsUtilCore;
+import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.platform.lsp.api.*;
+import com.intellij.platform.lsp.api.customization.LspCustomization;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
-import com.intellij.openapi.file.exclude.OverrideFileTypeManager;
-import com.intellij.openapi.fileEditor.FileDocumentManager;
-import com.intellij.psi.PsiFile;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.util.io.FileUtil;
-import com.intellij.platform.lsp.api.*;
-import com.intellij.platform.lsp.impl.LspClientImpl;
-import com.intellij.platform.lsp.api.customization.*;
-import com.intellij.navigation.NavigationItem;
-import org.eclipse.lsp4j.services.TextDocumentService;
-import org.eclipse.lsp4j.*;
-import org.eclipse.lsp4j.jsonrpc.services.JsonNotification;
-import org.eclipse.lsp4j.services.LanguageServer;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import org.eclipse.lsp4j.*;
+import org.eclipse.lsp4j.jsonrpc.ResponseErrorException;
+import org.eclipse.lsp4j.jsonrpc.messages.ResponseErrorCode;
+import org.eclipse.lsp4j.jsonrpc.services.JsonNotification;
+import org.eclipse.lsp4j.jsonrpc.services.JsonRequest;
+import org.eclipse.lsp4j.services.LanguageServer;
+import org.eclipse.lsp4j.services.TextDocumentService;
 
+/** One compiler process and its selected files for a trusted mod project. */
 public final class Session extends ProjectWideLspClientDescriptor implements LspServerListener {
     private final Workspace workspace;
     private final Path root;
@@ -36,17 +39,40 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     private final ManagedServer.Copy managed;
     private final boolean marked;
     private final boolean plain;
-    private final boolean semanticColors;
+    private final LspCustomization customization;
     private volatile boolean accepted;
+    volatile boolean referenceRanges;
+    volatile boolean documentation;
+    final TexturePreviews previews = new TexturePreviews();
     private volatile Client client;
     private final Definitions definitions = new Definitions();
     private record SavedRevision(long stamp, WeakReference<ReadOnlyTab> view) {}
     private static final Key<SavedRevision> SAVED = Key.create("pdxtra.savedRevision");
 
+    public interface Server extends LanguageServer {
+        @JsonRequest("pdxtra/referenceRanges")
+        CompletableFuture<List<Range>> referenceRanges(TextDocumentIdentifier file);
+
+        @JsonRequest("pdxtra/documentation")
+        CompletableFuture<Documentation.Content> documentation(TextDocumentPositionParams position);
+
+        @JsonRequest("pdxtra/completionDocumentation")
+        CompletableFuture<Documentation.Content> completionDocumentation(JsonObject image);
+    }
+
+    @Override
+    public Class<Server> getLsp4jServerClass() {
+        return Server.class;
+    }
+
     @Override
     public ClientCapabilities getClientCapabilities() {
         var capabilities = super.getClientCapabilities();
-        capabilities.getTextDocument().getDefinition().setLinkSupport(false);
+        // IDEA adjusts cached colors as the document changes. A workspace
+        // refresh clears them before the replacement tokens arrive.
+        var tokens = capabilities.getWorkspace().getSemanticTokens();
+        if (tokens != null) tokens.setRefreshSupport(false);
+        capabilities.getTextDocument().getDefinition().setLinkSupport(true);
         // Dynamic definition clients receive all project destinations, even
         // when plain files are excluded from document synchronization.
         if (!plain) capabilities.getTextDocument().getDefinition().setDynamicRegistration(true);
@@ -80,80 +106,9 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         }
     }
 
-    private final LspCustomization navigation = new LspCustomization() {
-        private final LspRenameSupport rename = new LspRenameSupport() {
-            @Override
-            public boolean shouldRunRename(PsiFile psi) {
-                var file = psi.getVirtualFile();
-                return file != null && isSupportedFile(file) && !file.getName().equals("pdx.toml");
-            }
-        };
-
-        @Override
-        public LspRenameCustomizer getRenameCustomizer() {
-            return rename;
-        }
-
-        private final LspInlayHintSupport hints = new LspInlayHintSupport() {
-            @Override
-            public boolean shouldAskServerForInlayHints(VirtualFile file) {
-                return workspace.scopeHints && isSupportedFile(file) && !file.getName().equals("pdx.toml");
-            }
-
-            @Override
-            public boolean shouldDisplayInlayHint(VirtualFile file, InlayHint hint) {
-                return shouldAskServerForInlayHints(file);
-            }
-        };
-
-        @Override
-        public LspInlayHintSupport getInlayHintCustomizer() {
-            return hints;
-        }
-
-        private final LspSemanticTokensSupport tokens = new LspSemanticTokensSupport() {
-            @Override
-            public boolean shouldAskServerForSemanticTokens(PsiFile psi) {
-                var file = psi.getVirtualFile();
-                if (file == null || !isSupportedFile(file) || file.getName().equals("pdx.toml")
-                    || OverrideFileTypeManager.getInstance().isMarkedPlainText(file)) return false;
-                // IDEA normally skips YAML and scripts owned by other plugins.
-                if (super.shouldAskServerForSemanticTokens(psi)) return true;
-                if ("pdx".equals(file.getExtension())) return false;
-                return switch (file.getFileType().getName()) {
-                    case "YAML", "Paradox Localisation" -> "yml".equals(file.getExtension());
-                    case "Paradox Script" -> true;
-                    default -> false;
-                };
-            }
-        };
-
-        @Override
-        public LspSemanticTokensCustomizer getSemanticTokensCustomizer() {
-            return semanticColors ? tokens : LspSemanticTokensDisabled.INSTANCE;
-        }
-
-        private final LspWorkspaceSymbolSupport search = new LspWorkspaceSymbolSupport() {
-            @Override
-            public NavigationItem createNavigationItem(LspClient client, WorkspaceSymbol symbol) {
-                // IDEA's default presentation only shows the name and file.
-                var start = symbol.getLocation().getLeft().getRange().getStart();
-                var label = symbol.getName() + " — " + symbol.getContainerName()
-                    + " (" + (start.getLine() + 1) + ":" + (start.getCharacter() + 1) + ")";
-                var display = new WorkspaceSymbol(label, symbol.getKind(), symbol.getLocation());
-                return super.createNavigationItem(client, display);
-            }
-        };
-
-        @Override
-        public LspWorkspaceSymbolSupport getWorkspaceSymbolCustomizer() {
-            return search;
-        }
-    };
-
     @Override
     public LspCustomization getLspCustomization() {
-        return navigation;
+        return customization;
     }
 
     Session(Workspace workspace, Path root, boolean marked, ManagedServer.Copy managed) {
@@ -164,7 +119,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         executable = managed == null ? workspace.explicitPath() : managed.path().toString();
         this.managed = managed;
         plain = workspace.plain();
-        semanticColors = workspace.semanticColors();
+        customization = new EditorFeatures(this, workspace);
     }
 
     @Override
@@ -202,7 +157,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
     @Override
     public Object createInitializationOptions() {
         return Map.of("workspaceIsProjectRoot", true, "plainGameFiles", plain,
-            "hidesByteOrderMark", true, "projectFiles", true);
+            "hidesByteOrderMark", true, "projectFiles", true, "referenceRanges", true, "documentation", true);
     }
 
     @Override
@@ -216,18 +171,47 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         var documents = (TextDocumentService) Proxy.newProxyInstance(TextDocumentService.class.getClassLoader(),
             new Class<?>[]{TextDocumentService.class}, (proxy, method, args) -> {
                 if (method.getName().equals("definition")) {
-                    return definitions.lookup(service, (DefinitionParams) args[0]);
+                    return cancellable(definitions.lookup(service, (DefinitionParams) args[0]));
                 }
-                return invoke(service, method, args);
+                var reply = invoke(service, method, args);
+                return reply instanceof CompletableFuture<?> request ? cancellable(request) : reply;
             });
-        return (LanguageServer) Proxy.newProxyInstance(LanguageServer.class.getClassLoader(),
-            new Class<?>[]{LanguageServer.class}, (proxy, method, args) -> {
+        return (Server) Proxy.newProxyInstance(Server.class.getClassLoader(),
+            new Class<?>[]{Server.class}, (proxy, method, args) -> {
                 if (method.getName().equals("initialize")) {
                     return server.initialize((InitializeParams) args[0]).thenApply(this::finishInitialization);
                 }
                 if (method.getName().equals("getTextDocumentService")) return documents;
-                return invoke(server, method, args);
+                var reply = invoke(server, method, args);
+                return method.getDeclaringClass() == Server.class && reply instanceof CompletableFuture<?> request
+                    ? cancellable(request) : reply;
             });
+    }
+
+    // pdx-lsp cancels queries when an edit invalidates their snapshot. IDEA
+    // treats an exceptional LSP response as a plugin error, even for -32801.
+    private static <T> CompletableFuture<T> cancellable(CompletableFuture<T> request) {
+        var result = new CompletableFuture<T>();
+        request.whenComplete((reply, error) -> {
+            if (error == null) {
+                result.complete(reply);
+                return;
+            }
+            var cause = error instanceof CompletionException ? error.getCause() : error;
+            if (cause instanceof ResponseErrorException response) {
+                int code = response.getResponseError().getCode();
+                if (code == ResponseErrorCode.ContentModified.getValue()
+                        || code == ResponseErrorCode.RequestCancelled.getValue()) {
+                    result.cancel(false);
+                    return;
+                }
+            }
+            result.completeExceptionally(error);
+        });
+        result.whenComplete((reply, error) -> {
+            if (result.isCancelled()) request.cancel(true);
+        });
+        return result;
     }
 
     private static Object invoke(Object service, java.lang.reflect.Method method, Object[] args) throws Throwable {
@@ -256,6 +240,8 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         // IDEA 261 checks only static support for Go to Declaration. The
         // projectFiles selection below enforces the server's dynamic selectors.
         if (!plain) result.getCapabilities().setDefinitionProvider(true);
+        referenceRanges = new JsonPrimitive(true).equals(capabilities.get("referenceRanges"));
+        documentation = new JsonPrimitive(true).equals(capabilities.get("documentation"));
         accepted = true;
         return result;
     }
@@ -266,8 +252,7 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         if (accepted) workspace.status = "Stopped " + executable;
         accepted = false;
         definitions.projectFiles(Set.of());
-        workspace.paths = Set.of();
-        later(() -> Syntax.refresh(workspace));
+        later(() -> workspace.selectFiles(Set.of()));
     }
 
     private void later(Runnable task) {
@@ -299,9 +284,8 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
             if (!plain) paths.removeIf(path -> !path.endsWith(".pdx") && !path.endsWith("/pdx.toml"));
             later(() -> {
                 if (!accepted) return;
-                workspace.paths = Set.copyOf(paths);
-                refreshDocuments();
-                Syntax.refresh(workspace);
+                workspace.selectFiles(paths);
+                ProjectDocuments.refresh(workspace, Session.this);
             });
         }
 
@@ -310,6 +294,9 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
             later(() -> {
                 if (!accepted) return;
                 workspace.status = formatStatus(params);
+                workspace.revision.incModificationCount();
+                // Loading rules or dependencies can change colors without a PSI edit.
+                if (!workspace.paths.isEmpty() && workspace.semanticColors()) refreshSemanticTokens();
             });
         }
     }
@@ -329,38 +316,5 @@ public final class Session extends ProjectWideLspClientDescriptor implements Lsp
         return (params.get("reduced").getAsBoolean() ? "Reduced" : "Full") +
             " checks. " + params.get("reason").getAsString() + "\nRules " + rules +
             (params.has("gameVersion") && params.get("gameVersion").isJsonPrimitive() ? "\nStellaris " + params.get("gameVersion").getAsString() : "") + warnings;
-    }
-
-    // IDEA 261 has no public refresh hook for static document synchronization.
-    private void refreshDocuments() {
-        for (var client : LspClientManager.getInstance(getProject()).getClients(Provider.class)) {
-            if (client.getDescriptor() != this || !(client instanceof LspClientImpl impl)) continue;
-            var sync = impl.getDocumentSyncManager$intellij_platform_lsp_impl();
-            var removed = new ArrayList<VirtualFile>();
-            sync.forEachOpenedFile(file -> {
-                if (!isSupportedFile(file)) removed.add(file);
-                return kotlin.Unit.INSTANCE;
-            });
-            removed.forEach(sync::close);
-            // IDEA caches negative results even while discovery is still pending.
-            try {
-                var field = LspClientImpl.class.getDeclaredField("unsupportedFilePaths");
-                field.setAccessible(true);
-                ((Set<?>) field.get(impl)).removeAll(workspace.paths);
-            } catch (ReflectiveOperationException error) {
-                workspace.failure("Cannot refresh project files in this IDE. " + error.getMessage());
-                return;
-            }
-            // Recheck membership on the same UI turn as open. A queued snapshot can go stale.
-            var files = new HashSet<>(Arrays.asList(FileEditorManager.getInstance(getProject()).getOpenFiles()));
-            var documents = FileDocumentManager.getInstance();
-            for (var document : documents.getUnsavedDocuments()) {
-                var file = documents.getFile(document);
-                if (file != null) files.add(file);
-            }
-            for (var file : files) {
-                if (isSupportedFile(file) && !sync.isFileOpened(file)) sync.open(file);
-            }
-        }
     }
 }

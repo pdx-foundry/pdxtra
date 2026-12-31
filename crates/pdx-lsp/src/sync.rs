@@ -3,6 +3,10 @@ use lsp_server::{Connection, Request, RequestId};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, path::PathBuf};
 
+pub fn completion_options() -> Value {
+    json!({"triggerCharacters":[":"]})
+}
+
 #[derive(Default)]
 pub struct DocumentSync {
     pub project_files: bool,
@@ -164,6 +168,8 @@ impl DocumentSync {
                 if paths.contains(path) {
                     let mut options = if method == "textDocument/semanticTokens" {
                         self.tokens.clone().unwrap()
+                    } else if method == "textDocument/completion" {
+                        completion_options()
                     } else {
                         json!({})
                     };

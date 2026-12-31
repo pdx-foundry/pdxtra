@@ -175,7 +175,8 @@ fn literal_fields<'a>(rule: &'a mut Rule, field: &str, matches: &mut Vec<&'a mut
     }
 }
 
-pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
+// Keep the written ranges even when evaluation folds PREV.PREV into one step.
+pub(crate) fn segments(text: &str) -> impl Iterator<Item = (&str, std::ops::Range<usize>)> {
     let original_len = text.len();
     let text = match text.split_once(':') {
         Some((prefix, rest)) if prefix.eq_ignore_ascii_case("hidden") => rest,
@@ -183,11 +184,18 @@ pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
     };
     let mut offset = original_len - text.len();
     let text = text.strip_suffix('?').unwrap_or(text);
-    let mut steps = Vec::new();
-    let folded = text.to_ascii_lowercase();
-    for (part, spelling) in folded.split('.').zip(text.split('.')) {
+    text.split('.').map(move |spelling| {
         let range = offset..offset + spelling.len();
         offset = range.end + 1;
+        (spelling, range)
+    })
+}
+
+pub fn parse<'a>(tables: &'a ScopeTables, text: &str) -> Option<Vec<Step<'a>>> {
+    let mut steps = Vec::new();
+    let folded = text.to_ascii_lowercase();
+    for (spelling, range) in segments(text) {
+        let part = &folded[range.clone()];
         let step = match ScopeSlot::from_name(part) {
             Some(ScopeSlot::This) => Step::This,
             Some(ScopeSlot::Root) => Step::Root,

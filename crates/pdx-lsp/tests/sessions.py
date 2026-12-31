@@ -129,7 +129,7 @@ class SavedProject(unittest.TestCase):
                 "positionEncoding": encoding,
                 "textDocumentSync": {"openClose": True, "change": 2},
                 "codeActionProvider": True,
-                "completionProvider": {},
+                "completionProvider": {"triggerCharacters": [":"]},
                 "hoverProvider": True,
                 "definitionProvider": True,
                 "referencesProvider": True,
@@ -215,7 +215,7 @@ class SavedProject(unittest.TestCase):
         self.assertCountEqual(actual, expected)
         return {file: reports[(self.root / file).as_uri()] for file in files}
 
-    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False, hints=False, apply_edits=True):
+    def start_live(self, encoding="utf-16", workspace=None, plain=True, definitions=False, static=False, tokens=False, hints=False, apply_edits=True, extra_token_types=(), snippets=False, links=False, documentation=False):
         self.entry = self.root / "src/mod.pdx"
         self.live = subprocess.Popen(
             [BIN / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
@@ -248,19 +248,23 @@ class SavedProject(unittest.TestCase):
             self.init[0]["params"]["capabilities"]["workspace"]["semanticTokens"] = {"refreshSupport": True}
             self.init[0]["params"]["capabilities"]["textDocument"]["semanticTokens"] = {
                 "dynamicRegistration": not static, "requests": {"full": True}, "formats": ["relative"],
-                "tokenTypes": ["function", "type", "parameter", "property", "variable", "enumMember"],
+                "tokenTypes": ["function", "type", "parameter", "property", "variable", "enumMember", *extra_token_types],
                 "tokenModifiers": ["declaration"],
             }
+        if documentation:
+            self.init[0]["params"]["initializationOptions"]["documentation"] = True
         if static:
             params = self.init[0]["params"]
             params["initializationOptions"]["projectFiles"] = True
             params["capabilities"]["textDocument"]["synchronization"]["dynamicRegistration"] = False
         if definitions:
             self.init[0]["params"]["initializationOptions"]["projectFiles"] = True
+            if links:
+                self.init[0]["params"]["initializationOptions"]["referenceRanges"] = True
             text = self.init[0]["params"]["capabilities"]["textDocument"]
             text["hover"] = {"dynamicRegistration": True}
-            text["completion"] = {"dynamicRegistration": True}
-            text["definition"] = {"dynamicRegistration": True}
+            text["completion"] = {"dynamicRegistration": True, "completionItem": {"snippetSupport": snippets}}
+            text["definition"] = {"dynamicRegistration": True, "linkSupport": links}
             text["rename"] = {"dynamicRegistration": True}
             text["references"] = {"dynamicRegistration": True}
             text["documentSymbol"] = {"dynamicRegistration": True, "hierarchicalDocumentSymbolSupport": True}
@@ -501,7 +505,7 @@ class SavedProject(unittest.TestCase):
     def test_semantic_tokens_expansions_and_targets(self):
         inline = self.root / "common/inline_scripts/check.txt"
         inline.parent.mkdir(parents=True)
-        check = "has_technology = tech_probe"
+        check = "ROOT = { has_technology = tech_probe }"
         inline.write_text(check)
         source = """tech_probe: technology = { name = shared }
 probe: scripted_trigger = { inline_script = check }
@@ -511,17 +515,133 @@ country_event = { id = test.1 immediate = {
     event_target:friend = { set_country_flag = seen }
 } }"""
         (self.root / "src/mod.pdx").write_text(source)
-        self.start_live(tokens=True)
+        self.start_live(tokens=True, extra_token_types=["pdxScopeSlot", "pdxTrigger"])
         for path, text in [(inline, check), (self.entry, source)]:
             self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
                 "uri": path.as_uri(), "version": 1, "languageId": "pdxtra", "text": text,
             }}})
         self.assertEqual(self.tokens(inline, check), [
-            ("has_technology", "function", 0), ("tech_probe", "type", 0)])
+            ("ROOT", "pdxScopeSlot", 0), ("has_technology", "pdxTrigger", 0), ("tech_probe", "type", 0)])
         tokens = self.tokens(self.entry, source)
         self.assertIn(("shared", "enumMember", 0), tokens)
         self.assertEqual([t for t in tokens if t[0] == "friend"], [
             ("friend", "variable", 1), ("friend", "variable", 1), ("friend", "variable", 0)])
+
+    def test_semantic_token_roles(self):
+        source = '''namespace = echo
+@base_cost = 1200
+country_flag = heard
+event_target = { name = friend scope = country }
+tech_echo: technology = {
+    name = "Écho 🌍 $title_key$"
+    area = physics
+    cost = @base_cost
+    modifier = { country_unity_produces_mult = 0.5 }
+    weight_modifier = { factor = 2 }
+}
+scripted_trigger can_listen<country>(FLAG: country_flag) {
+    has_country_flag = $FLAG$
+}
+scripted_effect remember<country>() { set_country_flag = heard }
+country_event = {
+    id = echo.1
+    from = system
+    title = title_key
+    desc = "has_technology = tech_echo"
+    trigger = {
+        can_listen = { FLAG = heard }
+        has_technology = "tech_echo"
+        exists = "ROOT.capital_scope"
+        exists = hidden:PREV.PREV.owner?
+        check_modifier_value = { modifier = country_unity_produces_mult value > 1 }
+        has_country_flag = "heard@this.owner"
+        from = { is_inside_nebula = yes }
+    }
+    immediate = {
+        save_event_target_as = friend@this
+        event_target:friend.capital_scope = { owner = { remember = yes } }
+        set_variable = { which = count value = 2 }
+        export_trigger_value_to_variable = { trigger = num_pops variable = people }
+        country_event = { id = echo.1 }
+    }
+}
+# owner = { set_country_flag = heard }
+'''
+        (self.root / "src/mod.pdx").write_text(source, encoding="utf-8")
+        roles = ["pdxTrigger", "pdxEffect", "pdxModifier", "pdxScopeSlot", "pdxScopeLink",
+                 "pdxGameId", "pdxLocalization", "pdxFlag", "pdxEventTarget", "pdxScriptedVariable"]
+        for encoding in ("utf-8", "utf-16"):
+            self.start_live(encoding, tokens=True, static=encoding == "utf-16",
+                            extra_token_types=["namespace", "keyword", *roles])
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+            }}})
+            tokens = self.tokens(self.entry, source, encoding)
+            self.assertEqual(set(self.legend["tokenTypes"]), {kind for _, kind, _ in tokens})
+            self.assertEqual(len(set(self.legend["tokenTypes"])), len(self.legend["tokenTypes"]))
+
+            def uses(text):
+                return [(kind, decl) for name, kind, decl in tokens if name == text]
+
+            for name, kind in [
+                ("can_listen", "pdxTrigger"), ("remember", "pdxEffect"), ("base_cost", "pdxScriptedVariable"),
+                ("tech_echo", "pdxGameId"), ("echo.1", "pdxGameId"), ("from", "pdxScopeSlot"),
+            ]:
+                self.assertEqual(uses(name), [(kind, 1), (kind, 0)], name)
+            self.assertEqual(uses("friend"), [("pdxEventTarget", 1), ("pdxEventTarget", 1), ("pdxEventTarget", 0)])
+            self.assertEqual(uses("FLAG"), [("parameter", 1), ("parameter", 0), ("parameter", 0)])
+            self.assertEqual(uses("heard"), [("pdxFlag", 1)] * 2 + [("pdxFlag", 0)] * 2)
+            self.assertEqual(uses("country_event"), [("type", 0), ("pdxEffect", 0)])
+            self.assertEqual(uses("title_key"), [("pdxLocalization", 0)] * 2)
+            self.assertEqual(uses("capital_scope"), [("pdxScopeLink", 0)] * 2)
+            self.assertEqual(uses("PREV"), [("pdxScopeSlot", 0)] * 2)
+            self.assertEqual(uses("this"), [("pdxScopeSlot", 0)] * 2)
+            self.assertEqual(uses("owner"), [("pdxScopeLink", 0)] * 3)
+            self.assertEqual(uses("country_unity_produces_mult"), [("pdxModifier", 0)] * 2)
+            self.assertEqual(uses("num_pops"), [("pdxTrigger", 0)])
+            self.assertEqual(uses("factor"), [("property", 0)])
+            self.assertEqual(uses("count"), [("variable", 1)])
+            self.assertEqual(uses("echo"), [("namespace", 1)])
+            for name, kind in [
+                ("ROOT", "pdxScopeSlot"), ("system", "type"),
+                ("has_technology", "pdxTrigger"), ("set_country_flag", "pdxEffect"),
+                ("physics", "enumMember"),
+                ("technology", "type"), ("area", "property"), ("name", "property"),
+            ]:
+                self.assertIn((name, kind, 0), tokens, name)
+            self.assertFalse(uses("yes"))
+
+            changed = source.replace("area = physics", "area = nonexistent").replace("ROOT.capital_scope", "ROOT.unknown")
+            changed = changed.replace("heard@this.owner", "heard@unknown")
+            self.send({"method": "textDocument/didChange", "params": {
+                "textDocument": {"uri": self.entry.as_uri(), "version": 2}, "contentChanges": [{"text": changed}]}})
+            tokens = self.tokens(self.entry, changed, encoding)
+            self.assertFalse(uses("nonexistent"))
+            self.assertFalse(uses("ROOT"))
+            self.assertFalse(uses("unknown"))
+
+    def test_semantic_tokens_show_written_arguments(self):
+        source = """@target = friend
+@tech = tech_space_science_1
+scripted_trigger can_use<country>(TARGET: scope<country>, ID: technology) {
+    $TARGET$ = { has_technology = $ID$ }
+}
+country_event = {
+    id = test.1
+    trigger = { can_use = { TARGET = ROOT ID = @tech } }
+    immediate = { save_event_target_as = @target }
+}"""
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live(tokens=True, extra_token_types=[
+            "pdxScopeSlot", "pdxEventTarget", "pdxScriptedVariable", "pdxGameId"])
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+        }}})
+        tokens = self.tokens(self.entry, source)
+        self.assertIn(("ROOT", "pdxScopeSlot", 0), tokens)
+        for name in ("tech", "target"):
+            self.assertEqual([t for t in tokens if t[0].lstrip("@") == name], [
+                (name, "pdxScriptedVariable", 1), (name, "pdxScriptedVariable", 0)])
 
     def test_semantic_tokens_close(self):
         self.start_live(tokens=True)
@@ -633,6 +753,96 @@ country_event = { id = test.1 immediate = {
         while (event := receive(self.live)).get("id") != 45:
             self.handle_registration(event)
         return event
+
+    def test_image_documentation(self):
+        source = 'country_event = { id = test.1 title = "🌍" picture = GFX_test }'
+        entry = self.root / "src/mod.pdx"
+        entry.write_text(source, encoding="utf-8")
+        sprite = self.root / "interface/probe.gfx"
+        sprite.parent.mkdir()
+        sprite.write_text("spriteTypes = { spriteType = { name = GFX_test texturefile = gfx/first.dds } }")
+        (self.root / "gfx").mkdir()
+        first = self.root / "gfx/first.dds"
+        second = self.root / "gfx/second.dds"
+        for file in (first, second):
+            file.write_bytes(b"decoded by editor")
+        data = source.encode()
+        offset = data.index(b"GFX_test")
+        start = position(data, offset, "utf-16")
+        span = {"start": start, "end": position(data, offset + len("GFX_test"), "utf-16")}
+
+        def suggestion():
+            items = self.completion(entry, position(data, offset + 4, "utf-16"))["result"]
+            return next(row for row in items if row["label"] == "GFX_test")
+
+        self.start_live(static=True)
+        plain = suggestion()
+        self.assertNotIn("data", plain)
+        self.start_live(static=True, documentation=True)
+        item = suggestion()
+        self.assertEqual(item["textEdit"], plain["textEdit"])
+        image = item["data"]["pdxtraImage"]
+        self.assertEqual(image["sprite"], "GFX_test")
+        self.assertNotIn("uri", image)
+
+        def documentation(pos):
+            return self.request("pdxtra/documentation", {
+                "textDocument": {"uri": entry.as_uri()}, "position": pos,
+            })["result"]
+
+        def preview():
+            return self.request("pdxtra/completionDocumentation", image)["result"]
+
+        def expect_image(texture):
+            parts = [{"image": {"path": "gfx/" + texture.name, "uri": texture.as_uri()}}]
+            self.assertEqual(documentation(start), {"range": span, "parts": parts})
+            self.assertEqual(preview(), {"parts": parts})
+
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": sprite.as_uri(), "languageId": "gfx", "version": 1, "text": sprite.read_text(),
+        }}})
+        expect_image(first)
+        self.send({"method": "textDocument/didChange", "params": {
+            "textDocument": {"uri": sprite.as_uri(), "version": 2},
+            "contentChanges": [{"text": sprite.read_text().replace("first", "second")}]}})
+        expect_image(second)
+        self.assertIsNone(self.hover(entry, "GFX_test"))
+        self.assertIsNone(documentation({"line": 0, "character": source.index(" = ")}))
+        text = self.hover(entry, "picture")
+        self.assertTrue(text)
+        self.assertEqual(documentation(position(data, data.index(b"picture"), "utf-16"))["parts"], [{"text": text}])
+        second.unlink()
+        self.assertIsNone(preview())
+        self.assertIsNone(documentation(start))
+        if os.name != "nt":
+            outside = self.root.parent / "private.dds"
+            outside.write_bytes(b"outside")
+            second.symlink_to(outside)
+            self.assertIsNone(preview())
+            self.assertIsNone(documentation(start))
+
+    def test_completion_declarations(self):
+        for snippets in (False, True):
+            self.start_live(definitions=True, snippets=snippets)
+            source = "scripted_tr\ntech_a: te\ntech_b: te = {}\ntech_c:"
+            self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+                "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+            }}})
+
+            def suggestion(line, column, label):
+                results = self.completion(self.entry, dict(line=line, character=column))["result"]
+                return next(item for item in results if item["label"] == label)
+
+            trigger = suggestion(0, 11, "scripted_trigger")
+            self.assertEqual(trigger.get("insertTextFormat", 1), 2 if snippets else 1)
+            self.assertEqual(trigger["textEdit"]["newText"], "scripted_trigger" +
+                             (" ${1:name}($2) {\n\t$0\n}" if snippets else ""))
+            suffix = " = {\n\t$0\n}" if snippets else ""
+            self.assertEqual(suggestion(1, 10, "technology")["textEdit"]["newText"], "technology" + suffix)
+            self.assertEqual(suggestion(2, 10, "technology")["textEdit"]["newText"], "technology")
+            edit = suggestion(3, 7, "technology")["textEdit"]
+            self.assertEqual(edit["newText"], " technology" + suffix)
+            self.assertEqual(edit["range"]["start"], dict(line=3, character=7))
 
     def test_completion_edits_and_navigation(self):
         path = self.root / "common/technology/test.txt"
@@ -1151,8 +1361,65 @@ country_event = { id = echo.3 title = "echo_heard" }
             finally:
                 plain.write_text(event)
 
+    def test_definition_links(self):
+        event = self.root / "events/legacy.txt"
+        text = "country_event = { id = legacy.1 }"
+        caller = 'country_event = { id = probe.1 title = "🌍" immediate = { country_event = { id = legacy.1 } } }'
+        event.write_text(text)
+        (self.root / "src/mod.pdx").write_text(caller, encoding="utf-8")
+        for encoding in ("utf-8", "utf-16"):
+            self.start_live(encoding, definitions=True, links=True)
+
+            def span(source):
+                data = source.encode()
+                start = data.index(b"legacy.1")
+                return {"start": position(data, start, encoding),
+                        "end": position(data, start + len(b"legacy.1"), encoding)}
+
+            cursor = position(caller.encode(), caller.encode().index(b".1 }"), encoding)
+            ranges = self.request("pdxtra/referenceRanges", {"uri": self.entry.as_uri()})["result"]
+            self.assertIn(span(caller), ranges)
+            self.assertEqual(self.request("pdxtra/referenceRanges", {"uri": event.as_uri()})["result"], [])
+            self.assertEqual(self.definition(self.entry, cursor)["result"], [{
+                "originSelectionRange": span(caller), "targetUri": event.as_uri(),
+                "targetRange": span(text), "targetSelectionRange": span(text),
+            }])
+
     def test_definitions_utf8(self):
         self.check_definitions("utf-8")
+
+    def test_reference_ranges_follow_unsaved_sources(self):
+        name = "tech_signal"
+        event = self.root / "events/legacy.txt"
+        event.write_text("country_event = { id = test.1 trigger = { has_technology = tech_signal } }")
+        source = 'tech_signal: technology = {}\nprobe: scripted_trigger = { has_technology = tech_signal }'
+        (self.root / "src/mod.pdx").write_text(source)
+        self.start_live(plain=False, definitions=True, links=True)
+
+        def ranges(path):
+            return self.request("pdxtra/referenceRanges", {"uri": path.as_uri()})["result"]
+
+        self.assertEqual(ranges(event), [])
+        self.assertEqual(ranges(self.root / "../outside.pdx"), [])
+        self.send({"method": "textDocument/didOpen", "params": {"textDocument": {
+            "uri": self.entry.as_uri(), "version": 1, "languageId": "pdxtra", "text": source,
+        }}})
+        for version, text in enumerate([source, "# unsaved 🌍\n" + source, "# tech_signal"], 1):
+            if version > 1:
+                self.send({"method": "textDocument/didChange", "params": {
+                    "textDocument": {"uri": self.entry.as_uri(), "version": version},
+                    "contentChanges": [{"text": text}],
+                }})
+            if "has_technology" not in text:
+                self.assertEqual(ranges(self.entry), [])
+                continue
+            data = text.encode()
+            start = data.rindex(name.encode())
+            expected = {"start": position(data, start, "utf-16"),
+                        "end": position(data, start + len(name), "utf-16")}
+            self.assertEqual(ranges(self.entry), [expected])
+            link, = self.definition(self.entry, expected["start"])["result"]
+            self.assertEqual(link["originSelectionRange"], expected)
 
     def test_definitions_utf16(self):
         self.check_definitions("utf-16")
@@ -1268,12 +1535,13 @@ country_event = { id = echo.3 title = "echo_heard" }
         init, *events, _ = session(self.env, [
             {"method": "initialize", "id": 1, "params": {
                 "rootUri": self.root.as_uri(), "capabilities": {},
-                "initializationOptions": {"projectFiles": True, "plainGameFiles": False},
+                "initializationOptions": {"projectFiles": True, "referenceRanges": True, "plainGameFiles": False},
             }},
             {"method": "initialized", "params": {}},
             {"method": "shutdown", "id": 2}, {"method": "exit"},
         ])
         self.assertTrue(init["result"]["capabilities"]["experimental"]["projectFiles"])
+        self.assertTrue(init["result"]["capabilities"]["experimental"]["referenceRanges"])
         snapshots = [set(map(Path, event["params"]["paths"])) for event in events
                      if event.get("method") == "pdxtra/projectFiles"]
         self.assertEqual(snapshots, [{manifest}, {manifest, entry}])

@@ -6,6 +6,7 @@ import sys
 import threading
 
 server, trace = sys.argv[1:]
+trace_lock = threading.Lock()
 env = dict(os.environ, HOME=os.getcwd(), STELLARIS_PATH=os.path.abspath("../game"))
 process = subprocess.Popen([server], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
@@ -19,7 +20,8 @@ def relay(source, target, sender):
             length = next(int(line.split(b":")[1]) for line in headers
                           if line.lower().startswith(b"content-length:"))
             body = source.read(length)
-            print(json.dumps([sender, json.loads(body)]), file=log, flush=True)
+            with trace_lock:
+                print(json.dumps([sender, json.loads(body)]), file=log, flush=True)
             target.write(b"".join(headers) + body)
             target.flush()
     target.close()

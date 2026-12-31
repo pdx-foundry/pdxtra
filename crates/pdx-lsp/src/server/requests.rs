@@ -9,23 +9,26 @@ use gen_lsp_types::{
     ReferenceParams, SymbolInformation, SymbolKind, TextDocumentPositionParams, Uri,
     WorkspaceSymbolParams,
 };
-use pdx_analysis::{Database, File, Project};
+use pdx_analysis::{CompletionImage, Database, File, Project};
 use salsa::Database as _;
 use std::collections::VecDeque;
 
 mod rename;
 
 enum Lookup {
-    Completion,
+    Completion { snippets: bool, images: bool },
     Hover,
-    Definition,
+    Documentation,
+    Definition { links: bool },
     References { include_declaration: bool },
 }
 
 enum Query {
     At(PathBuf, Position, Lookup),
+    CompletionDocumentation(CompletionImage),
     Rename(PathBuf, Position, Option<String>, rename::Snapshot),
     Outline(PathBuf),
+    ReferenceRanges(PathBuf),
     Hints(PathBuf, gen_lsp_types::Range),
     Tokens(PathBuf, crate::tokens::Legend),
     Search(String),
@@ -47,17 +50,39 @@ impl Query {
             })
         };
         match method.as_str() {
-            "textDocument/definition" | "textDocument/completion" | "textDocument/hover" => {
+            "textDocument/definition"
+            | "textDocument/completion"
+            | "textDocument/hover"
+            | "pdxtra/documentation" => {
                 let params: TextDocumentPositionParams =
                     serde_json::from_value(params).map_err(invalid)?;
                 let path = source(params.text_document.uri)
                     .ok_or_else(|| Response::new_ok(id, Value::Null))?;
                 let lookup = match method.as_str() {
-                    "textDocument/completion" => Lookup::Completion,
+                    "textDocument/completion" => Lookup::Completion {
+                        snippets: session.completion_snippets,
+                        images: session.completion_images,
+                    },
                     "textDocument/hover" => Lookup::Hover,
-                    _ => Lookup::Definition,
+                    "pdxtra/documentation" => Lookup::Documentation,
+                    _ => Lookup::Definition {
+                        links: session.definition_links,
+                    },
                 };
                 Ok(Self::At(path, params.position, lookup))
+            }
+            "pdxtra/completionDocumentation" if session.completion_images => {
+                let image = if let Some(name) = params["sprite"].as_str() {
+                    CompletionImage::Sprite {
+                        name: name.into(),
+                        subtype: params["subtype"].as_str().map(String::from),
+                    }
+                } else if let Some(path) = params["texture"].as_str() {
+                    CompletionImage::Texture(path.into())
+                } else {
+                    return Err(Response::new_ok(id, Value::Null));
+                };
+                Ok(Self::CompletionDocumentation(image))
             }
             "textDocument/prepareRename" | "textDocument/rename" => {
                 if !session.versioned_edits {
@@ -111,6 +136,12 @@ impl Query {
                     .ok_or_else(|| Response::new_ok(id, json!({"data":[]})))?;
                 Ok(Self::Tokens(path, session.tokens.clone().unwrap()))
             }
+            "pdxtra/referenceRanges" => {
+                let doc: gen_lsp_types::TextDocumentIdentifier =
+                    serde_json::from_value(params).map_err(invalid)?;
+                let path = source(doc.uri).ok_or_else(|| Response::new_ok(id, json!([])))?;
+                Ok(Self::ReferenceRanges(path))
+            }
             "textDocument/documentSymbol" => {
                 let params: DocumentSymbolParams =
                     serde_json::from_value(params).map_err(invalid)?;
@@ -133,9 +164,11 @@ impl Query {
 
     fn empty(&self) -> Value {
         match self {
-            Self::At(..) | Self::Rename(..) => Value::Null,
+            Self::At(..) | Self::Rename(..) | Self::CompletionDocumentation(_) => Value::Null,
             Self::Tokens(..) => json!({"data":[]}),
-            Self::Hints(..) | Self::Outline(_) | Self::Search(_) => json!([]),
+            Self::Hints(..) | Self::Outline(_) | Self::ReferenceRanges(_) | Self::Search(_) => {
+                json!([])
+            }
         }
     }
 }
@@ -215,6 +248,13 @@ impl Requests {
                 Query::At(path, position, lookup) => {
                     sources.lookup(db, project, reply_id, path, position, lookup)
                 }
+                Query::CompletionDocumentation(asset) => {
+                    let result = asset
+                        .resolve(db, project)
+                        .and_then(|(path, provider)| sources.image(path, provider))
+                        .map(|image| json!({"parts": [{"image": image}]}));
+                    Ok(Response::new_ok(reply_id, result))
+                }
                 Query::Rename(path, position, new, snapshot) => {
                     let result =
                         snapshot.check(&sources, db, project, &path, position, new.as_deref());
@@ -257,6 +297,18 @@ impl Requests {
                     let highlights = pdx_analysis::highlights(db, project, file);
                     let result = legend.encode(&sources.document(db, file), highlights);
                     Ok(Response::new_ok(reply_id, result))
+                }
+                Query::ReferenceRanges(path) => {
+                    let Some(file) = sources.file(db, project, &path) else {
+                        return Ok(Response::new_ok(reply_id, json!([])));
+                    };
+                    let doc = sources.document(db, file);
+                    let ranges = pdx_analysis::reference_ranges(db, project, file.path(db));
+                    let ranges = ranges
+                        .iter()
+                        .map(|range| doc.range(range))
+                        .collect::<Vec<_>>();
+                    Ok(Response::new_ok(reply_id, ranges))
                 }
                 Query::Outline(path) => {
                     let Some(file) = sources.file(db, project, &path) else {
@@ -423,6 +475,27 @@ impl Sources {
         })
     }
 
+    // Only expose files the compiler indexed, inside the selected provider.
+    // Keep display paths independent of platform separators and absolute paths.
+    fn image(&self, relative: &Path, provider: Option<&pdx_analysis::Facts>) -> Option<Value> {
+        let root = match provider {
+            Some(provider) => &provider.sources.as_ref()?.root,
+            None => &self.workspace.root,
+        };
+        if !root.is_absolute() {
+            return None;
+        }
+        let root = root.canonicalize().ok()?;
+        let path = root.join(relative).canonicalize().ok()?;
+        if !path.starts_with(root) || !path.is_file() {
+            return None;
+        }
+        Some(json!({
+            "uri": uri(&path).ok()?,
+            "path": relative.to_str()?.replace('\\', "/"),
+        }))
+    }
+
     fn lookup(
         &self,
         db: &Database,
@@ -448,11 +521,32 @@ impl Sources {
         };
         let path = file.path(db);
         let locations = match lookup {
-            Lookup::Hover => {
+            Lookup::Documentation | Lookup::Hover => {
+                let rich = matches!(lookup, Lookup::Documentation);
+                // Ordered parts keep presentation in the editor and allow
+                // text and icons to be interleaved without sending HTML.
+                if rich
+                    && let Some(preview) = pdx_analysis::image_preview(db, project, file, offset)
+                    && let Some(image) = self.image(preview.path, preview.provider)
+                {
+                    return Ok(Response::new_ok(
+                        reply_id,
+                        json!({
+                            "range": doc.range(&preview.range),
+                            "parts": [{"image": image}]
+                        }),
+                    ));
+                }
                 let result = pdx_analysis::hover(db, project, file, offset, |provider, path| {
                     pdx_project::provider_source(provider, path).map(|(_, text)| text)
                 })
                 .map(|hover| {
+                    if rich {
+                        return json!({
+                            "range": doc.range(&hover.range),
+                            "parts": [{"text": hover.text}]
+                        });
+                    }
                     json!({
                         "contents": {"kind": "plaintext", "value": hover.text},
                         "range": doc.range(&hover.range)
@@ -460,26 +554,42 @@ impl Sources {
                 });
                 return Ok(Response::new_ok(reply_id, result));
             }
-            Lookup::Completion => {
+            Lookup::Completion { snippets, images } => {
                 let suggestions = pdx_analysis::completions(db, project, file, offset);
                 let Some(first) = suggestions.first() else {
                     return Ok(Response::new_ok(reply_id, json!([])));
                 };
                 let range = doc.range(&first.range);
+                let by_colon = file.text(db)[..first.range.start].ends_with(':');
                 let items = suggestions
                     .iter()
                     .map(|item| {
                         db.unwind_if_revision_cancelled();
-                        json!({
-                            "label": item.label,
-                            "detail": item.detail,
-                            "textEdit": {"range": range, "newText": item.label}
-                        })
+                        completion_item(item, range, by_colon, snippets, images)
                     })
                     .collect::<Vec<_>>();
                 return Ok(Response::new_ok(reply_id, items));
             }
-            Lookup::Definition => self.definitions(db, project, path, offset)?,
+            Lookup::Definition { links } => {
+                let lookup = pdx_analysis::definition_lookup(db, project, path, offset);
+                let locations = self.definitions(db, project, &lookup)?;
+                if links && let Some(origin) = lookup.origin {
+                    let range = doc.range(&origin);
+                    let links = locations
+                        .into_iter()
+                        .map(|loc| {
+                            gen_lsp_types::LocationLink::new(
+                                Some(range),
+                                loc.uri,
+                                loc.range,
+                                loc.range,
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    return Ok(Response::new_ok(reply_id, links));
+                }
+                locations
+            }
             Lookup::References {
                 include_declaration,
             } => {
@@ -521,18 +631,15 @@ impl Sources {
         &self,
         db: &Database,
         project: Project,
-        path: &Path,
-        offset: usize,
+        lookup: &pdx_analysis::DefinitionLookup,
     ) -> Result<Vec<Location>> {
-        let targets = pdx_analysis::definitions_at(db, project, path, offset);
-        let mut locations = self.project_locations(db, project, &targets)?;
-        let keys = pdx_analysis::definition_keys(db, project, path, offset);
+        let mut locations = self.project_locations(db, project, &lookup.targets)?;
         for provider in project.libraries(db) {
             let Some(index) = &provider.sources else {
                 continue;
             };
             let mut documents = std::collections::BTreeMap::new();
-            for key in &keys {
+            for key in &lookup.keys {
                 for target in index.declarations.get(key).into_iter().flatten() {
                     db.unwind_if_revision_cancelled();
                     let source = documents
@@ -551,4 +658,47 @@ impl Sources {
         }
         Ok(locations)
     }
+}
+
+fn completion_item(
+    item: &pdx_analysis::Completion,
+    range: gen_lsp_types::Range,
+    by_colon: bool,
+    snippets: bool,
+    images: bool,
+) -> Value {
+    use pdx_analysis::CompletionForm as Form;
+    let mut text = item.label.clone();
+    if matches!(item.form, Form::Registry { .. }) && by_colon {
+        text.insert(0, ' ');
+    }
+    let suffix = match item.form {
+        Form::Function => " ${1:name}($2) {\n\t$0\n}",
+        Form::Target => " = { name = ${1:name} scope = ${2:country} }$0",
+        Form::Assignment => " = $0",
+        Form::Block | Form::Registry { body: true } => " = {\n\t$0\n}",
+        Form::Word | Form::Registry { body: false } => "",
+    };
+    // A rule spelling is literal, even if it contains snippet metacharacters.
+    let snippet = snippets && !suffix.is_empty() && !text.contains(['$', '}', '\\']);
+    if snippet {
+        text.push_str(suffix);
+    }
+    let mut result = json!({
+        "label": item.label,
+        "detail": item.detail,
+        "textEdit": {"range": range, "newText": text}
+    });
+    if snippet {
+        result["insertTextFormat"] = json!(2);
+    }
+    if images && let Some(image) = &item.image {
+        // No paths are opened while enumerating the list. The editor returns
+        // this opaque key only for the row whose documentation it needs.
+        result["data"] = json!({"pdxtraImage": match image {
+            CompletionImage::Sprite {name, subtype} => json!({"sprite":name, "subtype":subtype}),
+            CompletionImage::Texture(path) => json!({"texture":path}),
+        }});
+    }
+    result
 }

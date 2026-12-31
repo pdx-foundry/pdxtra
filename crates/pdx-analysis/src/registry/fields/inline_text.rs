@@ -154,6 +154,7 @@ impl Checker<'_> {
                 continue;
             }
             if name == "key" {
+                self.highlight(span.clone(), crate::HighlightKind::Field, false);
                 if fixed {
                     invalid = true;
                     self.report(
@@ -174,6 +175,7 @@ impl Checker<'_> {
                 self.expected(field.syntax(), "a supported localization language");
                 continue;
             };
+            self.highlight(span, crate::HighlightKind::Field, false);
             let Some(value) = self.assignment(&entry) else {
                 invalid = true;
                 continue;
@@ -420,6 +422,7 @@ impl<'r> Checker<'r> {
             self.added_fields
                 .insert(entry.syntax().text_range().start(), span);
             let key_span: super::Span = key.syntax().text_range().into();
+            self.highlight(key_span.clone(), crate::HighlightKind::Field, false);
             if let Some(first) = seen.insert(folded, self.item.origin_at(key_span.clone()).source) {
                 self.report(
                     key_span,

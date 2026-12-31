@@ -536,12 +536,14 @@ country_event = { id = test.5 immediate = { save_global_event_target_as = home }
     let project = Project::new(&db, "src/mod.pdx".into(), files, pdx_rules::bundled());
     let lookup = |i: usize, context: &str, token: &str| {
         let (path, text) = sources[i];
-        pdx_analysis::definitions_at(
-            &db,
-            project,
-            Path::new(path),
-            text.find(context).unwrap() + context.find(token).unwrap(),
-        )
+        let start = text.find(context).unwrap() + context.find(token).unwrap();
+        let lookup = pdx_analysis::definition_lookup(&db, project, Path::new(path), start);
+        if !lookup.targets.is_empty() {
+            assert_eq!(lookup.origin, Some(start..start + token.len()), "{context}");
+            let ranges = pdx_analysis::reference_ranges(&db, project, Path::new(path));
+            assert!(ranges.contains(&(start..start + token.len())), "{context}");
+        }
+        lookup.targets
     };
     let at = |i: usize, token: &str| {
         let (path, text) = sources[i];
@@ -595,6 +597,32 @@ country_event = { id = test.5 immediate = { save_global_event_target_as = home }
         lookup(5, "parent = \"GFX_base", "GFX_base"),
         [at(5, "GFX_base")]
     );
+}
+
+#[test]
+fn navigation_keeps_known_calls_inside_scope_links() {
+    let db = Database::default();
+    let source = r#"scripted_trigger is_ready<country>() { always = yes }
+scripted_effect notify<country>() { set_country_flag = called }
+country_event = {
+    id = test.1
+    trigger = { root = { is_ready = yes missing_call = yes } }
+    immediate = { capital_scope = { owner = { notify = yes } } }
+}"#;
+    let p = project(&db, source);
+    let path = p.entry(&db);
+    let ranges = pdx_analysis::reference_ranges(&db, p, path);
+    for name in ["is_ready", "notify"] {
+        let start = source.rfind(name).unwrap();
+        let range = start..start + name.len();
+        let lookup = pdx_analysis::definition_lookup(&db, p, path, start + 1);
+        assert_eq!(lookup.origin, Some(range.clone()), "{name}");
+        assert!(ranges.contains(&range));
+        assert_eq!(lookup.targets.len(), 1);
+        assert_eq!(lookup.targets[0].range.start, source.find(name).unwrap());
+    }
+    let missing = source.find("missing_call").unwrap();
+    assert!(!ranges.iter().any(|range| range.contains(&missing)));
 }
 
 #[test]

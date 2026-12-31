@@ -1,0 +1,6 @@
+x = { [[PARAM] a = 1 [[!OTHER] b = "]" ] ] }
+y = { [[!MISSING] = raw # preserve
+value ] }
+z = { [[A] {@[ 2 + 8 ] } # body
+] }
+names = { [[namespace:flag] item = "$value$" ] [[!optional?] which = @\[ value + 1 ] ] }
