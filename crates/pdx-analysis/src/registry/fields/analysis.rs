@@ -229,6 +229,7 @@ fn infer_scripts(
         &project.rules(db).scopes,
         bodies,
         scripts::libraries(db, project),
+        crate::registry::event_names::names(db, project),
     )
 }
 
@@ -252,10 +253,11 @@ pub(crate) fn script_name_templates(
     project: Project,
 ) -> crate::ScriptNameTemplates {
     let report = script_inference(db, project);
+    let event_names = crate::registry::event_names::names(db, project);
     let mut exported = crate::ScriptNameTemplates::new();
     for &file in project.files(db) {
         for body in file_scripts(db, project, file) {
-            body.export_names(report, &mut exported);
+            body.export_names(report, event_names, &mut exported);
         }
     }
     exported

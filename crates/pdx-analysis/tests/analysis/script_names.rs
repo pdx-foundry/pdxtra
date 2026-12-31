@@ -779,3 +779,76 @@ fn a_scripted_setter_must_match_the_declared_flag_kind() {
     assert_eq!(&source[error.location.range.clone()], "affluence_emporium");
     assert_eq!(error.related[0].path.to_str(), Some("src/mod.pdx"));
 }
+
+#[test]
+fn plain_callers_inherit_event_defaults_but_cannot_supply_private_names() {
+    let db = Database::default();
+    let module = r#"
+        signal: country_event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        scripted_effect check_story<country>(WHICH: event = signal) {
+            if = { limit = { has_active_event = { $WHICH$ } } }
+        }
+        fire: scripted_effect = { country_event = { id = $WHICH|signal$ } }
+    "#;
+    let caller =
+        event("immediate = { check_story = yes fire = yes check_story = { WHICH = probe.1 } }");
+    let p = project(&db, &[("src/mod.pdx", module), (EVENTS, &caller)]);
+    assert_eq!(diagnostics(&db, p), &[]);
+
+    let invalid = event("immediate = { check_story = { WHICH = signal } }");
+    let p = project(&db, &[("src/mod.pdx", module), (EVENTS, &invalid)]);
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::InvalidArgument);
+    assert_eq!(&invalid[errors[0].location.range.clone()], "signal");
+}
+
+#[test]
+fn guarded_event_bindings_use_the_providers_game_id() {
+    let mut db = Database::default();
+    let module = r#"
+        signal: country_event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        fire: scripted_effect = { country_event = { id = $WHICH$ } }
+        mark: scripted_effect = { set_country_flag = $FLAG$ }
+        start: scripted_effect = { [[ENABLED] fire = { WHICH = signal } mark = { FLAG = signal } ] }
+    "#;
+    let caller = event("immediate = { start = { ENABLED = yes } }");
+    let provider = project(&db, &[("src/mod.pdx", module)]);
+    assert_eq!(diagnostics(&db, provider), &[]);
+    let imported = project(&db, &[(EVENTS, &caller)]);
+    let base = facts(&db, provider);
+    imported
+        .set_dependencies(&mut db)
+        .to(vec![("story".into(), base.into())]);
+    assert_eq!(diagnostics(&db, imported), &[]);
+    assert_eq!(
+        value_sets(&db, imported)["country_flag"],
+        ["signal".into()].into()
+    );
+    let local = project(&db, &[("src/mod.pdx", module), (EVENTS, &caller)]);
+    assert_eq!(diagnostics(&db, local), &[]);
+}
+
+#[test]
+fn module_callers_do_not_resolve_plain_script_defaults_as_private_event_names() {
+    let db = Database::default();
+    let source = r#"
+        signal: country_event = { id = probe.1 hide_window = yes is_triggered_only = yes }
+        country_event = { id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = { fire = yes }
+        }
+    "#;
+    let p = project(
+        &db,
+        &[
+            ("src/mod.pdx", source),
+            (
+                EFFECTS,
+                "fire = { country_event = { id = $WHICH|signal$ } }",
+            ),
+        ],
+    );
+    let errors = diagnostics(&db, p);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].code, Code::UnknownReference);
+}

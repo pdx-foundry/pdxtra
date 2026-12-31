@@ -45,6 +45,7 @@ pub(super) struct Key {
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Body {
+    augmented: bool,
     key: Key,
     declaration: Option<Box<declaration::Declaration>>,
     constraints: Vec<Constraint>,
@@ -452,6 +453,7 @@ impl Collector {
             ));
         }
         Body {
+            augmented: item.emission.is_some(),
             key: Key {
                 kind: kind.into(),
                 id: id.into(),

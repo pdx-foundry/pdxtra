@@ -561,8 +561,19 @@ impl Checker<'_> {
                     });
                 }
                 if let Some(id) = names.get(&value) {
-                    self.event_edits
-                        .push((self.item.author_origin(span).source, id.clone()));
+                    let origin = self.item.author_origin(span);
+                    if self.navigation
+                        && let Some(sites) = &mut self.sites
+                    {
+                        sites.push(crate::ResolvedReference {
+                            family: ReferenceFamily::Definition,
+                            expected: expected_kind(name, subtype.as_deref()),
+                            id: id.clone(),
+                            origin,
+                        });
+                    } else {
+                        self.event_edits.push((origin.source, id.clone()));
+                    }
                     return None;
                 }
             }

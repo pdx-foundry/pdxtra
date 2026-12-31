@@ -520,10 +520,11 @@ pub(in crate::registry::fields) fn infer<'a>(
     tables: &ScopeTables,
     bodies: Vec<&'a Body>,
     libraries: &'a Libraries,
+    event_names: &crate::registry::event_names::Names,
 ) -> Report {
     let mut report = Report::default();
     let graph = Graph::new(&bodies, libraries);
-    names::collect(&graph, &bodies, &mut report);
+    names::collect(&graph, &bodies, event_names, &mut report);
     if bodies.is_empty() {
         return report;
     }

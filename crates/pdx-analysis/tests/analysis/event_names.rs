@@ -197,3 +197,47 @@ fn shared_event_defaults_cannot_change_a_flag() {
         source.rfind("signal").unwrap()
     );
 }
+
+#[test]
+fn named_references_navigate_to_the_same_event_as_direct_ids() {
+    let db = Database::default();
+    let source = format!("{EVENT}
+        fire: scripted_effect = {{ country_event = {{ id = $WHICH$ }} }}
+        scripted_effect check_story<country>(WHICH: event = signal) {{
+            if = {{ limit = {{ has_active_event = {{ $WHICH$ }} }} }}
+        }}
+        country_event = {{
+            id = probe.2 hide_window = yes is_triggered_only = yes
+            immediate = {{
+                country_event = {{ id = signal }}
+                fire = {{ WHICH = signal }}
+            }}
+        }}
+        on_game_start_country = {{ events = {{ signal probe.1 }} random_events = {{ 5 = signal }} }}");
+    let file = File::new(&db, "src/mod.pdx".into(), source.clone().into());
+    let p = Project::new(&db, "src/mod.pdx".into(), vec![file], pdx_rules::bundled());
+    assert_eq!(diagnostics(&db, p), &[]);
+    let path = p.entry(&db);
+    let declaration = source.find("probe.1").unwrap();
+    let mut uses: Vec<_> = source
+        .match_indices("signal")
+        .skip(1)
+        .map(|(start, name)| start..start + name.len())
+        .collect();
+    let direct = source.rfind("probe.1").unwrap();
+    uses.push(direct..direct + "probe.1".len());
+    uses.sort_by_key(|span| span.start);
+    for span in &uses {
+        let targets = pdx_analysis::definitions_at(&db, p, path, span.start);
+        assert_eq!(targets.len(), 1, "{span:?}");
+        assert_eq!(targets[0].range, declaration..declaration + "probe.1".len());
+    }
+    let references = pdx_analysis::references_at(&db, p, path, declaration, false);
+    assert_eq!(
+        references
+            .into_iter()
+            .map(|site| site.range)
+            .collect::<Vec<_>>(),
+        uses
+    );
+}
