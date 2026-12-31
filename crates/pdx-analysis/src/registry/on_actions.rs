@@ -77,13 +77,18 @@ pub(super) fn custom_events(
             part.variables
                 .resolve(db, project, file, variables::Check::FormsOnly)
         });
+        let names = crate::engine::is_augmented(file.path(db))
+            .then(|| super::event_names::names(db, project));
         for (name, items) in actions {
             let Some(ids) = hooks.get_mut(name) else {
                 continue;
             };
             for item in items {
                 visit_events(item, &values, |_, id| {
-                    ids.insert(id);
+                    ids.insert(match names {
+                        Some(names) => names.resolve(id),
+                        None => id,
+                    });
                 });
             }
         }

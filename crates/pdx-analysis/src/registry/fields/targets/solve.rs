@@ -172,6 +172,7 @@ struct Pending {
 struct Solver<'a> {
     db: &'a dyn salsa::Database,
     graph: Graph<'a>,
+    event_names: &'a crate::registry::event_names::Names,
     tables: &'a ScopeTables,
     rules: &'a pdx_rules::Rules,
     // The execution that entered this chain of scripted calls.
@@ -550,6 +551,7 @@ pub(in crate::registry::fields) fn solve<'a>(
     let mut solver = Solver {
         db,
         graph,
+        event_names: crate::registry::event_names::names(db, project),
         tables: &project.rules(db).scopes,
         rules: project.rules(db),
         root: 0,

@@ -24,6 +24,7 @@ fn suppressible(code: Code) -> bool {
             | UnclosedAtEof
             | OperatorLessEntry
             | MissingRegistryMarker
+            | AmbiguousEventName
             | InvalidRegistryMarker
             | UnknownKind
             | MissingModule

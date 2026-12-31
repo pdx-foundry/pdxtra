@@ -90,6 +90,7 @@ diagnostic_codes! {
     InvalidScopeCast => "invalid-scope-cast",
     RedundantScopeCast => "redundant-scope-cast",
     ScopeMismatch => "scope-mismatch",
+    AmbiguousEventName => "ambiguous-event-name",
     EventScopeMismatch => "event-scope-mismatch",
     InvalidEventTarget => "invalid-event-target",
     DuplicateEventTarget => "duplicate-event-target",

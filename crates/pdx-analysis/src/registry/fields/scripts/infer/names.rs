@@ -15,7 +15,12 @@ pub(in crate::registry::fields::scripts) enum Source {
     Library(String),
 }
 
-pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
+pub(super) fn collect(
+    graph: &Graph,
+    bodies: &[&Body],
+    event_names: &crate::registry::event_names::Names,
+    report: &mut Report,
+) {
     let mut keys = Vec::new();
     let mut links = Vec::new();
     let mut pending = VecDeque::new();
@@ -25,15 +30,21 @@ pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
         }
         let i = keys.len();
         keys.push(body.key.clone());
+        let names = body.augmented.then_some(event_names);
         for (template, site) in &body.names {
-            pending.push_back((
-                i,
-                template.clone(),
-                Source::Body(site.clone()),
-                BTreeSet::new(),
-            ));
+            let mut template = template.clone();
+            if let Some(names) = names
+                && template.event_parameter().is_some()
+            {
+                template.pattern.resolve_event(names);
+            }
+            pending.push_back((i, template, Source::Body(site.clone()), BTreeSet::new()));
         }
-        links.extend(body.forwards.iter().map(|call| (i, Cow::Borrowed(call))));
+        links.extend(
+            body.forwards
+                .iter()
+                .map(|call| (i, Cow::Borrowed(call), names)),
+        );
     }
     for kind in ["scripted_trigger", "scripted_effect"] {
         for (id, provided) in graph.libraries.entries(kind) {
@@ -55,7 +66,7 @@ pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
             );
             for template in &provided.name_templates {
                 if let Some(call) = Forward::imported(template) {
-                    links.push((i, Cow::Owned(call)));
+                    links.push((i, Cow::Owned(call), None));
                 } else {
                     pending.push_back((i, template.clone(), source.clone(), BTreeSet::new()));
                 }
@@ -70,10 +81,10 @@ pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
             .insert(key.id.clone(), i);
     }
     let mut callers = vec![Vec::new(); keys.len()];
-    for (i, call) in &links {
+    for (i, call, names) in &links {
         if let Some(scripts) = index.get(&call.kind) {
             for (_, &target) in call.targets(scripts) {
-                callers[target].push((*i, call.as_ref()));
+                callers[target].push((*i, call.as_ref(), *names));
             }
         }
     }
@@ -82,7 +93,7 @@ pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
     let edges = callers
         .iter()
         .enumerate()
-        .map(|(i, incoming)| (i, incoming.iter().map(|&(caller, _)| caller).collect()))
+        .map(|(i, incoming)| (i, incoming.iter().map(|&(caller, ..)| caller).collect()))
         .collect();
     let mut component = vec![0; keys.len()];
     for (id, group) in super::components(&edges).into_iter().enumerate() {
@@ -98,10 +109,16 @@ pub(super) fn collect(graph: &Graph, bodies: &[&Body], report: &mut Report) {
             continue;
         }
         path.insert(i);
-        for &(caller, call) in &callers[i] {
+        for &(caller, call, names) in &callers[i] {
             if !path.contains(&caller)
-                && let Some(outer) = call.apply(&template, &key.id)
+                && let Some(mut outer) = call.apply(&template, &key.id)
             {
+                if let Some(names) = names
+                    && let Some(parameter) = template.event_parameter()
+                    && call.bindings.patterns.contains_key(parameter)
+                {
+                    outer.pattern.resolve_event(names);
+                }
                 let visited = if component[caller] == component[i] {
                     path.clone()
                 } else {

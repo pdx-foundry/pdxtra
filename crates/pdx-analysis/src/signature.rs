@@ -43,13 +43,22 @@ pub struct ScriptDefaults(BTreeMap<String, String>);
 impl ScriptDefaults {
     /// Keep the spelling of each default, including its quote delimiters.
     pub fn from_function(function: &Function) -> Self {
+        Self::from_function_with(function, |_| None)
+    }
+
+    /// Render defaults with any compiler replacements at their source locations.
+    pub fn from_function_with(
+        function: &Function,
+        replacement: impl Fn(&pdxscript::script::syntax::SyntaxNode) -> Option<String>,
+    ) -> Self {
         Self(
             function
                 .parameters()
                 .filter_map(|parameter| {
+                    let value = parameter.default_value()?;
                     Some((
                         parameter.name()?.text().to_owned(),
-                        parameter.default_value()?.syntax().text().to_string(),
+                        replacement(value.syntax()).unwrap_or_else(|| value.syntax().to_string()),
                     ))
                 })
                 .collect(),

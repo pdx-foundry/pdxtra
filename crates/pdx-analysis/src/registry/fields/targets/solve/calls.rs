@@ -48,6 +48,20 @@ impl Solver<'_> {
             self.open_receivers(key);
             return;
         };
+        // A scripted effect can supply the entire event ID through an argument.
+        let name = if matches!(key, Key::Event(_))
+            && id.contains('$')
+            && self
+                .calls
+                .iter()
+                .chain(site.iter())
+                .any(|s| crate::engine::is_augmented(s.file.path(self.db)))
+            && let Some(game_id) = self.event_names.get(&name)
+        {
+            std::borrow::Cow::Borrowed(game_id.as_str())
+        } else {
+            name
+        };
         let mut from = frame.incoming_slots(self.tables, &fire.from, state, &self.result.globals);
         let root = &self.graph.nodes[self.root].body.key;
         if matches!(root, Key::Event(_)) && fire.event_root {

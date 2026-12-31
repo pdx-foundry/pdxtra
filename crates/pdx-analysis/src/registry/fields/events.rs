@@ -210,6 +210,37 @@ impl Checker<'_> {
         });
     }
 
+    // A variable can have unrelated uses. Replace only the reference at
+    // the event site. For a parameter, preserve the substitution itself.
+    pub(super) fn event_name(&self, node: &SyntaxNode) -> Option<(String, super::Span)> {
+        let mut span: super::Span = node.text_range().into();
+        let value = match self.scalar(node) {
+            Resolved::Literal(value) => value,
+            Resolved::Deferred => {
+                let raw = node.to_string();
+                let text = crate::scalar_contents(&raw);
+                let (range, _, Some(default)) = crate::script_substitutions(text).next()? else {
+                    return None;
+                };
+                if range != (0..text.len()) {
+                    return None;
+                }
+                span.end -= 1 + usize::from(raw.starts_with('"'));
+                span.start = span.end - default.len();
+                default.to_owned()
+            }
+            _ => return None,
+        };
+        crate::registry::event_names::is_name(&value).then_some((value, span))
+    }
+
+    pub(super) fn event_id(&self, id: String) -> String {
+        match self.event_names {
+            Some(names) => names.resolve(id),
+            None => id,
+        }
+    }
+
     fn listed_event(
         &mut self,
         node: &SyntaxNode,
@@ -218,6 +249,7 @@ impl Checker<'_> {
         from: &[Slot],
         custom: bool,
     ) {
+        let id = self.event_id(id);
         if let Some(calls) = &mut self.calls {
             self.flow
                 .fire(node, Fire::new(Key::Event(id.clone()), from), None);
@@ -338,6 +370,7 @@ impl Checker<'_> {
         };
         let mut site = None;
         if let Resolved::Literal(target) = self.scalar(&node) {
+            let target = self.event_id(target);
             if (self.script.is_some() || self.supplied_script)
                 && self.contracts.for_call(&target).is_some()
             {
@@ -482,7 +515,7 @@ impl Checker<'_> {
 
     fn event_fire(&self, entry: &Entry) -> Option<(SyntaxNode, Fire)> {
         let fields = FireFields::parse(entry, "id")?;
-        let id = self.target_id(&fields.target);
+        let id = self.event_id(self.target_id(&fields.target));
         let depth = self
             .contracts
             .for_call(&id)

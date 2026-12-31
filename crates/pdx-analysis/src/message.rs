@@ -178,6 +178,10 @@ pub fn message(d: &Diagnostic) -> String {
                 _ => format!("Invalid argument '{name}' for {id}{source}."),
             }
         }
+        AmbiguousEventName => match arguments {
+            [Argument::Id(name)] => format!("Event name '{name}' is ambiguous. Use a unique name."),
+            _ => unreachable!(),
+        },
         InvalidOperator => "Expected '='.".into(),
         InvalidRegistryMarker | InvalidValue => {
             let forms = d

@@ -76,6 +76,7 @@ pub(super) struct Parsed {
 pub(super) struct Fields {
     pub(super) navigation: bool,
     pub(super) ambiguous: std::collections::BTreeSet<(String, String)>,
+    pub(super) event_edits: Vec<(crate::Location, String)>,
     pub(super) script_blocks: Vec<crate::Location>,
     inline_text: Vec<crate::registry::fields::inline_text::Slot>,
     pub(super) calls: Vec<(Call, Option<Source>)>,
@@ -484,6 +485,7 @@ impl Parsed {
             guarded: true,
         }
         .check(inputs, self, &mut ignored, call, parameter);
+        fields.event_edits.extend(ignored.event_edits);
         fields.inline_text.extend(ignored.inline_text);
         fields
             .deferred
@@ -538,6 +540,8 @@ impl Insertion {
             highlights: None,
             added_fields: Default::default(),
             inline_text: &mut fields.inline_text,
+            event_names: inputs.event_names,
+            event_edits: &mut fields.event_edits,
             contracts: crate::registry::event_contracts::contracts(inputs.db, inputs.project),
             declaration_path: &inputs.file.path(inputs.db).to_string_lossy(),
             asset_links: Vec::new(),

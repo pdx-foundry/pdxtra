@@ -71,7 +71,7 @@ scripted_effect hello_galaxy_study_signal<country>(RESEARCH: int) {
 
 namespace = hello_galaxy_resonance
 
-country_event = {
+the_hum_returns: country_event = {
     id = hello_galaxy_resonance.1
     title = "The Hum Returns"
     desc = "Deep in the lattice, something answers back."
@@ -98,7 +98,7 @@ country_event = {
 }
 
 on_system_survey = {
-    events = { hello_galaxy_resonance.1 }
+    events = { the_hum_returns }
 }
 ```
 
@@ -147,6 +147,40 @@ The compiler writes the technology to `common/technology/`. It uses the ID to
 generate localization keys for `name` and `desc`, so you don't have to switch
 between different files or manage localization keys when writing your mod.
 
+### Named events
+
+Give an event a name before its type and write its Stellaris ID in the
+body. Other modules in the same project can use the name in event calls,
+on-action lists and other event references.
+
+```hcl
+namespace = resonance
+
+resonance_encounter: country_event = {
+    id = resonance.100
+    is_triggered_only = yes
+    hide_window = yes
+}
+
+country_event = {
+    id = resonance.101
+    is_triggered_only = yes
+    hide_window = yes
+    immediate = {
+        country_event = { id = resonance_encounter }
+    }
+}
+```
+
+The compiler writes `country_event = { id = resonance.100 }` in the caller.
+Renaming the event and its references leaves the game ID and localization
+keys unchanged. Each name must be unique within the project. Start it
+with a letter or underscore, then use letters, digits or underscores.
+
+Ordinary event declarations and direct IDs still work. Use the game ID
+in plain `.txt` files. If a script uses the same argument for an event
+and a flag, pass separate arguments or use the game ID directly.
+
 ### Inline localization
 
 In a `.pdx` event, `title = "The Hum Returns"` supplies the English text.
@@ -159,7 +193,7 @@ title = {
 }
 ```
 
-The compiler writes `title = hello_galaxy_resonance.1` in the event and
+The compiler writes `title = hello_galaxy_resonance.1.name` in the event and
 puts each translation under that key in its own language file. If you
 already have a key, write it without quotes.
 

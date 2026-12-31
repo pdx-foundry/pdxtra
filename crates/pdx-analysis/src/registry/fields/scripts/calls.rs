@@ -228,6 +228,7 @@ impl Checker<'_> {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::registry::fields) struct Verification {
     pub diagnostics: Vec<Diagnostic>,
+    pub event_edits: Vec<(crate::Location, String)>,
     pub script_blocks: Vec<crate::Location>,
     pub called: BTreeMap<String, BTreeSet<String>>,
     pub contradictions: BTreeMap<String, usize>,
@@ -245,6 +246,7 @@ pub(in crate::registry::fields) struct Inputs<'a> {
     aliases: &'a BTreeMap<&'a str, super::super::Aliases<'a>>,
     enums: &'a Enums,
     complete: bool,
+    event_names: Option<&'a crate::registry::event_names::Names>,
     localization: Option<Lookup<'a>>,
     targets: &'a targets::Types,
 }
@@ -275,6 +277,8 @@ impl<'a> Inputs<'a> {
                 .aliases,
             enums,
             complete,
+            event_names: crate::engine::is_augmented(file.path(db))
+                .then(|| crate::registry::event_names::names(db, project)),
             localization: matches!(pass, FieldPass::Check(true)).then(|| Lookup::new(db, project)),
             targets,
         }
@@ -308,7 +312,7 @@ impl<'a> Inputs<'a> {
             if sites.is_none() {
                 call.check_signature(self, &target, result);
             } else if let Some(sites) = sites.as_mut().filter(|s| s.navigation) {
-                call.argument_sites(&target, sites.out);
+                call.argument_sites(self, &target, sites.out);
             }
             if !call.guarded
                 && let Some(templates) = target.name_templates
@@ -324,6 +328,7 @@ impl<'a> Inputs<'a> {
             self.check_defaults(body, &mut arguments);
         }
         self.walk_script_arguments(calls, &mut arguments);
+        result.event_edits = arguments.event_edits;
         result.script_blocks = arguments.script_blocks;
         result.names.include_quoted(arguments.names);
         result.diagnostics = arguments.diagnostics;
@@ -366,7 +371,12 @@ impl<'a> Inputs<'a> {
 }
 
 impl Call {
-    fn argument_sites(&self, target: &CallableScript, out: &mut Vec<crate::ResolvedReference>) {
+    fn argument_sites(
+        &self,
+        inputs: &Inputs,
+        target: &CallableScript,
+        out: &mut Vec<crate::ResolvedReference>,
+    ) {
         for arg in &self.arguments {
             let Some(Resolved::Literal(id)) = &arg.scalar else {
                 continue;
@@ -378,7 +388,7 @@ impl Call {
                 out.push(crate::ResolvedReference {
                     family: crate::ReferenceFamily::Definition,
                     expected: kind.into(),
-                    id: id.into(),
+                    id: inputs.reference_id(kind, id).into(),
                     origin: arg.name_origin(),
                 })
             };
@@ -412,7 +422,7 @@ impl Call {
                 .entry(self.target.kind.clone())
                 .or_default() += 1;
         }
-        self.check_arguments(inputs, target, &mut findings, &mut result.names.asset_uses);
+        self.check_arguments(inputs, target, &mut findings, result);
         if let Some(sources) = target.sources {
             for error in &mut findings {
                 error.arguments.push(Argument::Library(
@@ -489,7 +499,7 @@ impl Call {
         inputs: &Inputs,
         target: &CallableScript,
         out: &mut Vec<Diagnostic>,
-        asset_uses: &mut Vec<crate::ResolvedReference>,
+        result: &mut Verification,
     ) {
         use std::collections::btree_map::Entry;
         let mut supplied = BTreeMap::new();
@@ -521,7 +531,7 @@ impl Call {
                 .unwrap_or_else(|| (!self.dynamic).then_some(false))
         };
         for arg in &self.arguments {
-            self.check_argument(inputs, target, arg, out, asset_uses);
+            self.check_argument(inputs, target, arg, out, result);
         }
         if self.dynamic {
             return;
@@ -539,7 +549,7 @@ impl Call {
         target: &CallableScript,
         arg: &Supplied,
         out: &mut Vec<Diagnostic>,
-        asset_uses: &mut Vec<crate::ResolvedReference>,
+        result: &mut Verification,
     ) {
         let parameters = &target.signature.parameters;
         let Some(parameter) = parameters.get(&arg.name) else {
@@ -554,6 +564,8 @@ impl Call {
         if parameter.ty == ParameterType::Unknown || parameter.ty.script().is_some() {
             return;
         }
+        let mut event_use = false;
+        let mut other_use = false;
         let mut type_error = |ty: &ParameterType, context: &Context| {
             let accepted =
                 inputs.accepts(ty, arg.scalar.as_ref(), context, (&self.origin, &arg.name));
@@ -572,7 +584,7 @@ impl Call {
                         ],
                     ));
                 }
-                asset_uses.push(crate::ResolvedReference {
+                result.names.asset_uses.push(crate::ResolvedReference {
                     family: crate::ReferenceFamily::Definition,
                     expected: kind.clone(),
                     id: id.clone(),
@@ -580,6 +592,11 @@ impl Call {
                 });
             }
             if accepted {
+                if event_parameter(ty) {
+                    event_use = true;
+                } else {
+                    other_use = true;
+                }
                 return None;
             }
             let mut invalid = self.argument_error(&arg.value, Code::InvalidArgument, &arg.name);
@@ -606,7 +623,46 @@ impl Call {
         };
         if let Some(error) = error {
             out.push(error);
+        } else if event_use
+            && let Some(Resolved::Literal(name)) = &arg.scalar
+            && let Some(id) = inputs.event_names.and_then(|names| names.get(name))
+        {
+            let shared =
+                shared_event_parameter(target, &arg.name, |pattern| self.active(&pattern.when));
+            if other_use || shared {
+                out.push(crate::registry::event_names::shared_argument(
+                    arg.value.source.clone(),
+                ));
+            } else {
+                result
+                    .event_edits
+                    .push((arg.value.source.clone(), id.clone()));
+            }
         }
+    }
+}
+
+fn shared_event_parameter(
+    target: &CallableScript,
+    name: &str,
+    active: impl Fn(&crate::NamePattern) -> bool,
+) -> bool {
+    target.name_templates.into_iter().flatten().any(|template| {
+        template.pattern.uses_parameter(name)
+            && active(&template.pattern)
+            && !event_kind(&template.kind)
+    })
+}
+
+pub(super) fn event_kind(kind: &str) -> bool {
+    kind == "event" || kind.starts_with("event.")
+}
+
+fn event_parameter(ty: &ParameterType) -> bool {
+    match ty {
+        ParameterType::Id(kind) => event_kind(kind),
+        ParameterType::OneOf(options) => options.iter().all(event_parameter),
+        _ => false,
     }
 }
 
@@ -701,7 +757,7 @@ impl Inputs<'_> {
                         fields.asset_uses.push(crate::ResolvedReference {
                             family: crate::ReferenceFamily::Definition,
                             expected: kind.into(),
-                            id: id.into(),
+                            id: self.reference_id(kind, id).into(),
                             origin: default.origin.clone(),
                         })
                     });
@@ -734,6 +790,23 @@ impl Inputs<'_> {
                 } else {
                     accepts(&context)
                 };
+                if event_parameter(ty)
+                    && let Some(Resolved::Literal(value)) = &default.scalar
+                    && let Some(id) = self.event_names.and_then(|names| names.get(value))
+                {
+                    let location = default.origin.source.clone();
+                    if parameter.default.is_some()
+                        && shared_event_parameter(&target, name, |pattern| {
+                            pattern.when.get(name).is_none_or(|test| test.omitted)
+                        })
+                    {
+                        fields
+                            .diagnostics
+                            .push(crate::registry::event_names::shared_argument(location));
+                    } else {
+                        fields.event_edits.push((location, id.clone()));
+                    }
+                }
                 if default.scalar.is_none() || !valid {
                     fields.diagnostics.push(diagnostic(
                         &default.origin,
@@ -784,7 +857,7 @@ impl Inputs<'_> {
             String | Text => true,
             // A name may be declared by the parameter use itself.
             Name(_) => !text.is_empty(),
-            Id(kind) => self.accepts_id(kind, text),
+            Id(kind) => self.accepts_argument_id(kind, text),
             LocalizationKey | LocalizationTemplate(_) => {
                 self.localization.as_ref().is_none_or(|lookup| {
                     let missing = match ty {
@@ -819,6 +892,34 @@ impl Inputs<'_> {
             }
             Unknown | Trigger(_) | Effect(_) | OneOf(_) => unreachable!(),
         }
+    }
+
+    fn reference_id<'a>(&'a self, kind: &str, id: &'a str) -> &'a str {
+        if event_kind(kind)
+            && let Some(game_id) = self.event_names.and_then(|names| names.get(id))
+        {
+            return game_id;
+        }
+        id
+    }
+
+    // Caller-written arguments may name a local event even during reduced
+    // checks. Substituted names already use the declaring script's IDs.
+    fn accepts_argument_id(&self, kind: &str, id: &str) -> bool {
+        if event_kind(kind)
+            && self.event_names.is_some()
+            && crate::registry::event_names::is_name(id)
+        {
+            let id = self.reference_id(kind, id);
+            return known(
+                &self.indexes,
+                self.libraries,
+                "event",
+                kind.strip_prefix("event."),
+                id,
+            );
+        }
+        self.accepts_id(kind, id)
     }
 
     fn accepts_id(&self, kind: &str, id: &str) -> bool {

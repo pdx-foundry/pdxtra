@@ -1,6 +1,7 @@
 //! Carry only name fragments and their conditions across scripted calls.
 //! Library facts retain the callee name so a local override can replace it.
 use super::{Collector, Context, Observation, parameters};
+use crate::registry::event_names::Names;
 use crate::{NamePart, NamePattern, NameRole, NameScope, NameTemplate};
 use pdxscript::script::syntax::Entry;
 use std::{
@@ -20,6 +21,7 @@ impl super::Body {
     pub(in crate::registry::fields) fn export_names(
         &self,
         report: &super::Report,
+        event_names: &Names,
         out: &mut crate::ScriptNameTemplates,
     ) {
         let scripts = &report.name_templates;
@@ -36,7 +38,7 @@ impl super::Body {
         let forwarded = self
             .forwards
             .iter()
-            .filter_map(|call| call.exported(scripts));
+            .filter_map(|call| call.exported(scripts, self.augmented.then_some(event_names)));
         let names: BTreeSet<_> = direct.chain(forwarded).collect();
         if !names.is_empty() {
             out.entry(self.key.kind.clone())
@@ -47,6 +49,24 @@ impl super::Body {
 }
 
 impl NamePattern {
+    // The module that supplies a literal or fallback owns its spelling.
+    // A fragment of a constructed ID is never an event name on its own.
+    pub(super) fn resolve_event(&mut self, names: &Names) {
+        let value = match self.parts.as_mut_slice() {
+            [NamePart::Literal(value)]
+            | [
+                NamePart::Parameter {
+                    fallback: Some(value),
+                    ..
+                },
+            ] => value,
+            _ => return,
+        };
+        if let Some(id) = names.get(value) {
+            value.clone_from(id);
+        }
+    }
+
     fn exported(&self) -> Option<Self> {
         Some(Self {
             parts: exported_parts(&self.parts)?,
@@ -161,7 +181,11 @@ impl Forward {
         candidates
     }
 
-    fn exported(&self, visible: &crate::ScriptNameTemplates) -> Option<NameTemplate> {
+    fn exported(
+        &self,
+        visible: &crate::ScriptNameTemplates,
+        event_names: Option<&Names>,
+    ) -> Option<NameTemplate> {
         let mut needed = Vec::new();
         for (id, names) in self.targets(visible.get(&self.kind)?) {
             for template in names {
@@ -185,7 +209,13 @@ impl Forward {
         }
         for (name, pattern) in &self.bindings.patterns {
             if needed.iter().any(|t| t.uses_name(name)) {
-                arguments.insert(name.clone(), pattern.exported()?);
+                let mut binding = pattern.exported()?;
+                if let Some(names) = event_names
+                    && needed.iter().any(|t| t.event_parameter() == Some(name))
+                {
+                    binding.resolve_event(names);
+                }
+                arguments.insert(name.clone(), binding);
             }
         }
         let mut scope = self.scope.clone();
@@ -250,6 +280,16 @@ impl NameScope {
 }
 
 impl NameTemplate {
+    pub(super) fn event_parameter(&self) -> Option<&str> {
+        if super::calls::event_kind(&self.kind)
+            && matches!(self.role, NameRole::Reference(_))
+            && let [NamePart::Parameter { name, .. }] = self.pattern.parts.as_slice()
+        {
+            return Some(name);
+        }
+        None
+    }
+
     pub(super) fn uses(&self, argument: &str) -> bool {
         self.pattern.when.contains_key(argument) || self.uses_name(argument)
     }

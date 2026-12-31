@@ -4,6 +4,7 @@ mod boundary;
 mod completion;
 mod complex_enums;
 mod definitions;
+mod event_names;
 mod event_scopes;
 mod event_targets;
 mod fields;

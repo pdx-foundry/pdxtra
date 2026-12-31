@@ -1,0 +1,2 @@
+signal: country_event = { id = probe.1 is_triggered_only = yes hide_window = yes }
+echo: country_event = { id = probe.2 is_triggered_only = yes hide_window = yes }

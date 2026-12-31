@@ -408,6 +408,8 @@ pub struct OutputPlan<'db> {
     pub generated: &'db crate::GeneratedFiles,
     /// Generated translations and their corresponding script edits.
     pub localization: &'db crate::LocalizationOutput,
+    /// Event reference scalars to replace with their explicit game IDs.
+    pub event_ids: std::collections::HashMap<Location, String>,
     /// Source blocks that supply script to trigger or effect parameters.
     pub script_blocks: std::collections::HashSet<Location>,
     /// Project files to copy at the same relative paths.
@@ -432,6 +434,7 @@ pub fn checked_mod(db: &dyn Database, project: Project) -> Option<CheckedMod<'_>
         output: OutputPlan {
             generated: &crate::definitions(db, project).output,
             localization: &crate::localization::report(db, project).output,
+            event_ids: crate::registry::fields::event_replacements(db, project),
             script_blocks: crate::registry::fields::script_blocks(db, project),
             copies: project.inventory(db),
         },

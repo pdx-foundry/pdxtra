@@ -34,7 +34,7 @@ hello_galaxy_tech_resonance_theory: technology = {
 
 namespace = hello_galaxy_resonance
 
-country_event = {
+the_hum_returns: country_event = {
 	id = hello_galaxy_resonance.1
 	title = "The Hum Returns"
 	desc = "Deep in the lattice, something answers back."
@@ -54,5 +54,5 @@ country_event = {
 }
 
 on_system_survey = {
-	events = { hello_galaxy_resonance.1 }
+	events = { the_hum_returns }
 }

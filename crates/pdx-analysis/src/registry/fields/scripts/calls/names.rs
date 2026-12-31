@@ -110,7 +110,7 @@ impl Source {
 }
 
 impl NamePattern {
-    fn uses_parameter(&self, parameter: &str) -> bool {
+    pub(super) fn uses_parameter(&self, parameter: &str) -> bool {
         self.parts
             .iter()
             .any(|part| matches!(part, NamePart::Parameter { name, .. } if name == parameter))

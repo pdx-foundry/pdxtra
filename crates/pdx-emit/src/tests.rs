@@ -35,6 +35,7 @@ fn bundled_marker_shapes_round_trip_or_report_an_unsupported_kind() {
             items.iter().map(AsRef::as_ref),
             super::ScriptEdits {
                 blocks: &Default::default(),
+                event_ids: &Default::default(),
                 keys: &Default::default(),
                 omitted: &Default::default(),
             },
