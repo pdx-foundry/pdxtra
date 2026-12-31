@@ -160,10 +160,10 @@
     "declarations": {
       "patterns": [
         { "match": "\\b(module|output_name)\\b(?=\\s*=)", "name": "keyword.control.directive.pdxtra" },
-        { "match": "\\bpub\\b(?=\\s+(?:macro|type)\\b)", "name": "storage.modifier.pdxtra" },
+        { "match": "\\bpub\\b(?=\\s+(?:macro!(?=\\s)|type\\b))", "name": "storage.modifier.pdxtra" },
         {
           "name": "meta.function.pdxtra",
-          "begin": "\\b(macro|scripted_trigger|scripted_effect)\\s+(\\w+)(?=\\s*(?:[(<#]|$))",
+          "begin": "\\b(macro!|scripted_trigger|scripted_effect)\\s+(\\w+)(?=\\s*(?:[(<#]|$))",
           "beginCaptures": {
             "1": { "name": "storage.type.function.pdxtra" },
             "2": { "name": "entity.name.function.pdxtra" }

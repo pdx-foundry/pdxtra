@@ -24,7 +24,7 @@ type Grant = {
     reward: entries<resource, float>
 }
 
-macro funding_options(
+macro! funding_options(
     $programs: entries<technology, string>,
     $grants: entries<token, Grant>
 ) {

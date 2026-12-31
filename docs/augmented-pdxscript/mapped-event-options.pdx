@@ -46,7 +46,7 @@ type RewardOption = {
     reward: entries<resource, float>
 }
 
-macro reward_options(
+macro! reward_options(
     $trigger: trigger<country>,
     $options: entries<token, RewardOption>
 ) {

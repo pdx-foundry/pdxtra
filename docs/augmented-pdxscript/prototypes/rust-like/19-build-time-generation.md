@@ -24,7 +24,7 @@ Include build-time generation in the first release. A technology ladder is one u
 
 ### Writing a generator
 
-- A one-off `build! { ... }` block and a named `macro` use the same body syntax. Extracting a block into a macro changes its header and makes its inputs parameters. A call such as `technology_ladder!(...)` emits entries at the call site. Each call has its own variables and receives its inputs explicitly.
+- A one-off `build! { ... }` block and a named `macro!` use the same body syntax. Extracting a block into a macro changes its header and makes its inputs parameters. A call such as `technology_ladder!(...)` emits entries at the call site. Each call has its own variables and receives its inputs explicitly.
 - `emit { ... }` writes PDXScript entries in place. Inside it, `$(...)` supplies a computed value, including in a key position. An ordinary identifier keeps its PDXScript meaning. The surrounding context determines which entries are valid.
 - A `for` loop visits a finite range or list in order. Loops can nest. A build-time variable can be reassigned, so a ladder can start `previous` at its foundation, emit a technology with `prerequisites = { $(previous) }`, then set `previous = id`. Increasing the level count by one emits one more upgrade linked to its predecessor. Build-time control flow includes `if`. Recursive calls and build-time `while` are deferred.
 - An `fn` helper returns a value. For example, `scaled_cost(base, level)` can supply a cost inside `emit`. A table can hold rows with named fields. Two nested loops over programs and grants can emit one event option per pair. The option's trigger runs during play.

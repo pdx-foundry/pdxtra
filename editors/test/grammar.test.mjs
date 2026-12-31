@@ -121,7 +121,7 @@ test("native script keeps the same scopes inside a macro", () => {
     "$NAME$": "variable.parameter",
   });
 
-  assert.deepEqual(tokenize("macro run() {\n" + script + "\n}").slice(1, -1), tokenize(script));
+  assert.deepEqual(tokenize("macro! run() {\n" + script + "\n}").slice(1, -1), tokenize(script));
 });
 
 test("compact comparisons take priority over macro calls and control flow", () => {
@@ -193,15 +193,16 @@ test("module directives, type declarations and nested type arguments", () => {
 });
 
 test("macro declarations, calls and grouped expressions", () => {
-  checkScopes("macro scale($n = ($base ** 2), $unit: int) {}", {
+  checkScopes("macro = yes", { macro: "variable.other.property" });
+  checkScopes("macro! scale($n = ($base ** 2), $unit: int) {}", {
     "$n": "variable.parameter.function",
     "$base": "variable.other.readwrite",
     "**": "keyword.operator.arithmetic",
     "$unit": "variable.parameter.function",
   });
-  checkScopes("pub macro ladder($level: int = 1) { $ID: echo::ladder! = { level = ($level + 1) } study! = tech_echo }", {
+  checkScopes("pub macro! ladder($level: int = 1) { $ID: echo::ladder! = { level = ($level + 1) } study! = tech_echo }", {
     pub: "storage.modifier",
-    macro: "storage.type.function",
+    "macro!": "storage.type.function",
     ladder: "entity.name.function",
     int: "entity.name.type",
     "$ID": "variable.other.readwrite",
@@ -292,7 +293,7 @@ test("a pending scalar cannot start a registry marker or a cast", () => {
 });
 
 test("a macro's default block contains native entries", () => {
-  checkScopes("macro grant($reward: entries<resource, float> = { energy = 10 nested = { flag = yes } }, $n: int) {}", {
+  checkScopes("macro! grant($reward: entries<resource, float> = { energy = 10 nested = { flag = yes } }, $n: int) {}", {
     energy: "variable.other.property",
     flag: "variable.other.property",
     yes: "constant.language.boolean",

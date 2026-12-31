@@ -58,7 +58,7 @@ country_event = {
     option = { name = "Let the ship respond." study! = tech_automated_exploration }
 }
 
-macro study($tech: technology) {
+macro! study($tech: technology) {
     trigger = { NOT = { has_technology = $tech } }
     give_tech_option_or_progress_effect = { TECH = $tech }
 }
@@ -85,7 +85,7 @@ tech_echo: ladder! = {
 }
 
 # Other modules can use echo::ladder! with their own settings.
-pub macro ladder(
+pub macro! ladder(
     $name: string,
     $levels: int,
     $base_cost: int,

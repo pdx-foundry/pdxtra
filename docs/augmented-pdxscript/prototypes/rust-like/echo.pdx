@@ -100,7 +100,7 @@ fn cost(base: int, level: int) -> int {
     base * level
 }
 
-pub macro ladder(prefix: string, title: string, levels: int, base: int) {
+pub macro! ladder(prefix: string, title: string, levels: int, base: int) {
     let mut previous: id<technology> = pdx(tech_space_science_1);
     for level in 1..=levels {
         let id = pdx($(prefix)_$(level));

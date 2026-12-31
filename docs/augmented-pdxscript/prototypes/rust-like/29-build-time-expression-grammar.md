@@ -43,7 +43,7 @@ fn cost(base: int, level: int) -> int {
     base * level
 }
 
-pub macro study_options(studies: list<Study>) {
+pub macro! study_options(studies: list<Study>) {
     for study in studies {
         emit {
             option = {
@@ -56,7 +56,7 @@ pub macro study_options(studies: list<Study>) {
 }
 ```
 
-- Declare `struct`, `const`, `fn` and `macro` at module level. They are private unless marked `pub`. A constant requires a type and initializer. Mutable state is local.
+- Declare `struct`, `const`, `fn` and `macro!` at module level. They are private unless marked `pub`. A constant requires a type and initializer. Mutable state is local.
 - Give each field and parameter a type. Functions declare a return type after `->` and return a final expression without a semicolon or use `return expr;`. Macros generate items and have no return type.
 - Types can name a built-in or a struct by path. Built-in forms include `list<Study>` and `id<technology>`. Defer user-defined generics. Omit `Result`, `Option` and `?` in the first release. Build failures produce diagnostics.
 - Use `::` for module paths and `.` for fields. A qualified path starts at a top-level module or an explicitly imported module name. Unqualified build-time names resolve locally, including imports. Game ids remain visible across the project.

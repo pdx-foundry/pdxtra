@@ -9,7 +9,7 @@ A **module** groups related mod content and can declare child modules. Each top-
 A **macro** is reusable script that the compiler expands at a call such as `study! = tech_echo_1`.
 _Avoid_: template, inline script
 
-A **macro parameter** names a value supplied by a **macro** call or a default. In `macro study($tech)`, the use `has_technology = $tech` gives the parameter its **inferred type**, `technology`.
+A **macro parameter** names a value supplied by a **macro** call or a default. In `macro! study($tech)`, the use `has_technology = $tech` gives the parameter its **inferred type**, `technology`.
 
 An **inferred type** is a type implied by how a **macro parameter** is used or, if those uses leave the type open, by its default value.
 
