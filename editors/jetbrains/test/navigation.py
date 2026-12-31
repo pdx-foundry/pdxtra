@@ -24,7 +24,9 @@ tech_resonance: technology = { prerequisites = { game_te } }
 probe: scripted_trigger = { has_technology = shared_tech has_country_flag = surveyed }
 country_event = { id = probe.2 title = "title_key" } # title_key
 country_event = { id = probe.1 desc = "🌍" title = title_key immediate = { country_event = { id = legacy.1 } capital_scope = { owner = { } } } }
-""" + echo.read_text())
+""" + echo.read_text() + """
+country_event = { id = probe.3 title = "Text $key$" immediate = { save_event_target_as = friend event_target:friend = { } } }
+""")
     (root / "events/legacy.txt").write_text(
         'country_event = { id = legacy.1 desc = "🌍" title = title_key trigger = { has_technology = tech_resonance } immediate = { capital_scope = { owner = { } } } }')
     (root / "interface/probe.gfx").write_text(
@@ -93,18 +95,23 @@ def verify_colors(frames, plain):
         uri, text = pending.pop(message["id"])
         tokens = decode_tokens(text, result["data"], legend)
         if "Unsaved $key$" in text:
-            assert tokens.count(("key", "enumMember", 0)) == 2, tokens
+            assert tokens.count(("key", "pdxLocalization", 0)) == 2, tokens
             edited = True
         roles[uri.split("/")[-1]] = tokens
     source = roles["mod.pdx"]
-    assert ("echo_can_listen", "function", 1) in source and ("echo_can_listen", "function", 0) in source
+    assert ("echo_can_listen", "pdxTrigger", 1) in source and ("echo_can_listen", "pdxTrigger", 0) in source
+    assert ("set_country_flag", "pdxEffect", 0) in source
+    assert ("echo_heard", "pdxFlag", 1) in source
+    assert ("echo_source", "pdxEventTarget", 1) in source
+    assert ("owner", "pdxScopeLink", 0) in source
+    assert ("from", "pdxScopeSlot", 0) in source
     assert ("FLAG", "parameter", 0) in source
-    assert [t for t in source if t[0] == "title_key"] == [("title_key", "enumMember", 0)]
+    assert [t for t in source if t[0] == "title_key"] == [("title_key", "pdxLocalization", 0)]
     if plain:
         assert edited, "No semantic tokens for the unsaved translation"
-        assert ("title_key", "enumMember", 0) in roles["legacy.txt"]
-        assert ("GFX_base", "type", 0) in roles["probe.gfx"]
-        assert ("title_key", "enumMember", 0) in roles["test_l_english.yml"]
+        assert ("title_key", "pdxLocalization", 0) in roles["legacy.txt"]
+        assert ("GFX_base", "pdxGameId", 0) in roles["probe.gfx"]
+        assert ("title_key", "pdxLocalization", 0) in roles["test_l_english.yml"]
     else:
         assert set(roles) == {"mod.pdx"}
 
@@ -138,7 +145,7 @@ def verify(run, bin_dir, plain, pls, originals):
     # Replay the first client's project queries, before the provider replacement.
     env = dict(os.environ, HOME=str(run), STELLARIS_PATH=str(run / "game"))
     with subprocess.Popen([bin_dir / "pdx-lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as server:
-        methods = {"textDocument/inlayHint", "textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references",
+        methods = {"pdxtra/referenceRanges", "textDocument/inlayHint", "textDocument/hover", "textDocument/completion", "textDocument/definition", "textDocument/references",
                    "textDocument/documentSymbol", "workspace/symbol"}
         requests = {}
         compared = set()
@@ -155,10 +162,14 @@ def verify(run, bin_dir, plain, pls, originals):
                         request_result(server, {"method": "pdxtra/waitForDiagnostics", "id": 99})
                 elif method in methods:
                     requests[message["id"]] = message
+            elif method == "pdxtra/status" and not message["params"]["reduced"]:
+                # The editor can request reference ranges before the first edit.
+                # Compare full-project answers with the same load stage on replay.
+                request_result(server, {"method": "pdxtra/waitForDiagnostics", "id": 99})
             elif message.get("id") in requests and "result" in message:
                 request = requests.pop(message["id"])
                 if request["method"] == "textDocument/definition" and any(
-                        loc.get("uri") == game.as_uri() for loc in message["result"] or []):
+                        loc.get("targetUri", loc.get("uri")) == game.as_uri() for loc in message["result"] or []):
                     continue
                 actual = request_result(server, request)
                 assert actual == message["result"], (request, actual, message)
@@ -221,6 +232,6 @@ def automatic_results(run):
             hints["country" if changed else "colony"] = [hint["label"] for hint in result]
         else:
             title = "tech_resonance_desc" if changed else "title_key"
-            assert (title, "enumMember", 0) in decode_tokens(source, result["data"], legend)
+            assert (title, "pdxLocalization", 0) in decode_tokens(source, result["data"], legend)
             colors.add(title)
     return hints, colors

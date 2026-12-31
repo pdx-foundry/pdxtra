@@ -2,15 +2,17 @@ package pdxtra;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
-import com.intellij.ide.impl.TrustedProjects;
 import com.intellij.ide.plugins.PluginManagerCore;
+import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.ide.util.PropertiesComponent;
+import com.intellij.notification.*;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.PathManager;
-import com.intellij.notification.*;
 import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.SimpleModificationTracker;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.platform.lsp.api.LspClient;
 import com.intellij.platform.lsp.api.LspClientManager;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -18,6 +20,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import org.eclipse.lsp4j.services.LanguageServer;
 
 public final class Workspace implements com.intellij.openapi.Disposable {
     static final String SERVER = "pdxtra.serverPath";
@@ -27,6 +30,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     final PropertiesComponent settings;
     final PropertiesComponent user = PropertiesComponent.getInstance();
     volatile Session session;
+    final SimpleModificationTracker revision = new SimpleModificationTracker();
     volatile boolean scopeHints;
     volatile Set<String> paths = Set.of();
     volatile String status = "Stopped";
@@ -41,12 +45,11 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     public Workspace(Project project) {
         this.project = project;
         settings = PropertiesComponent.getInstance(project);
-        LspClientManager.getInstance(project).addLsp4jServerWrapper((client, server) -> {
-            if (((com.intellij.platform.lsp.api.LspClient) client).getDescriptor() instanceof Session pdx) {
-                return pdx.wrap(server);
-            }
-            return server;
-        }, this);
+        LspClientManager.getInstance(project).addLsp4jServerWrapper(Workspace::wrapCompiler, this);
+    }
+
+    private static LanguageServer wrapCompiler(LspClient client, LanguageServer server) {
+        return client.getDescriptor() instanceof Session session ? session.wrap(server) : server;
     }
 
     @Override
@@ -87,7 +90,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
                 notice(status, NotificationType.INFORMATION)
                     .addAction(managedAction("Download"))
                     .addAction(NotificationAction.createSimpleExpiring("Not now", () -> {
-                        if (session == null && !downloading) status = "Syntax colors only";
+                        if (session == null && !downloading) status = "Local editing only. Compiler service stopped.";
                     }))
                     .addAction(manualAction()).notify(project);
             }
@@ -111,7 +114,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
     }
 
     void useManaged() {
-        if (downloading || managed == null || !TrustedProjects.isTrusted(project)) return;
+        if (downloading || managed == null || !TrustedProjects.isProjectTrusted(project)) return;
         String selected = explicitPath();
         downloading = true;
         status = "Installing pdx-lsp " + releaseVersion();
@@ -160,6 +163,13 @@ public final class Workspace implements com.intellij.openapi.Disposable {
         return file.isInLocalFileSystem() && paths.contains(file.getPath());
     }
 
+    void selectFiles(Set<String> selection) {
+        var previous = paths;
+        paths = Set.copyOf(selection);
+        revision.incModificationCount();
+        GameScripts.refresh(this, previous);
+    }
+
     void setScopeHints(boolean enabled) {
         scopeHints = enabled;
         var current = session;
@@ -168,10 +178,9 @@ public final class Workspace implements com.intellij.openapi.Disposable {
 
     void restart() {
         session = null;
-        paths = Set.of();
+        selectFiles(Set.of());
         version = "unknown";
         status = "Stopped";
-        Syntax.refresh(this);
         LspClientManager.getInstance(project).stopAndRestartClientsIfNeeded(Provider.class);
     }
 
@@ -193,8 +202,7 @@ public final class Workspace implements com.intellij.openapi.Disposable {
 
     void offerChoice() {
         if (offered || settings.isValueSet(Workspace.PLAIN)) return;
-        var plugin = PluginManagerCore.getPlugin(PluginId.getId("icu.windea.pls"));
-        if (plugin == null || !plugin.isEnabled()) return;
+        if (!PluginManagerCore.isLoaded(PluginId.getId("icu.windea.pls"))) return;
         offered = true;
         notice("Paradox Language Support is active. Use PDXtra in plain game files too?", NotificationType.INFORMATION)
             .addAction(NotificationAction.createSimpleExpiring("Keep both", () -> settings.setValue(Workspace.PLAIN, "true")))

@@ -1,0 +1,18 @@
+tech_a:   technology={
+cost=10
+monthly_progress={
+base=1
+}
+}
+scripted_trigger ready<country|planet,from:system>(
+A:scope<planet>,B?:trigger<country|planet>, C :int=3
+){
+[[!B]
+from as country={x>=3 y!=4}
+]
+}
+flag:foo=bar
+check()=yes
+compact:=1
+a = rgb{1 2 3} # preserve the comment
+b = { "a=b" @\[ x - 1 ] }

@@ -1,0 +1,13 @@
+a:kind = 1 b:: kind = 2 c:kind:; # gap
+ unknown = yes d:kind=3 e:=4 f: kind != 5
+name = token: tier = 2
+event_target:probe.owner = { something = yes }
+scripted_trigger check() = yes
+scripted_effect count < 3
+name = scripted_effect check() {}
+list = { scripted_trigger check<country>() {} }
+as = 1 scripted_effect = some_name scripted_trigger = {}
+same = rgb
+{ 1 2 3 }
+numbers = { -12 +0.5 .5 23.4.5 @scale }
+conditional = { [[P] a = { b = "text ]" } ] [[!P] a = no ] }

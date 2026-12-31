@@ -4,9 +4,8 @@
   <version>1</version>
   <vendor>PDXtra</vendor>
   <depends>com.intellij.modules.platform</depends>
-  <depends>com.intellij.modules.lsp</depends>
+  <depends>pdxtra</depends>
   <extensions defaultExtensionNs="com.intellij">
-    <platform.lsp.integrationProvider implementation="probe.Probe"/>
     <postStartupActivity implementation="probe.Probe"/>
   </extensions>
 </idea-plugin>

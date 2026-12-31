@@ -34,7 +34,7 @@ def wait_for_reports(run, expected, version):
                     pending.discard(params["uri"].split("/mod/")[-1])
 
 
-def check(run, layout, plain, pls, production=False):
+def check(run, layout, plain, pls):
     if not __debug__:
         raise RuntimeError("Run without Python optimization to enable checks")
     paths = (run / "paths").read_text().splitlines()
@@ -44,7 +44,8 @@ def check(run, layout, plain, pls, production=False):
 
     loaded = next(line for line in (run / "log/idea.log").read_text().splitlines()
                   if "Loaded custom plugins:" in line)
-    assert "PDXtra attachment probe" in loaded and ("Paradox Language Support" in loaded) == pls, loaded
+    assert "PDXtra (" in loaded and "PDXtra attachment probe" in loaded
+    assert ("Paradox Language Support" in loaded) == pls, loaded
     types = {}
     for phase in ["open", "break", "restore"]:
         observations = (run / (phase + ".log")).read_text().splitlines()
@@ -60,16 +61,17 @@ def check(run, layout, plain, pls, production=False):
             else:
                 assert state.endswith("original=true"), line
 
-    if production:
-        colored = {line.split()[0] for line in (run / "tokens.log").read_text().splitlines()
-                   if "source.pdxtra" in line}
-        assert colored == expected - {translation} - (scripts if pls else set()), colored
+    native = expected - {translation} - (scripts if pls else set())
+    observations = {path: (lexer, language) for path, lexer, language in
+                    (line.split("\t") for line in (run / "tokens.log").read_text().splitlines())}
+    assert observations.keys() == set(paths), observations
+    for path, (lexer, language) in observations.items():
+        if path in native:
+            assert lexer == "PDXtra" and language == ("PDXtraGame" if path in scripts else "PDXtra"), observations
+        else:
+            assert lexer != "PDXtra" and not language.startswith("PDXtra"), observations
 
     wire = run / "wire.jsonl"
-    if not expected and not production:
-        assert "PDXtra probe launching server" not in (run / "console").read_text()
-        assert not wire.exists(), "Unexpected server start"
-        return
     initialized = False
     events = {path: [] for path in expected}
     for line in wire.read_text().splitlines():
@@ -77,10 +79,10 @@ def check(run, layout, plain, pls, production=False):
         method = message.get("method")
         params = message.get("params", {})
         if method == "initialize":
-            options = {"plainGameFiles": plain, "workspaceIsProjectRoot": True}
-            if production:
-                options.update(projectFiles=True, hidesByteOrderMark=True)
-            assert params["initializationOptions"] == options
+            assert params["initializationOptions"] == {
+                "plainGameFiles": plain, "workspaceIsProjectRoot": True, "projectFiles": True,
+                "hidesByteOrderMark": True, "referenceRanges": True, "documentation": True,
+            }
             initialized = True
         elif method in ("textDocument/didOpen", "textDocument/didChange"):
             doc = params["textDocument"]

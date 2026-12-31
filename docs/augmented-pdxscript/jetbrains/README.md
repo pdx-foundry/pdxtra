@@ -3,26 +3,23 @@
 [PDX-195](https://linear.app/yeager-j/issue/PDX-195) tests the open question in
 [PDX-22](https://linear.app/yeager-j/issue/PDX-22) after the [client survey](../research/06-editor-attachment.md).
 
-**Use the built-in client with a project-relative path filter.** IDEA sent
-unsaved edits to `pdx-lsp` even when Paradox Language Support (PLS) owned
-`events/legacy.txt`. Leave file associations alone. Gate both
-`LspIntegrationProvider.fileOpened` and
-`ProjectWideLspClientDescriptor.isSupportedFile` with the same selection.
-Send `plainGameFiles` to the server too. A server can report files it read
-from disk even if the editor never opened them.
+The original experiment showed that IDEA sends unsaved edits to
+`pdx-lsp` even when Paradox Language Support (PLS) owns
+`events/legacy.txt`. The [JetBrains plugin](../../../editors/jetbrains/README.md)
+now handles every run. The probe opens files, edits documents and records
+which plugin owns each file. Only PDXtra starts the language server.
 
-IDEA set `textDocument.synchronization.dynamicRegistration` to false in
-`initialize`. The server advertised `openClose: true`, incremental changes
-(`change: 2`) and UTF-16. After `initialized`, its `client/registerCapability`
-request registered a workspace file watcher only. The client therefore
-cannot rely on server-supplied document selectors in this build.
+The compiler selects the project files. IntelliJ uses PDXtra's native
+parser for `.pdx` and for selected plain scripts without another language
+plugin. PLS keeps its own file types. The relay records both directions of
+the protocol so the test can distinguish compiler diagnostics from PLS
+inspections.
 
 ## Repeat on Apple silicon
 
-Tested on macOS 27.0 with [IntelliJ IDEA 2026.1.4](https://download.jetbrains.com/idea/idea-2026.1.4-aarch64.dmg)
+Run on macOS with [IntelliJ IDEA 2026.1.4](https://download.jetbrains.com/idea/idea-2026.1.4-aarch64.dmg)
 (IU-261.26222.65, bundled JBR 25.0.3), [PLS 2.2.0](https://plugins.jetbrains.com/files/16825/1098370/Paradox-Language-Support-2.2.0.zip)
-(`icu.windea.pls`, update 1098370), probe 1 and `pdx-lsp 0.1.0` at
-`9fe4e856`. Use a graphical session. Copy the app from the disk image and
+(`icu.windea.pls`, update 1098370) and a graphical session. Copy the app from the disk image and
 set IDEA to that copy. Run from the repository root with Python 3.9+.
 
 ```sh
@@ -41,23 +38,20 @@ for layout in descriptor mixed; do
 done
 ```
 
-Each invocation prints a new temporary directory. It compiles the probe
+Each invocation prints a new temporary directory. It compiles PDXtra and the probe
 with the bundled Java compiler, trusts the generated mod in a private
 profile, and launches one IDE process with separate config, system, plugin
 and log directories. Leave the IDE alone until it exits to avoid autosave.
-Inspect `open.log`, `break.log`, `restore.log`, `wire.jsonl` (when a server
-started), `console` and `log/idea.log` there. Remove the directory after review.
+Inspect `open.log`, `break.log`, `restore.log`, `wire.jsonl`, `console` and `log/idea.log` there. Remove the directory after review.
 
 Both fixtures have `descriptor.mod`. Mixed adds `src/mod.pdx`.
 `pdx build --reduced` creates the output before IDEA starts. The probe opens
 all files, deletes the last non-whitespace character in each document,
 then inserts it again. Each phase waits up to 30 seconds for the expected diagnostic versions.
-With no server expected, each phase observes three seconds of inactivity.
+With no selected files, each phase observes three seconds of inactivity.
 The runner checks the bytes on disk after each phase. The relay gives
 the server an isolated home and a missing game path for reduced checks.
-It copies standard input and output unchanged. Only server-to-client
-`textDocument/publishDiagnostics` frames count as PDXtra results. This
-distinguishes them from PLS inspections even if the IDE shows both.
+It copies standard input and output unchanged.
 
 ## Observations
 
@@ -66,7 +60,7 @@ distinguishes them from PLS inspections even if the IDE shows both.
 | `events/legacy.txt` | Plain text | Paradox Script | `}` | `unclosed-at-eof` |
 | `interface/probe.gfx` | Plain text | Paradox Script | `}` | `unclosed-at-eof` |
 | `localisation/test_l_english.yml` | YAML | Paradox Localisation | `"` | `malformed-localization-entry` |
-| `src/mod.pdx` | Plain text | Plain text | `}` | `unclosed-at-eof` |
+| `src/mod.pdx` | PDXtra | PDXtra | `}` | `unclosed-at-eof` |
 | `credits.txt` | Plain text | Plain text | `s` | No attachment |
 | `out/events/legacy.txt` | Plain text | Paradox Script | `}` | No attachment |
 
@@ -82,10 +76,9 @@ changed. Neither control produced an open, change or diagnostic.
 | Mixed | On | Pass | Pass | Script, asset, localization, `.pdx` |
 | Mixed | Off | Pass | Pass | Only `.pdx` |
 | Descriptor only | On | Pass | Pass | Script, asset, localization |
-| Descriptor only | Off | Pass | Pass | None. No server started. |
+| Descriptor only | Off | Pass | Pass | None. The server starts without opening documents. |
 
-The probe covers these fixture paths only. Production selection still
-needs to handle the full project layout and configured output paths.
-The test checks delivery over the protocol. It does not check how the
-IDE renders duplicate messages. IDEA also logged an unsupported
-`pdxtra/status` notification because the probe has no custom status handler.
+The test checks delivery over the protocol and the editor's choice of
+lexer and language. It does not check how the IDE displays duplicate
+messages. See [Verify in IDEA](../../../editors/jetbrains/README.md#verify-in-idea)
+for the editing, navigation and documentation tests.

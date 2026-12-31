@@ -1,0 +1,6 @@
+scripted_effect greet() {}
+event_target:owner = { has_country_flag = saw_it }
+example: technology = { flags = { a,b a|b } }
+call() = yes
+name = "one
+two"

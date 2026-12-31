@@ -101,9 +101,8 @@ public abstract class Navigation extends AnAction {
     public static final class Definition extends Navigation {
         @Override
         List<Target> request(LspClient client, VirtualFile file, Position position) {
-            var params = new DefinitionParams(client.getDocumentIdentifier(file), position);
-            var result = client.sendRequestSync(10000, server -> server.getTextDocumentService().definition(params));
-            return result == null ? List.of() : locations(client, result.getLeft());
+            return Definitions.at(client, file, position, 10000).stream()
+                .map(match -> new Target(match.file(), match.selection(), "")).toList();
         }
     }
 

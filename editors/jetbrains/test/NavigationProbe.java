@@ -4,6 +4,15 @@ import com.intellij.find.*;
 import com.intellij.openapi.application.*;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.editor.*;
+import com.intellij.openapi.actionSystem.IdeActions;
+import com.intellij.openapi.actionSystem.ActionManager;
+import com.intellij.openapi.actionSystem.ActionPlaces;
+import com.intellij.openapi.editor.actionSystem.EditorActionManager;
+import com.intellij.openapi.editor.actionSystem.TypedAction;
+import com.intellij.openapi.editor.colors.EditorColorsManager;
+import com.intellij.openapi.editor.colors.EditorColorsScheme;
+import com.intellij.openapi.editor.impl.DocumentMarkupModel;
+import com.intellij.openapi.options.colors.ColorSettingsPages;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.progress.EmptyProgressIndicator;
@@ -31,7 +40,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     private final Timer timer = new Timer(250, null);
     private Project project;
     private VirtualFile source;
-    private enum Phase { EDIT, HINTS, PLAIN_HINTS, HIDDEN, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY, RENAME }
+    private enum Phase { EDIT, TRANSLATION, HINTS, PLAIN_HINTS, HIDDEN, COMPLETE, LOOKUP, INSPECT, REOPEN, VERIFY, RENAME }
     private Phase phase = Phase.EDIT;
     private ReadOnlyTab tab;
     private Navigation.Target partner;
@@ -70,12 +79,22 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
             if (plain) require(hints(file("events/legacy.txt"), 0), "Plain hints enabled by default");
             WriteCommandAction.runWriteCommandAction(project, () -> document(source).insertString(0, "# unsaved 🌍\n"));
             if (plain) {
-                var loc = document(file("localisation/test_l_english.yml"));
+                var translation = file("localisation/test_l_english.yml");
+                var loc = document(translation);
                 require(loc.getText().startsWith("l_english:"), loc);
                 WriteCommandAction.runWriteCommandAction(project, () -> loc.setText(loc.getText().replace("Échos 🌍", "Unsaved $key$")));
-            } else {
-                var event = document(file("events/legacy.txt"));
-                WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
+                FileEditorManager.getInstance(project).openFile(translation, true);
+                phase = Phase.TRANSLATION;
+                return;
+            }
+            var event = document(file("events/legacy.txt"));
+            WriteCommandAction.runWriteCommandAction(project, () -> event.insertString(0, "# not synced\n"));
+        }
+        if (phase == Phase.EDIT || phase == Phase.TRANSLATION) {
+            if (phase == Phase.TRANSLATION) {
+                var translation = file("localisation/test_l_english.yml");
+                var offset = document(translation).getText().indexOf("Unsaved $key$") + "Unsaved $".length();
+                if (!colored(translation, offset, "key", "pdxLocalization")) return;
             }
             workspace.setScopeHints(true);
             FileEditorManager.getInstance(project).openFile(source, true);
@@ -166,7 +185,7 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var editor = ((TextEditor) editors.getEditors(tab)[0]).getEditor();
         var doc = editor.getDocument();
         var token = editor.getHighlighter().createIterator(editor.getCaretModel().getOffset());
-        if (token.atEnd() || !token.getTokenType().toString().contains("source.pdxtra")) return;
+        if (token.atEnd() || token.getTokenType().getLanguage() != PdxLanguage.INSTANCE) return;
         require(!tab.isWritable() && !doc.isWritable() && !tab.isInLocalFileSystem(), tab);
         var find = new FindModel();
         find.setStringToFind("game_tech");
@@ -201,8 +220,32 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     }
 
     private final java.util.Map<String, Object> answers = new java.util.TreeMap<>();
-    private enum Feature { START, ORIGINAL, MISSING, RESTORED, CHANGED }
+    private enum Feature { START, LOADING, TYPE, HOVER, JUMP, ORIGINAL, MISSING, RESTORED, CHANGED }
     private Feature feature = Feature.START;
+
+    private boolean hoverRequested;
+    private boolean commandHover(Editor editor, String name) {
+        int offset = editor.getDocument().getText().indexOf(name);
+        if (!hoverRequested) {
+            hoverRequested = true;
+            editor.getCaretModel().moveToOffset(offset);
+            editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
+            editor.getScrollingModel().runActionOnScrollingFinished(() -> {
+                var point = editor.offsetToXY(offset + 1);
+                var component = editor.getContentComponent();
+                component.dispatchEvent(new java.awt.event.MouseEvent(component, java.awt.event.MouseEvent.MOUSE_MOVED,
+                    System.currentTimeMillis(), java.awt.event.InputEvent.META_DOWN_MASK,
+                    point.x + 1, point.y + editor.getLineHeight() / 2, 0, false));
+            });
+            return false;
+        }
+        for (var range : editor.getMarkupModel().getAllHighlighters()) {
+            if (range.getStartOffset() == offset && range.getEndOffset() == offset + name.length()
+                && range.getTextAttributes(editor.getColorsScheme()).getEffectType()
+                    == com.intellij.openapi.editor.markup.EffectType.LINE_UNDERSCORE) return true;
+        }
+        return false;
+    }
 
     private void features(Workspace workspace) throws Exception {
         Files.writeString(run.resolve("status"), feature.toString());
@@ -211,15 +254,50 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var caller = file(mixed ? "src/resonance/events.pdx" : "events/caller.txt");
         var event = file("events/legacy.txt");
         var editors = FileEditorManager.getInstance(project);
+        var sample = mixed ? file("src/mod.pdx") : event;
         if (feature == Feature.START) {
             require(!workspace.scopeHints && hints(caller, 0), "Visible hints at startup");
-            editors.openFile(caller, true);
-            workspace.setScopeHints(true);
-            feature = Feature.ORIGINAL;
+            checkColorScheme();
+            var editor = editors.openTextEditor(new OpenFileDescriptor(project, sample), true);
+            feature = Feature.LOADING;
+            editors.runWhenLoaded(editor, () -> feature = Feature.TYPE);
             return;
         }
-        if (feature == Feature.ORIGINAL && !hints(caller, 1)) return;
-        if (feature == Feature.CHANGED && !hints(caller, 1)) return;
+        if (feature == Feature.LOADING) return;
+        if (feature == Feature.TYPE) {
+            var editor = editors.openTextEditor(new OpenFileDescriptor(project, sample), true);
+            var iterator = editor.getHighlighter().createIterator(0);
+            var psi = com.intellij.psi.PsiManager.getInstance(project).findFile(sample);
+            Files.writeString(run.resolve("status"), feature + " " + psi.getLanguage() + " " + (iterator.atEnd()
+                ? "empty" : iterator.getTokenType().getLanguage()) + " selected=" + workspace.selected(sample));
+            if (iterator.atEnd() || iterator.getTokenType().getLanguage() != PdxLanguage.INSTANCE) return;
+            checkTyping(sample);
+            editors.openFile(caller, true);
+            workspace.setScopeHints(true);
+            feature = Feature.HOVER;
+            return;
+        }
+        if (feature == Feature.HOVER) {
+            if (!hints(caller, 1)
+                || !colored(caller, "capital_scope", "pdxScopeLink")
+                || !colored(caller, "probe.1", "pdxGameId", "declaration")
+                || !colored(caller, "legacy.1", "pdxGameId")
+                || !commandHover(editors.getSelectedTextEditor(), "legacy.1")) return;
+            feature = Feature.JUMP;
+            var actions = ActionManager.getInstance();
+            var editor = editors.getSelectedTextEditor();
+            actions.tryToExecute(actions.getAction(IdeActions.ACTION_GOTO_DECLARATION), null,
+                editor.getContentComponent(), ActionPlaces.KEYBOARD_SHORTCUT, true);
+            return;
+        }
+        if (feature == Feature.JUMP) {
+            var editor = editors.getSelectedTextEditor();
+            if (editor == null || !event.equals(editor.getVirtualFile())) return;
+            require(editor.getCaretModel().getOffset() == document(event).getText().indexOf("legacy.1"),
+                "Wrong declaration offset " + editor.getCaretModel().getOffset());
+            feature = Feature.ORIGINAL;
+        }
+        if (feature == Feature.CHANGED && (!hints(caller, 1) || !colored(caller, "root", "pdxScopeSlot"))) return;
         var app = ApplicationManager.getApplication();
         timer.stop();
         app.executeOnPooledThread(() -> {
@@ -236,6 +314,10 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
                         return;
                     }
                     if (feature == Feature.ORIGINAL) {
+                        if (mixed) {
+                            require(completionLabels(file("src/mod.pdx"), "module").contains("scripted_trigger"), "keyword");
+                            require(completionLabels(tech, "technology").contains("technology"), "registry kind");
+                        }
                         checkJump(event, "tech_resonance", tech);
                         checkJump(caller, "legacy.1", event);
                         hover(event, "title_key", "Échos 🌍");
@@ -288,6 +370,140 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         });
     }
 
+    private void checkTyping(VirtualFile file) {
+        var editor = FileEditorManager.getInstance(project).openTextEditor(new OpenFileDescriptor(project, file), true);
+        var context = com.intellij.ide.DataManager.getInstance().getDataContext(editor.getContentComponent());
+        var doc = editor.getDocument();
+        var original = doc.getText();
+        var caret = editor.getCaretModel();
+        try {
+            // Keep module declarations intact while other tabs request semantic tokens.
+            if (file.getFileType() == PdxLanguage.FileType.INSTANCE) {
+                var fragment = com.intellij.psi.PsiFileFactory.getInstance(project).createFileFromText(
+                    "format.pdx", file.getFileType(), "demo: situation_type={\nmonthly_progress={\nbase=1\n}\n}");
+                WriteCommandAction.runWriteCommandAction(project, () -> {
+                    com.intellij.psi.codeStyle.CodeStyleManager.getInstance(project).reformat(fragment);
+                });
+                String[] lines = fragment.getText().split("\n");
+                String unit = lines[1].substring(0, lines[1].indexOf("monthly_progress"));
+                require(!unit.isEmpty() && lines[2].equals(unit + unit + "base = 1")
+                    && lines[3].equals(unit + "}") && lines[4].equals("}"), fragment.getText());
+            }
+            var prefix = original + "\ncountry_event = ";
+            WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(prefix));
+            caret.moveToOffset(prefix.length());
+            var typing = TypedAction.getInstance();
+            typing.actionPerformed(editor, '{', context);
+            var psi = com.intellij.psi.PsiManager.getInstance(project).findFile(file);
+            var brace = editor.getHighlighter().createIterator(prefix.length());
+            require(doc.getText().equals(prefix + "{}"), file.getFileType() + " pairing in " + psi.getLanguage()
+                + ", token " + (brace.atEnd() ? "at end" : brace.getTokenType()) + " " + doc.getText());
+            var enter = EditorActionManager.getInstance().getActionHandler(IdeActions.ACTION_EDITOR_ENTER);
+            WriteCommandAction.runWriteCommandAction(project, () -> enter.execute(editor, null, context));
+            var text = doc.getText();
+            require(text.startsWith(prefix + "{\n") && text.endsWith("\n}")
+                && caret.getOffset() > prefix.length() + 2 && caret.getOffset() == text.length() - 2,
+                "indent: " + text.replace("\n", "|") + " at " + caret.getOffset());
+            var indent = text.substring(prefix.length() + 2, caret.getOffset());
+            typing.actionPerformed(editor, '{', context);
+            WriteCommandAction.runWriteCommandAction(project, () -> enter.execute(editor, null, context));
+            require(doc.getText().endsWith("{\n" + indent + indent + "\n" + indent + "}\n}"),
+                "nested: " + doc.getText().replace("\n", "|"));
+            caret.moveToOffset(doc.getTextLength() - 2);
+            WriteCommandAction.runWriteCommandAction(project, () -> enter.execute(editor, null, context));
+            require(doc.getText().endsWith("\n" + indent + "}\n" + indent + "\n}")
+                && caret.getOffset() == doc.getTextLength() - 2,
+                "after nested block: " + doc.getText().replace("\n", "|"));
+
+            if (file.getFileType() == PdxLanguage.FileType.INSTANCE) {
+                var situation = original + "\nnew_situation: situation_type = {\n" + indent + "name = \"\"\n"
+                    + indent + "desc = \"\"\n" + indent + "type_name = \"\"\n"
+                    + indent + "monthly_progress = {\n\n" + indent + "}";
+                WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(situation + "\n}"));
+                caret.moveToOffset(situation.length());
+                WriteCommandAction.runWriteCommandAction(project, () -> enter.execute(editor, null, context));
+                require(doc.getText().equals(situation + "\n" + indent + "\n}")
+                    && caret.getOffset() == doc.getTextLength() - 2, doc.getText());
+            }
+
+            for (var pair : List.of("{}", "()", "[]", "\"\"")) {
+                WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(prefix));
+                caret.moveToOffset(doc.getTextLength());
+                typing.actionPerformed(editor, pair.charAt(0), context);
+                require(doc.getText().equals(prefix + pair) && caret.getOffset() == prefix.length() + 1,
+                    "Failed to insert " + pair + " in " + doc.getText());
+                typing.actionPerformed(editor, pair.charAt(1), context);
+                require(doc.getText().equals(prefix + pair) && caret.getOffset() == prefix.length() + 2,
+                    "Failed to step over " + pair + " in " + doc.getText());
+            }
+            for (var start : List.of("@", "@\\")) {
+                WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(prefix + start));
+                caret.moveToOffset(doc.getTextLength());
+                typing.actionPerformed(editor, '[', context);
+                require(doc.getText().equals(prefix + start + "[]"), "Inline math pair " + doc.getText());
+                typing.actionPerformed(editor, '1', context);
+                typing.actionPerformed(editor, ']', context);
+                require(doc.getText().equals(prefix + start + "[1]") && caret.getOffset() == doc.getTextLength(),
+                    "Inline math close " + doc.getText());
+            }
+            WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(prefix + "\"Text \""));
+            caret.moveToOffset(doc.getTextLength() - 1);
+            typing.actionPerformed(editor, '{', context);
+            require(doc.getText().equals(prefix + "\"Text {\""), doc.getText());
+
+            WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(original + "\n# comment "));
+            caret.moveToOffset(doc.getTextLength());
+            typing.actionPerformed(editor, '{', context);
+            require(doc.getText().equals(original + "\n# comment {"), doc.getText());
+        } finally {
+            WriteCommandAction.runWriteCommandAction(project, () -> doc.setText(original));
+        }
+    }
+
+    private void checkColorScheme() {
+        var colors = EditorColorsManager.getInstance();
+        var trigger = SemanticColors.key("pdxTrigger", List.of());
+        var effect = SemanticColors.key("pdxEffect", List.of());
+        var settings = ColorSettingsPages.getInstance().getAttributeDescriptor(trigger);
+        require(settings != null && settings.first instanceof SemanticColors, settings);
+        var page = (SemanticColors) settings.first;
+        var tags = page.getAdditionalHighlightingTagToDescriptorMap();
+        var preview = page.createEditorHighlighter(colors.getGlobalScheme());
+        preview.setText("desc = \"Signal\"");
+        var string = preview.createIterator(8);
+        require(string.getTokenType() == PdxLexer.STRING, string.getTokenType());
+        for (var entry : tags.entrySet()) {
+            var key = entry.getValue();
+            require(page.getDemoText().contains("<" + entry.getKey() + ">"), key);
+            require(key.getFallbackAttributeKey() != null, key);
+            for (var scheme : colors.getAllSchemes()) {
+                var inherited = scheme.getAttributes(key.getFallbackAttributeKey());
+                require(inherited != null && inherited.equals(scheme.getAttributes(key)), scheme.getName() + " " + key);
+            }
+        }
+        var scheme = (EditorColorsScheme) colors.getGlobalScheme().clone();
+        var original = scheme.getAttributes(effect);
+        var custom = scheme.getAttributes(trigger).clone();
+        custom.setFontType(java.awt.Font.BOLD | java.awt.Font.ITALIC);
+        scheme.setAttributes(trigger, custom);
+        require(scheme.getAttributes(trigger).equals(custom) && scheme.getAttributes(effect).equals(original), tags);
+    }
+
+    private boolean colored(VirtualFile file, String name, String type, String... modifiers) {
+        return colored(file, document(file).getText().indexOf(name), name, type, modifiers);
+    }
+
+    private boolean colored(VirtualFile file, int offset, String name, String type, String... modifiers) {
+        var doc = document(file);
+        var key = SemanticColors.key(type, List.of(modifiers));
+        var markup = DocumentMarkupModel.forDocument(doc, project, true);
+        for (var range : markup.getAllHighlighters()) {
+            if (range.getStartOffset() == offset && range.getEndOffset() == offset + name.length()
+                    && key.equals(range.getTextAttributesKey())) return true;
+        }
+        return false;
+    }
+
     private List<String> completionLabels(VirtualFile file, String name) {
         var client = Navigation.client(project, file);
         var params = new CompletionParams(client.getDocumentIdentifier(file), at(file, name, false));
@@ -296,6 +512,14 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
     }
 
     private void checkJump(VirtualFile from, String name, VirtualFile to) {
+        var psi = com.intellij.psi.PsiManager.getInstance(project).findFile(from);
+        if (psi.getLanguage().isKindOf(PdxLanguage.INSTANCE)) {
+            var ref = psi.findReferenceAt(document(from).getText().indexOf(name) + 1);
+            require(ref != null, "No PSI reference for " + name);
+            var dest = ref.resolve();
+            require(dest != null && dest.getContainingFile().getVirtualFile().equals(to)
+                && dest.getTextOffset() == document(to).getText().indexOf(name), "PSI destination for " + name);
+        }
         var target = definition(from, name);
         var start = target.range().getStart();
         require(target.file().equals(to) && start.equals(at(to, name, false)), target);
@@ -404,6 +628,9 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var event = file("events/legacy.txt");
         var gfx = file("interface/probe.gfx");
         var loc = file("localisation/test_l_english.yml");
+        checkReference("event_target:friend", "friend", source);
+        checkReference("$key$", "key", loc);
+        checkReference("echo_can_listen =", "echo_can_listen", source);
         for (var file : List.of(event, gfx, loc)) {
             require((Navigation.client(project, file) != null) == plain, file);
         }
@@ -435,6 +662,20 @@ public final class NavigationProbe implements StartupActivity.DumbAware {
         var legacy = search("legacy.1");
         require(legacy.stream().anyMatch(name -> name.startsWith("legacy.1 — event")), legacy);
         require(!search("GFX_base").isEmpty() && !search("key").isEmpty(), "plain destinations");
+    }
+
+    private void checkReference(String context, String name, VirtualFile destination) {
+        var file = com.intellij.psi.PsiManager.getInstance(project).findFile(source);
+        int start = file.getText().indexOf(context) + context.indexOf(name);
+        var reference = file.findReferenceAt(start + 1);
+        require(reference != null, "Missing PSI reference for " + context);
+        var range = reference.getRangeInElement().shiftRight(reference.getElement().getTextOffset());
+        require(range.getStartOffset() == start && range.getLength() == name.length(), context + " " + range);
+        var target = reference.resolve();
+        require(target != null && destination.equals(target.getContainingFile().getVirtualFile())
+            && target.getTextOffset() == document(destination).getText().indexOf(name), "PSI target for " + context
+                + " " + reference + " " + target + " " + (target == null ? "" : target.getTextOffset())
+                + " expected " + document(destination).getText().indexOf(name));
     }
 
     private void checkEvent(Navigation.Target target, VirtualFile event) {

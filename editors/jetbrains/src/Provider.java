@@ -1,6 +1,6 @@
 package pdxtra;
 
-import com.intellij.ide.impl.TrustedProjects;
+import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.project.Project;
@@ -19,10 +19,15 @@ public final class Provider implements LspIntegrationProvider {
         if (!file.toNioPath().startsWith(root)) return;
 
         var workspace = project.getService(Workspace.class);
-        if ("pdx".equals(file.getExtension()) || workspace.selected(file)) Syntax.refresh(workspace);
-        if (!TrustedProjects.isTrusted(project)) return;
-        if (workspace.session != null) {
-            if (workspace.selected(file)) starter.ensureClientStarted(workspace.session);
+        if ("pdx".equals(file.getExtension()) && file.getFileType() != PdxLanguage.FileType.INSTANCE) {
+            workspace.conflict(file.getFileType().getName());
+        }
+        if (!TrustedProjects.isProjectTrusted(project)) return;
+        var session = workspace.session;
+        if (session != null) {
+            // IDEA can retry fileOpened while restoring tabs, before the
+            // server has supplied the set of selected files.
+            if (workspace.paths.isEmpty() || workspace.selected(file)) starter.ensureClientStarted(session);
             return;
         }
 
@@ -37,7 +42,7 @@ public final class Provider implements LspIntegrationProvider {
                 .anyMatch(candidate -> candidate.isInLocalFileSystem() && candidate.toNioPath().startsWith(root)))
             .inSmartMode(project).expireWith(project).coalesceBy(workspace)
             .finishOnUiThread(ModalityState.nonModal(), found -> {
-                if (found && workspace.session == null && TrustedProjects.isTrusted(project)) {
+                if (found && workspace.session == null && TrustedProjects.isProjectTrusted(project)) {
                     start(workspace, root, false, descriptor ->
                         LspClientManager.getInstance(project).ensureClientStarted(Provider.class, descriptor));
                 }
