@@ -50,8 +50,12 @@ exports.run = async function () {
   async function definitions(document, name) {
     const offset = document.getText().lastIndexOf(name);
     assert.ok(offset >= 0);
-    return vscode.commands.executeCommand("vscode.executeDefinitionProvider",
+    const links = await vscode.commands.executeCommand("vscode.executeDefinitionProvider",
       document.uri, document.positionAt(offset + 1));
+    return links.map(link => {
+      assert.equal(document.getText(link.originSelectionRange), name);
+      return new vscode.Location(link.targetUri, link.targetSelectionRange);
+    });
   }
   async function references(document, name) {
     const offset = document.getText().lastIndexOf(name);
@@ -69,7 +73,7 @@ exports.run = async function () {
   await highlighted(asset);
   await jump(asset, "GFX_base", asset);
   assert.deepEqual((await semanticTokens(asset)).filter(([name]) => name === "GFX_base"),
-    [["GFX_base", "type", 1], ["GFX_base", "type", 0]]);
+    [["GFX_base", "pdxGameId", 1], ["GFX_base", "pdxGameId", 0]]);
   assert.equal(owned.languageId, "stellaris");
   assert.equal(credits.languageId, "plaintext");
   assert.equal(outside.languageId, "plaintext");
@@ -287,18 +291,24 @@ exports.run = async function () {
   const titleEditor = await vscode.window.showTextDocument(titles);
   assert.equal(titles.lineAt(0).text, "l_english:");
   const roles = await semanticTokens(caller);
-  assert.deepEqual(roles.filter(([name]) => name === "title_key"), [["title_key", "enumMember", 0]]);
+  assert.deepEqual(roles.filter(([name]) => name === "title_key"), [["title_key", "pdxLocalization", 0]]);
   assert.deepEqual(roles.filter(([name]) => name === "echo_can_listen"),
-    [["echo_can_listen", "function", 1], ["echo_can_listen", "function", 0]]);
-  assert.ok(roles.some(([name, type]) => name === "FLAG" && type === "parameter"));
+    [["echo_can_listen", "pdxTrigger", 1], ["echo_can_listen", "pdxTrigger", 0]]);
+  for (const [name, type] of [
+    ["FLAG", "parameter"], ["has_country_flag", "pdxTrigger"], ["set_country_flag", "pdxEffect"],
+    ["echo_heard", "pdxFlag"], ["echo_source", "pdxEventTarget"], ["owner", "pdxScopeLink"],
+    ["from", "pdxScopeSlot"], ["country", "type"], ["legacy.1", "pdxGameId"],
+  ]) {
+    assert.ok(roles.some(([text, role]) => text === name && role === type), name);
+  }
   const colors = await open("events/colors.txt");
   await highlighted(colors);
-  assert.ok((await semanticTokens(colors)).some(([name, type]) => name === "title_key" && type === "enumMember"));
+  assert.ok((await semanticTokens(colors)).some(([name, type]) => name === "title_key" && type === "pdxLocalization"));
   const json = await vscode.languages.setTextDocumentLanguage(colors, "json");
   assert.deepEqual(await semanticTokens(json), []);
   assert.equal(json.languageId, "json");
   const titleRoles = async () => (await semanticTokens(titles)).filter(([name]) => name === "title_key");
-  const expected = [["title_key", "enumMember", 1], ["title_key", "enumMember", 0]];
+  const expected = [["title_key", "pdxLocalization", 1], ["title_key", "pdxLocalization", 0]];
   assert.deepEqual(await titleRoles(), expected);
   await titleEditor.edit(edit => edit.replace(titles.lineAt(2).range, ' other:0 "🌍 title_key"'));
   assert.deepEqual(await titleRoles(), [expected[0]]);

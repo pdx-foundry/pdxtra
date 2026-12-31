@@ -28,8 +28,26 @@ test("both languages share the grammar and only .pdx has a file association", ()
     const icon = new URL(augmented.icon[theme], new URL("../", import.meta.url));
     assert.match(readFileSync(icon, "utf8"), /<svg\b/);
   }
-  assert.deepEqual(plain, { id: "pdxscript", aliases: ["PDXScript"] });
+  assert.equal(plain.id, "pdxscript");
+  assert.equal(plain.extensions, undefined);
+  assert.equal(plain.configuration, augmented.configuration);
   assert.deepEqual(manifest.contributes.grammars[1], { ...registration, language: plain.id });
+});
+
+test("semantic roles inherit theme styles and provide TextMate fallbacks", () => {
+  const { semanticTokenTypes, semanticTokenScopes: [{ scopes }] } = manifest.contributes;
+  const types = new Map(semanticTokenTypes.map(({ id, superType }) => [id, superType]));
+  assert.equal(types.size, semanticTokenTypes.length);
+  for (const [id, base] of types) {
+    assert.ok(base && !types.has(base), id);
+    assert.ok(scopes[id]?.length, id);
+  }
+  for (const selector of Object.keys(scopes)) {
+    assert.ok(types.has(selector.split(".")[0]), selector);
+  }
+  assert.notDeepEqual(scopes.pdxTrigger, scopes.pdxEffect);
+  assert.ok(scopes["pdxGameId.declaration"]?.length);
+  assert.notDeepEqual(scopes["pdxGameId.declaration"], scopes.pdxGameId);
 });
 
 function tokenize(source) {

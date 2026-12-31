@@ -49,11 +49,45 @@ exports.run = async function () {
     const { items } = await command("vscode.executeCompletionItemProvider", doc.uri, at(doc, key));
     return items.map(i => i.label).sort();
   };
+  if (mixed) {
+    const declarations = await open("src/mod.pdx");
+    const header = await vscode.window.showTextDocument(declarations);
+    const last = declarations.positionAt(declarations.getText().length);
+    await header.edit(edit => edit.insert(last, "scripted_tr\ntech_a:"));
+    for (const [line, prefix, label] of [
+      [last.line, "scripted_tr", "scripted_trigger"],
+      [last.line + 1, "tech_a:", "technology"],
+    ]) {
+      const position = new vscode.Position(line, prefix.length);
+      const { items } = await command("vscode.executeCompletionItemProvider", declarations.uri, position);
+      const item = items.find(i => i.label === label);
+      assert.ok(item?.insertText instanceof vscode.SnippetString, label);
+      assert.ok(item.insertText.value.includes("{\n\t$0\n}"), item.insertText.value);
+    }
+    await command("undo");
+    assert.ok(!declarations.isDirty);
+    assert.ok((await completions(tech, "technology")).includes("technology"));
+  }
+  const sample = await vscode.workspace.openTextDocument({
+    language: mixed ? "pdxtra" : "pdxscript", content: "trigger = ",
+  });
+  const typing = await vscode.window.showTextDocument(sample);
+  const end = sample.lineAt(0).range.end;
+  typing.selection = new vscode.Selection(end, end);
+  await command("type", { text: "{" });
+  assert.equal(sample.getText(), "trigger = {}");
+  await command("type", { text: "\n" });
+  assert.match(sample.getText(), /^trigger = \{\r?\n[ \t]+\r?\n\}$/);
+  assert.equal(typing.selection.active.line, 1);
+  assert.ok(typing.selection.active.character > 0);
+  await command("workbench.action.revertAndCloseActiveEditor");
+
   const answers = { "legacy/trigger": await completions(event, "has_technology") };
   for (const [source, key, target] of [[event, "tech_resonance", tech], [caller, "legacy.1", event]]) {
     const results = await definitions(source, key);
     assert.equal(results.length, 1, key);
-    const [{ uri, range }] = results;
+    const [{ targetUri: uri, targetSelectionRange: range, originSelectionRange }] = results;
+    assert.equal(source.getText(originSelectionRange), key);
     assert.equal(uri.toString(), target.uri.toString());
     answers[key] = [relative(root, uri.fsPath).split(sep).join("/"), range.start.line, range.start.character];
     assert.equal(target.getText(range), key);
@@ -76,8 +110,8 @@ exports.run = async function () {
   await command("undo");
   const restored = await definitions(event, "tech_resonance");
   assert.equal(restored.length, 1);
-  assert.equal(restored[0].uri.toString(), tech.uri.toString());
-  assert.equal(tech.getText(restored[0].range), "tech_resonance");
+  assert.equal(restored[0].targetUri.toString(), tech.uri.toString());
+  assert.equal(tech.getText(restored[0].targetSelectionRange), "tech_resonance");
   assert.ok(!tech.isDirty);
 
   async function hover(doc, key, expected) {
@@ -100,7 +134,9 @@ exports.run = async function () {
     answers[scope] = await hints();
     const tokens = await semanticTokens(caller);
     const title = scope === "country" ? "tech_resonance_desc" : "title_key";
-    assert.ok(tokens.some(([name, type]) => name === title && type === "enumMember"), title);
+    assert.ok(tokens.some(([name, type]) => name === title && type === "pdxLocalization"), title);
+    const selector = scope === "country" ? ["root", "pdxScopeSlot"] : ["capital_scope", "pdxScopeLink"];
+    assert.ok(tokens.some(([name, type]) => name === selector[0] && type === selector[1]), selector[0]);
     if (!mixed) continue;
     const current = scope === "country" ? "country" : "system";
     await hover(caller, "save_event_target_as", "Current scope: " + current);
