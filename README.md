@@ -1,9 +1,13 @@
 # PDXtra
 
-PDXtra is a compiler for Stellaris mods. It checks your mod for errors and
-stops the build if it finds any. You can use it with ordinary PDXScript or
-write in augmented PDXScript to keep related parts of your mod together.
-Either way, players get a standard Stellaris mod.
+PDXtra is a programming language for Stellaris mods. It extends PDXScript
+with modules, inline localization and typed parameters for scripted effects
+and triggers.
+
+The PDXtra compiler checks your code and turns your `.pdx` files into
+ordinary PDXScript and localization files that Stellaris can load. If the
+compiler finds an error, the build stops. You can also use the compiler to
+check an existing PDXScript mod without rewriting it.
 
 ## Why PDXtra?
 
@@ -30,7 +34,7 @@ This version adds a scripted effect that awards the empire 500 physics
 research points the first time it hears the hum. The effect also sets
 the flag that lets Crystal Resonance Theory enter the research draw.
 
-```pdx
+```hcl
 country_flag = hello_galaxy_heard_the_hum
 
 hello_galaxy_tech_resonance_theory: technology = {
@@ -100,8 +104,8 @@ points to the event in `on_system_survey`.
 
 > Event 'hello_galaxy_resonance.1' requires planet for FROM, found system.
 
-With `from = system` back in place, PDXtra builds the mod. It removes the
-scope declaration from the generated event and keeps the nebula check.
+With `from = system` back in place, the build succeeds. The compiler
+removes the scope declaration from the event and keeps the nebula check.
 
 ```text
 out/
@@ -114,14 +118,14 @@ out/
 └── descriptor.mod
 ```
 
-## Augmented PDXScript
+## What PDXtra adds to PDXScript
 
 ### Definition types
 
 In ordinary PDXScript, the folder tells Stellaris what you're defining.
-In a `.pdx` file, you write the type after the ID.
+In PDXtra, you write the type after the ID.
 
-```pdx
+```hcl
 hello_galaxy_tech_resonance_theory: technology = {
     name = "Crystal Resonance Theory"
     desc = "The lattice hums at frequencies we are only beginning to hear."
@@ -131,7 +135,7 @@ hello_galaxy_tech_resonance_theory: technology = {
 }
 ```
 
-PDXtra writes the technology to `common/technology/`. It uses the ID to
+The compiler writes the technology to `common/technology/`. It uses the ID to
 generate localization keys for `name` and `desc`, so you can change the
 wording without changing the keys.
 
@@ -140,14 +144,14 @@ wording without changing the keys.
 In a `.pdx` event, `title = "The Hum Returns"` supplies the English text.
 To add a translation, expand the same field.
 
-```pdx
+```hcl
 title = {
     english = "The Hum Returns"
     french = "Le bourdonnement revient"
 }
 ```
 
-PDXtra writes `title = hello_galaxy_resonance.1.name` in the event and
+The compiler writes `title = hello_galaxy_resonance.1.name` in the event and
 puts each translation under that key in its own language file. If you
 already have a key, write it without quotes.
 
@@ -155,11 +159,11 @@ already have a key, write it without quotes.
 
 Hello Galaxy declares the flag that connects the event to the technology.
 
-```pdx
+```hcl
 country_flag = hello_galaxy_heard_the_hum
 ```
 
-The declaration tells PDXtra to check how you use the flag. The scripted
+The declaration tells the compiler to expect a country flag. The scripted
 effect still has to set it. If you write `set_planet_flag` by mistake,
 the compiler points to the conflicting use and the original declaration.
 
@@ -170,21 +174,21 @@ scope for a scripted effect or trigger. The name `$TECH$` is a hint.
 To work out what you can pass to `reward_survey` and where you can call
 it, you have to look up the rules for `give_technology`.
 
-```pdx
+```hcl
 reward_survey = {
     give_technology = { tech = $TECH$ message = no }
 }
 ```
 
-In augmented PDXScript, you can put both requirements on the first line.
+In PDXtra, you can put both requirements on the first line.
 
-```pdx
+```hcl
 scripted_effect reward_survey<country>(TECH: technology) {
     give_technology = { tech = $TECH$ message = no }
 }
 ```
 
-PDXtra enforces both requirements at build time. Call `reward_survey`
+The compiler enforces both requirements at build time. Call `reward_survey`
 inside `capital_scope` and the build fails because the current scope is
 a colony. Pass `TECH = civic_technocracy` and the build fails because
 a civic isn't a technology.
@@ -195,11 +199,11 @@ Suppose your mod also adds the ruins of an ancient archive. Only empires
 with the Memorialists civic can see the dig site. The excavation and the
 nebula survey are independent stories, each with its own events.
 
-A module lets you give each feature its own file. PDXtra starts with
-`src/mod.pdx`. Each `module` line here tells it to include another file
-in the same folder.
+A module lets you give each feature its own file. The compiler starts
+with `src/mod.pdx`. Each `module` line here tells it to include another
+file in the same folder.
 
-```pdx
+```hcl
 # src/mod.pdx
 
 module = resonance
@@ -210,7 +214,7 @@ module = ancient_digsite
 events and the technology. We've shortened the names and used `...` to
 mark omitted code.
 
-```pdx
+```hcl
 # src/resonance.pdx
 
 country_flag = heard_the_call
@@ -225,7 +229,7 @@ country_event = { id = resonance.2 ... }
 `module = ancient_digsite` loads `src/ancient_digsite.pdx`. The site,
 its visibility rule and the events for both stages go here.
 
-```pdx
+```hcl
 # src/ancient_digsite.pdx
 
 scripted_trigger allow_ancient_digsite<country>() {
@@ -242,7 +246,7 @@ fleet_event = { id = dig.1 ... }
 fleet_event = { id = dig.2 ... }
 ```
 
-With both modules included, PDXtra groups the scripts by type and names
+With both modules included, the compiler groups scripts by type and names
 each file after its module. Both stories have events, so each gets a file
 in `events/`. Only the survey adds a technology, so `common/technology/`
 contains just `resonance.txt`.
@@ -267,31 +271,31 @@ out/
 ```
 
 If the dig site needs more work, you can leave `module = ancient_digsite`
-out of `src/mod.pdx`. PDXtra warns that the dig site file is outside the
-build and compiles the survey on its own.
+out of `src/mod.pdx`. The compiler warns that the dig site file is outside
+the build and compiles the survey on its own.
 
 ## Building and deploying
 
-Run `pdx build` to compile your mod. PDXtra checks your project and writes
-the finished mod to `out/`. You can inspect the generated files before
-installing anything.
+Run `pdx build` to compile your mod. The compiler checks your project and
+writes the finished mod to `out/`. You can inspect the generated files
+before installing anything.
 
-Run `pdx deploy` to build your mod and install it in Stellaris. PDXtra also
+Run `pdx deploy` to build your mod and install it in Stellaris. This also
 creates the `.mod` file that tells the launcher where to find it. Enable
 the mod in the launcher once.
 
-During development, run `pdx deploy --watch`. Each time you save a change,
-PDXtra rebuilds and deploys your mod. If the build fails, your last
-successful deployment stays in place.
+During development, run `pdx deploy --watch` to rebuild and deploy your
+mod each time you save a change. If the build fails, your last successful
+deployment stays in place.
 
 ## What you get
 
-- **Project checks.** PDXtra checks your mod against your Stellaris
+- **Project checks.** The compiler checks your mod against your Stellaris
   installation. It can catch a misspelled technology ID, a missing
   translation key or a sprite that points to a missing texture.
 - **Dependencies.** List other installed mods in `pdx.toml` by Steam
-  Workshop ID or local path. PDXtra checks references to their content
-  without copying their files into your mod.
+  Workshop ID or local path. The compiler checks references to their
+  content without copying their files into your mod.
 - **Editor support.** In VS Code and JetBrains IDEs, you can see the current
   scope as you type, jump to a definition and find every known use of a flag.
 
@@ -301,14 +305,14 @@ Run `pdx check` in the folder that contains your `descriptor.mod`. It checks
 your existing files without changing them. You can keep writing ordinary
 PDXScript for the entire mod.
 
-If you want to try augmented PDXScript, write your next feature in
-`src/mod.pdx`. PDXtra checks both kinds of files together and copies your
-existing mod files into the build unchanged.
+To try PDXtra, write your next feature in `src/mod.pdx`. The compiler
+checks PDXtra and PDXScript files together and copies your existing mod
+files into the build unchanged.
 
 ## Getting started
 
-PDXtra is in development. To try it from source, install stable Rust and
-run these commands from the repository root.
+The PDXtra compiler is in development. To try it from source, install
+stable Rust and run these commands from the repository root.
 
 ```sh
 git submodule update --init
