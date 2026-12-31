@@ -189,6 +189,38 @@ fn file_definitions(db: &dyn Database, project: Project, file: File) -> FileDefi
     collect_definitions(db, project, file, file.text(db), parse(db, file))
 }
 
+// Check the source before inline scripts can consume arguments, and check
+// assembled script for forms introduced by the expansion.
+fn unsupported_forms(path: &Path, root: SyntaxNode) -> Vec<Diagnostic> {
+    use pdxscript::script::syntax::Kind;
+    let mut diagnostics = Vec::new();
+    for node in root.descendants() {
+        let form = match node.kind() {
+            Kind::Macro => "Macro declaration",
+            Kind::MacroCall => "Macro call",
+            Kind::Loop => "Build-time loop",
+            Kind::Conditional => "Build-time condition",
+            Kind::Break => "break!",
+            Kind::Continue => "continue!",
+            Kind::Reference => "Build-time reference",
+            Kind::Parenthesized => "Build-time expression",
+            _ => continue,
+        };
+        diagnostics.push(Diagnostic {
+            code: Code::UnsupportedBuildForm,
+            severity: Severity::Error,
+            location: Location {
+                path: path.into(),
+                range: node.text_range().into(),
+            },
+            arguments: vec![Argument::ActualKind(form.into())],
+            scope_source: None,
+            related: vec![],
+        });
+    }
+    diagnostics
+}
+
 fn collect_definitions(
     db: &dyn Database,
     project: Project,
@@ -198,6 +230,19 @@ fn collect_definitions(
 ) -> FileDefinitions {
     let path = file.path(db);
     let rules = project.rules(db);
+    if crate::engine::is_augmented(path) {
+        let mut diagnostics = unsupported_forms(path, original.syntax());
+        if !diagnostics.is_empty() {
+            diagnostics.extend(crate::tree_diagnostics(path, original));
+            return FileDefinitions {
+                definitions: Definitions {
+                    diagnostics,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+        }
+    }
     let mut depth_limit = inline::MAX_DEPTH;
     let mut text;
     let (expander, map, tree) = loop {
@@ -243,6 +288,11 @@ fn collect_definitions(
         }
         plain::collect(&mut result, rules, path, tree.root(), map.as_ref());
     } else {
+        if map.is_some() {
+            result
+                .diagnostics
+                .extend(unsupported_forms(path, tree.syntax()));
+        }
         scope_casts::validate(
             &mut result.diagnostics,
             path,

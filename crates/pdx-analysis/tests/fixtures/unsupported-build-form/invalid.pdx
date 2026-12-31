@@ -1,0 +1,1 @@
+tech_resonance: technology = { area = physics tier = $config.tier category = { computing } cost = 2000 weight = 10 }

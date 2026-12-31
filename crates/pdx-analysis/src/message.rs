@@ -44,6 +44,12 @@ pub fn message(d: &Diagnostic) -> String {
         }
         LocalizationMultipleLanguages => "Use a separate file for each language.".into(),
 
+        UnsupportedBuildForm => {
+            let [Argument::ActualKind(form)] = arguments else {
+                unreachable!()
+            };
+            format!("{form} is not supported yet.")
+        }
         MissingRegistryMarker => {
             "Add a registry marker after the name, for example ': technology'.".into()
         }

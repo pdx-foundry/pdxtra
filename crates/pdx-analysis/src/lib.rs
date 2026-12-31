@@ -105,6 +105,7 @@ diagnostic_codes! {
     FlagKindMismatch => "flag-kind-mismatch",
     UnknownReference => "unknown-reference",
     UnknownKind => "unknown-kind",
+    UnsupportedBuildForm => "unsupported-build-form",
     UnexpectedToken => "unexpected-token",
     UnterminatedString => "unterminated-string",
     InvalidValue => "invalid-value",

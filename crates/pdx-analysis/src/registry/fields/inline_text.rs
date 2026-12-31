@@ -92,7 +92,7 @@ impl Checker<'_> {
                 }
                 self.language_block(&block, false)
             }
-            Value::HeadedBlock(_) => return None,
+            Value::HeadedBlock(_) | Value::Reference(_) | Value::Parenthesized(_) => return None,
         };
         Some((
             rule,
@@ -466,7 +466,7 @@ impl<'r> Checker<'r> {
                         target,
                     }
                 }
-                Value::HeadedBlock(_) => {
+                Value::HeadedBlock(_) | Value::Reference(_) | Value::Parenthesized(_) => {
                     self.expected(
                         value.syntax(),
                         "a localization key, quoted text or a language block",
