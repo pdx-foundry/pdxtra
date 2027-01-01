@@ -977,7 +977,7 @@ dependencies = [
  "indexmap",
  "pdx-localization",
  "pdx-rules",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "rowan",
  "salsa",
  "self_cell",
@@ -998,7 +998,7 @@ dependencies = [
  "pdx-emit",
  "pdx-install",
  "pdx-project",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "proptest",
  "serde",
  "serde_json",
@@ -1016,8 +1016,8 @@ dependencies = [
  "pdx-localization",
  "pdx-project",
  "pdx-rules",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
  "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",
@@ -1030,7 +1030,7 @@ dependencies = [
  "pdx-analysis",
  "pdx-localization",
  "pdx-rules",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "rowan",
 ]
 
@@ -1079,7 +1079,7 @@ dependencies = [
  "pdx-analysis",
  "pdx-localization",
  "pdx-rules",
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "postcard",
  "serde",
  "serde_json",
@@ -1092,16 +1092,7 @@ dependencies = [
 name = "pdx-rules"
 version = "0.1.0"
 dependencies = [
- "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958)",
- "serde",
-]
-
-[[package]]
-name = "pdxscript"
-version = "0.1.0"
-source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=035baa814c6ef8669e7479db4c41cd0c198e9958#035baa814c6ef8669e7479db4c41cd0c198e9958"
-dependencies = [
- "rowan",
+ "pdxscript 0.1.0 (git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4)",
  "serde",
 ]
 
@@ -1110,6 +1101,15 @@ name = "pdxscript"
 version = "0.1.0"
 source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=259170dd1e52a74bec2b955c67ced4ca8a751881#259170dd1e52a74bec2b955c67ced4ca8a751881"
 dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "pdxscript"
+version = "0.1.0"
+source = "git+https://github.com/pdx-foundry/pdxscript-rs?rev=d1734967cf9c4b275ed1e3c7b350126e3e731ff4#d1734967cf9c4b275ed1e3c7b350126e3e731ff4"
+dependencies = [
+ "rowan",
  "serde",
 ]
 
