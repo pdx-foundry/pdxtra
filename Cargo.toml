@@ -4,4 +4,4 @@ members = ["crates/pdx-install", "crates/pdx-lsp", "crates/pdx-localization", "c
 exclude = ["docs/augmented-pdxscript/prototypes/10-rule-noise"]
 
 [workspace.dependencies]
-pdxscript = { git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "d1734967cf9c4b275ed1e3c7b350126e3e731ff4" }
+pdxscript = { git = "https://github.com/pdx-foundry/pdxscript-rs", rev = "a100f1bc76cce8ea2d81c7aa66077150149e0d00" }
