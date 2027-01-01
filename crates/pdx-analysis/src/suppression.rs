@@ -23,6 +23,7 @@ fn suppressible(code: Code) -> bool {
             | StrayClosingBrace
             | UnclosedAtEof
             | OperatorLessEntry
+            | UnsupportedBuildForm
             | MissingRegistryMarker
             | AmbiguousEventName
             | InvalidRegistryMarker

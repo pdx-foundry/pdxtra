@@ -5,7 +5,7 @@ pub(super) fn block(value: Value) -> Option<Block> {
     match value {
         Value::Block(block) => Some(block),
         Value::HeadedBlock(headed) => headed.block(),
-        Value::Scalar(_) => None,
+        Value::Scalar(_) | Value::Reference(_) | Value::Parenthesized(_) => None,
     }
 }
 

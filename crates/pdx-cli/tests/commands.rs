@@ -89,6 +89,7 @@ fn check_from_subdirectory_and_build_at_project_root() {
 #[test]
 fn suppression_cannot_silently_drop_a_declaration() {
     for (code, declaration) in [
+        ("unsupported-build-form", "study! = 1"),
         ("missing-registry-marker", "tech_probe = {}"),
         ("invalid-output-name", "output_name = CON"),
         ("invalid-value", r#"module = "sub/child""#),
@@ -100,6 +101,61 @@ fn suppression_cannot_silently_drop_a_declaration() {
         assert_eq!(result["suppressed"], 0);
         assert_eq!(result["diagnostics"][0]["code"], code);
         assert_eq!(result["diagnostics"][1]["severity"], "warning");
+        assert!(!project.path().join("out").exists());
+    }
+}
+
+#[test]
+fn build_forms_stop_check_and_build_at_their_source_ranges() {
+    let source = r#"macro! study($tech) {
+    trigger = { NOT = { has_technology = $tech } }
+    give_tech_option_or_progress_effect = { TECH = $tech }
+}
+
+option = { name = "Trace the signal." study! = tech_space_science_2 }
+
+if! $config.debug { log = "Echo detected" }
+
+for! $tech in { tech_space_science_1 tech_automated_exploration } {
+    option = { name = "Study." study! = $tech }
+}
+"#;
+    let project = fixture(source);
+    for command in ["check", "build"] {
+        let diagnostics = run(project.path(), &[command], 1);
+        let spans = diagnostics
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| {
+                assert_eq!(d["code"], "unsupported-build-form", "{d}");
+                assert_eq!(d["severity"], "error");
+                assert_eq!(d["path"], json!(Path::new("src").join("mod.pdx")));
+                assert!(
+                    d["message"]
+                        .as_str()
+                        .unwrap()
+                        .ends_with("is not supported yet.")
+                );
+                let range = &d["range"];
+                &source[range["start"].as_u64().unwrap() as usize
+                    ..range["end"].as_u64().unwrap() as usize]
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            spans,
+            [
+                source.split_once("\n\n").unwrap().0,
+                "$tech",
+                "$tech",
+                "study! = tech_space_science_2",
+                r#"if! $config.debug { log = "Echo detected" }"#,
+                "$config.debug",
+                source[source.find("for!").unwrap()..].trim_end(),
+                "study! = $tech",
+                "$tech"
+            ]
+        );
         assert!(!project.path().join("out").exists());
     }
 }
